@@ -113,6 +113,7 @@ export async function campsitesInBbox(bbox: Bbox, limit = 2000): Promise<BboxCam
       WHERE c."status" = 'PUBLISHED'
         AND c."location" IS NOT NULL
         AND c."location" && ST_MakeEnvelope(${west}, ${south}, ${east}, ${north}, 4326)::geography
+        AND c."location"::geometry && ST_MakeEnvelope(${west}, ${south}, ${east}, ${north}, 4326)
       LIMIT ${safeLimit}`,
   )
 }

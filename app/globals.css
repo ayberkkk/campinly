@@ -11,6 +11,7 @@
   --font-sans: var(--font-body-src), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-display-src), ui-serif, Georgia, serif;
   --font-heading: var(--font-display);
+  --font-mono: var(--font-mono-src), ui-monospace, "SFMono-Regular", Menlo, monospace;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -297,5 +298,67 @@
     animation-delay: calc(var(--i, 0) * 70ms);
     transform-origin: center;
     transform-box: fill-box;
+  }
+}
+
+/* Tam ekran keşif haritası (/): sayfa kabuğa dönüşür, alt bilgi ve başlık araması gizlenir */
+body:has([data-fullbleed]) {
+  height: 100dvh;
+  overflow: hidden;
+}
+body:has([data-fullbleed]) > footer,
+body:has([data-fullbleed]) [data-header-search] {
+  display: none;
+}
+body:has([data-fullbleed]) > main {
+  min-height: 0;
+}
+
+/* MapLibre: kendi atıf bileşenimizi kullanıyoruz; varsayılan kontrol ve logoyu gizle */
+.maplibregl-ctrl-bottom-left,
+.maplibregl-ctrl-bottom-right {
+  display: none;
+}
+.maplibregl-canvas:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+
+/* Açılış sayfası: harita şeridi koreografisi (batıdan doğuya noktalar, sonra ücretsizler, en son pinler) */
+@media (prefers-reduced-motion: no-preference) {
+  .land-dot {
+    animation: land-fade 650ms var(--ease-out-strong) both;
+    animation-delay: calc(450ms + var(--i, 0) * 70ms);
+  }
+  .land-free {
+    animation: land-fade 700ms var(--ease-out-strong) both;
+    animation-delay: 1350ms;
+  }
+  .land-pin {
+    animation: land-pin 520ms cubic-bezier(0.34, 1.4, 0.64, 1) both;
+    animation-delay: calc(1650ms + var(--i, 0) * 170ms);
+  }
+  @keyframes land-fade {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes land-pin {
+    from {
+      opacity: 0;
+      transform: translate(-50%, calc(-100% - 14px));
+    }
+    to {
+      opacity: 1;
+      transform: translate(-50%, -100%);
+    }
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .land-fade {
+    animation: land-fade 700ms var(--ease-out-strong) 250ms both;
   }
 }

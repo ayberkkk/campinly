@@ -6,7 +6,11 @@ loadEnv({ quiet: true })
 
 export default defineConfig({
   resolve: {
-    alias: { "@": fileURLToPath(new URL(".", import.meta.url)) },
+    alias: {
+      "@": fileURLToPath(new URL(".", import.meta.url)),
+      // Testlerde "server-only" işaretçisi hata fırlatmasın (Next derleyicisi bunu kendisi çözer).
+      "server-only": fileURLToPath(new URL("./node_modules/server-only/empty.js", import.meta.url)),
+    },
   },
   test: {
     environment: "node",

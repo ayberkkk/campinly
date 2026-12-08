@@ -21,7 +21,8 @@ export default function Page() {
         <li>Kimlik ve hesap bilgisi: e-posta adresi, kullanıcı adı, şifre (yalnızca geri döndürülemez özet olarak).</li>
         <li>İçerik: yorumlar, puanlar, forum gönderileri, yüklenen fotoğraflar, profil bilgileri.</li>
         <li>İşlem güvenliği: IP adresi, oturum ve istek kayıtları.</li>
-        <li>Konum: yalnızca &quot;Yakınımdaki kamplar&quot; özelliğini kullandığında ve izin verdiğinde, tarayıcın üzerinden.</li>
+        <li>Konum: yalnızca &quot;Yakınımdaki kamplar&quot; özelliğini kullandığında ve izin verdiğinde, tarayıcın üzerinden. Konum, sunucuya yaklaşık 1 km&apos;ye yuvarlanmış olarak yalnızca yakındaki kampları bulmak için gönderilir; saklanmaz.</li>
+        <li>Harita: harita karoları tiles.openfreemap.org adresinden tarayıcın tarafından yüklenir; bu istekle IP adresin ve tarayıcı bilgin bu hizmet sağlayıcıya ulaşır.</li>
       </ul>
 
       <h2>3. İşleme amaçları</h2>

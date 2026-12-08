@@ -26,11 +26,52 @@ const remotePatterns: RemotePattern[] = [
 
 const isProd = process.env.NODE_ENV === "production"
 
+function originOf(raw: string | undefined): string | null {
+  if (!raw) return null
+  try {
+    return new URL(raw).origin
+  } catch {
+    return null
+  }
+}
+
+/**
+ * İçerik Güvenlik Politikası (nonce'suz). Notlar:
+ * - script-src 'unsafe-inline': Next'in satır içi hidrasyon betikleri için gerekli. Nonce'lu sıkı CSP her istekte dinamik
+ *   render ister ve cacheComponents ile statik kabuğu bozar; ileride proxy'de nonce'a geçilebilir.
+ * - 'unsafe-eval' YALNIZCA geliştirmede (React/Turbopack hata ayıklama).
+ * - style-src 'unsafe-inline': MapLibre ve Next/Tailwind satır içi stil kullanır.
+ * - worker-src blob: MapLibre web worker'ı; img-src blob:/data: harita ikonları/sprite.
+ * - connect-src/img-src: OpenFreeMap (veya NEXT_PUBLIC_MAP_STYLE_URL kaynağı), MinIO/S3 herkese açık adresi.
+ * - form-action bilerek yok: OAuth (Google) yönlendirmeleri engellenmesin.
+ */
+function buildCsp(): string {
+  const mapStyleOrigin = originOf(process.env.NEXT_PUBLIC_MAP_STYLE_URL)
+  const tiles = ["https://tiles.openfreemap.org", ...(mapStyleOrigin ? [mapStyleOrigin] : [])]
+  const media = [originOf(process.env.S3_PUBLIC_URL), originOf(process.env.S3_ENDPOINT ?? "http://localhost:9010")].filter((o): o is string => o !== null)
+  const uniq = (xs: string[]) => [...new Set(xs)]
+  const directives: Record<string, string[]> = {
+    "default-src": ["'self'"],
+    "script-src": ["'self'", "'unsafe-inline'", ...(isProd ? [] : ["'unsafe-eval'"])],
+    "style-src": ["'self'", "'unsafe-inline'"],
+    "img-src": uniq(["'self'", "data:", "blob:", ...tiles, ...media, "https://lh3.googleusercontent.com"]),
+    "font-src": ["'self'", "data:"],
+    "connect-src": uniq(["'self'", ...tiles, ...(isProd ? [] : ["ws:", "wss:"])]),
+    "worker-src": ["'self'", "blob:"],
+    "child-src": ["'self'", "blob:"],
+    "object-src": ["'none'"],
+    "base-uri": ["'self'"],
+    "frame-ancestors": ["'none'"],
+  }
+  const parts = Object.entries(directives).map(([k, v]) => `${k} ${v.join(" ")}`)
+  if (isProd) parts.push("upgrade-insecure-requests")
+  return parts.join("; ")
+}
+
 const baseHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "X-Frame-Options", value: "DENY" },
-  // Tam (nonce'lu) CSP harita eklendiğinde; şimdilik yalnızca çerçeveleme engeli.
-  { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
+  { key: "Content-Security-Policy", value: buildCsp() },
   ...(isProd ? [{ key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" }] : []),
 ]
 

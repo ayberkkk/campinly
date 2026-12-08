@@ -15,14 +15,17 @@ type NavItem = {
 }
 
 const NAV_ITEMS: NavItem[] = [
-  { href: "/", label: "Keşfet", icon: Compass, ready: true },
-  { href: "/kamp-alanlari", label: "Liste", icon: List, ready: false },
+  { href: "/harita", label: "Keşfet", icon: Compass, ready: true },
+  { href: "/kamp-alanlari", label: "Liste", icon: List, ready: true },
   { href: "/forum", label: "Forum", icon: MessagesSquare, ready: false },
   { href: "/hesap", label: "Profil", icon: User, ready: true },
 ]
 
 function isActive(pathname: string, href: string) {
-  return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`)
+  if (href === "/") return pathname === "/"
+  // Kamp detayı (/kamp/...) "Liste" sekmesinin altında sayılır
+  if (href === "/kamp-alanlari" && pathname.startsWith("/kamp/")) return true
+  return pathname === href || pathname.startsWith(`${href}/`)
 }
 
 /** Mobilde alt sekme çubuğu (tabs), masaüstünde başlık içi bağlantılar (inline). */

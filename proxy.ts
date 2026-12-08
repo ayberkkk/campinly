@@ -2,14 +2,42 @@ import NextAuth from "next-auth"
 import { NextResponse } from "next/server"
 import { authConfig } from "@/auth.config"
 import { isModerator, isSuspended } from "@/lib/authz"
+import { isValidSlug, resolveSlugGate } from "@/lib/campsite-gate"
 
 // Edge-safe yapılandırma (DB yok). Rol/durum JWT'den okunur; asıl yetki kontrolü sunucuda can() ile yapılır.
 const { auth } = NextAuth(authConfig)
 
 const CONSENT_PATH = "/hesap/onay"
 
-export default auth((req) => {
+export default auth(async (req) => {
   const { pathname, search } = req.nextUrl
+
+  // /kamp/:slug: gerçek 404 / 308 (SEO). Büyük harfli slug küçük harfli kanonik yola yönlenir.
+  if ((req.method === "GET" || req.method === "HEAD") && pathname.startsWith("/kamp/")) {
+    const m = /^\/kamp\/([^/]+)\/?$/.exec(pathname)
+    if (m) {
+      let raw: string | null = null
+      try {
+        raw = decodeURIComponent(m[1])
+      } catch {
+        raw = null
+      }
+      const slug = raw?.toLowerCase() ?? null
+      if (slug === null || !isValidSlug(slug)) return NextResponse.rewrite(new URL("/404", req.nextUrl.origin), { status: 404 })
+      if (raw !== slug || pathname.endsWith("/")) {
+        const url = new URL(`/kamp/${slug}`, req.nextUrl.origin)
+        url.search = search
+        return NextResponse.redirect(url, 308)
+      }
+      const gate = await resolveSlugGate(slug)
+      if (gate?.type === "redirect") {
+        const url = new URL(`/kamp/${gate.slug}`, req.nextUrl.origin)
+        url.search = search
+        return NextResponse.redirect(url, 308)
+      }
+      if (gate?.type === "notFound") return NextResponse.rewrite(new URL("/404", req.nextUrl.origin), { status: 404 })
+    }
+  }
   const user = req.auth?.user
   const isProtected =
     pathname === "/hesap" || pathname.startsWith("/hesap/") || pathname === "/admin" || pathname.startsWith("/admin/")

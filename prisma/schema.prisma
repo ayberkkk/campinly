@@ -92,6 +92,13 @@ enum StayType {
   OTHER
 }
 
+/// Fotoğraf kaynağı: üye yüklemesi, resmî kaynak (lisans/atıf zorunlu), yönetici.
+enum PhotoSource {
+  USER
+  OFFICIAL
+  ADMIN
+}
+
 enum FavoriteList {
   FAVORITE
   WANT_TO_GO
@@ -141,31 +148,31 @@ enum ImportRunStatus {
 // ---------------------------------------------------------------------------
 
 model User {
-  id                      String     @id @default(cuid())
-  email                   String     @unique @db.Citext
-  emailVerified           DateTime?
-  passwordHash            String?
-  username                String     @unique
-  displayName             String
+  id                     String      @id @default(cuid())
+  email                  String      @unique @db.Citext
+  emailVerified          DateTime?
+  passwordHash           String?
+  username               String      @unique
+  displayName            String
   /// Auth.js adapter uyumu: Google avatar URL'si (kendi avatarımız avatarKey).
-  image                   String?
-  avatarKey               String?
-  bio                     String     @default("")
-  equipment               Equipment[]
-  role                    Role       @default(MEMBER)
-  status                  UserStatus @default(ACTIVE)
-  suspendedUntil          DateTime?
+  image                  String?
+  avatarKey              String?
+  bio                    String      @default("")
+  equipment              Equipment[]
+  role                   Role        @default(MEMBER)
+  status                 UserStatus  @default(ACTIVE)
+  suspendedUntil         DateTime?
   /// Spam eşiği: onaylanmış/yayındaki gönderi sayısı (NEW_USER_LINK_THRESHOLD).
-  approvedPostCount       Int        @default(0)
-  notifyEmailTopicReply   Boolean    @default(true)
-  notifyEmailReviewReply  Boolean    @default(true)
-  notifyInAppTopicReply   Boolean    @default(true)
-  notifyInAppReviewReply  Boolean    @default(true)
+  approvedPostCount      Int         @default(0)
+  notifyEmailTopicReply  Boolean     @default(true)
+  notifyEmailReviewReply Boolean     @default(true)
+  notifyInAppTopicReply  Boolean     @default(true)
+  notifyInAppReviewReply Boolean     @default(true)
   /// Bu tarihten önce verilmiş JWT oturumları geçersiz (şifre sıfırlama vb.).
-  sessionsValidAfter      DateTime?
-  deletedAt               DateTime?
-  createdAt               DateTime   @default(now())
-  updatedAt               DateTime   @updatedAt
+  sessionsValidAfter     DateTime?
+  deletedAt              DateTime?
+  createdAt              DateTime    @default(now())
+  updatedAt              DateTime    @updatedAt
 
   accounts           Account[]
   sessions           Session[]
@@ -236,15 +243,15 @@ model VerificationToken {
 
 /// E-posta doğrulama / şifre sıfırlama jetonları. Yalnızca sha256 özeti saklanır.
 model EmailToken {
-  id        String         @id @default(cuid())
-  userId    String
-  type      EmailTokenType
-  tokenHash String         @unique
+  id                  String         @id @default(cuid())
+  userId              String
+  type                EmailTokenType
+  tokenHash           String         @unique
   /// VERIFY_EMAIL için: kayıtta verilen şifrenin argon2 özeti; e-posta doğrulanınca User.passwordHash olur.
   pendingPasswordHash String?
-  expiresAt DateTime
-  usedAt    DateTime?
-  createdAt DateTime       @default(now())
+  expiresAt           DateTime
+  usedAt              DateTime?
+  createdAt           DateTime       @default(now())
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -271,13 +278,13 @@ model ConsentRecord {
 // ---------------------------------------------------------------------------
 
 model Province {
-  id        String   @id @default(cuid())
+  id        String                                      @id @default(cuid())
   name      String
-  slug      String   @unique
-  plateCode Int      @unique
+  slug      String                                      @unique
+  plateCode Int                                         @unique
   geom      Unsupported("geometry(MultiPolygon,4326)")?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt DateTime                                    @default(now())
+  updatedAt DateTime                                    @updatedAt
 
   districts District[]
   campsites Campsite[]
@@ -286,13 +293,13 @@ model Province {
 }
 
 model District {
-  id         String   @id @default(cuid())
+  id         String                                      @id @default(cuid())
   provinceId String
   name       String
   slug       String
   geom       Unsupported("geometry(MultiPolygon,4326)")?
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
+  createdAt  DateTime                                    @default(now())
+  updatedAt  DateTime                                    @updatedAt
 
   province  Province   @relation(fields: [provinceId], references: [id], onDelete: Cascade)
   campsites Campsite[]
@@ -311,14 +318,14 @@ model Campsite {
   name        String
   description String?
 
-  source         CampsiteSource
-  osmType        OsmType?
-  osmId          BigInt?
-  officialRef    String?        @unique
-  osmVersion     Int?
-  osmLastSeenAt  DateTime?
+  source          CampsiteSource
+  osmType         OsmType?
+  osmId           BigInt?
+  officialRef     String?        @unique
+  osmVersion      Int?
+  osmLastSeenAt   DateTime?
   osmMissingSince DateTime?
-  osmTags        Json?
+  osmTags         Json?
 
   /// Yazma/okuma: lib/geo/* raw SQL. Prisma client create sırasında bu kolon boş (NULL) kalır.
   location   Unsupported("geography(Point,4326)")?
@@ -355,21 +362,24 @@ model Campsite {
   reviewedById    String?
   rejectionReason String?
 
-  googlePlaceId           String?
-  googlePlaceIdCheckedAt  DateTime?
+  googlePlaceId          String?
+  googlePlaceIdCheckedAt DateTime?
 
-  ratingAvg      Float  @default(0)
-  ratingCount    Int    @default(0)
-  subRatingAvgs  Json?
-  stayCount      Int    @default(0)
-  photoCount     Int    @default(0)
-  reviewCount    Int    @default(0)
+  ratingAvg     Float   @default(0)
+  ratingCount   Int     @default(0)
+  subRatingAvgs Json?
+  stayCount     Int     @default(0)
+  photoCount    Int     @default(0)
+  reviewCount   Int     @default(0)
+  /// Kapak fotoğrafı (resmî/yönetici seçimi); yoksa en yeni yayındaki üye fotoğrafı kullanılır.
+  coverPhotoId  String?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   province    Province?  @relation(fields: [provinceId], references: [id])
   district    District?  @relation(fields: [districtId], references: [id])
+  coverPhoto  Photo?     @relation("CampsiteCover", fields: [coverPhotoId], references: [id], onDelete: SetNull)
   mergedInto  Campsite?  @relation("CampsiteMerge", fields: [mergedIntoId], references: [id])
   mergedFrom  Campsite[] @relation("CampsiteMerge")
   submittedBy User?      @relation("CampsiteSubmitter", fields: [submittedById], references: [id])
@@ -379,7 +389,7 @@ model Campsite {
   reviews     Review[]
   stays       CampsiteStay[]
   favorites   Favorite[]
-  photos      Photo[]
+  photos      Photo[]            @relation("CampsitePhotos")
   forumTopics ForumTopic[]
 
   @@unique([osmType, osmId])
@@ -408,24 +418,24 @@ model CampsiteRedirect {
 // ---------------------------------------------------------------------------
 
 model Review {
-  id          String        @id @default(cuid())
-  campsiteId  String
-  authorId    String
-  overall     Int
-  cleanliness Int?
-  quiet       Int?
-  safety      Int?
-  scenery     Int?
-  access      Int?
-  body        String
+  id           String        @id @default(cuid())
+  campsiteId   String
+  authorId     String
+  overall      Int
+  cleanliness  Int?
+  quiet        Int?
+  safety       Int?
+  scenery      Int?
+  access       Int?
+  body         String
   /// Ayın 1'i olarak saklanan ziyaret ayı.
-  visitedOn   DateTime      @db.Date
-  stayType    StayType
-  helpfulCount Int          @default(0)
-  status      ContentStatus @default(PUBLISHED)
-  editedAt    DateTime?
-  createdAt   DateTime      @default(now())
-  updatedAt   DateTime      @updatedAt
+  visitedOn    DateTime      @db.Date
+  stayType     StayType
+  helpfulCount Int           @default(0)
+  status       ContentStatus @default(PUBLISHED)
+  editedAt     DateTime?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
 
   campsite  Campsite            @relation(fields: [campsiteId], references: [id], onDelete: Cascade)
   author    User                @relation(fields: [authorId], references: [id])
@@ -519,7 +529,12 @@ model Favorite {
 /// EXIF silinmiş, işlenmiş sürümler; orijinal saklanmaz.
 model Photo {
   id          String        @id @default(cuid())
-  uploaderId  String
+  /// source=USER ise zorunlu (kodda + DB CHECK); OFFICIAL/ADMIN için boş olabilir.
+  uploaderId  String?
+  source      PhotoSource   @default(USER)
+  /// Resmî/yönetici fotoğrafları için atıf ve lisans metni.
+  credit      String?
+  license     String?
   campsiteId  String?
   reviewId    String?
   forumPostId String?
@@ -532,8 +547,9 @@ model Photo {
   createdAt   DateTime      @default(now())
   updatedAt   DateTime      @updatedAt
 
-  uploader  User       @relation(fields: [uploaderId], references: [id])
-  campsite  Campsite?  @relation(fields: [campsiteId], references: [id], onDelete: SetNull)
+  uploader  User?      @relation(fields: [uploaderId], references: [id], onDelete: Restrict)
+  campsite  Campsite?  @relation("CampsitePhotos", fields: [campsiteId], references: [id], onDelete: SetNull)
+  coverOf   Campsite[] @relation("CampsiteCover")
   review    Review?    @relation(fields: [reviewId], references: [id], onDelete: SetNull)
   forumPost ForumPost? @relation(fields: [forumPostId], references: [id], onDelete: SetNull)
 
@@ -588,17 +604,17 @@ model ForumTopic {
 }
 
 model ForumPost {
-  id            String        @id @default(cuid())
-  topicId       String
-  authorId      String
-  body          String
-  quotedPostId  String?
-  isFirstPost   Boolean       @default(false)
-  likeCount     Int           @default(0)
-  status        ContentStatus @default(PUBLISHED)
-  editedAt      DateTime?
-  createdAt     DateTime      @default(now())
-  updatedAt     DateTime      @updatedAt
+  id           String        @id @default(cuid())
+  topicId      String
+  authorId     String
+  body         String
+  quotedPostId String?
+  isFirstPost  Boolean       @default(false)
+  likeCount    Int           @default(0)
+  status       ContentStatus @default(PUBLISHED)
+  editedAt     DateTime?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
 
   topic      ForumTopic      @relation(fields: [topicId], references: [id], onDelete: Cascade)
   author     User            @relation(fields: [authorId], references: [id])

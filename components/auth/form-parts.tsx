@@ -99,6 +99,7 @@ export function CheckField({
   const id = useId()
   const errId = `${id}-err`
   const hintId = `${id}-hint`
+  const textId = `${id}-text`
   const invalid = Boolean(errors?.length)
   const describedBy = [hint ? hintId : null, invalid ? errId : null].filter(Boolean).join(" ") || undefined
   return (
@@ -119,9 +120,11 @@ export function CheckField({
           required={required}
           aria-invalid={invalid || undefined}
           aria-describedby={describedBy}
+          // Erişilebilir ad açıkça etiket metni (value="on" ad olarak okunmasın)
+          aria-labelledby={textId}
           className="mt-0.5 size-5 shrink-0 cursor-pointer outline-none"
         />
-        <span>{children}</span>
+        <span id={textId}>{children}</span>
       </label>
       {hint ? (
         <p id={hintId} className="px-1 text-sm text-muted-foreground">

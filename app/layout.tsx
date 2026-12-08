@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next"
-import { Instrument_Sans, Zilla_Slab } from "next/font/google"
+import { Suspense } from "react"
+import { IBM_Plex_Mono, Instrument_Sans, Zilla_Slab } from "next/font/google"
 
 import { MainNav } from "@/components/layout/main-nav"
 import { SiteFooter } from "@/components/layout/site-footer"
@@ -19,6 +20,14 @@ const display = Zilla_Slab({
   variable: "--font-display-src",
   subsets: ["latin", "latin-ext"],
   weight: ["500", "600", "700"],
+  display: "swap",
+})
+
+// Yalnızca koordinat/ölçü yazımı için (harita paftası etiketi). Sayılar ve K/D/G/B harfleri latin yeter.
+const mono = IBM_Plex_Mono({
+  variable: "--font-mono-src",
+  subsets: ["latin"],
+  weight: ["400", "500"],
   display: "swap",
 })
 
@@ -60,7 +69,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="tr" className={`${body.variable} ${display.variable} h-full antialiased`}>
+    <html lang="tr" className={`${body.variable} ${display.variable} ${mono.variable} h-full antialiased`}>
       <body className="flex min-h-dvh flex-col">
         <a
           href="#icerik"
@@ -73,7 +82,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           {children}
         </main>
         <SiteFooter />
-        <MainNav variant="tabs" />
+        <Suspense fallback={<div aria-hidden="true" className="fixed inset-x-0 bottom-0 z-40 h-[calc(var(--tabbar-height)+env(safe-area-inset-bottom,0px))] border-t bg-background md:hidden" />}>
+          <MainNav variant="tabs" />
+        </Suspense>
         <Toaster position="top-center" />
       </body>
     </html>

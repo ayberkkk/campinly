@@ -43,3 +43,6 @@ next-env.d.ts
 
 # prisma generated client
 /lib/generated/
+
+# OSM/Overpass ham yanıt önbelleği
+/data/cache/

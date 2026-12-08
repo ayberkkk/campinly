@@ -1,0 +1,437 @@
+import Image from "next/image"
+import Link from "next/link"
+import { ExternalLink, Phone } from "lucide-react"
+
+import { CampArt } from "@/components/campsite/camp-art"
+import { RatingStamp } from "@/components/campsite/rating-stamp"
+import { AMENITY_ICON, CampIcon } from "@/components/icons/camp-icons"
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { buttonVariants } from "@/components/ui/button"
+import { AMENITY_META, AMENITY_ORDER, formatCount, formatRating } from "@/lib/ui/campsite-format"
+import type { CampsiteDetail, CampsiteReview } from "@/lib/ui/campsite-types"
+import { directionsLinks } from "@/lib/ui/directions"
+import { campTitle } from "@/lib/ui/display-name"
+import { safeHttpUrl } from "@/lib/ui/safe-url"
+import { cn } from "@/lib/utils"
+
+const dateFmt = new Intl.DateTimeFormat("tr-TR", { month: "long", year: "numeric" })
+const dayFmt = new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "long", year: "numeric" })
+
+const STAY_LABEL: Record<string, string> = {
+  TENT: "Çadırla",
+  CARAVAN: "Karavanla",
+  CAMPERVAN: "Karavanla",
+  MOTORHOME: "Karavanla",
+  BUNGALOW: "Bungalovda",
+  HAMMOCK: "Hamakla",
+  OTHER: "Başka şekilde",
+}
+
+export function SectionHeading({ id, children, aside }: { id: string; children: React.ReactNode; aside?: React.ReactNode }) {
+  return (
+    <div className="mb-4 flex items-baseline justify-between gap-3">
+      <h2 id={id} className="font-display text-[1.5rem] leading-tight font-semibold">
+        {children}
+      </h2>
+      {aside}
+    </div>
+  )
+}
+
+/** Fotoğraf alanı: gerçek fotoğraflar kaydırmalı; yoksa kot haritası boş durumu. */
+export function PhotoArea({ c }: { c: CampsiteDetail }) {
+  // Galeri satırı yoksa ama kapak fotoğrafı varsa (resmî/yönetici kapağı) onu tek fotoğraf olarak göster
+  const photos = c.photos.length ? c.photos : c.coverPhotoUrl ? [{ id: "cover", url: c.coverPhotoUrl, width: 1600, height: 1200, caption: null as string | null }] : []
+  if (photos.length === 0) {
+    return (
+      <div className="relative">
+        <CampArt seed={c.slug} kind={c.kind} animate className="h-52 rounded-2xl border sm:h-64 md:h-72 [&>span>span]:size-16 [&_svg:last-child]:size-8" />
+        <div className="absolute inset-x-0 bottom-0 rounded-b-2xl bg-gradient-to-t from-background/95 via-background/70 to-transparent px-4 pt-10 pb-3">
+          <p className="font-display text-lg font-semibold">Henüz fotoğraf yok</p>
+          <p className="text-sm text-muted-foreground">Bu alanı görenler fotoğraf eklediğinde burada görünecek.</p>
+        </div>
+      </div>
+    )
+  }
+  return (
+    <div>
+    <ul
+      aria-label="Fotoğraflar"
+      className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:px-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+    >
+      {photos.map((p, i) => (
+        <li key={p.id} className="w-[88%] shrink-0 snap-center sm:w-[60%]">
+          <figure>
+            <Image
+              src={p.url}
+              alt={p.caption ?? `${campTitle(c).title} fotoğrafı ${i + 1}`}
+              width={p.width}
+              height={p.height}
+              sizes="(min-width: 1024px) 40rem, 88vw"
+              priority={i === 0}
+              className="aspect-[4/3] w-full rounded-2xl border object-cover"
+            />
+            {p.caption ? <figcaption className="mt-1.5 text-sm text-muted-foreground">{p.caption}</figcaption> : null}
+          </figure>
+        </li>
+      ))}
+    </ul>
+    {c.source === "OFFICIAL" ? (
+      <p className="mt-1 text-sm text-muted-foreground">Fotoğraflar: resmî kurum kaydı (kamp alanı yönetimi).</p>
+    ) : null}
+    </div>
+  )
+}
+
+const SUBS = [
+  ["cleanliness", "Temizlik"],
+  ["quiet", "Sessizlik"],
+  ["safety", "Güvenlik"],
+  ["scenery", "Manzara"],
+  ["access", "Ulaşım"],
+] as const
+
+/** Cetvel çentikli çubuk: 5 eşit bölme (harita ölçeği gibi). */
+function Ruler({ value, max, label }: { value: number | null; max: number; label: string }) {
+  return (
+    <div
+      role="img"
+      aria-label={label}
+      className="relative h-3 overflow-hidden rounded-full bg-muted"
+    >
+      {value !== null ? <span className="absolute inset-y-0 left-0 rounded-full bg-primary" style={{ width: `${Math.max(0, Math.min(1, value / max)) * 100}%` }} /> : null}
+      <span
+        aria-hidden="true"
+        className="absolute inset-0 opacity-60"
+        style={{ backgroundImage: "repeating-linear-gradient(90deg, transparent 0 calc(20% - 1.5px), var(--background) calc(20% - 1.5px) 20%)" }}
+      />
+    </div>
+  )
+}
+
+export function RatingSection({ c }: { c: CampsiteDetail }) {
+  const hist = c.ratingHistogram
+  const total = hist.reduce((a, b) => a + b, 0)
+  const hasSubs = SUBS.some(([k]) => c.subRatings[k] !== null)
+  return (
+    <section aria-labelledby="puan-baslik">
+      <SectionHeading id="puan-baslik">Kampçıların puanı</SectionHeading>
+      {c.ratingAvg === null || c.ratingCount === 0 ? (
+        <div className="flex items-center gap-4 rounded-2xl border border-dashed p-5">
+          <RatingStamp avg={null} count={0} size="lg" />
+          <div>
+            <p className="font-display text-lg font-semibold">Henüz puan yok</p>
+            <p className="mt-1 text-muted-foreground">Buraya gidenler puan verdiğinde burada özet ve alt puanlar görünecek.</p>
+          </div>
+        </div>
+      ) : (
+        <div className="grid gap-6 rounded-2xl border bg-card p-5 sm:grid-cols-[auto_1fr] sm:gap-8">
+          <div className="flex items-center gap-4 sm:flex-col sm:justify-center">
+            <RatingStamp avg={c.ratingAvg} count={c.ratingCount} size="lg" />
+            <p className="text-sm text-muted-foreground sm:text-center">
+              {formatCount(c.reviewCount)} yorum
+              <br />
+              {formatCount(c.stayCount)} kişi kaldı
+            </p>
+          </div>
+          <div className="grid gap-6 md:grid-cols-2">
+            <div>
+              <h3 className="mb-2 font-display text-lg font-semibold">Puan dağılımı</h3>
+              <ul className="flex flex-col gap-1.5">
+                {[5, 4, 3, 2, 1].map((star) => {
+                  const n = hist[star - 1]
+                  return (
+                    <li key={star} className="grid grid-cols-[2.25rem_1fr_2.5rem] items-center gap-2 text-sm">
+                      <span className="font-medium tabular-nums">{star} puan</span>
+                      <span aria-hidden="true" className="h-2.5 overflow-hidden rounded-full bg-muted">
+                        <span className="block h-full rounded-full bg-ember" style={{ width: total ? `${(n / total) * 100}%` : 0 }} />
+                      </span>
+                      <span className="text-right text-muted-foreground tabular-nums">{formatCount(n)}</span>
+                    </li>
+                  )
+                })}
+              </ul>
+            </div>
+            {hasSubs ? (
+              <div>
+                <h3 className="mb-2 font-display text-lg font-semibold">Ayrıntılı puanlar</h3>
+                <ul className="flex flex-col gap-2.5">
+                  {SUBS.map(([key, label]) => {
+                    const v = c.subRatings[key]
+                    return (
+                      <li key={key}>
+                        <div className="mb-1 flex items-baseline justify-between text-sm">
+                          <span>{label}</span>
+                          <span className="font-semibold tabular-nums">{v === null ? <span className="font-normal text-muted-foreground">yeterli puan yok</span> : formatRating(v)}</span>
+                        </div>
+                        <Ruler value={v} max={5} label={v === null ? `${label}: yeterli puan yok` : `${label}: ${formatRating(v)} / 5`} />
+                      </li>
+                    )
+                  })}
+                </ul>
+              </div>
+            ) : null}
+          </div>
+        </div>
+      )}
+    </section>
+  )
+}
+
+export function AmenitiesSection({ c }: { c: CampsiteDetail }) {
+  const base = AMENITY_ORDER.map((a) => ({ key: a, label: AMENITY_META[a].label, icon: AMENITY_ICON[a], value: c.amenities[a] }))
+  const extra = [
+    { key: "tents", label: "Çadır", icon: "tent" as const, value: c.tentsAllowed },
+    { key: "caravans", label: "Karavan", icon: "caravan" as const, value: c.caravansAllowed },
+  ]
+  return (
+    <section aria-labelledby="olanak-baslik">
+      <SectionHeading id="olanak-baslik">Olanaklar</SectionHeading>
+      <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+        {[...base, ...extra].map((a) => {
+          const state = a.value === true ? "Var" : a.value === false ? "Yok" : "Bilinmiyor"
+          return (
+            <li
+              key={a.key}
+              className={cn(
+                "flex items-center gap-3 rounded-xl border p-3",
+                a.value === true && "border-primary/30 bg-accent/60",
+                a.value === null && "border-dashed bg-transparent",
+                a.value === false && "bg-card"
+              )}
+            >
+              <span
+                className={cn(
+                  "flex size-10 shrink-0 items-center justify-center rounded-full",
+                  a.value === true ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"
+                )}
+              >
+                <CampIcon name={a.icon} className="size-5" />
+              </span>
+              <span className="min-w-0">
+                <span className={cn("block font-medium", a.value === false && "text-muted-foreground")}>{a.label}</span>
+                <span className={cn("block text-sm", a.value === true ? "font-semibold text-primary" : "text-muted-foreground")}>{state}</span>
+              </span>
+            </li>
+          )
+        })}
+      </ul>
+      <p className="mt-3 text-sm text-muted-foreground">
+        “Bilinmiyor”, bu bilginin henüz kimse tarafından girilmediği anlamına gelir; “yok” demek değildir.
+      </p>
+    </section>
+  )
+}
+
+export function DirectionsCard({ c }: { c: CampsiteDetail }) {
+  const links = directionsLinks({ lat: c.lat, lng: c.lng, name: campTitle(c).title })
+  return (
+    <section aria-labelledby="tarif-baslik" id="yol-tarifi" className="rounded-xl border bg-card p-4">
+      <h2 id="tarif-baslik" className="font-display text-lg font-semibold">
+        Yol tarifi al
+      </h2>
+      <ul className="mt-3 flex flex-col gap-2">
+        {links.map((l, i) => (
+          <li key={l.id}>
+            <a
+              href={l.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={buttonVariants({ variant: i === 0 ? "default" : "outline", className: "w-full justify-between" })}
+            >
+              {l.label}
+              <ExternalLink aria-hidden="true" className="size-4" />
+              <span className="sr-only"> (yeni sekmede açılır)</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+export function InfoCard({ c }: { c: CampsiteDetail }) {
+  const rows: { label: string; value: React.ReactNode }[] = []
+  if (c.address) rows.push({ label: "Adres", value: c.address })
+  if (c.phone) rows.push({ label: "Telefon", value: <a className="prose-link inline-flex min-h-11 items-center gap-1.5" href={`tel:${c.phone.replace(/[^\d+]/g, "")}`}><Phone aria-hidden="true" className="size-4" />{c.phone}</a> })
+  if (c.website) {
+    const href = safeHttpUrl(c.website)
+    const host = href ? new URL(href).hostname.replace(/^www./, "") : c.website
+    rows.push({
+      label: "Web sitesi",
+      value: !href ? (
+        <span className="break-all">{c.website}</span>
+      ) : (
+        <a className="prose-link inline-flex min-h-11 items-center gap-1.5 break-all" href={href} target="_blank" rel="nofollow noopener noreferrer">
+          {host}
+          <ExternalLink aria-hidden="true" className="size-4 shrink-0" />
+          <span className="sr-only"> (yeni sekmede açılır)</span>
+        </a>
+      ),
+    })
+  }
+  if (c.openingHours) rows.push({ label: "Açık olduğu zamanlar", value: <span className="font-mono text-sm">{c.openingHours}</span> })
+  if (c.capacity) rows.push({ label: "Kapasite", value: `${formatCount(c.capacity)} kişi / birim` })
+  if (c.feeNote) rows.push({ label: "Ücret notu", value: c.feeNote })
+  return (
+    <section aria-labelledby="bilgi-baslik" className="rounded-xl border bg-card p-4">
+      <h2 id="bilgi-baslik" className="font-display text-lg font-semibold">
+        İletişim ve bilgi
+      </h2>
+      {rows.length === 0 ? (
+        <p className="mt-2 text-sm text-muted-foreground">Bu alan için iletişim bilgisi eklenmemiş.</p>
+      ) : (
+        <dl className="mt-2 divide-y">
+          {rows.map((r) => (
+            <div key={r.label} className="grid gap-0.5 py-2.5">
+              <dt className="text-sm text-muted-foreground">{r.label}</dt>
+              <dd className="min-w-0">{r.value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+    </section>
+  )
+}
+
+function ReviewItem({ r }: { r: CampsiteReview }) {
+  const name = r.author.displayName || r.author.username
+  const visited = r.visitedOn ? dateFmt.format(new Date(r.visitedOn)) : null
+  return (
+    <li className="rounded-xl border bg-card p-4">
+      <div className="flex items-start gap-3">
+        <Avatar className="size-10">
+          {r.author.image ? <AvatarImage src={r.author.image} alt="" /> : null}
+          <AvatarFallback className="bg-secondary font-semibold text-secondary-foreground">{name.trim().charAt(0).toLocaleUpperCase("tr")}</AvatarFallback>
+        </Avatar>
+        <div className="min-w-0 flex-1">
+          <p className="font-semibold">{name}</p>
+          <p className="text-sm text-muted-foreground">
+            {[r.stayType ? (STAY_LABEL[r.stayType] ?? null) : null, visited ? `${visited} ziyareti` : `${dayFmt.format(new Date(r.createdAt))} tarihli yorum`].filter(Boolean).join(" · ")}
+          </p>
+        </div>
+        <RatingStamp avg={r.overall} count={undefined} size="sm" />
+      </div>
+      {r.body ? <p className="mt-3 max-w-[68ch] whitespace-pre-line">{r.body}</p> : null}
+      {r.helpfulCount > 0 ? <p className="mt-2 text-sm text-muted-foreground">{formatCount(r.helpfulCount)} kişi faydalı buldu</p> : null}
+    </li>
+  )
+}
+
+export function ReviewsSection({ c }: { c: CampsiteDetail }) {
+  return (
+    <section aria-labelledby="yorum-baslik">
+      <SectionHeading id="yorum-baslik" aside={c.reviewCount > 0 ? <span className="text-sm text-muted-foreground tabular-nums">{formatCount(c.reviewCount)} yorum</span> : null}>
+        Son yorumlar
+      </SectionHeading>
+      {c.recentReviews.length === 0 ? (
+        <div className="rounded-2xl border border-dashed p-6">
+          <p className="font-display text-lg font-semibold">Henüz yorum yok</p>
+          <p className="mt-1 max-w-[52ch] text-muted-foreground">
+            Yorum yazma ve “burada kamp yaptım” işaretleme çok yakında. Gittiysen ilk yorumu sen yazabileceksin.
+          </p>
+        </div>
+      ) : (
+        <ul className="flex flex-col gap-3">
+          {c.recentReviews.map((r) => (
+            <ReviewItem key={r.id} r={r} />
+          ))}
+        </ul>
+      )}
+    </section>
+  )
+}
+
+export function TopicsSection({ c }: { c: CampsiteDetail }) {
+  if (c.relatedTopics.length === 0) return null
+  return (
+    <section aria-labelledby="forum-baslik">
+      <SectionHeading id="forum-baslik">Forumda bu alan</SectionHeading>
+      <ul className="divide-y rounded-xl border bg-card">
+        {c.relatedTopics.map((t) => (
+          <li key={t.id} className="flex items-center justify-between gap-3 p-3.5">
+            <span className="min-w-0 font-medium">{t.title}</span>
+            <span className="shrink-0 text-sm text-muted-foreground tabular-nums">{formatCount(t.postCount)} ileti</span>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-2 text-sm text-muted-foreground">Forum çok yakında açılıyor; konulara o zaman buradan gidebileceksin.</p>
+    </section>
+  )
+}
+
+function osmEditUrl(osmUrl: string): string | null {
+  const m = /openstreetmap\.org\/(node|way|relation)\/(\d+)/.exec(osmUrl)
+  return m ? `https://www.openstreetmap.org/edit?${m[1]}=${m[2]}` : null
+}
+
+export function SourceNote({ c }: { c: CampsiteDetail }) {
+  const edit = c.osmUrl ? osmEditUrl(c.osmUrl) : null
+  const updated = dayFmt.format(new Date(c.updatedAt))
+  const link = "prose-link"
+  return (
+    <aside aria-label="Veri kaynağı" className="rounded-xl border border-dashed p-4 text-sm text-muted-foreground">
+      {c.source === "OSM" ? (
+        <p>
+          Bu kayıt{" "}
+          <a className={link} href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">
+            © OpenStreetMap katkıcıları
+            <span className="sr-only"> (yeni sekmede açılır)</span>
+          </a>{" "}
+          verisine dayanır (ODbL). Yanlış ya da eksik bir bilgi görürsen kaynağında düzeltebilirsin.
+        </p>
+      ) : c.source === "OFFICIAL" ? (
+        <p>Bu kayıt resmî kurum verisinden alınmıştır.</p>
+      ) : (
+        <p>Bu kayıt Campinly kullanıcılarının katkısıyla eklenmiştir.</p>
+      )}
+      <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1">
+        <span>Son güncelleme: {updated}</span>
+        {c.osmUrl ? (
+          <a className={cn(link, "inline-flex min-h-9 items-center gap-1")} href={c.osmUrl} target="_blank" rel="noopener noreferrer">
+            OSM&apos;de gör<span className="sr-only"> (yeni sekmede açılır)</span>
+          </a>
+        ) : null}
+        {edit ? (
+          <a className={cn(link, "inline-flex min-h-9 items-center gap-1")} href={edit} target="_blank" rel="noopener noreferrer">
+            OSM&apos;de düzenle<span className="sr-only"> (yeni sekmede açılır)</span>
+          </a>
+        ) : null}
+      </p>
+    </aside>
+  )
+}
+
+export function Breadcrumb({ c }: { c: CampsiteDetail }) {
+  const sep = <span aria-hidden="true" className="text-muted-foreground/60">/</span>
+  return (
+    <nav aria-label="Konum yolu">
+      <ol className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
+        <li>
+          <Link href="/kamp-alanlari" className="inline-flex min-h-9 items-center underline-offset-4 hover:text-foreground hover:underline">
+            Kamp alanları
+          </Link>
+        </li>
+        {c.province ? (
+          <>
+            <li>{sep}</li>
+            <li>
+              <Link href={`/kamp-alanlari?il=${c.province.slug}`} className="inline-flex min-h-9 items-center underline-offset-4 hover:text-foreground hover:underline">
+                {c.province.name}
+              </Link>
+            </li>
+          </>
+        ) : null}
+        {c.district ? (
+          <>
+            <li>{sep}</li>
+            <li aria-current="page" className="inline-flex min-h-9 items-center">
+              {c.district.name}
+            </li>
+          </>
+        ) : null}
+      </ol>
+    </nav>
+  )
+}
+

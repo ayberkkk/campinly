@@ -37,9 +37,12 @@ export default function Page() {
 
       <h2>Harita altlığı</h2>
       <p>
-        Harita görünümü açık kaynaklı vektör harita katmanlarıyla çizilecektir. Harita üzerinde &quot;©
-        OpenStreetMap katkıcıları&quot; atfı her zaman görünür kalır. [HARİTA SAĞLAYICISI VE ATIF METNİ HARİTA
-        KURULUNCA EKLENECEK]
+        Harita karoları{" "}
+        <a href="https://openfreemap.org" target="_blank" rel="noopener noreferrer">OpenFreeMap</a>{" "}
+        üzerinden (tiles.openfreemap.org), şema ise{" "}
+        <a href="https://www.openmaptiles.org" target="_blank" rel="noopener noreferrer">© OpenMapTiles</a>{" "}
+        ile sunulur; altındaki veri © OpenStreetMap katkıcılarına aittir. Harita üzerinde bu atıflar her zaman
+        görünür kalır. Karoları yüklerken IP adresin OpenFreeMap sunucularına ulaşır.
       </p>
 
       <h2>Resmî kaynaklar</h2>

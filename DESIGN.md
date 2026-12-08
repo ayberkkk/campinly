@@ -110,3 +110,16 @@ Kontrast (hesaplandı): foreground/background 15.1, muted-foreground/background 
 - Arama kutusu devre dışı yer tutucu (`site-header.tsx`).
 - PWA: `app/icon.svg` + `manifest.ts` var; iOS ana ekranı ve yüklenebilirlik için 192/512 PNG ve `apple-icon` eklenmeli (tasarım varlığı, aşama h).
 - Elle tema anahtarı yok; istenirse `.dark` sınıfı + `@custom-variant` değişikliği gerekir.
+
+## 10. Aşama (b): harita, liste, detay
+
+**Harita bizim:** OpenFreeMap stili çalışma zamanında indirilir ve `lib/map/map-style.ts` ile boyanır (token'lar `lib/map/colors.ts` içinde oklch → hex; açık "harita kâğıdı", koyu "kamp gecesi", sistem temasını izler). Orman en vurgulu zemin, su belirgin, yollar sessiz (ana yollar sıcak bej), patikalar ember kesik çizgi, POI/tabela/3B bina çıkarıldı, etiketler önce `name:tr`. Düşük zoomda Natural Earth kabartması gri tonlu kalır (planet karolarında kot çizgisi yok; kabartma kot hissini verir). Atıf (`MapAttribution`): © OpenStreetMap katkıcıları · OpenFreeMap · OpenMapTiles, her zaman görünür; mobilde alt sayfanın üst kenarıyla birlikte taşınır.
+- **İşaretler** (`lib/map/map-images.ts`, canvas, özgün): pin = aşağı sivri "tabela" levhası; ücretli = ladin yeşili, ücretsiz = ember, bilinmiyor = kâğıt + çizgi; içinde çadır ya da karavan. Seçili pin büyür, altında ember kot halkaları, 220ms "oturma". Küme = **taş yığını (cairn)**, sayı Zilla Slab.
+- **İkonlar** (`lib/ui/icon-paths.ts` + `components/icons/camp-icons.tsx`): su, elektrik, duş, WC, evcil, deniz, orman, çadır, karavan, ücret/ücretsiz, nirengi; 24 ızgara, 1.75 çizgi. Aynı veri hem React hem harita canvas'ında.
+- **Koordinat** `font-mono` (IBM Plex Mono, yalnızca ölçü/koordinat): `40°09′47″ K  25°53′35″ D`, detayda nirengi plakası gibi çift çerçeveli.
+
+**Bileşenler:** `map/explorer` (ana sayfa; mobilde harita + 3 duraklı `bottom-sheet`, masaüstünde 26rem sol panel + harita), `bottom-sheet` (peek 84px / half / full; 1:1 izleme, hıza tohumlanmış yay, mesafe ya da hızla durak, lastik sınır, full'de en üstten aşağı çekince sayfa devralır, `inert` peek içeriği, tutamaç düğmesiyle klavye), `filter-drawer` (Base UI Drawer, aşağı/sağa kaydırıp kapat; dokunsal karolar; taslak + canlı sonuç sayısı + "Hepsini temizle"), `campsite-search` (combobox), `selected-card`, `campsite/camp-card` ("kamp kartı": perforasyonlu izin kartı, olanak ikon sırası, ücret hapı, `rating-stamp` = çift halkalı kesik çizgili puan damgası; yoksa kesik çizgili boş damga), `camp-art` (fotoğrafsız kampa adından türetilen kot haritası), `detail-sections` (cetvel çentikli alt puan çubukları, histogram, "Bilinmiyor" açık).
+- **URL durumu:** `il, ilce, ucret, cadir, karavan, olanak, puan, q, sirala, sayfa, yakin` (`lib/ui/filter-params.ts`). Konum yalnızca butona basınca istenir, ~1 km'ye yuvarlanır, saklanmaz.
+- **Ana sayfa** `data-fullbleed`: `body:has([data-fullbleed])` ile kabuk 100dvh olur, alt bilgi ve başlık araması gizlenir.
+- **Hareket:** pin oturması, alt sayfa yayı, kart girişi; hepsi `prefers-reduced-motion` altında kapalı/anında. Sayfa kaydırmayı yakalamasın diye detay mini haritası etkileşimsiz.
+- **Karar:** "Burada kamp yaptım" ve favori düğmeleri aşama c/e'ye kadar gösterilmiyor (devre dışı düğme yerine dürüst boş durum metni).

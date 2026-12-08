@@ -1,0 +1,354 @@
+"use client"
+
+import "maplibre-gl/dist/maplibre-gl.css"
+
+import { useEffect, useImperativeHandle, useRef, useState } from "react"
+import type { Point } from "geojson"
+import type { Map as MapLibreMap } from "maplibre-gl"
+
+import { drawCairn, drawPin, drawSelectedPin, PIN_TIP_FROM_BOTTOM } from "@/lib/map/map-images"
+import {
+  buildMapStyle,
+  LYR_CLUSTERS,
+  LYR_PINS,
+  LYR_SELECTED,
+  loadBaseStyle,
+  SRC_CAMPS,
+  SRC_ME,
+} from "@/lib/map/map-style"
+import type { MapTheme } from "@/lib/map/colors"
+import type { Bbox, MapPointProps, PointsFC } from "@/lib/ui/campsite-types"
+import { cn } from "@/lib/utils"
+
+export type ViewportChange = { bbox: Bbox; zoom: number; user: boolean }
+
+export type CampsiteMapHandle = {
+  flyTo: (lng: number, lat: number, opts?: { zoom?: number; offsetY?: number }) => void
+  fitBounds: (bbox: Bbox, opts?: { maxZoom?: number; bottom?: number }) => void
+  zoomBy: (delta: number) => void
+}
+
+const DEFAULT_STYLE = "https://tiles.openfreemap.org/styles/liberty"
+const TURKEY_CENTER: [number, number] = [35.2, 39.0]
+/** Türkiye çevresi: harita bunun dışına kaydırılamaz, API bbox'ı da buna kırpılır */
+const MAX_BOUNDS: [[number, number], [number, number]] = [[20, 33], [50, 45]]
+const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n))
+
+function useSystemTheme(): MapTheme {
+  const [theme, setTheme] = useState<MapTheme>("light")
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-color-scheme: dark)")
+    const update = () => setTheme(mq.matches ? "dark" : "light")
+    update()
+    mq.addEventListener("change", update)
+    return () => mq.removeEventListener("change", update)
+  }, [])
+  return theme
+}
+
+type Props = {
+  ref?: React.Ref<CampsiteMapHandle>
+  data: PointsFC | null
+  selectedId: string | null
+  user: { lat: number; lng: number } | null
+  /** Etkileşimsiz küçük harita (detay sayfası) */
+  interactive?: boolean
+  initialCenter?: [number, number]
+  initialZoom?: number
+  label: string
+  className?: string
+  onSelect?: (props: MapPointProps | null, lngLat?: [number, number]) => void
+  onViewport?: (v: ViewportChange) => void
+  onReady?: () => void
+}
+
+/**
+ * MapLibre sarmalayıcı: stil çalışma zamanında Campinly paletine boyanır (lib/map/map-style.ts).
+ * Küme/pin durumu tamamen harita içinde; React yalnızca veri, seçili kimlik ve konumu verir.
+ */
+export function CampsiteMap({
+  ref,
+  data,
+  selectedId,
+  user,
+  interactive = true,
+  initialCenter = TURKEY_CENTER,
+  initialZoom = 5.4,
+  label,
+  className,
+  onSelect,
+  onViewport,
+  onReady,
+}: Props) {
+  const theme = useSystemTheme()
+  const containerRef = useRef<HTMLDivElement>(null)
+  const mapRef = useRef<MapLibreMap | null>(null)
+  const [ready, setReady] = useState(false)
+  const [failed, setFailed] = useState(false)
+
+  // Her zaman güncel değerler (olay işleyicileri kapanışta eskimesin)
+  const latest = useRef({ data, selectedId, user, onSelect, onViewport, onReady, theme })
+  useEffect(() => {
+    latest.current = { data, selectedId, user, onSelect, onViewport, onReady, theme }
+  })
+  const unmounted = useRef(false)
+  useEffect(() => {
+    unmounted.current = false
+    return () => {
+      unmounted.current = true
+    }
+  }, [])
+
+  useImperativeHandle(ref, () => ({
+    flyTo: (lng, lat, opts) => {
+      const map = mapRef.current
+      if (!map) return
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      map.easeTo({
+        center: [lng, lat],
+        zoom: Math.max(map.getZoom(), opts?.zoom ?? 13),
+        offset: [0, -(opts?.offsetY ?? 0)],
+        duration: reduce ? 0 : 700,
+        essential: true,
+      })
+    },
+    fitBounds: (bbox, opts) => {
+      const map = mapRef.current
+      if (!map) return
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      map.fitBounds(
+        [
+          [bbox[0], bbox[1]],
+          [bbox[2], bbox[3]],
+        ],
+        { padding: { top: 90, left: 40, right: 40, bottom: opts?.bottom ?? 40 }, maxZoom: opts?.maxZoom ?? 12, duration: reduce ? 0 : 800 }
+      )
+    },
+    zoomBy: (delta) => {
+      const map = mapRef.current
+      if (!map) return
+      map.easeTo({ zoom: map.getZoom() + delta, duration: 250 })
+    },
+  }))
+
+  // Harita kurulumu (bir kez)
+  useEffect(() => {
+    let disposed = false
+    let cleanup: (() => void) | undefined
+    const el = containerRef.current
+    if (!el) return
+
+    ;(async () => {
+      try {
+        const [{ Map: MLMap, setWorkerUrl }, base] = await Promise.all([
+          import("maplibre-gl"),
+          loadBaseStyle(process.env.NEXT_PUBLIC_MAP_STYLE_URL || DEFAULT_STYLE),
+        ])
+        if (disposed) return
+        // Turbopack worker adresini bozuyor; modül worker'ı (kendi içinde tam) varlık olarak yayımlanır.
+        setWorkerUrl(new URL("../../node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs", import.meta.url).toString())
+        const dpr = Math.min(window.devicePixelRatio || 1, 3)
+        const style = buildMapStyle(structuredClone(base), latest.current.theme, PIN_TIP_FROM_BOTTOM)
+        const map = new MLMap({
+          container: el,
+          style: style as never,
+          center: initialCenter,
+          zoom: initialZoom,
+          minZoom: 4,
+          maxZoom: 18,
+          maxBounds: MAX_BOUNDS,
+          attributionControl: false,
+          dragRotate: false,
+          pitchWithRotate: false,
+          touchPitch: false,
+          interactive,
+          fadeDuration: 150,
+          canvasContextAttributes: { antialias: true },
+        })
+        map.touchZoomRotate.disableRotation()
+        mapRef.current = map
+
+        const family = getComputedStyle(document.body).getPropertyValue("--font-display-src").trim() || "serif"
+        map.setMissingStyleImageResolver(async (id) => {
+          // Kimlik biçimleri: cairn-<l|d>-<etiket>, pin-<l|d>-<tent|van>-<free|paid|unk>, pinsel-...
+          const [kind, t, a, b] = id.split("-")
+          const th: MapTheme = t === "d" ? "dark" : "light"
+          if (map.hasImage(id)) return
+          if (kind === "cairn") {
+            await document.fonts.load(`700 16px ${family}`).catch(() => undefined)
+            map.addImage(id, drawCairn(th, a ?? "?", family, dpr), { pixelRatio: dpr })
+          } else if (kind === "pin" || kind === "pinsel") {
+            const draw = kind === "pin" ? drawPin : drawSelectedPin
+            map.addImage(id, draw(th, a as "tent" | "van", b as "free" | "paid" | "unk", dpr), { pixelRatio: dpr })
+          }
+        })
+
+        const emit = (user: boolean) => {
+          const b = map.getBounds()
+          latest.current.onViewport?.({
+            bbox: [
+              clamp(b.getWest(), MAX_BOUNDS[0][0], MAX_BOUNDS[1][0]),
+              clamp(b.getSouth(), MAX_BOUNDS[0][1], MAX_BOUNDS[1][1]),
+              clamp(b.getEast(), MAX_BOUNDS[0][0], MAX_BOUNDS[1][0]),
+              clamp(b.getNorth(), MAX_BOUNDS[0][1], MAX_BOUNDS[1][1]),
+            ],
+            zoom: map.getZoom(),
+            user,
+          })
+        }
+
+        map.on("load", () => {
+          if (disposed) return
+          setReady(true)
+          latest.current.onReady?.()
+          emit(false)
+        })
+        // Tek tek karo hataları geçicidir (konsola yazılır); stil alınamazsa yukarıdaki catch "failed" yapar.
+        map.on("error", (e) => console.warn("[harita]", e.error?.message ?? e))
+
+        if (interactive) {
+          map.on("moveend", (e) => emit(Boolean((e as { originalEvent?: unknown }).originalEvent)))
+
+          map.on("click", LYR_CLUSTERS, async (e) => {
+            const f = e.features?.[0]
+            if (!f) return
+            const src = map.getSource(SRC_CAMPS) as unknown as { getClusterExpansionZoom: (id: number) => Promise<number> }
+            try {
+              const zoom = await src.getClusterExpansionZoom(f.properties.cluster_id as number)
+              map.easeTo({ center: (f.geometry as Point).coordinates as [number, number], zoom: zoom + 0.3, duration: 450 })
+            } catch {
+              map.easeTo({ center: e.lngLat, zoom: map.getZoom() + 2 })
+            }
+          })
+          const pick = (e: { features?: { properties: Record<string, unknown>; geometry: unknown }[] }) => {
+            const f = e.features?.[0]
+            if (!f) return
+            const p = f.properties as Record<string, unknown>
+            const coords = (f.geometry as Point).coordinates as [number, number]
+            latest.current.onSelect?.(
+              {
+                id: String(p.id),
+                slug: String(p.slug),
+                name: String(p.name),
+                kind: p.kind as MapPointProps["kind"],
+                fee: p.fee as MapPointProps["fee"],
+                rating: p.rating === null || p.rating === undefined || p.rating === "null" ? null : Number(p.rating),
+              },
+              coords
+            )
+          }
+          map.on("click", LYR_PINS, pick)
+          map.on("click", LYR_SELECTED, pick)
+          map.on("click", (e) => {
+            const hit = map.queryRenderedFeatures(e.point, { layers: [LYR_PINS, LYR_CLUSTERS, LYR_SELECTED] })
+            if (!hit.length) latest.current.onSelect?.(null)
+          })
+          for (const l of [LYR_PINS, LYR_CLUSTERS, LYR_SELECTED]) {
+            map.on("mouseenter", l, () => (map.getCanvas().style.cursor = "pointer"))
+            map.on("mouseleave", l, () => (map.getCanvas().style.cursor = ""))
+          }
+        }
+
+        const ro = new ResizeObserver(() => map.resize())
+        ro.observe(el)
+        cleanup = () => {
+          ro.disconnect()
+          map.remove()
+          mapRef.current = null
+        }
+      } catch (err) {
+        console.warn("[harita]", err)
+        if (!disposed) setFailed(true)
+      }
+    })()
+
+    return () => {
+      disposed = true
+      cleanup?.()
+      setReady(false)
+    }
+    // Harita bir kez kurulur; sonraki değişimler aşağıdaki etkilerle aktarılır.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  // Tema değişimi: stili yeniden uygula, veriyi geri yükle
+  const appliedTheme = useRef<MapTheme | null>(null)
+  useEffect(() => {
+    const map = mapRef.current
+    if (!map || !ready) return
+    if (appliedTheme.current === null) {
+      appliedTheme.current = theme
+      return
+    }
+    if (appliedTheme.current === theme) return
+    appliedTheme.current = theme
+    loadBaseStyle(process.env.NEXT_PUBLIC_MAP_STYLE_URL || DEFAULT_STYLE)
+      .then((base) => {
+        if (unmounted.current || mapRef.current !== map) return
+        map.setStyle(buildMapStyle(structuredClone(base), theme, PIN_TIP_FROM_BOTTOM) as never, { diff: false })
+        map.once("style.load", () => pushState(map, latest.current))
+      })
+      .catch((err) => console.warn("[harita] tema stili yüklenemedi", err))
+  }, [theme, ready])
+
+  // Veri / seçili / konum aktarımı
+  useEffect(() => {
+    const map = mapRef.current
+    if (!map || !ready) return
+    pushState(map, { data, selectedId, user })
+  }, [data, selectedId, user, ready])
+
+  // Seçimde pinin "oturması": 180ms ölçek (hareket tercihine saygılı)
+  useEffect(() => {
+    const map = mapRef.current
+    if (!map || !ready || !selectedId) return
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+    let raf = 0
+    const start = performance.now()
+    const tick = (now: number) => {
+      const t = Math.min(1, (now - start) / 220)
+      // easeOutBack: hafif aşım
+      const c1 = 1.4
+      const e = 1 + (c1 + 1) * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2)
+      if (map.getLayer(LYR_SELECTED)) map.setLayoutProperty(LYR_SELECTED, "icon-size", 0.6 + 0.4 * e)
+      if (t < 1) raf = requestAnimationFrame(tick)
+    }
+    raf = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(raf)
+  }, [selectedId, ready])
+
+  return (
+    <div className={cn("relative size-full overflow-hidden bg-secondary", className)}>
+      <div ref={containerRef} role="region" aria-label={label} className="size-full" />
+      {!ready && !failed ? (
+        <div className="pointer-events-none absolute inset-0 flex items-center justify-center" aria-hidden="true">
+          <span className="rounded-full bg-background/90 px-3 py-1.5 text-sm text-muted-foreground shadow-sm ring-1 ring-border">
+            Harita hazırlanıyor
+          </span>
+        </div>
+      ) : null}
+      {failed ? (
+        <div role="alert" className="absolute inset-0 flex items-center justify-center p-6 text-center">
+          <p className="max-w-[28ch] text-sm text-muted-foreground">
+            Harita yüklenemedi. Bağlantını kontrol edip sayfayı yenile; liste yine de çalışır.
+          </p>
+        </div>
+      ) : null}
+    </div>
+  )
+}
+
+function pushState(
+  map: MapLibreMap,
+  s: { data: PointsFC | null; selectedId: string | null; user: { lat: number; lng: number } | null }
+) {
+  const camps = map.getSource(SRC_CAMPS) as unknown as { setData: (d: unknown) => void } | undefined
+  if (camps && s.data) camps.setData(s.data)
+  if (map.getLayer(LYR_SELECTED)) map.setFilter(LYR_SELECTED, ["==", ["get", "id"], s.selectedId ?? ""])
+  const me = map.getSource(SRC_ME) as unknown as { setData: (d: unknown) => void } | undefined
+  me?.setData(
+    s.user
+      ? { type: "Feature", properties: {}, geometry: { type: "Point", coordinates: [s.user.lng, s.user.lat] } }
+      : { type: "FeatureCollection", features: [] }
+  )
+}

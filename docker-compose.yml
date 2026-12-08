@@ -107,6 +107,8 @@ services:
       S3_ACCESS_KEY: ${S3_ACCESS_KEY:?S3_ACCESS_KEY gerekli}
       S3_SECRET_KEY: ${S3_SECRET_KEY:?S3_SECRET_KEY gerekli}
       NODE_ENV: production
+      # Ters vekilin (nginx: proxy_set_header X-Real-IP $remote_addr) yazdığı istemci IP başlığı; "none" bırakılırsa açılışta uyarı verilir.
+      TRUST_PROXY_HEADER: ${TRUST_PROXY_HEADER:-x-real-ip}
       AUTH_URL: ${NEXT_PUBLIC_SITE_URL:-http://localhost:3100}
       HOSTNAME: 0.0.0.0
       PORT: "3000"

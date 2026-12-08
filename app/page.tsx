@@ -1,144 +1,119 @@
+import type { Metadata } from "next"
 import Link from "next/link"
-import { LocateFixed, MapPin } from "lucide-react"
+import { Suspense } from "react"
+import { LocateFixed } from "lucide-react"
 
 import { ContourLines } from "@/components/brand/contour"
-import { Button, buttonVariants } from "@/components/ui/button"
+import { getLandingData } from "@/components/landing/data"
+import { HeroMap } from "@/components/landing/hero-map"
+import { CommunityTeaser, Figures, ProvinceSheets, SourcesNote, Trail } from "@/components/landing/sections"
+import { buttonVariants } from "@/components/ui/button"
+import { Skeleton } from "@/components/ui/skeleton"
+import { landing } from "@/content/landing"
 
-// Aşama b'de kartlar gerçek il sayfalarına bağlanacak.
-const PROVINCES = [
-  "Antalya",
-  "Muğla",
-  "İzmir",
-  "Aydın",
-  "Çanakkale",
-  "Mersin",
-  "Bolu",
-  "Sakarya",
-  "Kastamonu",
-  "Artvin",
-  "Nevşehir",
-  "Rize",
-]
+export const metadata: Metadata = {
+  title: { absolute: landing.meta.title },
+  description: landing.meta.description,
+  alternates: { canonical: "/" },
+  openGraph: { type: "website", locale: "tr_TR", siteName: "Campinly", title: landing.meta.ogTitle, description: landing.meta.ogDescription, url: "/" },
+  twitter: { card: "summary", title: landing.meta.ogTitle, description: landing.meta.ogDescription },
+}
 
-const COMMUNITY_POINTS = [
-  {
-    title: "Yorum ve puan",
-    text: "Temizlik, sessizlik, güvenlik, manzara ve ulaşımı ayrı ayrı puanla; hangi mevsimde, ne ile kaldığını yaz.",
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: "Campinly",
+  inLanguage: "tr",
+  description: landing.meta.description,
+  potentialAction: {
+    "@type": "SearchAction",
+    target: { "@type": "EntryPoint", urlTemplate: "/kamp-alanlari?q={search_term_string}" },
+    "query-input": "required name=search_term_string",
   },
-  {
-    title: "Forum",
-    text: "Ekipman, rota ve karavan sorularını sor, kamp arkadaşı ara.",
-  },
-  {
-    title: "Kendi listen",
-    text: "Gitmek istediğin ve favori kamp alanlarını kaydet.",
-  },
-]
+}
 
-export default function HomePage() {
+export default function LandingPage() {
+  const h = landing.hero
   return (
     <>
-      <section aria-labelledby="ana-baslik" className="border-b">
-        <div className="px-safe mx-auto grid max-w-6xl gap-8 py-8 md:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] md:items-center md:gap-12 md:py-14">
-          <div className="flex flex-col">
-            <h1 id="ana-baslik" className="text-display font-bold text-primary">
-              Çadırını kuracağın yeri bul.
-            </h1>
-            <p className="mt-4 max-w-[42ch] text-lg leading-relaxed text-muted-foreground">
-              Türkiye&apos;deki kamp ve karavan alanları tek haritada. Yola çıkmadan önce, daha önce
-              gidenlerin yorumlarından ne bulacağını öğren.
-            </p>
-
-            <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
-              <Button
-                size="lg"
-                variant="ember"
-                disabled
-                aria-describedby="yakin-not"
-                className="w-full sm:w-auto"
-              >
-                <LocateFixed aria-hidden="true" data-icon="inline-start" />
-                Yakınımdaki kamplar
-              </Button>
-              <Link
-                href="/kayit"
-                className={buttonVariants({ variant: "outline", size: "lg", className: "w-full sm:w-auto" })}
-              >
-                Üye ol
-              </Link>
-            </div>
-            <p id="yakin-not" className="mt-3 text-sm text-muted-foreground">
-              Konumuna göre arama, harita açıldığında burada olacak.
-            </p>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\u003c") }} />
+      <section aria-labelledby="ana-baslik" className="relative isolate overflow-hidden border-b">
+        <div className="px-safe mx-auto max-w-6xl pt-8 pb-8 md:pt-14 md:pb-12">
+          <h1 id="ana-baslik" className="max-w-[16ch] text-display font-bold text-primary">
+            {h.title}
+          </h1>
+          <p className="mt-4 max-w-[46ch] text-lg leading-relaxed text-muted-foreground">{h.lead}</p>
+          <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
+            <Link href={h.primary.href} className={buttonVariants({ size: "lg", className: "w-full sm:w-auto" })}>
+              {h.primary.label}
+            </Link>
+            <Link href={h.nearby.href} className={buttonVariants({ size: "lg", variant: "ember", className: "w-full sm:w-auto" })}>
+              <LocateFixed aria-hidden="true" data-icon="inline-start" />
+              {h.nearby.label}
+            </Link>
+            <Link href={h.secondary.href} className="inline-flex h-12 items-center justify-center px-2 font-semibold text-primary underline decoration-primary/40 underline-offset-4 hover:decoration-primary">
+              {h.secondary.label}
+            </Link>
           </div>
 
-          {/* Harita alanı: aşama b'de MapLibre bu kapsayıcıya bağlanır. */}
-          <section aria-labelledby="harita-baslik" id="harita" data-map-slot>
-            <h2 id="harita-baslik" className="sr-only">
-              Kamp alanları haritası
-            </h2>
-            <div className="relative isolate h-[min(58svh,30rem)] min-h-72 overflow-hidden rounded-xl border bg-secondary">
-              <ContourLines className="absolute inset-0 -z-10 size-full" />
-              <div className="flex size-full flex-col items-center justify-center gap-3 p-6 text-center">
-                <span className="flex size-12 items-center justify-center rounded-full bg-background text-primary shadow-sm ring-1 ring-border">
-                  <MapPin className="size-6" aria-hidden="true" />
-                </span>
-                <p className="font-display text-xl font-semibold text-foreground">Harita çok yakında</p>
-                <p className="max-w-[30ch] text-sm text-muted-foreground">
-                  Kamp alanları burada pinler halinde görünecek.
-                </p>
-              </div>
-              <p className="absolute right-2 bottom-2 rounded bg-background/90 px-1.5 py-0.5 text-[0.6875rem] text-muted-foreground">
-                © OpenStreetMap katkıcıları
-              </p>
-            </div>
-          </section>
+          <Suspense fallback={<HeroSkeleton />}>
+            <HeroAndFigures />
+          </Suspense>
         </div>
       </section>
 
-      <section aria-labelledby="iller-baslik" className="px-safe mx-auto w-full max-w-6xl py-10 md:py-14">
-        <h2 id="iller-baslik" className="text-title font-semibold">
-          İle göre göz at
-        </h2>
-        <ul className="mt-5 flex flex-wrap gap-2">
-          {PROVINCES.map((il) => (
-            <li
-              key={il}
-              className="inline-flex h-10 items-center rounded-full border border-dashed border-input bg-card px-4 text-[0.9375rem] text-muted-foreground"
-            >
-              {il}
-            </li>
-          ))}
-        </ul>
-        <p className="mt-3 text-sm text-muted-foreground">İl sayfaları kamp verileri yüklendiğinde açılacak.</p>
-      </section>
+      <div className="px-safe mx-auto flex w-full max-w-6xl flex-col gap-14 py-10 md:gap-20 md:py-16">
+        <Trail c={landing.how} />
+        <Suspense fallback={<Skeleton className="h-64 rounded-xl" />}>
+          <Provinces />
+        </Suspense>
+        <CommunityTeaser c={landing.community} />
+        <SourcesNote c={landing.sources} />
+      </div>
 
-      <section
-        aria-labelledby="topluluk-baslik"
-        className="border-t bg-secondary/60"
-      >
-        <div className="px-safe mx-auto grid max-w-6xl gap-8 py-10 md:grid-cols-[1fr_1.4fr] md:gap-14 md:py-14">
-          <div>
-            <h2 id="topluluk-baslik" className="text-title font-semibold">
-              Kampçılar için, kampçılardan
-            </h2>
-            <p className="mt-3 max-w-[40ch] text-muted-foreground">
-              Bilgiyi birlikte güncel tutuyoruz. Üye olup gittiğin yerleri paylaşabilirsin.
-            </p>
-            <Link href="/kayit" className={buttonVariants({ size: "lg", className: "mt-6 w-full sm:w-auto" })}>
-              Ücretsiz üye ol
-            </Link>
-          </div>
-          <dl className="divide-y divide-border border-y">
-            {COMMUNITY_POINTS.map((p) => (
-              <div key={p.title} className="grid gap-1 py-4 sm:grid-cols-[9rem_1fr] sm:gap-6">
-                <dt className="font-display text-lg font-semibold">{p.title}</dt>
-                <dd className="text-muted-foreground">{p.text}</dd>
-              </div>
-            ))}
-          </dl>
+      <section aria-labelledby="son-baslik" className="relative isolate overflow-hidden border-t bg-secondary/60">
+        <ContourLines animate={false} className="absolute inset-0 -z-10 size-full opacity-60" />
+        <div className="px-safe mx-auto flex max-w-6xl flex-col items-start gap-4 py-12 md:py-16">
+          <h2 id="son-baslik" className="text-title font-semibold text-primary">
+            {landing.finalCta.heading}
+          </h2>
+          <p className="text-muted-foreground">{landing.finalCta.body}</p>
+          <Link href={landing.finalCta.button.href} className={buttonVariants({ size: "lg", className: "w-full sm:w-auto" })}>
+            {landing.finalCta.button.label}
+          </Link>
         </div>
       </section>
     </>
+  )
+}
+
+async function HeroAndFigures() {
+  const data = await getLandingData()
+  return (
+    <div className="mt-8 flex flex-col gap-6 md:mt-10">
+      <HeroMap data={data} ariaLabel={landing.hero.mapAriaLabel} caption={landing.hero.mapCaption} />
+      <Figures c={landing.figures} data={data} />
+    </div>
+  )
+}
+
+async function Provinces() {
+  const data = await getLandingData()
+  return <ProvinceSheets c={landing.provinces} data={data} />
+}
+
+/** Aynı en-boy oranı ve plaka yükseklikleri: gerçek içerik gelince kayma yok. */
+function HeroSkeleton() {
+  return (
+    <div className="mt-8 flex flex-col gap-6 md:mt-10" aria-hidden="true">
+      <div className="relative isolate aspect-[1000/430] w-full overflow-hidden rounded-lg bg-secondary/60">
+        <ContourLines animate={false} className="absolute inset-0 -z-10 size-full opacity-70" />
+      </div>
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+        {Array.from({ length: 4 }, (_, i) => (
+          <Skeleton key={i} className="h-[6.25rem] rounded-lg" />
+        ))}
+      </div>
+    </div>
   )
 }

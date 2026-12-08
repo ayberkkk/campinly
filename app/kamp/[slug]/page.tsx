@@ -1,0 +1,188 @@
+import type { Metadata } from "next"
+import { notFound, permanentRedirect } from "next/navigation"
+import { cache, Suspense } from "react"
+
+import { ContourLines } from "@/components/brand/contour"
+import { CampCard } from "@/components/campsite/camp-card"
+import { CopyCoords } from "@/components/campsite/copy-coords"
+import {
+  AmenitiesSection,
+  Breadcrumb,
+  DirectionsCard,
+  InfoCard,
+  PhotoArea,
+  RatingSection,
+  ReviewsSection,
+  SectionHeading,
+  SourceNote,
+  TopicsSection,
+} from "@/components/campsite/detail-sections"
+import { MiniMapLazy } from "@/components/campsite/mini-map-lazy"
+import { CampIcon } from "@/components/icons/camp-icons"
+import { Skeleton } from "@/components/ui/skeleton"
+import { getCampsiteBySlug } from "@/lib/services/campsites"
+import { campTitle } from "@/lib/ui/display-name"
+import { AMENITY_META, AMENITY_ORDER, FEE_LABEL, formatCoords, formatCoordsDecimal, formatRating, KIND_LABEL, placeLabel } from "@/lib/ui/campsite-format"
+import { cn } from "@/lib/utils"
+
+const load = cache(getCampsiteBySlug)
+
+export async function generateMetadata({ params }: PageProps<"/kamp/[slug]">): Promise<Metadata> {
+  const { slug } = await params
+  const r = await load(slug)
+  if (r.type !== "found") return { title: "Kamp alanı bulunamadı", robots: { index: false, follow: false } }
+  const c = r.campsite
+  const place = placeLabel(c)
+  const name = campTitle(c).title
+  const kind = KIND_LABEL[c.kind].toLocaleLowerCase("tr")
+  const have = AMENITY_ORDER.filter((a) => c.amenities[a] === true).map((a) => AMENITY_META[a].label.toLocaleLowerCase("tr"))
+  const bits = [
+    `${name}${place && !campTitle(c).unnamed ? `, ${place}` : ""} ${kind}.`,
+    c.fee === "FREE" ? "Ücretsiz." : c.fee === "PAID" ? "Ücretli." : null,
+    have.length ? `Olanaklar: ${have.slice(0, 5).join(", ")}.` : null,
+    c.ratingAvg !== null && c.ratingCount > 0 ? `Kampçı puanı ${formatRating(c.ratingAvg)}/5 (${c.ratingCount} puan).` : null,
+  ].filter(Boolean)
+  const title = campTitle(c).unnamed ? `${name} (${c.province?.name ?? "Türkiye"})` : place ? `${name}, ${c.province?.name ?? place}: ${kind}` : `${name}: ${kind}`
+  return {
+    title,
+    description: bits.join(" "),
+    alternates: { canonical: `/kamp/${c.slug}` },
+    openGraph: { type: "website", locale: "tr_TR", title: `${name} | Campinly`, description: bits.join(" "), url: `/kamp/${c.slug}` },
+  }
+}
+
+export default function CampsiteDetailPage({ params }: PageProps<"/kamp/[slug]">) {
+  return (
+    <Suspense fallback={<DetailSkeleton />}>
+      <Detail params={params} />
+    </Suspense>
+  )
+}
+
+async function Detail({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params
+  const r = await load(slug)
+  if (r.type === "notFound") notFound()
+  if (r.type === "redirect") permanentRedirect(`/kamp/${r.slug}`)
+  const c = r.campsite
+
+  const free = c.fee === "FREE"
+  const KindIcon = c.kind === "CARAVAN_SITE" ? "caravan" : "tent"
+
+  return (
+    <article>
+      <header className="relative isolate overflow-hidden border-b bg-secondary/50">
+        <ContourLines className="absolute inset-0 -z-10 size-full opacity-60" animate={false} />
+        <div className="px-safe mx-auto max-w-6xl pt-3 pb-7 md:pb-10">
+          <Breadcrumb c={c} />
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            <span className="inline-flex h-8 items-center gap-1.5 rounded-full border bg-card px-3 text-sm font-semibold">
+              <CampIcon name={KindIcon} className="size-4 text-primary" />
+              {KIND_LABEL[c.kind]}
+            </span>
+            <span
+              className={cn(
+                "inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-sm font-semibold",
+                free ? "bg-ember text-ember-foreground" : "border bg-card"
+              )}
+            >
+              <CampIcon name={free ? "free" : "fee"} className="size-4" />
+              {FEE_LABEL[c.fee]}
+            </span>
+          </div>
+          <h1 className="mt-3 max-w-[22ch] text-[clamp(2.125rem,1.4rem+3.6vw,3.75rem)] leading-[1.04] font-bold tracking-tight text-primary">
+            {campTitle(c).title}
+          </h1>
+          {placeLabel(c) ? <p className="mt-2 text-lg text-muted-foreground">{placeLabel(c)}</p> : null}
+          {campTitle(c).unnamed ? (
+            <p className="mt-1 max-w-[52ch] text-sm text-muted-foreground">
+              Bu alanın OpenStreetMap&apos;te adı kayıtlı değil; bulunduğu yere göre adlandırdık. Adını biliyorsan OSM&apos;de ekleyebilirsin.
+            </p>
+          ) : null}
+
+          {/* Pafta işareti: koordinat, nirengi noktası plakası gibi basılır */}
+          <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2">
+            <div className="rounded-lg border-2 border-foreground/70 bg-card p-1 shadow-[0_2px_0_0_oklch(0.2_0.03_160/0.12)]">
+              <div className="flex items-center gap-3 rounded-md border border-foreground/30 px-3 py-2">
+                <CampIcon name="crosshair" className="size-6 text-ember-foreground dark:text-ember" />
+                <div>
+                  <p className="font-mono text-[0.9375rem] leading-tight font-medium tracking-tight">{formatCoords(c.lat, c.lng)}</p>
+                  <p className="mt-0.5 font-mono text-xs leading-tight text-muted-foreground">{formatCoordsDecimal(c.lat, c.lng)} · WGS 84</p>
+                </div>
+              </div>
+            </div>
+            <CopyCoords value={formatCoordsDecimal(c.lat, c.lng)} />
+          </div>
+        </div>
+      </header>
+
+      <div className="px-safe mx-auto max-w-6xl py-6 md:py-10">
+        <PhotoArea c={c} />
+
+        <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-12">
+          <aside aria-label="Konum ve iletişim" className="flex flex-col gap-4 max-lg:order-first lg:order-2 lg:sticky lg:top-20 lg:self-start">
+            <MiniMapLazy id={c.id} slug={c.slug} name={c.name} kind={c.kind} fee={c.fee} rating={c.ratingAvg} lat={c.lat} lng={c.lng} />
+            <DirectionsCard c={c} />
+            <InfoCard c={c} />
+          </aside>
+
+          <div className="flex min-w-0 flex-col gap-10 lg:order-1">
+            {c.description ? (
+              <section aria-labelledby="hakkinda-baslik">
+                <SectionHeading id="hakkinda-baslik">Bu alan hakkında</SectionHeading>
+                <p className="max-w-[68ch] text-[1.0625rem] leading-[1.7] whitespace-pre-line">{c.description}</p>
+              </section>
+            ) : null}
+            <RatingSection c={c} />
+            <AmenitiesSection c={c} />
+            <ReviewsSection c={c} />
+            <TopicsSection c={c} />
+            {c.nearby.length > 0 ? (
+              <section aria-labelledby="yakin-baslik">
+                <SectionHeading id="yakin-baslik">Yakındaki alanlar</SectionHeading>
+                <ul className="grid gap-3 sm:grid-cols-2">
+                  {c.nearby.map((n) => (
+                    <li key={n.id} className="flex">
+                      <CampCard item={n} compact className="w-full" />
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ) : null}
+            <SourceNote c={c} />
+          </div>
+        </div>
+      </div>
+    </article>
+  )
+}
+
+/** Gerçek sayfayla aynı ana ölçüler: başlık bandı, foto alanı, iki sütun. */
+function DetailSkeleton() {
+  return (
+    <div role="status" aria-label="Kamp alanı yükleniyor">
+      <div className="border-b bg-secondary/50">
+        <div className="px-safe mx-auto max-w-6xl pt-3 pb-7 md:pb-10">
+          <Skeleton className="h-6 w-56" />
+          <Skeleton className="mt-3 h-8 w-48 rounded-full" />
+          <Skeleton className="mt-3 h-14 w-4/5 max-w-xl" />
+          <Skeleton className="mt-5 h-16 w-72 rounded-lg" />
+        </div>
+      </div>
+      <div className="px-safe mx-auto max-w-6xl py-6 md:py-10">
+        <Skeleton className="h-52 rounded-2xl sm:h-64 md:h-72" />
+        <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-12">
+          <div className="flex flex-col gap-4 max-lg:order-first lg:order-2">
+            <Skeleton className="h-[17.5rem] rounded-xl" />
+            <Skeleton className="h-44 rounded-xl" />
+          </div>
+          <div className="flex flex-col gap-4 lg:order-1">
+            <Skeleton className="h-8 w-56" />
+            <Skeleton className="h-56 rounded-2xl" />
+            <Skeleton className="h-64 rounded-2xl" />
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}

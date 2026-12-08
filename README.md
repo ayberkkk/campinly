@@ -1,6 +1,6 @@
 # Campinly
 
-Türkiye kamp rehberi ve topluluğu (Next.js 16 · Prisma 7 · PostgreSQL/PostGIS · Auth.js v5). Bu README **aşama (a)** için: altyapı, şema, seed ve kimlik doğrulama.
+Türkiye kamp rehberi ve topluluğu (Next.js 16 · Prisma 7 · PostgreSQL/PostGIS · Auth.js v5). Bu README **aşama (a)** (altyapı, şema, seed, kimlik doğrulama) ve **aşama (b)** (veri içe aktarma, kamp alanı API'si) için.
 
 ## Kurulum (geliştirme)
 
@@ -57,7 +57,9 @@ Seed verisindeki koordinatlar yaklaşık, olanak/ücret bilgileri örnektir; do�
 | `npm run db:seed` | Idempotent seed |
 | `npm run db:reset` | DB'yi sıfırla + seed (YIKICI, yalnızca dev) |
 | `npm run db:studio` | Prisma Studio |
-| `npm run import:osm` / `import:boundaries` / `import:official` | Aşama b (şimdilik yer tutucu) |
+| `npm run import:boundaries` | OSM il/ilçe sınırları -> `Province.geom` / `District` (bkz. Aşama b) |
+| `npm run import:osm` | OSM kamp alanları (`tourism=camp_site/caravan_site`) -> `Campsite` |
+| `npm run import:official` | `data/official-sites.json` -> `Campsite` (`source=OFFICIAL`) |
 
 ## Docker ile uygulama (üretim benzeri)
 
@@ -111,6 +113,98 @@ IPv6 adresleri /64 önekine indirgenir.
 - Güvenlik başlıkları `next.config.ts` içinde (nosniff, DENY, `frame-ancestors 'none'`, HSTS yalnızca üretimde, jetonlu sayfalarda `no-referrer`). Tam nonce'lu CSP harita ile gelecek.
 - Parolalar argon2id; e-posta jetonları yalnızca sha256 özetiyle saklanır (doğrulama 24 sa, sıfırlama 1 sa, tek kullanım).
 - Hata kodları: `lib/auth/error-codes.ts` (`/giris?error=` değerleri).
+
+## Aşama (b): veri içe aktarma, kamp alanı API'si
+
+Ham Overpass yanıtları `data/cache/` altına yazılır (gitignore'da); `--from-file` ile ağsız yeniden çalıştırılabilir.
+Çalıştırma sırası **önemli**: önce seed, sonra sınırlar, sonra kamp alanları (il/ilçe ataması sınırlara bağlı).
+
+```bash
+npm run db:seed                              # iller (+ örnek veri)
+npm run import:boundaries -- --save          # 81 il + ~974 ilçe sınırı (~3 dk; Overpass 502/504'te kendiliğinden tekrar dener)
+npm run import:osm -- --save                 # ~2400 kamp + kıyı/orman verisi (~6 dk)
+npm run import:official                      # data/official-sites.json (boş [] olabilir)
+```
+
+| Bayrak | Anlamı |
+|---|---|
+| `--save` | Ham Overpass yanıtını `data/cache/` altına da kaydet |
+| `--from-file` | Ağa çıkma, `data/cache/` altındaki kayıtlardan çalış (`import:osm`: `--from-file=dosya.json` ile kamp dosyası seçilebilir) |
+| `--skip-geo` (osm) | nearSea/forested hesaplama (kıyı/orman sorguları yok) |
+| `--dry-run` (osm, official) | Veritabanına yazma, yalnızca sayıları göster / dosyayı doğrula |
+| `--force` (osm) | Yarım kalmış (RUNNING) çalışma kaydı olsa da başla |
+| `--file=yol.json` (official) | Başka bir resmî kaynak dosyası |
+
+Ortam: `OVERPASS_URL` (vars. `https://overpass-api.de/api/interpreter`). İstemci `User-Agent: Campinly-import/1.0` gönderir (kişisel bilgi yok); 429/5xx/zaman aşımında üstel geri çekilme uygulanır. Tek seferde tek istek; art arda çok sık çalıştırmayın.
+
+### Yeniden çalıştırma (güvenli, idempotent)
+- Anahtar `(osmType, osmId)`. Değişmeyen kayıt yazılmaz; yalnızca **değişen ve `lockedFields`'ta olmayan** alanlar güncellenir. Slug, durum, yorum/foto/Google eşleşmesi/sayaçlar asla değişmez.
+- `lockedFields` değerleri: eşlenen alan adları (`name`, `fee`, `hasWater`, …), `location`, `provinceId`, `districtId`, `nearSea`, `forested`. Admin bir alanı elle düzelttiğinde buraya yazılır (aşama f).
+- Bu çalışmada hiç gelmeyen OSM kayıtları silinmez: `osmMissingSince` işaretlenir (geri gelirse temizlenir). Gelen kayıt sayısı mevcutların yarısından azsa (kısmi yanıt şüphesi) işaretleme atlanır.
+- `MERGED` kayıtlar güncellenmez. Eleme kuralları (`access=private|no`, `group_only=yes`, `disused:*`/`abandoned:*`) yeni kayıt oluşturmaz; mevcut bir kayıt sonradan elenirse **dokunulmaz**, `OsmImportRun.errors.skippedButExisting` altında raporlanır.
+- Her çalışma bir `OsmImportRun` satırı yazar. `errors` JSON alanı: `{ errors[], counts, skippedReasons, skippedButExisting[], geo{…}, coverage{…}, duplicateCandidates[] }`.
+- **Mükerrer adaylar** (200 m içinde ve ad benzerliği > 0.4; Türkçe harfler katlanır): konsola ve `OsmImportRun.errors.duplicateCandidates`'a yazılır. Otomatik birleştirme yoktur (admin ekranı aşama f). Sorgu: `lib/geo/duplicates.ts`.
+
+### nearSea / forested nasıl hesaplanıyor
+OSM'de doğrudan etiket yok. İçe aktarma, kamp kümesi etrafında **toplu** Overpass sorguları yapar (kamp başına istek yok): `natural=coastline` 1 km, `landuse=forest` / `natural=wood` 200 m. Sonuçlar geçici PostGIS tablolarına yüklenip `ST_DWithin` (coğrafi metre) ile hesaplanır: kıyı çizgisine ≤ 1 km -> `nearSea=true`; orman poligonunun içinde ya da ≤ 200 m -> `forested=true`; aksi halde `false`. Göl kıyısı "deniz" sayılmaz. `lockedFields`'ta olan kayıtlara dokunulmaz. Bu **tahmin**dir (OSM'deki orman kapsamı eksik olabilir).
+
+### Resmî kaynak dosyası (`data/official-sites.json`)
+Zod ile doğrulanır (`lib/validation/official-sites.ts`; editör desteği için `data/official-sites.schema.json`). Hatalıysa hiçbir şey yazılmaz. `ref` kalıcı kimliktir (`Campsite.officialRef`, upsert anahtarı); değiştirmeyin. Alanlar belirtilmezse `null` (bilinmiyor) kalır.
+
+```json
+[
+  {
+    "ref": "ktb:antalya-ornek-kamp",
+    "name": "Örnek Orman Kampı",
+    "lat": 36.5412,
+    "lng": 30.5521,
+    "kind": "CAMP_SITE",
+    "description": "Çam ormanı içinde, 40 çadır kapasiteli kamp alanı.",
+    "address": "Çıralı Mah., Kemer / Antalya",
+    "website": "https://example.gov.tr/kamp",
+    "phone": "+90 242 000 00 00",
+    "openingHours": "Mayıs-Ekim",
+    "capacity": 40,
+    "fee": "PAID",
+    "feeNote": "Kişi başı 150 TL",
+    "hasWater": true, "hasElectricity": false, "hasShower": true, "hasToilet": true,
+    "petsAllowed": true, "tentsAllowed": true, "caravansAllowed": false,
+    "nearSea": false, "forested": true,
+    "photos": [
+      { "file": "data/official-photos/ornek-kamp-1.jpg", "credit": "Foto: Örnek Kurum", "license": "CC BY 4.0" }
+    ],
+    "sourceNote": "Kültür ve Turizm Bakanlığı belgeli tesis listesi, 2026"
+  }
+]
+```
+`photos` isteğe bağlıdır: **yalnızca yerel dosyalar** (`data/official-photos/<ad>.jpg|png|webp`, uzak URL yok), `credit` ve `license` zorunlu. Dosyalar `lib/images.ts` hattından geçer (EXIF/GPS dahil tüm metadata silinir, WebP 320/800/1600 üretilir, MinIO'ya yüklenir), `Photo(source=OFFICIAL)` olarak kaydedilir; **listedeki ilk fotoğraf kapak** olur (`Campsite.coverPhotoId`, kilitli değilse). Aynı dosya tekrar yüklenmez (anahtar içerik özetinden). `website` yalnızca http/https olmalı (kullanıcı adı/parola içeremez). İl/ilçe sınırlardan otomatik atanır. Yakınında benzer adlı OSM kaydı varsa mükerrer aday olarak konsola yazılır.
+
+### API
+- `GET /api/map/points[?filtreler]` — `/api/campsites` ile AYNI filtre parametreleri (`sayfa/boyut/sirala` yok sayılır), en çok 5000 nokta, tek çağrıda hafif GeoJSON. Özellikler: `id, slug, name, kind, fee, rating` (+ `cover`: 320 px URL, yalnızca kapak fotoğrafı olanlarda; yoksa alan yazılmaz). `yakin` yoksa `public, s-maxage=60, stale-while-revalidate=300` + ETag/304; `yakin` varsa `private, no-store`. Gövde ve ETag işlem içinde 60 sn önbelleklenir.
+- `GET /api/campsites?…` — liste/arama. Parametreler: `il, ilce, ucret=ucretsiz|ucretli, cadir=1, karavan=1, olanak=su,elektrik,dus,wc,evcil,deniz,orman, puan=1..5, q, bbox=lng,lat,lng,lat, yakin=lat,lng, yaricap=km, sirala=puan|mesafe|yorum|ad, sayfa, boyut (en çok 60)`. Hatalı parametre yok sayılır. `yakin` (kullanıcı konumu) varsa `private, no-store`; yoksa `public, s-maxage=60`.
+- Okuma limiti: önce işlem içi ucuz sayaç (10 sn'de 120/IP), sonra Postgres sayacı IP başına 300 istek/dk (`api:read:ip`). `TRUST_PROXY_HEADER` ayarlı değilse IP bilinmez ve tüm ziyaretçiler paylaşımlı, geniş bir kovaya (6000/dk) düşer.
+- Servisler: `lib/services/campsites.ts` (server-only); URL <-> filtre dönüşümü `lib/services/campsite-filters.ts` (istemciden de import edilebilir). İsim araması Türkçe katlamalıdır (`Çıralı` = `cirali` = `ÇIRALI`, `İğneada` = `igneada`) ve `Campsite_name_fold_trgm_idx` ifade indeksini kullanır.
+
+### Fotoğraflar
+- `Photo.source`: `USER` (üye yüklemesi, `uploaderId` zorunlu: kodda + DB CHECK), `OFFICIAL` (resmî kaynak, `credit`+`license`), `ADMIN`. `Campsite.coverPhotoId` boş olabilir.
+- Kapak çözümleme (liste `coverPhotoUrl`, harita `cover`, detay): önce `coverPhotoId` (yayındaysa), yoksa en yeni YAYINDAKİ **üye** fotoğrafı. Detay `photos[]`: kapak, resmî/yönetici, üye (yeni önce); her öğede `source, credit, license, isCover, url (1600), thumbUrl (320)` — resmî fotoğrafın `credit`'i arayüzde gösterilmelidir.
+- `Photo.variants` şekli (kesin): `{ "320": "<key>", "800": "<key>", "1600": "<key>" }`; `storageKey` = 1600 anahtarı; URL = `publicUrl(key)`. Üretim: `lib/images.ts` (`processImage` saf, `storeImage` MinIO'ya yazar): `rotate()` + tüm metadata silinir + WebP; en çok 15 MB, 60 MP; yalnızca JPEG/PNG/WebP.
+- Başka site fotoğrafı/scraping/Wikimedia YOK; yalnızca üye yüklemeleri ve kendi sağladığımız resmî/yönetici görselleri.
+
+### Önbellek ve yönlendirme
+- `getCampsiteBySlug` Next `use cache` ile önbelleklenir (`cacheLife('minutes')`, etiket `campsite:<slug>`, `campsiteTag(slug)`). Yorum/foto/düzenleme sonrası `revalidateTag(campsiteTag(slug), "max")` çağrılmalıdır (aşama c). Önbelleksiz yükleyici: `loadCampsiteBySlug`.
+- `proxy.ts`: `GET /kamp/:slug` için gerçek HTTP durumu: bilinmeyen/yayında olmayan -> **404**, `CampsiteRedirect`/MERGED -> **308** kanonik slug, büyük harf/sondaki eğik çizgi -> 308 küçük harfli kanonik yol. Arama ~60 sn bellekte tutulur (`lib/campsite-gate.ts`); DB hatasında istek sayfaya geçer (sayfa içi `notFound`/`permanentRedirect` yedekleri duruyor).
+- CSP: `next.config.ts` (nonce'suz; `script-src 'unsafe-inline'`, geliştirmede ek olarak `'unsafe-eval'`; harita için `worker-src blob:`, OpenFreeMap + MinIO adresleri `img-src/connect-src`'de). `NEXT_PUBLIC_MAP_STYLE_URL` başka bir sağlayıcıya (ör. MapTiler) çevrilirse kaynağı otomatik eklenir. Ters vekil olmadan üretimde `TRUST_PROXY_HEADER=none` ise açılışta uyarı verilir; üretim compose varsayılanı `x-real-ip`.
+
+### Veri kaynağı ve lisans (ODbL)
+Kamp alanları ve idari sınırlar **© OpenStreetMap katkıcıları**, [ODbL](https://opendatacommons.org/licenses/odbl/) lisanslıdır. Atıf gereklidir: harita üzerinde "© OpenStreetMap katkıcıları" görünür olmalı, kamp detayında kaynak ve "OSM'de düzenle" bağlantısı verilmelidir (`osmUrl`), site genelinde "Veri kaynakları ve atıflar" sayfasında lisans belirtilmelidir. Türetilmiş veritabanını paylaşırsanız ODbL paylaşım koşulları geçerlidir. Google verisi bu veri katmanında kullanılmaz.
+
+### Veri uyarıları
+- OSM'deki kayıtların çoğu **adsız** (ilk içe aktarmada 2403 kaydın 1659'u "İsimsiz kamp alanı"); bunlar tek çadır yeri/izlenen noktalar da olabilir. Arayüzde ilçe adıyla birlikte gösterin.
+- Olanaklar üç durumludur: `true` / `false` / `null` (= bilinmiyor). OSM'de çoğu alan boştur (ör. içme suyu ~%19, elektrik ~%7, duş ~%7, tuvalet ~%4 dolu); `null`'ı "yok" diye göstermeyin.
+- Varsayılanlar: yalnızca `tourism=caravan_site` -> `caravansAllowed=true` (açıkça `no` değilse). `tentsAllowed` yalnızca `tents` etiketinden gelir; etiket yoksa `null` (bilinmiyor) kalır. `fee=donation` -> `FREE` + not "Bağışa dayalı"; `charge` varsa `PAID` + `feeNote`.
+- Birçok mükerrer var: aynı yer hem düğüm hem alan olarak girilmiş olabilir ve seed örnek kayıtlarıyla çakışır; bunlar rapora düşer, otomatik birleşmez.
+- İl/ilçe sınırları ~30-60 m sadeleştirilmiştir; kıyıdaki noktalar için en yakın il (≤ 5 km) / ilçe (≤ 2 km) yedeği vardır. `data/provinces.json` dışında kalan Yunan adaları vb. sınırlar atlanır.
 
 ## Yapı (özet)
 
