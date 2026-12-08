@@ -1,0 +1,69 @@
+"use client"
+
+import Link from "next/link"
+import { useTransition } from "react"
+import { LogOut, UserRound } from "lucide-react"
+
+import { signOutAction } from "@/lib/actions/auth"
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
+
+export type UserMenuUser = {
+  username?: string | null
+  name?: string | null
+  email?: string | null
+  image?: string | null
+}
+
+export function UserMenu({ user }: { user: UserMenuUser }) {
+  const [pending, startTransition] = useTransition()
+  const label = user.username ?? user.name ?? user.email ?? "Hesabım"
+  const initial = label.trim().charAt(0).toLocaleUpperCase("tr") || "?"
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        aria-label={`Hesap menüsü: ${label}`}
+        className="flex size-11 items-center justify-center rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-95 transition-transform duration-150 ease-out-strong"
+      >
+        <Avatar size="lg">
+          {user.image ? <AvatarImage src={user.image} alt="" /> : null}
+          <AvatarFallback className="bg-primary text-primary-foreground font-semibold">
+            {initial}
+          </AvatarFallback>
+        </Avatar>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-60">
+        <DropdownMenuGroup>
+          <DropdownMenuLabel className="flex flex-col gap-0.5 px-2 py-2">
+            <span className="text-sm font-semibold text-foreground">{label}</span>
+            {user.email ? (
+              <span className="truncate text-xs font-normal text-muted-foreground">{user.email}</span>
+            ) : null}
+          </DropdownMenuLabel>
+        </DropdownMenuGroup>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem render={<Link href="/hesap" />} className="min-h-11 gap-2 text-[0.9375rem]">
+          <UserRound className="size-4" aria-hidden="true" />
+          Hesabım
+        </DropdownMenuItem>
+        <DropdownMenuItem
+          disabled={pending}
+          onClick={() => startTransition(() => signOutAction())}
+          className="min-h-11 gap-2 text-[0.9375rem]"
+        >
+          <LogOut className="size-4" aria-hidden="true" />
+          {pending ? "Çıkış yapılıyor…" : "Çıkış yap"}
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  )
+}

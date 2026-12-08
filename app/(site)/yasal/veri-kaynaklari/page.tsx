@@ -1,0 +1,58 @@
+import type { Metadata } from "next"
+
+import { LegalPage } from "@/components/legal/legal-page"
+
+export const metadata: Metadata = { title: "Veri kaynakları ve atıflar" }
+
+export default function Page() {
+  return (
+    <LegalPage
+      title="Veri Kaynakları ve Atıflar"
+      intro="Campinly'deki kamp alanı verileri ve harita açık kaynaklardan gelir. Katkıda bulunanlara teşekkür ederiz."
+      draft={false}
+    >
+      <h2>OpenStreetMap</h2>
+      <p>
+        Kamp ve karavan alanlarının konumu ve özellikleri (su, elektrik, duş, tuvalet, ücret gibi) OpenStreetMap
+        verisinden alınır.
+      </p>
+      <p>
+        <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">
+          © OpenStreetMap katkıcıları
+        </a>
+        . Veriler{" "}
+        <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener noreferrer">
+          Açık Veri Tabanı Lisansı (ODbL) 1.0
+        </a>{" "}
+        ile kullanılır. Bu veriyi kopyalayabilir, dağıtabilir ve uyarlayabilirsin; kaynağı belirtmen ve
+        uyarladığın veri tabanını aynı lisansla paylaşman gerekir.
+      </p>
+      <p>
+        OpenStreetMap&apos;te eksik veya yanlış bir bilgi görürsen,{" "}
+        <a href="https://www.openstreetmap.org" target="_blank" rel="noopener noreferrer">
+          openstreetmap.org
+        </a>{" "}
+        üzerinden düzeltebilirsin. Düzeltme Campinly&apos;ye sonraki veri güncellemesinde yansır.
+      </p>
+
+      <h2>Harita altlığı</h2>
+      <p>
+        Harita görünümü açık kaynaklı vektör harita katmanlarıyla çizilecektir. Harita üzerinde &quot;©
+        OpenStreetMap katkıcıları&quot; atfı her zaman görünür kalır. [HARİTA SAĞLAYICISI VE ATIF METNİ HARİTA
+        KURULUNCA EKLENECEK]
+      </p>
+
+      <h2>Resmî kaynaklar</h2>
+      <p>
+        Tabiat parkları ve milli park kamp alanları gibi bazı kayıtlar, resmî kurumların yayımladığı bilgilerden
+        derlenir. [KAYNAK LİSTESİ EKLENECEK]
+      </p>
+
+      <h2>Kullanıcı katkıları</h2>
+      <p>
+        Yorumlar, puanlar, fotoğraflar ve forum gönderileri Campinly üyelerine aittir ve üyeler tarafından
+        paylaşılır. Başka sitelerden yorum veya veri kopyalanmaz.
+      </p>
+    </LegalPage>
+  )
+}

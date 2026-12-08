@@ -1,0 +1,753 @@
+// Campinly veri modeli (docs/PLAN.md §2). PostGIS/pg_trgm/citext uzantıları ve
+// özel indeksler migration SQL'inde de yer alır (bkz. prisma/migrations/*_init).
+
+generator client {
+  provider = "prisma-client"
+  output   = "../lib/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ---------------------------------------------------------------------------
+// Enum'lar
+// ---------------------------------------------------------------------------
+
+enum Role {
+  MEMBER
+  MODERATOR
+  ADMIN
+}
+
+enum UserStatus {
+  ACTIVE
+  SUSPENDED
+  DELETED
+}
+
+enum Equipment {
+  TENT
+  CARAVAN
+  MOTORHOME
+  ROOFTOP_TENT
+  CAR
+}
+
+enum EmailTokenType {
+  VERIFY_EMAIL
+  RESET_PASSWORD
+}
+
+enum ConsentType {
+  KVKK_AYDINLATMA
+  ACIK_RIZA_YURTDISI
+  PAZARLAMA
+}
+
+/// İçerik tabloları için ortak durum.
+enum ContentStatus {
+  PUBLISHED
+  HIDDEN
+  DELETED
+  PENDING
+}
+
+enum CampsiteStatus {
+  PENDING
+  PUBLISHED
+  HIDDEN
+  MERGED
+  REJECTED
+}
+
+enum CampsiteSource {
+  OSM
+  OFFICIAL
+  USER
+}
+
+enum CampsiteKind {
+  CAMP_SITE
+  CARAVAN_SITE
+}
+
+enum OsmType {
+  node
+  way
+  relation
+}
+
+enum FeeType {
+  FREE
+  PAID
+  UNKNOWN
+}
+
+enum StayType {
+  TENT
+  CARAVAN
+  ROOFTOP
+  CAR
+  OTHER
+}
+
+enum FavoriteList {
+  FAVORITE
+  WANT_TO_GO
+}
+
+enum ReportTargetType {
+  REVIEW
+  REVIEW_REPLY
+  FORUM_TOPIC
+  FORUM_POST
+  PHOTO
+  USER
+  CAMPSITE
+}
+
+enum ReportReason {
+  SPAM
+  HAKARET
+  YANLIS_BILGI
+  TELIF
+  DIGER
+}
+
+enum ReportStatus {
+  OPEN
+  RESOLVED
+  DISMISSED
+}
+
+enum NotificationType {
+  TOPIC_REPLY
+  REVIEW_REPLY
+  QUOTE
+  MOD_WARNING
+  SUGGESTION_APPROVED
+  SUGGESTION_REJECTED
+}
+
+enum ImportRunStatus {
+  RUNNING
+  SUCCESS
+  FAILED
+}
+
+// ---------------------------------------------------------------------------
+// Kullanıcı & auth
+// ---------------------------------------------------------------------------
+
+model User {
+  id                      String     @id @default(cuid())
+  email                   String     @unique @db.Citext
+  emailVerified           DateTime?
+  passwordHash            String?
+  username                String     @unique
+  displayName             String
+  /// Auth.js adapter uyumu: Google avatar URL'si (kendi avatarımız avatarKey).
+  image                   String?
+  avatarKey               String?
+  bio                     String     @default("")
+  equipment               Equipment[]
+  role                    Role       @default(MEMBER)
+  status                  UserStatus @default(ACTIVE)
+  suspendedUntil          DateTime?
+  /// Spam eşiği: onaylanmış/yayındaki gönderi sayısı (NEW_USER_LINK_THRESHOLD).
+  approvedPostCount       Int        @default(0)
+  notifyEmailTopicReply   Boolean    @default(true)
+  notifyEmailReviewReply  Boolean    @default(true)
+  notifyInAppTopicReply   Boolean    @default(true)
+  notifyInAppReviewReply  Boolean    @default(true)
+  /// Bu tarihten önce verilmiş JWT oturumları geçersiz (şifre sıfırlama vb.).
+  sessionsValidAfter      DateTime?
+  deletedAt               DateTime?
+  createdAt               DateTime   @default(now())
+  updatedAt               DateTime   @updatedAt
+
+  accounts           Account[]
+  sessions           Session[]
+  emailTokens        EmailToken[]
+  consents           ConsentRecord[]
+  reviews            Review[]
+  reviewReplies      ReviewReply[]
+  helpfulVotes       ReviewHelpfulVote[]
+  stays              CampsiteStay[]
+  favorites          Favorite[]
+  photos             Photo[]
+  forumTopics        ForumTopic[]
+  forumPosts         ForumPost[]
+  postLikes          ForumPostLike[]
+  topicSubscriptions TopicSubscription[]
+  notifications      Notification[]
+  badges             UserBadge[]
+  reportsMade        Report[]            @relation("ReportReporter")
+  reportsHandled     Report[]            @relation("ReportHandler")
+  auditLogs          AuditLog[]
+  suggestedCampsites Campsite[]          @relation("CampsiteSubmitter")
+  reviewedCampsites  Campsite[]          @relation("CampsiteReviewer")
+
+  @@index([role])
+  @@index([status])
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@index([userId])
+}
+
+/// Auth.js adapter için gerekli; JWT stratejisinde fiilen kullanılmaz.
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+/// Auth.js'in kendi tablosu (e-posta sağlayıcısı kullanılmıyor; adapter uyumu için).
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@id([identifier, token])
+}
+
+/// E-posta doğrulama / şifre sıfırlama jetonları. Yalnızca sha256 özeti saklanır.
+model EmailToken {
+  id        String         @id @default(cuid())
+  userId    String
+  type      EmailTokenType
+  tokenHash String         @unique
+  /// VERIFY_EMAIL için: kayıtta verilen şifrenin argon2 özeti; e-posta doğrulanınca User.passwordHash olur.
+  pendingPasswordHash String?
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime       @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, type])
+  @@index([expiresAt])
+}
+
+model ConsentRecord {
+  id        String      @id @default(cuid())
+  userId    String
+  type      ConsentType
+  version   String
+  grantedAt DateTime    @default(now())
+  revokedAt DateTime?
+  ip        String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, type])
+}
+
+// ---------------------------------------------------------------------------
+// Coğrafya
+// ---------------------------------------------------------------------------
+
+model Province {
+  id        String   @id @default(cuid())
+  name      String
+  slug      String   @unique
+  plateCode Int      @unique
+  geom      Unsupported("geometry(MultiPolygon,4326)")?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  districts District[]
+  campsites Campsite[]
+
+  @@index([geom], type: Gist)
+}
+
+model District {
+  id         String   @id @default(cuid())
+  provinceId String
+  name       String
+  slug       String
+  geom       Unsupported("geometry(MultiPolygon,4326)")?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  province  Province   @relation(fields: [provinceId], references: [id], onDelete: Cascade)
+  campsites Campsite[]
+
+  @@unique([provinceId, slug])
+  @@index([geom], type: Gist)
+}
+
+// ---------------------------------------------------------------------------
+// Kamp alanı
+// ---------------------------------------------------------------------------
+
+model Campsite {
+  id          String  @id @default(cuid())
+  slug        String  @unique
+  name        String
+  description String?
+
+  source         CampsiteSource
+  osmType        OsmType?
+  osmId          BigInt?
+  officialRef    String?        @unique
+  osmVersion     Int?
+  osmLastSeenAt  DateTime?
+  osmMissingSince DateTime?
+  osmTags        Json?
+
+  /// Yazma/okuma: lib/geo/* raw SQL. Prisma client create sırasında bu kolon boş (NULL) kalır.
+  location   Unsupported("geography(Point,4326)")?
+  provinceId String?
+  districtId String?
+  address    String?
+
+  kind CampsiteKind @default(CAMP_SITE)
+
+  // Üç durumlu olanaklar: true / false / null (bilinmiyor)
+  hasWater        Boolean?
+  hasElectricity  Boolean?
+  hasShower       Boolean?
+  hasToilet       Boolean?
+  petsAllowed     Boolean?
+  tentsAllowed    Boolean?
+  caravansAllowed Boolean?
+  nearSea         Boolean?
+  forested        Boolean?
+  fee             FeeType  @default(UNKNOWN)
+  feeNote         String?
+
+  website      String?
+  phone        String?
+  openingHours String?
+  capacity     Int?
+
+  /// Elle düzeltilen alanlar; OSM içe aktarma bunları ezmez.
+  lockedFields String[]
+
+  status          CampsiteStatus @default(PENDING)
+  mergedIntoId    String?
+  submittedById   String?
+  reviewedById    String?
+  rejectionReason String?
+
+  googlePlaceId           String?
+  googlePlaceIdCheckedAt  DateTime?
+
+  ratingAvg      Float  @default(0)
+  ratingCount    Int    @default(0)
+  subRatingAvgs  Json?
+  stayCount      Int    @default(0)
+  photoCount     Int    @default(0)
+  reviewCount    Int    @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  province    Province?  @relation(fields: [provinceId], references: [id])
+  district    District?  @relation(fields: [districtId], references: [id])
+  mergedInto  Campsite?  @relation("CampsiteMerge", fields: [mergedIntoId], references: [id])
+  mergedFrom  Campsite[] @relation("CampsiteMerge")
+  submittedBy User?      @relation("CampsiteSubmitter", fields: [submittedById], references: [id])
+  reviewedBy  User?      @relation("CampsiteReviewer", fields: [reviewedById], references: [id])
+
+  redirects   CampsiteRedirect[]
+  reviews     Review[]
+  stays       CampsiteStay[]
+  favorites   Favorite[]
+  photos      Photo[]
+  forumTopics ForumTopic[]
+
+  @@unique([osmType, osmId])
+  @@index([location], type: Gist)
+  @@index([name(ops: raw("gin_trgm_ops"))], type: Gin, map: "Campsite_name_trgm_idx")
+  @@index([status, provinceId])
+  @@index([status, ratingAvg])
+  @@index([districtId])
+  @@index([googlePlaceId])
+}
+
+/// Birleştirmede eski slug -> yeni kamp (SEO için 301).
+model CampsiteRedirect {
+  id         String   @id @default(cuid())
+  oldSlug    String   @unique
+  campsiteId String
+  createdAt  DateTime @default(now())
+
+  campsite Campsite @relation(fields: [campsiteId], references: [id], onDelete: Cascade)
+
+  @@index([campsiteId])
+}
+
+// ---------------------------------------------------------------------------
+// Yorum & puan
+// ---------------------------------------------------------------------------
+
+model Review {
+  id          String        @id @default(cuid())
+  campsiteId  String
+  authorId    String
+  overall     Int
+  cleanliness Int?
+  quiet       Int?
+  safety      Int?
+  scenery     Int?
+  access      Int?
+  body        String
+  /// Ayın 1'i olarak saklanan ziyaret ayı.
+  visitedOn   DateTime      @db.Date
+  stayType    StayType
+  helpfulCount Int          @default(0)
+  status      ContentStatus @default(PUBLISHED)
+  editedAt    DateTime?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  campsite  Campsite            @relation(fields: [campsiteId], references: [id], onDelete: Cascade)
+  author    User                @relation(fields: [authorId], references: [id])
+  revisions ReviewRevision[]
+  votes     ReviewHelpfulVote[]
+  replies   ReviewReply[]
+  photos    Photo[]
+
+  @@unique([campsiteId, authorId])
+  @@index([campsiteId, status, createdAt])
+  @@index([authorId])
+}
+
+model ReviewRevision {
+  id          String   @id @default(cuid())
+  reviewId    String
+  overall     Int
+  cleanliness Int?
+  quiet       Int?
+  safety      Int?
+  scenery     Int?
+  access      Int?
+  body        String
+  visitedOn   DateTime @db.Date
+  stayType    StayType
+  createdAt   DateTime @default(now())
+
+  review Review @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+
+  @@index([reviewId, createdAt])
+}
+
+model ReviewHelpfulVote {
+  reviewId  String
+  userId    String
+  createdAt DateTime @default(now())
+
+  review Review @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([reviewId, userId])
+  @@index([userId])
+}
+
+model ReviewReply {
+  id        String        @id @default(cuid())
+  reviewId  String
+  authorId  String
+  body      String
+  status    ContentStatus @default(PUBLISHED)
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  review Review @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+  author User   @relation(fields: [authorId], references: [id])
+
+  @@index([reviewId, createdAt])
+}
+
+/// "Burada kamp yaptım".
+model CampsiteStay {
+  campsiteId String
+  userId     String
+  stayedOn   DateTime? @db.Date
+  createdAt  DateTime  @default(now())
+
+  campsite Campsite @relation(fields: [campsiteId], references: [id], onDelete: Cascade)
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([campsiteId, userId])
+  @@index([userId])
+}
+
+model Favorite {
+  userId     String
+  campsiteId String
+  list       FavoriteList
+  createdAt  DateTime     @default(now())
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  campsite Campsite @relation(fields: [campsiteId], references: [id], onDelete: Cascade)
+
+  @@id([userId, campsiteId, list])
+  @@index([campsiteId])
+}
+
+// ---------------------------------------------------------------------------
+// Fotoğraf
+// ---------------------------------------------------------------------------
+
+/// EXIF silinmiş, işlenmiş sürümler; orijinal saklanmaz.
+model Photo {
+  id          String        @id @default(cuid())
+  uploaderId  String
+  campsiteId  String?
+  reviewId    String?
+  forumPostId String?
+  storageKey  String
+  width       Int
+  height      Int
+  variants    Json
+  caption     String?
+  status      ContentStatus @default(PUBLISHED)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  uploader  User       @relation(fields: [uploaderId], references: [id])
+  campsite  Campsite?  @relation(fields: [campsiteId], references: [id], onDelete: SetNull)
+  review    Review?    @relation(fields: [reviewId], references: [id], onDelete: SetNull)
+  forumPost ForumPost? @relation(fields: [forumPostId], references: [id], onDelete: SetNull)
+
+  @@index([campsiteId, status])
+  @@index([reviewId])
+  @@index([forumPostId])
+  @@index([uploaderId])
+}
+
+// ---------------------------------------------------------------------------
+// Forum
+// ---------------------------------------------------------------------------
+
+model ForumCategory {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  name        String
+  description String   @default("")
+  order       Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  topics ForumTopic[]
+}
+
+model ForumTopic {
+  id         String        @id @default(cuid())
+  categoryId String
+  authorId   String
+  title      String
+  slug       String
+  campsiteId String?
+  pinned     Boolean       @default(false)
+  locked     Boolean       @default(false)
+  status     ContentStatus @default(PUBLISHED)
+  postCount  Int           @default(0)
+  lastPostAt DateTime      @default(now())
+  lastPostId String?
+  createdAt  DateTime      @default(now())
+  updatedAt  DateTime      @updatedAt
+
+  category      ForumCategory       @relation(fields: [categoryId], references: [id])
+  author        User                @relation(fields: [authorId], references: [id])
+  campsite      Campsite?           @relation(fields: [campsiteId], references: [id], onDelete: SetNull)
+  posts         ForumPost[]
+  subscriptions TopicSubscription[]
+
+  @@unique([categoryId, slug])
+  @@index([categoryId, status, lastPostAt])
+  @@index([campsiteId])
+  @@index([authorId])
+}
+
+model ForumPost {
+  id            String        @id @default(cuid())
+  topicId       String
+  authorId      String
+  body          String
+  quotedPostId  String?
+  isFirstPost   Boolean       @default(false)
+  likeCount     Int           @default(0)
+  status        ContentStatus @default(PUBLISHED)
+  editedAt      DateTime?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  topic      ForumTopic      @relation(fields: [topicId], references: [id], onDelete: Cascade)
+  author     User            @relation(fields: [authorId], references: [id])
+  quotedPost ForumPost?      @relation("PostQuote", fields: [quotedPostId], references: [id], onDelete: SetNull)
+  quotedBy   ForumPost[]     @relation("PostQuote")
+  likes      ForumPostLike[]
+  photos     Photo[]
+
+  @@index([topicId, createdAt])
+  @@index([authorId])
+}
+
+model ForumPostLike {
+  postId    String
+  userId    String
+  createdAt DateTime @default(now())
+
+  post ForumPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+  user User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([postId, userId])
+  @@index([userId])
+}
+
+model TopicSubscription {
+  topicId   String
+  userId    String
+  createdAt DateTime @default(now())
+
+  topic ForumTopic @relation(fields: [topicId], references: [id], onDelete: Cascade)
+  user  User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([topicId, userId])
+  @@index([userId])
+}
+
+// ---------------------------------------------------------------------------
+// Bildirim & rozet
+// ---------------------------------------------------------------------------
+
+model Notification {
+  id        String           @id @default(cuid())
+  userId    String
+  type      NotificationType
+  payload   Json
+  readAt    DateTime?
+  emailedAt DateTime?
+  createdAt DateTime         @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, readAt])
+  @@index([userId, createdAt])
+}
+
+model Badge {
+  id          String   @id @default(cuid())
+  code        String   @unique
+  name        String
+  description String
+  icon        String
+  createdAt   DateTime @default(now())
+
+  users UserBadge[]
+}
+
+model UserBadge {
+  userId    String
+  badgeId   String
+  awardedAt DateTime @default(now())
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  badge Badge @relation(fields: [badgeId], references: [id], onDelete: Cascade)
+
+  @@id([userId, badgeId])
+  @@index([badgeId])
+}
+
+// ---------------------------------------------------------------------------
+// Moderasyon & sistem
+// ---------------------------------------------------------------------------
+
+model Report {
+  id          String           @id @default(cuid())
+  reporterId  String
+  targetType  ReportTargetType
+  targetId    String
+  reason      ReportReason
+  note        String?
+  status      ReportStatus     @default(OPEN)
+  handledById String?
+  handledAt   DateTime?
+  resolution  String?
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  reporter  User  @relation("ReportReporter", fields: [reporterId], references: [id])
+  handledBy User? @relation("ReportHandler", fields: [handledById], references: [id])
+
+  @@index([status, createdAt])
+  @@index([targetType, targetId])
+}
+
+/// Append-only: uygulama kodu yalnızca INSERT eder.
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorId    String?
+  action     String
+  targetType String
+  targetId   String
+  metadata   Json?
+  ip         String?
+  createdAt  DateTime @default(now())
+
+  actor User? @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([actorId])
+  @@index([targetType, targetId])
+  @@index([createdAt])
+}
+
+model OsmImportRun {
+  id            String          @id @default(cuid())
+  startedAt     DateTime        @default(now())
+  finishedAt    DateTime?
+  status        ImportRunStatus @default(RUNNING)
+  fetched       Int             @default(0)
+  created       Int             @default(0)
+  updated       Int             @default(0)
+  unchanged     Int             @default(0)
+  skipped       Int             @default(0)
+  markedMissing Int             @default(0)
+  errors        Json?
+  sourceFile    String?
+}
+
+/// Sadece sayaç; Google içeriği saklanmaz.
+model GooglePlacesUsage {
+  date            DateTime @id @db.Date
+  detailsCalls    Int      @default(0)
+  textSearchCalls Int      @default(0)
+  blockedByLimit  Int      @default(0)
+}
+
+/// rate-limiter-flexible (Postgres store) tablosu: lib/rate-limit.ts
+model RateLimit {
+  key    String  @id @db.VarChar(255)
+  points Int     @default(0)
+  expire BigInt?
+
+  @@map("rate_limit")
+}

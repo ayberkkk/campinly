@@ -1,0 +1,301 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+/* Koyu tema, sistem tercihini izler (kamp gecesi). Elle tema anahtarı yok; bkz. DESIGN.md. */
+@custom-variant dark (@media (prefers-color-scheme: dark));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-body-src), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-display-src), ui-serif, Georgia, serif;
+  --font-heading: var(--font-display);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+
+  /* Campinly'ye özgü renkler */
+  --color-ember: var(--ember);
+  --color-ember-foreground: var(--ember-foreground);
+  --color-water: var(--water);
+  --color-contour: var(--contour);
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+
+  /* Tür ölçeği (DESIGN.md) */
+  --text-display: clamp(2.25rem, 1.35rem + 4.2vw, 4rem);
+  --text-display--line-height: 1.04;
+  --text-display--letter-spacing: -0.02em;
+  --text-title: clamp(1.625rem, 1.2rem + 1.8vw, 2.25rem);
+  --text-title--line-height: 1.15;
+  --text-title--letter-spacing: -0.012em;
+
+  --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
+
+  --animate-contour-in: contour-in 900ms var(--ease-out-strong) both;
+  @keyframes contour-in {
+    from {
+      opacity: 0;
+      transform: scale(0.94);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+}
+
+/* "Harita kâğıdı": hafif yeşilimsi gri kâğıt, orman mürekkebi, ladin yeşili, işaret turuncusu */
+:root {
+  --background: oklch(0.972 0.01 115);
+  --foreground: oklch(0.24 0.03 160);
+  --card: oklch(0.99 0.005 115);
+  --card-foreground: oklch(0.24 0.03 160);
+  --popover: oklch(0.99 0.005 115);
+  --popover-foreground: oklch(0.24 0.03 160);
+  --primary: oklch(0.38 0.075 160);
+  --primary-foreground: oklch(0.975 0.01 115);
+  --secondary: oklch(0.935 0.02 120);
+  --secondary-foreground: oklch(0.3 0.05 160);
+  --muted: oklch(0.935 0.02 120);
+  --muted-foreground: oklch(0.46 0.03 160);
+  --accent: oklch(0.91 0.035 125);
+  --accent-foreground: oklch(0.28 0.05 160);
+  --destructive: oklch(0.5 0.19 27);
+  --border: oklch(0.88 0.018 125);
+  --input: oklch(0.6 0.03 135);
+  --ring: oklch(0.56 0.16 48);
+  --ember: oklch(0.7 0.17 50);
+  --ember-foreground: oklch(0.22 0.03 50);
+  --water: oklch(0.5 0.09 235);
+  --contour: oklch(0.62 0.05 150);
+  --chart-1: oklch(0.38 0.075 160);
+  --chart-2: oklch(0.7 0.17 50);
+  --chart-3: oklch(0.5 0.09 235);
+  --chart-4: oklch(0.62 0.05 150);
+  --chart-5: oklch(0.46 0.03 160);
+  --radius: 0.5rem;
+  --sidebar: oklch(0.99 0.005 115);
+  --sidebar-foreground: oklch(0.24 0.03 160);
+  --sidebar-primary: oklch(0.38 0.075 160);
+  --sidebar-primary-foreground: oklch(0.975 0.01 115);
+  --sidebar-accent: oklch(0.91 0.035 125);
+  --sidebar-accent-foreground: oklch(0.28 0.05 160);
+  --sidebar-border: oklch(0.88 0.018 125);
+  --sidebar-ring: oklch(0.56 0.16 48);
+
+  --tabbar-height: 3.5rem;
+  color-scheme: light dark;
+}
+
+/* "Kamp gecesi": ateşin karşısındaki koyu orman */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: oklch(0.2 0.025 165);
+    --foreground: oklch(0.94 0.012 120);
+    --card: oklch(0.25 0.03 165);
+    --card-foreground: oklch(0.94 0.012 120);
+    --popover: oklch(0.25 0.03 165);
+    --popover-foreground: oklch(0.94 0.012 120);
+    --primary: oklch(0.8 0.11 140);
+    --primary-foreground: oklch(0.2 0.025 165);
+    --secondary: oklch(0.3 0.03 165);
+    --secondary-foreground: oklch(0.94 0.012 120);
+    --muted: oklch(0.28 0.03 165);
+    --muted-foreground: oklch(0.74 0.03 150);
+    --accent: oklch(0.32 0.04 160);
+    --accent-foreground: oklch(0.94 0.012 120);
+    --destructive: oklch(0.74 0.16 25);
+    --border: oklch(0.34 0.03 160);
+    --input: oklch(0.5 0.03 160);
+    --ring: oklch(0.76 0.15 55);
+    --ember: oklch(0.76 0.15 55);
+    --ember-foreground: oklch(0.2 0.03 50);
+    --water: oklch(0.74 0.09 230);
+    --contour: oklch(0.55 0.05 155);
+    --chart-1: oklch(0.8 0.11 140);
+    --chart-2: oklch(0.76 0.15 55);
+    --chart-3: oklch(0.74 0.09 230);
+    --chart-4: oklch(0.55 0.05 155);
+    --chart-5: oklch(0.74 0.03 150);
+    --sidebar: oklch(0.25 0.03 165);
+    --sidebar-foreground: oklch(0.94 0.012 120);
+    --sidebar-primary: oklch(0.8 0.11 140);
+    --sidebar-primary-foreground: oklch(0.2 0.025 165);
+    --sidebar-accent: oklch(0.32 0.04 160);
+    --sidebar-accent-foreground: oklch(0.94 0.012 120);
+    --sidebar-border: oklch(0.34 0.03 160);
+    --sidebar-ring: oklch(0.76 0.15 55);
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  html {
+    @apply font-sans;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 5rem;
+    accent-color: var(--primary);
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    text-rendering: optimizeLegibility;
+    font-variant-numeric: lining-nums;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  /* iOS giriş alanına yakınlaştırmasın */
+  input,
+  textarea,
+  select {
+    font-size: 16px;
+  }
+  @media (min-width: 48rem) and (pointer: fine) {
+    input,
+    textarea,
+    select {
+      font-size: 0.9375rem;
+    }
+  }
+
+  button,
+  a,
+  [role="button"],
+  summary {
+    touch-action: manipulation;
+  }
+
+  button,
+  [role="button"] {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  /* Tarayıcı yüzeyleri palete bağlı */
+  ::selection {
+    background: color-mix(in oklch, var(--ember) 40%, transparent);
+    color: var(--foreground);
+  }
+  input,
+  textarea {
+    caret-color: var(--ember);
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  /* Metin içi bağlantılar: altı çizili, dokunma için rahat */
+  .prose-link {
+    @apply font-medium text-primary underline decoration-primary/40 underline-offset-4 transition-colors hover:decoration-primary;
+  }
+
+  /* Alt sekme çubuğu ve içerik için güvenli alan boşlukları */
+  .pb-tabbar {
+    padding-bottom: calc(var(--tabbar-height) + env(safe-area-inset-bottom, 0px));
+  }
+  .pt-safe {
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+  .px-safe {
+    padding-left: max(1rem, env(safe-area-inset-left, 0px));
+    padding-right: max(1rem, env(safe-area-inset-right, 0px));
+  }
+
+  /* Yasal metinler ve uzun yazı: okuma ölçüsü ve ritim */
+  .legal-prose {
+    @apply max-w-[68ch] text-[1.0625rem] leading-[1.7];
+  }
+  .legal-prose h2 {
+    @apply mt-10 mb-3 text-[1.375rem] font-semibold leading-snug;
+  }
+  .legal-prose p,
+  .legal-prose ul,
+  .legal-prose ol {
+    @apply mt-3;
+  }
+  .legal-prose ul {
+    @apply list-disc pl-6;
+  }
+  .legal-prose ol {
+    @apply list-decimal pl-6;
+  }
+  .legal-prose li {
+    @apply mt-1.5;
+  }
+  .legal-prose a {
+    @apply font-medium text-primary underline decoration-primary/40 underline-offset-4 hover:decoration-primary;
+  }
+}
+
+/* Giriş animasyonu yalnızca hareket tercihi varsa çalışır */
+@media (prefers-reduced-motion: no-preference) {
+  .contour-ring {
+    animation: var(--animate-contour-in);
+    animation-delay: calc(var(--i, 0) * 70ms);
+    transform-origin: center;
+    transform-box: fill-box;
+  }
+}

@@ -1,0 +1,55 @@
+import NextAuth from "next-auth"
+import { NextResponse } from "next/server"
+import { authConfig } from "@/auth.config"
+import { isModerator, isSuspended } from "@/lib/authz"
+
+// Edge-safe yapılandırma (DB yok). Rol/durum JWT'den okunur; asıl yetki kontrolü sunucuda can() ile yapılır.
+const { auth } = NextAuth(authConfig)
+
+const CONSENT_PATH = "/hesap/onay"
+
+export default auth((req) => {
+  const { pathname, search } = req.nextUrl
+  const user = req.auth?.user
+  const isProtected =
+    pathname === "/hesap" || pathname.startsWith("/hesap/") || pathname === "/admin" || pathname.startsWith("/admin/")
+
+  if (!user) {
+    if (!isProtected) return NextResponse.next()
+    const url = new URL("/giris", req.nextUrl.origin)
+    url.searchParams.set("callbackUrl", pathname + search)
+    return NextResponse.redirect(url)
+  }
+
+  // KVKK rıza kapısı (ör. Google ile yeni kayıt): onaylanana dek yalnızca onay sayfası, yasal metinler ve
+  // çıkış çalışır. Yalnızca sayfa gezintileri (GET/HEAD) yönlendirilir; çıkış bir server action (POST) olduğundan
+  // engellenmez. /api, /yasal ve statik dosyalar matcher dışındadır.
+  if (
+    user.needsConsent &&
+    (req.method === "GET" || req.method === "HEAD") &&
+    pathname !== CONSENT_PATH &&
+    !pathname.startsWith(CONSENT_PATH + "/")
+  ) {
+    const url = new URL(CONSENT_PATH, req.nextUrl.origin)
+    const back = pathname + search
+    if (back !== "/") url.searchParams.set("callbackUrl", back)
+    return NextResponse.redirect(url)
+  }
+
+  if (pathname === "/admin" || pathname.startsWith("/admin/")) {
+    const ok = isModerator(user) && !isSuspended({ status: user.status, suspendedUntil: user.suspendedUntil })
+    if (!ok) {
+      // Yönetim paneli varlığını sızdırma: 404 sayfasını göster.
+      return NextResponse.rewrite(new URL("/404", req.nextUrl.origin), { status: 404 })
+    }
+  }
+
+  return NextResponse.next()
+})
+
+export const config = {
+  // /api, /yasal, Next iç yolları ve uzantılı statik dosyalar hariç tüm sayfalar.
+  // Dikkat: JS string içinde `\\.` → regex'te literal nokta. Tek `\.` yazılırsa matcher yalnızca "/" ile eşleşir
+  // (bkz. proxy.test.ts).
+  matcher: ["/((?!api|yasal|_next/static|_next/image|.*\\..*).*)"],
+}

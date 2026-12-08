@@ -1,0 +1,103 @@
+/** Sade, tek sütunlu Türkçe e-posta şablonları (HTML + düz metin). */
+
+export type MailContent = { subject: string; html: string; text: string }
+
+function esc(s: string): string {
+  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;")
+}
+
+function layout(opts: { preheader: string; title: string; paragraphs: string[]; cta?: { label: string; url: string }; footer: string }): string {
+  const { preheader, title, paragraphs, cta, footer } = opts
+  const body = paragraphs.map((p) => `<p style="margin:0 0 16px;font-size:16px;line-height:1.6;color:#27342b">${p}</p>`).join("")
+  const button = cta
+    ? `<p style="margin:24px 0"><a href="${esc(cta.url)}" style="display:inline-block;background:#2f6b3f;color:#ffffff;text-decoration:none;font-weight:600;padding:12px 24px;border-radius:8px">${esc(cta.label)}</a></p>
+       <p style="margin:0 0 16px;font-size:13px;line-height:1.5;color:#5b6b60">Düğme çalışmazsa bu adresi tarayıcına yapıştır:<br><a href="${esc(cta.url)}" style="color:#2f6b3f;word-break:break-all">${esc(cta.url)}</a></p>`
+    : ""
+  return `<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title></head>
+<body style="margin:0;padding:0;background:#f4f1ea;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif">
+<span style="display:none;max-height:0;overflow:hidden;opacity:0">${esc(preheader)}</span>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f1ea"><tr><td align="center" style="padding:24px 12px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;border-radius:12px;padding:32px">
+<tr><td>
+<p style="margin:0 0 24px;font-size:20px;font-weight:700;color:#2f6b3f">Campinly</p>
+<h1 style="margin:0 0 16px;font-size:22px;line-height:1.3;color:#1b251f">${esc(title)}</h1>
+${body}${button}
+<hr style="border:none;border-top:1px solid #e5e0d4;margin:24px 0">
+<p style="margin:0;font-size:12px;line-height:1.5;color:#7a857d">${footer}</p>
+</td></tr></table></td></tr></table></body></html>`
+}
+
+export function verifyEmailMail(p: { username: string; url: string }): MailContent {
+  const subject = "Campinly e-posta adresini doğrula"
+  const html = layout({
+    preheader: "Hesabını etkinleştirmek için e-postanı doğrula.",
+    title: "E-postanı doğrula",
+    paragraphs: [
+      `Merhaba ${esc(p.username)},`,
+      "Campinly'e hoş geldin! Hesabını etkinleştirmek için e-posta adresini doğrulaman gerekiyor. Bağlantı 24 saat geçerlidir.",
+    ],
+    cta: { label: "E-postamı doğrula", url: p.url },
+    footer: "Bu hesabı sen oluşturmadıysan bu e-postayı yok sayabilirsin; hesap doğrulanmazsa etkinleşmez.",
+  })
+  const text = `Merhaba ${p.username},
+
+Campinly'e hoş geldin! Hesabını etkinleştirmek için e-posta adresini doğrula (bağlantı 24 saat geçerli):
+
+${p.url}
+
+Bu hesabı sen oluşturmadıysan bu e-postayı yok sayabilirsin.
+
+Campinly`
+  return { subject, html, text }
+}
+
+export function resetPasswordMail(p: { username: string; url: string }): MailContent {
+  const subject = "Campinly şifre sıfırlama"
+  const html = layout({
+    preheader: "Şifreni sıfırlamak için bağlantıya tıkla.",
+    title: "Şifreni sıfırla",
+    paragraphs: [
+      `Merhaba ${esc(p.username)},`,
+      "Hesabın için bir şifre sıfırlama isteği aldık. Yeni şifre belirlemek için aşağıdaki düğmeyi kullan. Bağlantı 1 saat geçerlidir ve yalnızca bir kez kullanılabilir.",
+    ],
+    cta: { label: "Şifremi sıfırla", url: p.url },
+    footer: "Bu isteği sen yapmadıysan bu e-postayı yok say; şifren değişmez.",
+  })
+  const text = `Merhaba ${p.username},
+
+Hesabın için şifre sıfırlama isteği aldık. Yeni şifre belirlemek için (1 saat geçerli, tek kullanımlık):
+
+${p.url}
+
+Bu isteği sen yapmadıysan bu e-postayı yok say; şifren değişmez.
+
+Campinly`
+  return { subject, html, text }
+}
+
+/** Zaten kayıtlı e-posta ile yeniden kayıt denemesinde (hesap varlığı ekranda sızdırılmaz). */
+export function alreadyRegisteredMail(p: { username: string; loginUrl: string; resetUrl: string }): MailContent {
+  const subject = "Campinly: bu e-posta ile zaten bir hesap var"
+  const html = layout({
+    preheader: "Bu e-posta adresiyle kayıtlı bir hesabın var.",
+    title: "Zaten bir hesabın var",
+    paragraphs: [
+      `Merhaba ${esc(p.username)},`,
+      "Bu e-posta adresiyle Campinly'de yeniden kayıt olunmaya çalışıldı, ancak adresle zaten bir hesap var. Giriş yapabilir veya şifreni unuttuysan sıfırlayabilirsin.",
+    ],
+    cta: { label: "Giriş yap", url: p.loginUrl },
+    footer: `Şifreni unuttuysan: <a href="${esc(p.resetUrl)}" style="color:#2f6b3f">şifremi sıfırla</a>. Bu işlemi sen yapmadıysan hiçbir şey yapman gerekmez.`,
+  })
+  const text = `Merhaba ${p.username},
+
+Bu e-posta adresiyle Campinly'de yeniden kayıt olunmaya çalışıldı, ancak adresle zaten bir hesap var.
+
+Giriş: ${p.loginUrl}
+Şifremi unuttum: ${p.resetUrl}
+
+Bu işlemi sen yapmadıysan hiçbir şey yapman gerekmez.
+
+Campinly`
+  return { subject, html, text }
+}

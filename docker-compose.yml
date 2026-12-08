@@ -1,0 +1,118 @@
+# Campinly - yerel gelistirme + uretim yigini.
+# `docker compose up -d`                       -> yalnizca altyapi (postgis, minio, mailpit)
+# `docker compose --profile app up -d --build` -> uygulama dahil (standalone imaj)
+name: campinly
+
+services:
+  db:
+    image: postgis/postgis:16-3.5
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-campinly}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-campinly}
+      POSTGRES_DB: ${POSTGRES_DB:-campinly}
+    ports:
+      - "127.0.0.1:${DB_PORT:-5455}:5432"
+    volumes:
+      - campinly_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-campinly} -d ${POSTGRES_DB:-campinly}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # NOT: MinIO resmi imajlarini (minio/minio, quay.io/minio) Docker Hub/Quay'de
+  # yayinlamayi birakti; bu yuzden Chainguard'in kaynaktan derlenmis imaji kullaniliyor
+  # (distroless: kabuk yok, healthcheck tanimlanamaz). Istersen kendi imajinla degistir.
+  minio:
+    image: cgr.dev/chainguard/minio@sha256:b76ffa2ab2e8ce1e2616995370c6c512c8acca40643f3c4240be6b1a67ae504c # RELEASE.2026-12-07 (Chainguard yalnızca :latest yayınlar; digest ile sabitlendi)
+    restart: unless-stopped
+    command: ["server", "/data", "--console-address", ":9001"]
+    environment:
+      MINIO_ROOT_USER: ${S3_ACCESS_KEY:-campinly}
+      MINIO_ROOT_PASSWORD: ${S3_SECRET_KEY:-campinly-secret}
+    ports:
+      - "127.0.0.1:${MINIO_PORT:-9010}:9000"
+      - "127.0.0.1:${MINIO_CONSOLE_PORT:-9011}:9001"
+    volumes:
+      - campinly_minio:/data
+
+  # Tek seferlik: bucket'i olusturur, anonim okuma politikasi koyar (MinIO hazir olana dek dener).
+  minio-init:
+    image: amazon/aws-cli:2.43.4
+    depends_on:
+      - minio
+    restart: "no"
+    environment:
+      AWS_ACCESS_KEY_ID: ${S3_ACCESS_KEY:-campinly}
+      AWS_SECRET_ACCESS_KEY: ${S3_SECRET_KEY:-campinly-secret}
+      AWS_DEFAULT_REGION: ${S3_REGION:-us-east-1}
+      S3_BUCKET: ${S3_BUCKET:-campinly}
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        E="--endpoint-url http://minio:9000"
+        i=0
+        until aws $$E s3api head-bucket --bucket $$S3_BUCKET 2>/dev/null || aws $$E s3api create-bucket --bucket $$S3_BUCKET 2>/dev/null; do
+          i=$$((i+1))
+          if [ $$i -gt 60 ]; then echo "minio hazir degil"; exit 1; fi
+          sleep 2
+        done
+        aws $$E s3api put-bucket-policy --bucket $$S3_BUCKET --policy "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Principal\":\"*\",\"Action\":[\"s3:GetObject\"],\"Resource\":[\"arn:aws:s3:::$$S3_BUCKET/*\"]}]}"
+        echo "bucket hazir: $$S3_BUCKET"
+
+  mailpit:
+    image: axllent/mailpit:v1.34.0
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${MAILPIT_SMTP_PORT:-1035}:1025"
+      - "127.0.0.1:${MAILPIT_UI_PORT:-8035}:8025"
+
+  # Uygulama: yalnizca `--profile app` ile baslar.
+  migrate:
+    profiles: ["app"]
+    build:
+      context: .
+      target: builder
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-campinly}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD gerekli}@db:5432/${POSTGRES_DB:-campinly}
+    command: ["npx", "prisma", "migrate", "deploy"]
+    restart: "no"
+
+  app:
+    profiles: ["app"]
+    build:
+      context: .
+      target: runner
+      args:
+        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-http://localhost:3100}
+        NEXT_PUBLIC_MAP_STYLE_URL: ${NEXT_PUBLIC_MAP_STYLE_URL:-https://tiles.openfreemap.org/styles/liberty}
+    restart: unless-stopped
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      minio-init:
+        condition: service_completed_successfully
+    env_file:
+      - .env
+    environment:
+      # Konteyner icinde servis adlariyla baglan (.env'deki localhost degerlerini ezer).
+      DATABASE_URL: postgresql://${POSTGRES_USER:-campinly}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD gerekli}@db:5432/${POSTGRES_DB:-campinly}
+      SMTP_URL: ${APP_SMTP_URL:-smtp://mailpit:1025}
+      S3_ENDPOINT: ${APP_S3_ENDPOINT:-http://minio:9000}
+      AUTH_SECRET: ${AUTH_SECRET:?AUTH_SECRET gerekli}
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY:?S3_ACCESS_KEY gerekli}
+      S3_SECRET_KEY: ${S3_SECRET_KEY:?S3_SECRET_KEY gerekli}
+      NODE_ENV: production
+      AUTH_URL: ${NEXT_PUBLIC_SITE_URL:-http://localhost:3100}
+      HOSTNAME: 0.0.0.0
+      PORT: "3000"
+    ports:
+      - "127.0.0.1:${APP_PORT:-3100}:3000"
+
+volumes:
+  campinly_pgdata:
+  campinly_minio:
