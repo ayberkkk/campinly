@@ -63,6 +63,10 @@
   --text-title: clamp(1.625rem, 1.2rem + 1.8vw, 2.25rem);
   --text-title--line-height: 1.15;
   --text-title--letter-spacing: -0.012em;
+  /* Açılış kahramanı: display'den büyük, yine 6rem altında */
+  --text-hero: clamp(2.375rem, 1.3rem + 4.9vw, 5rem);
+  --text-hero--line-height: 1.02;
+  --text-hero--letter-spacing: -0.028em;
 
   --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
 
@@ -342,7 +346,144 @@ body:has([data-auth-page]) > div[aria-hidden="true"] {
   outline-offset: -2px;
 }
 
-/* Açılış sayfası: harita şeridi koreografisi (batıdan doğuya noktalar, sonra ücretsizler, en son pinler) */
+/* ==========================================================================
+   Açılış sayfası (/). Hareket yalnızca burada: kahraman kaydırıcısı + kaydırınca beliren bölümler.
+   Operate yüzeyleri (harita, liste, detay, forum, hesap) sakin kalır. Hepsi prefers-reduced-motion'a saygılı.
+   ========================================================================== */
+
+/* Mobilde sayfanın üstündeki başlık araması gizlenir: kahramanın kendi araması var */
+@media (max-width: 47.99rem) {
+  body:has([data-landing]) > header [data-header-search] {
+    display: none;
+  }
+}
+
+/* Kaydırıcı kenar boşluğu: ilk kart içerikle (max-w-6xl + 1rem iç boşluk) hizalı, sağa taşar */
+.bleed-track {
+  padding-inline: max(1rem, calc((100% - 72rem) / 2 + 1rem));
+  scroll-padding-inline: max(1rem, calc((100% - 72rem) / 2 + 1rem));
+  scrollbar-width: none;
+}
+.bleed-track::-webkit-scrollbar {
+  display: none;
+}
+
+/* Kahraman: zemin her zaman koyu mürekkep; fotoğraf mobilde üstte, masaüstünde tam alan */
+.hero {
+  --hero-ink: oklch(0.2 0.03 160);
+  background: var(--hero-ink);
+}
+.hero-scrim {
+  background: linear-gradient(
+    to top,
+    var(--hero-ink) 3%,
+    oklch(0.2 0.03 160 / 0.78) 30%,
+    oklch(0.2 0.03 160 / 0.1) 70%,
+    oklch(0.2 0.03 160 / 0) 100%
+  );
+}
+@media (min-width: 48rem) {
+  .hero-scrim {
+    background:
+      radial-gradient(ellipse 85% 95% at 0% 100%, oklch(0.2 0.03 160 / 0.88) 0%, oklch(0.2 0.03 160 / 0.74) 38%, oklch(0.2 0.03 160 / 0.42) 68%, oklch(0.2 0.03 160 / 0) 100%),
+      linear-gradient(to top, oklch(0.2 0.03 160 / 0.6) 0%, oklch(0.2 0.03 160 / 0) 38%);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Yavaş yakınlaşma/kayma: yalnızca transform. Etkin ve çıkmakta olan slayttan çalışır */
+  .hero-kb {
+    animation: hero-kb 9500ms linear both;
+  }
+  /* İlerleme çubuğu aynı zamanda sayaçtır: biterken bir sonraki slayta geçilir; duraklatınca birlikte durur */
+  .hero-progress {
+    transform-origin: left center;
+    animation: hero-progress var(--hero-interval, 7000ms) linear both;
+  }
+  [data-paused="true"] .hero-kb,
+  [data-paused="true"] .hero-progress {
+    animation-play-state: paused;
+  }
+  .hero-chip {
+    animation: rv-rise 560ms var(--ease-out-strong) 350ms backwards;
+  }
+  .hero-chip .waymark-bar {
+    transform-origin: center;
+    animation: waymark-pop 420ms var(--ease-out-strong) 650ms backwards;
+  }
+  @keyframes hero-kb {
+    from {
+      transform: scale(1.02) translate3d(0, 0, 0);
+    }
+    to {
+      transform: scale(1.12) translate3d(var(--kx, -1.5%), var(--ky, -1%), 0);
+    }
+  }
+  @keyframes hero-progress {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+  @keyframes waymark-pop {
+    from {
+      transform: scaleX(0);
+    }
+  }
+}
+
+/* Kaydırınca beliren bölümler (components/landing/reveal.tsx).
+   Durumlar: idle (sunucu çıktısı, görünür) | seen (zaten görünürdü) | armed (gizli, bekliyor) | in (belirir, bir kez).
+   Yalnızca opacity + transform, 520ms üstel yavaşlama; JS yoksa her şey görünür kalır. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-reveal="armed"][data-kind="rise"] {
+    opacity: 0;
+  }
+  [data-reveal="armed"][data-kind="slide"] {
+    opacity: 0;
+  }
+  [data-reveal="armed"][data-kind="fade"] {
+    opacity: 0;
+  }
+  [data-reveal="armed"] .rv {
+    opacity: 0;
+  }
+  [data-reveal="in"][data-kind="rise"] {
+    animation: rv-rise 520ms var(--ease-out-strong) backwards;
+  }
+  [data-reveal="in"][data-kind="slide"] {
+    animation: rv-slide 560ms var(--ease-out-strong) backwards;
+  }
+  [data-reveal="in"][data-kind="fade"] {
+    animation: rv-fade 600ms ease-out backwards;
+  }
+  [data-reveal="in"] .rv {
+    animation: rv-rise 480ms var(--ease-out-strong) backwards;
+    animation-delay: calc(var(--i, 0) * 70ms);
+  }
+  @keyframes rv-rise {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 1.25rem, 0);
+    }
+  }
+  @keyframes rv-slide {
+    from {
+      opacity: 0;
+      transform: translate3d(2.5rem, 0, 0);
+    }
+  }
+  @keyframes rv-fade {
+    from {
+      opacity: 0;
+    }
+  }
+}
+
+/* Harita şeridi koreografisi (batıdan doğuya noktalar, sonra ücretsizler, en son pinler).
+   Açılışta bölüm görünür olunca başlar ([data-reveal] içinde); profil sayfasında yüklenince başlar. */
 @media (prefers-reduced-motion: no-preference) {
   .land-dot {
     animation: land-fade 650ms var(--ease-out-strong) both;
@@ -355,6 +496,30 @@ body:has([data-auth-page]) > div[aria-hidden="true"] {
   .land-pin {
     animation: land-pin 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
     animation-delay: calc(1650ms + var(--i, 0) * 170ms);
+  }
+  .land-fade {
+    animation: land-fade 700ms var(--ease-out-strong) 250ms both;
+  }
+  [data-reveal] :is(.land-dot, .land-free, .land-pin, .land-fade) {
+    animation: none;
+  }
+  [data-reveal="armed"] :is(.land-dot, .land-free, .land-pin, .land-fade) {
+    opacity: 0;
+  }
+  [data-reveal="in"] .land-dot {
+    animation: land-fade 650ms var(--ease-out-strong) both;
+    animation-delay: calc(250ms + var(--i, 0) * 70ms);
+  }
+  [data-reveal="in"] .land-free {
+    animation: land-fade 700ms var(--ease-out-strong) both;
+    animation-delay: 1050ms;
+  }
+  [data-reveal="in"] .land-pin {
+    animation: land-pin 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: calc(1350ms + var(--i, 0) * 170ms);
+  }
+  [data-reveal="in"] .land-fade {
+    animation: land-fade 700ms var(--ease-out-strong) 100ms both;
   }
   @keyframes land-fade {
     from {
@@ -373,10 +538,5 @@ body:has([data-auth-page]) > div[aria-hidden="true"] {
       opacity: 1;
       transform: translate(-50%, -100%);
     }
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .land-fade {
-    animation: land-fade 700ms var(--ease-out-strong) 250ms both;
   }
 }

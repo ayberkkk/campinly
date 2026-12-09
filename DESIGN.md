@@ -40,7 +40,7 @@ Kaynak: `app/globals.css` (token'lar), `app/layout.tsx` (fontlar), `components/b
 ## 4. Şekil ve derinlik
 
 - Yarıçap 0.625rem tabanlı; kartlar beyaz zemin + 1px kenar, gölge yok. Derinlik kenar ve zemin tonuyla.
-- Hareket: yalnızca tanıtım haritası şeridi tek sahnelenmiş an; diğerleri kullanıcı eylemine yanıt. `prefers-reduced-motion` saygılı.
+- Hareket: yalnızca ana sayfada (`/`): kahraman fotoğraf kaydırıcısı (yavaş çapraz solma + hafif Ken Burns, yalnızca opacity/transform) ve kaydırınca beliren bölümler (opacity + transform, 480-560 ms üstel yavaşlama, bir kez, kısa sıralı gecikme). Operate yüzeyleri (harita, liste, detay, forum, hesap) sakin kalır: yalnızca kullanıcı eylemine yanıt. Her hareketin `prefers-reduced-motion` yolu var (kaydırıcı sabit ilk görsel, bölümler gizlenmez).
 
 ## 5. Harita
 
@@ -57,3 +57,14 @@ foreground/background 17.2, muted-foreground/background 7.0, primary/background 
 ## 8. Bekleyenler
 
 390px mobil görünüm (pencere küçültme dar görünüme geçmedi; gerçek cihazda bakılmalı), kamp detay sayfasının görsel kontrolü, pin biçiminin (tabela) istenirse patika işaretine çevrilmesi, `/hesap/onay` sayfası eski tek kart düzeninde.
+
+## 9. Ana sayfa (`/`)
+
+İkna yüzeyi; "Patika" kimliği korunur, ritim fotoğraf ve kaydırıcılarla güçlenir.
+- **Kahraman:** tam ekran fotoğraf kaydırıcısı (`hero-slider.tsx`; masaüstünde tam alan, mobilde üst %72 + koyu mürekkep panel). 7 sn/slayt; ilerleme çubuğu sayaçtır (`animationend`), fare/odak/gizli sekme/duraklat düğmesiyle durur. Metin kontrastı sol-alt koyu scrim ile (`.hero-scrim`), gradyan metin yok. Başlıkta son kısım sarı patika çizgisiyle vurgulanır; birincil düğme sarı (dolgu), ikincil çerçeveli. Görseller örnektir; etiket ("Karavanla", "Aileyle"...) süzülmüş listeye gider ve "Örnek görsel" yazar, hiçbiri belirli bir kamp değildir.
+- **Harita bölümü:** nokta haritası + canlı sayılar kahramanın hemen altında, tek sahnelenmiş an: bölüm görünür olunca noktalar batıdan doğuya belirir (`Reveal kind="stage"`).
+- **Kaydırıcılar** (`carousel.tsx`): CSS scroll-snap, fare sürükleme, sm üstü oklar, ilk kart içerikle hizalı, sağa taşar. İller (dikey fotoğraf kartları, fotoğraflı/nokta haritalı sırayla) ve öne çıkan kamplar (kapak fotoğrafı ya da kot çizgili arazi şeridi + patika işareti, puan damgası).
+- **Ritim:** koyu kahraman, açık güven şeridi, gri-yeşil harita bandı, beyaz iller, gri-yeşil öne çıkanlar, beyaz ihtiyaçlar/nasıl çalışır, yeşil-gri hazırlık kartı, topluluk + forum son konular, SSS, fotoğraflı kapanış.
+- **Kaydırınca belirme** (`reveal.tsx`): rise / slide / fade / stagger / stage türleri; sunucu çıktısı ve JS'siz görünüm tam görünür, ekranda olan bölüm animasyonsuz kalır.
+- Başlıktaki arama mobilde gizlenir (kahramanın kendi araması var). Sayfa önbellekli kalır; oturuma bağlı parçalar Suspense içinde.
+

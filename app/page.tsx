@@ -2,15 +2,19 @@ import type { Metadata } from "next"
 import Image from "next/image"
 import Link from "next/link"
 import { Suspense } from "react"
-import { LocateFixed } from "lucide-react"
 
-import { ContourLines } from "@/components/brand/contour"
+import { AccountDeletedNotice } from "@/components/landing/account-deleted-notice"
 import { CommunityActions, CommunityActionsView } from "@/components/landing/community-actions"
 import { getLandingData } from "@/components/landing/data"
-import { HeroMap } from "@/components/landing/hero-map"
-import { Assurances, CommunityTeaser, Explore, Faq, Figures, Prep, ProvinceSheets, SourcesNote, Trail } from "@/components/landing/sections"
+import { getFeaturedCamps } from "@/components/landing/featured"
+import { FeaturedCamps, FeaturedSkeleton } from "@/components/landing/featured-camps"
+import { ForumLatest, ForumLatestSkeleton } from "@/components/landing/forum-latest"
+import { Hero } from "@/components/landing/hero"
+import { MapSection, MapSectionSkeleton } from "@/components/landing/map-section"
+import { ProvinceCarousel, ProvinceCarouselSkeleton } from "@/components/landing/province-carousel"
+import { Reveal } from "@/components/landing/reveal"
+import { Assurances, CommunityTeaser, Explore, Faq, Prep, SourcesNote, Trail } from "@/components/landing/sections"
 import { buttonVariants } from "@/components/ui/button"
-import { Skeleton } from "@/components/ui/skeleton"
 import { landing } from "@/content/landing"
 
 export const metadata: Metadata = {
@@ -41,51 +45,45 @@ const jsonLd = {
   },
 }
 
+/** Hero ve harita bölümü dışındaki içerik sütunu */
+const column = "px-safe mx-auto w-full max-w-6xl"
+
 export default function LandingPage() {
-  const h = landing.hero
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd).replace(/</g, "\\u003c") }} />
-      <section aria-labelledby="ana-baslik" className="relative isolate overflow-hidden border-b">
-        <div className="px-safe mx-auto max-w-6xl pt-8 pb-8 md:pt-14 md:pb-12">
-          <h1 id="ana-baslik" className="max-w-[16ch] text-display font-bold text-primary">
-            {h.title}
-          </h1>
-          <p className="mt-4 max-w-[46ch] text-lg leading-relaxed text-muted-foreground">{h.lead}</p>
-          <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
-            <Link href={h.primary.href} className={buttonVariants({ size: "lg", className: "w-full sm:w-auto" })}>
-              {h.primary.label}
-            </Link>
-            <Link href={h.nearby.href} className={buttonVariants({ size: "lg", variant: "ember", className: "w-full sm:w-auto" })}>
-              <LocateFixed aria-hidden="true" data-icon="inline-start" />
-              {h.nearby.label}
-            </Link>
-            <Link href={h.secondary.href} className="inline-flex h-12 items-center justify-center px-2 font-semibold text-primary underline decoration-primary/40 underline-offset-4 hover:decoration-primary">
-              {h.secondary.label}
-            </Link>
-          </div>
+      <Suspense fallback={null}>
+        <AccountDeletedNotice />
+      </Suspense>
 
-          <Assurances items={h.assurances} />
+      <Hero c={landing.hero} />
+      <Assurances items={landing.hero.assurances} />
 
-          <Suspense fallback={<HeroSkeleton />}>
-            <HeroAndFigures />
-          </Suspense>
-        </div>
-      </section>
+      <Suspense fallback={<MapSectionSkeleton c={landing.mapSection} />}>
+        <MapBlock />
+      </Suspense>
+      <Suspense fallback={<ProvinceCarouselSkeleton />}>
+        <Provinces />
+      </Suspense>
+      <Suspense fallback={<FeaturedSkeleton />}>
+        <Featured />
+      </Suspense>
 
-      <div className="px-safe mx-auto flex w-full max-w-6xl flex-col gap-14 py-10 md:gap-20 md:py-16">
-        <Trail c={landing.how} />
+      <div className={`${column} flex flex-col gap-16 py-14 md:gap-24 md:py-24`}>
         <Explore c={landing.explore} />
-        <Suspense fallback={<Skeleton className="h-64 rounded-xl" />}>
-          <Provinces />
-        </Suspense>
+        <Trail c={landing.how} />
         <Prep c={landing.prep} />
         <CommunityTeaser
           c={landing.community}
           actions={
             <Suspense fallback={<CommunityActionsView c={landing.community} member={false} />}>
               <CommunityActions c={landing.community} />
+            </Suspense>
+          }
+          forum={
+            <Suspense fallback={<ForumLatestSkeleton c={landing.forum} />}>
+              <ForumLatest c={landing.forum} />
             </Suspense>
           }
         />
@@ -95,48 +93,32 @@ export default function LandingPage() {
 
       <section aria-labelledby="son-baslik" className="relative isolate overflow-hidden bg-primary">
         <Image src="/foto/hero.jpg" alt="" fill sizes="100vw" className="-z-10 object-cover object-[50%_65%]" />
-        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-r from-black/70 via-black/45 to-black/10" />
-        <div className="px-safe mx-auto flex max-w-6xl flex-col items-start gap-4 py-16 md:py-24">
+        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-r from-black/75 via-black/50 to-black/10" />
+        <Reveal kind="rise" className="px-safe mx-auto flex max-w-6xl flex-col items-start gap-4 py-20 md:py-28">
           <h2 id="son-baslik" className="text-title font-semibold text-white">
             {landing.finalCta.heading}
           </h2>
-          <p className="max-w-[48ch] text-white/85">{landing.finalCta.body}</p>
+          <p className="max-w-[48ch] text-white/90">{landing.finalCta.body}</p>
           <Link href={landing.finalCta.button.href} className={buttonVariants({ size: "lg", variant: "ember", className: "w-full sm:w-auto" })}>
             {landing.finalCta.button.label}
           </Link>
-        </div>
+        </Reveal>
       </section>
     </>
   )
 }
 
-async function HeroAndFigures() {
+async function MapBlock() {
   const data = await getLandingData()
-  return (
-    <div className="mt-8 flex flex-col gap-6 md:mt-10">
-      <HeroMap data={data} ariaLabel={landing.hero.mapAriaLabel} caption={landing.hero.mapCaption} />
-      <Figures c={landing.figures} data={data} />
-    </div>
-  )
+  return <MapSection c={landing.mapSection} hero={landing.hero} figures={landing.figures} data={data} />
 }
 
 async function Provinces() {
   const data = await getLandingData()
-  return <ProvinceSheets c={landing.provinces} data={data} />
+  return <ProvinceCarousel c={landing.provinces} carousel={landing.carousel} data={data} />
 }
 
-/** Aynı en-boy oranı ve plaka yükseklikleri: gerçek içerik gelince kayma yok. */
-function HeroSkeleton() {
-  return (
-    <div className="mt-8 flex flex-col gap-6 md:mt-10" aria-hidden="true">
-      <div className="relative isolate aspect-[1000/430] w-full overflow-hidden rounded-lg bg-secondary/60">
-        <ContourLines animate={false} className="absolute inset-0 -z-10 size-full opacity-70" />
-      </div>
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        {Array.from({ length: 4 }, (_, i) => (
-          <Skeleton key={i} className="h-[6.25rem] rounded-lg" />
-        ))}
-      </div>
-    </div>
-  )
+async function Featured() {
+  const camps = await getFeaturedCamps()
+  return <FeaturedCamps c={landing.featured} carousel={landing.carousel} camps={camps} />
 }

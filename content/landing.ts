@@ -10,15 +10,31 @@ export type LandingContent = {
   meta: { title: string; description: string; ogTitle: string; ogDescription: string }
   hero: {
     title: string
+    /** Başlığın sonundaki, sarı patika çizgisiyle vurgulanan kısım (başlığın sonu olmalı) */
+    accent: string
     lead: string
     primary: LandingLink
     nearby: LandingLink
-    secondary: LandingLink
+    search: { label: string; placeholder: string }
     mapAriaLabel: string
     mapCaption: string
-    featuredHeading: string
     assurances: string[]
+    /** Fotoğraf kaydırıcısı: görseller örnektir, hiçbiri belirli bir kamp alanı değildir */
+    carousel: {
+      label: string
+      select: string
+      prev: string
+      next: string
+      pause: string
+      play: string
+      example: string
+      slides: { src: string; tag: string; href: string; icon: "tent" | "caravan" | "shower" | "nearSea"; position: string; pan: [string, string] }[]
+    }
   }
+  mapSection: { heading: string; lead: string; link: LandingLink }
+  featured: { heading: string; lead: string; allLink: LandingLink; carouselLabel: string }
+  forum: { heading: string; lead: string; allLink: LandingLink; replies: string; noReplies: string; emptyBody: string; emptyLink: LandingLink; panelLabel: string }
+  carousel: { prev: string; next: string }
   figures: {
     heading: string
     note: string
@@ -62,18 +78,38 @@ export const landing: LandingContent = {
   },
   hero: {
     title: "Çadırını kuracağın yeri bul.",
-    lead: "Türkiye'deki kamp ve karavan alanları tek haritada. Yola çıkmadan önce, daha önce gidenlerin yorumlarından ne bulacağını öğren.",
+    accent: "yeri bul.",
+    lead: "Türkiye'deki kamp ve karavan alanları tek haritada. Ücreti, olanakları ve kampçıların notları yola çıkmadan önce elinin altında.",
     primary: { label: "Haritayı aç", href: "/harita" },
     nearby: { label: "Yakınımdaki kamplar", href: "/harita?konum=1" },
-    secondary: { label: "Listeye göz at", href: "/kamp-alanlari" },
+    search: { label: "Kamp alanı ya da il ara", placeholder: "Kamp alanı veya il ara" },
     mapAriaLabel: "Türkiye'deki kamp alanlarının nokta haritası",
     mapCaption: "Her nokta bir kamp alanı. Sarı olanlar ücretsiz.",
-    featuredHeading: "Haritadan üç alan",
     assurances: [
       "Üye olmadan harita ve listeye bakabilirsin.",
       "Yol tarifi Google, Apple ya da Yandex Haritalar'da açılır.",
       "Bilinmeyen bilgi “bilinmiyor” yazar, tahmin yürütülmez.",
     ],
+    carousel: {
+      label: "Kamp manzaraları",
+      select: "Görsel seç",
+      prev: "Önceki görsel",
+      next: "Sonraki görsel",
+      pause: "Otomatik geçişi durdur",
+      play: "Otomatik geçişi başlat",
+      example: "Örnek görsel",
+      slides: [
+        { src: "/foto/hero.jpg", tag: "Deniz kıyısı", href: "/kamp-alanlari?olanak=deniz", icon: "nearSea", position: "28% 50%", pan: ["-1.5%", "-1%"] },
+        { src: "/foto/karavan.jpg", tag: "Karavanla", href: "/kamp-alanlari?karavan=1", icon: "caravan", position: "68% 50%", pan: ["-2%", "-1%"] },
+        { src: "/foto/aile.jpg", tag: "Aileyle", href: "/kamp-alanlari?olanak=dus,wc", icon: "shower", position: "42% 50%", pan: ["-1%", "-1.5%"] },
+        { src: "/foto/gece.jpg", tag: "Gece gökyüzü", href: "/kamp-alanlari?cadir=1", icon: "tent", position: "62% 50%", pan: ["-1.5%", "1%"] },
+      ],
+    },
+  },
+  mapSection: {
+    heading: "Türkiye'nin kamp haritası",
+    lead: "Her nokta kayıtlı bir alan; noktaların şekli Türkiye'nin kendisi. Sarılar ücretsiz.",
+    link: { label: "Haritada gez", href: "/harita" },
   },
   figures: {
     heading: "Şu an haritada",
@@ -119,10 +155,27 @@ export const landing: LandingContent = {
   },
   provinces: {
     heading: "İle göre göz at",
-    lead: "En çok kamp alanı olan iller.",
+    lead: "En çok kamp alanı olan iller. Kart görselleri ilin doğasından örneklerdir, kamp alanı değildir.",
     countSuffix: "alan",
     allLink: { label: "Tüm kamp alanları", href: "/kamp-alanlari" },
   },
+  featured: {
+    heading: "Öne çıkan kamp alanları",
+    lead: "Kampçıların en yüksek puan verdiği alanlar. Puanı olmayanlar “Puan yok” yazar.",
+    allLink: { label: "Puana göre tüm liste", href: "/kamp-alanlari?sirala=puan" },
+    carouselLabel: "Öne çıkan kamp alanları",
+  },
+  forum: {
+    heading: "Forumdan son konular",
+    lead: "Ekipman, rota ve karavan sorularına kampçılar yanıt veriyor.",
+    allLink: { label: "Tüm konular", href: "/forum" },
+    replies: "yanıt",
+    noReplies: "Yanıt yok",
+    emptyBody: "Forumda henüz konu yok. İlk soruyu sen sor.",
+    emptyLink: { label: "Konu aç", href: "/forum/yeni" },
+    panelLabel: "Son forum konuları",
+  },
+  carousel: { prev: "Geri kaydır", next: "İleri kaydır" },
   prep: {
     heading: "Yola çıkmadan önce",
     lead: "Kamp alanı kartı iyi bir başlangıç; yine de şu altı şeye bir göz at.",

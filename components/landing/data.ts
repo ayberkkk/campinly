@@ -2,6 +2,7 @@ import "server-only"
 
 import { cacheLife } from "next/cache"
 
+import { PROVINCE_PHOTOS } from "@/components/landing/province-photos"
 import { prisma } from "@/lib/db"
 import { getMapPoints, listProvincesWithCounts, searchCampsites } from "@/lib/services/campsites"
 import { campTitle, isUnnamed } from "@/lib/ui/display-name"
@@ -32,6 +33,8 @@ export type LandingData = {
 }
 
 const BANDS = 10
+/** İl kaydırıcısındaki il sayısı */
+const TOP_PROVINCES = 18
 
 type Ring = number[][]
 function ringPath(r: Ring) {
@@ -129,8 +132,9 @@ export async function getLandingData(): Promise<LandingData> {
     if (featured.length === 3) break
   }
   const withCamps = provinces.filter((p) => p.count > 0)
-  const topProv = [...withCamps].sort((a, b) => b.count - a.count).slice(0, 7)
-  const maps = await loadProvinceMaps(topProv.map((p) => p.slug))
+  const topProv = [...withCamps].sort((a, b) => b.count - a.count).slice(0, TOP_PROVINCES)
+  // Fotoğrafı olan illerin nokta haritasına gerek yok
+  const maps = await loadProvinceMaps(topProv.filter((p) => !PROVINCE_PHOTOS.has(p.slug)).map((p) => p.slug))
   return {
     total: fc.features.length,
     provinceCount: withCamps.length,
