@@ -20,10 +20,8 @@ const dayFmt = new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "long",
 const STAY_LABEL: Record<string, string> = {
   TENT: "Çadırla",
   CARAVAN: "Karavanla",
-  CAMPERVAN: "Karavanla",
-  MOTORHOME: "Karavanla",
-  BUNGALOW: "Bungalovda",
-  HAMMOCK: "Hamakla",
+  ROOFTOP: "Çatı çadırıyla",
+  CAR: "Araçta",
   OTHER: "Başka şekilde",
 }
 
@@ -318,6 +316,14 @@ function ReviewItem({ r }: { r: CampsiteReview }) {
   )
 }
 
+function WriteReviewLink({ slug, className }: { slug: string; className?: string }) {
+  return (
+    <Link href={`/kamp/${slug}/yorum`} className={cn(buttonVariants({ size: "lg", className: "w-full sm:w-auto" }), className)}>
+      Yorum yaz
+    </Link>
+  )
+}
+
 export function ReviewsSection({ c }: { c: CampsiteDetail }) {
   return (
     <section aria-labelledby="yorum-baslik">
@@ -327,9 +333,8 @@ export function ReviewsSection({ c }: { c: CampsiteDetail }) {
       {c.recentReviews.length === 0 ? (
         <div className="rounded-2xl border border-dashed p-6">
           <p className="font-display text-lg font-semibold">Henüz yorum yok</p>
-          <p className="mt-1 max-w-[52ch] text-muted-foreground">
-            Yorum yazma ve “burada kamp yaptım” işaretleme çok yakında. Gittiysen ilk yorumu sen yazabileceksin.
-          </p>
+          <p className="mt-1 max-w-[52ch] text-muted-foreground">Buraya gittiysen ilk yorumu sen yaz; sonraki kampçılar için çok işe yarar.</p>
+          <WriteReviewLink slug={c.slug} className="mt-4" />
         </div>
       ) : (
         <ul className="flex flex-col gap-3">
@@ -338,6 +343,7 @@ export function ReviewsSection({ c }: { c: CampsiteDetail }) {
           ))}
         </ul>
       )}
+      {c.recentReviews.length > 0 ? <WriteReviewLink slug={c.slug} className="mt-4" /> : null}
     </section>
   )
 }

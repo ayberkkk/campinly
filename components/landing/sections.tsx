@@ -154,7 +154,11 @@ export function CommunityTeaser({ c }: { c: LandingContent["community"] }) {
           <div key={p.title} className="grid gap-1 py-4 sm:grid-cols-[9rem_1fr] sm:gap-6">
             <dt className="font-display text-lg font-semibold">
               {p.title}
-              <span className="mt-1 block w-fit rounded-full border border-dashed border-input px-2 py-0.5 font-sans text-xs font-medium text-muted-foreground">{c.soonLabel}</span>
+              {p.live ? (
+                <span className="mt-1 block w-fit rounded-full bg-primary px-2 py-0.5 font-sans text-xs font-medium text-primary-foreground">Açık</span>
+              ) : (
+                <span className="mt-1 block w-fit rounded-full border border-dashed border-input px-2 py-0.5 font-sans text-xs font-medium text-muted-foreground">{c.soonLabel}</span>
+              )}
             </dt>
             <dd className="text-muted-foreground">{p.body}</dd>
           </div>

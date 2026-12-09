@@ -26,7 +26,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
               <div>
                 <h2 className="max-w-[14ch] text-[2rem] leading-[1.1] font-bold text-primary">Kampçı topluluğuna katıl.</h2>
                 <p className="mt-4 max-w-[34ch] leading-relaxed text-foreground/80">
-                  Haritaya üyeliksiz de bakabilirsin. Üyelikle gittiğin yerleri puanlar, deneyimini paylaşırsın. Bunlar aşama aşama açılıyor.
+                  Haritaya üyeliksiz de bakabilirsin. Üyelikle gittiğin yerleri puanlar, deneyimini paylaşırsın. Yorum ve puan açık, diğerleri aşama aşama geliyor.
                 </p>
               </div>
               <ul className="flex flex-col gap-4">
@@ -36,7 +36,11 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
                     <div>
                       <p className="font-display font-semibold">
                         {it.title}
-                        <span className="ml-2 rounded-full border border-dashed border-input bg-background/70 px-2 py-0.5 align-middle font-sans text-xs font-medium text-muted-foreground">{c.soonLabel}</span>
+                        {it.live ? (
+                          <span className="ml-2 rounded-full bg-primary px-2 py-0.5 align-middle font-sans text-xs font-medium text-primary-foreground">Açık</span>
+                        ) : (
+                          <span className="ml-2 rounded-full border border-dashed border-input bg-background/70 px-2 py-0.5 align-middle font-sans text-xs font-medium text-muted-foreground">{c.soonLabel}</span>
+                        )}
                       </p>
                       <p className="mt-0.5 max-w-[40ch] text-[0.9375rem] leading-snug text-muted-foreground">{it.body}</p>
                     </div>

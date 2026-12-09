@@ -41,7 +41,7 @@ export type LandingContent = {
     heading: string
     lead: string
     soonLabel: string
-    items: { title: string; body: string }[]
+    items: { title: string; body: string; live?: boolean }[]
     cta: LandingLink
   }
   sources: { heading: string; body: string; link: LandingLink; osmLink: LandingLink }
@@ -94,8 +94,7 @@ export const landing: LandingContent = {
       },
       {
         title: "Gittiysen paylaş",
-        body: "Puan ver, yorum yaz, fotoğraf ekle. Bu adımlar çok yakında açılıyor.",
-        soon: true,
+        body: "Puan ver ve yorum yaz. Fotoğraf eklemek çok yakında açılıyor.",
       },
     ],
   },
@@ -134,10 +133,10 @@ export const landing: LandingContent = {
   },
   community: {
     heading: "Kampçılar için, kampçılardan",
-    lead: "Bilgiyi birlikte güncel tutacağız. Bunlar yolda; hazır olanları işaretledik.",
+    lead: "Bilgiyi birlikte güncel tutacağız. Yorum ve puan açık; diğerleri yolda.",
     soonLabel: "Çok yakında",
     items: [
-      { title: "Yorum ve puan", body: "Temizlik, sessizlik, güvenlik, manzara ve ulaşımı ayrı ayrı puanla; hangi mevsimde, ne ile kaldığını yaz." },
+      { title: "Yorum ve puan", body: "Temizlik, sessizlik, güvenlik, manzara ve ulaşımı ayrı ayrı puanla; hangi mevsimde, ne ile kaldığını yaz.", live: true },
       { title: "Forum", body: "Ekipman, rota ve karavan sorularını sor, kamp arkadaşı ara." },
       { title: "Kendi listen", body: "Gitmek istediğin ve favori kamp alanlarını kaydet." },
     ],
@@ -149,7 +148,7 @@ export const landing: LandingContent = {
     items: [
       { q: "Campinly nedir?", a: "Türkiye'deki kamp ve karavan alanlarını harita ve liste halinde gösteren, kampçıların yorum ve fotoğraf paylaşacağı topluluk sitesi. Tamamen Türkçe ve Türkiye'ye özel." },
       { q: "Bilgiler nereden geliyor, ne kadar güvenilir?", a: "Konum ve özellikler OpenStreetMap katkıcılarından ve resmî alan listelerinden gelir. Eksik bilgi tahminle doldurulmaz; bilinmeyen alan “bilinmiyor” yazar. Gitmeden önce alanı doğrulamanı öneririz." },
-      { q: "Üye olmam gerekiyor mu?", a: "Harita ve liste için gerekmiyor. Yorum, puan, fotoğraf ve forum gibi katkı özellikleri için ücretsiz üyelik gerekecek." },
+      { q: "Üye olmam gerekiyor mu?", a: "Harita ve liste için gerekmiyor. Yorum ve puan için ücretsiz üyelik gerekiyor; fotoğraf ve forum gibi katkı özellikleri de üyelerle açılacak." },
       { q: "Yol tarifini nasıl alırım?", a: "Her alanın sayfasında Google, Apple ve Yandex Haritalar için bağlantılar var. Tarif, seçtiğin uygulamada açılır." },
       { q: "Eksik ya da yanlış bir bilgi görürsem ne yapmalıyım?", a: "Veri OpenStreetMap'ten geldiği için kaynağında düzeltebilirsin; düzeltme sonraki güncellemede buraya yansır. Üyelerden alan önerisi alma özelliği de yolda, öneriler moderasyondan geçecek." },
       { q: "Rezervasyon yapabilir miyim?", a: "Hayır. Campinly rezervasyon ya da ödeme almaz. Yer ayırtmak için alanla doğrudan iletişime geçmen gerekir." },
