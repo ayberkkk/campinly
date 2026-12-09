@@ -1,9 +1,10 @@
 import { checkReadRateLimit, jsonWithEtag } from "@/lib/api-read"
-import { parseCampsiteFilters, searchCampsites } from "@/lib/services/campsites"
+import { countByMinRating, parseCampsiteFilters, searchCampsites } from "@/lib/services/campsites"
 
 /**
  * Kamp listesi/arama. Parametreler (Türkçe, hatalı olan yok sayılır):
  * il, ilce, ucret, cadir, karavan, olanak, puan, q, bbox, yakin, yaricap, sirala, sayfa, boyut.
+ * `puansayilari=1` yanıta `ratingCounts: {3,4,5}` ekler (puan hariç tüm filtreler uygulanarak). bbox verilirse total/ratingCounts o kutuya aittir.
  * `yakin` (kullanıcı konumu) varsa yanıt asla paylaşımlı önbelleğe girmez.
  */
 export async function GET(request: Request) {
@@ -12,7 +13,9 @@ export async function GET(request: Request) {
   try {
     const url = new URL(request.url)
     const filters = parseCampsiteFilters(url.searchParams)
-    const result = await searchCampsites(filters)
+    const wantCounts = url.searchParams.get("puansayilari") === "1"
+    const [base, ratingCounts] = await Promise.all([searchCampsites(filters), wantCounts ? countByMinRating(filters) : Promise.resolve(undefined)])
+    const result = ratingCounts ? { ...base, ratingCounts } : base
     const cache = filters.near ? "private, no-store" : "public, s-maxage=60, stale-while-revalidate=300"
     return jsonWithEtag(request, result, cache)
   } catch (err) {

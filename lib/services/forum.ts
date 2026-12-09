@@ -249,7 +249,11 @@ export async function loadTopicPage(categorySlug: string, topicSlug: string, pag
       quoted,
     }
   })
-  return { topic: toListItem(topicRow), posts, page: p, pageSize: FORUM_PAGE_SIZE, totalPosts }
+  // "Açıldı" tarihi: ilk (yayındaki) gönderinin tarihi; veri tutarsızsa bile doğru görünür.
+  const first = await prisma.forumPost.findFirst({ where: postWhere, orderBy: [{ createdAt: "asc" }, { id: "asc" }], select: { createdAt: true } })
+  const topic = toListItem(topicRow)
+  if (first) topic.createdAt = first.createdAt.toISOString()
+  return { topic, posts, page: p, pageSize: FORUM_PAGE_SIZE, totalPosts }
 }
 
 export async function listCategories(): Promise<ForumCategoryItem[]> {

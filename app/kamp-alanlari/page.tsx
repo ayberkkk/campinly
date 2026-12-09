@@ -2,10 +2,11 @@ import type { Metadata } from "next"
 import { cacheLife } from "next/cache"
 import Link from "next/link"
 import { Suspense } from "react"
-import { ArrowLeft, ArrowRight, Map as MapIcon, Rows3, X } from "lucide-react"
+import { Map as MapIcon, Rows3, X } from "lucide-react"
 
 import { CampCard } from "@/components/campsite/camp-card"
 import { ListFilterButton, ListNearButton } from "@/components/campsite/list-controls"
+import { ListPagination } from "@/components/campsite/list-pagination"
 import { ListSkeleton } from "@/components/campsite/list-skeleton"
 import { buttonVariants } from "@/components/ui/button"
 import { listProvincesWithCounts, parseCampsiteFilters, searchCampsites, serializeCampsiteFilters, type CampsiteFilters } from "@/lib/services/campsites"
@@ -88,7 +89,7 @@ async function ListContent({ searchParams }: { searchParams: Promise<SP> }) {
           <h1 className="text-title font-bold text-primary">{province ? `${province.name} kamp alanları` : "Kamp alanları"}</h1>
           <p className="mt-1.5 text-muted-foreground" aria-live="polite">
             <span className="font-semibold text-foreground tabular-nums">{formatCount(total)}</span> alan
-            {near ? " · sana yakın olandan başlayarak" : ""}
+            {near && sort === "distance" ? " · sana yakın olandan başlayarak" : ""}
             {pages > 1 ? ` · sayfa ${page} / ${pages}` : ""}
           </p>
         </div>
@@ -176,6 +177,8 @@ async function ListContent({ searchParams }: { searchParams: Promise<SP> }) {
           </div>
         </div>
       ) : (
+        <>
+        <h2 className="sr-only">Sonuçlar</h2>
         <ul className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {items.map((c, i) => (
             <li key={c.id} className="flex">
@@ -183,31 +186,10 @@ async function ListContent({ searchParams }: { searchParams: Promise<SP> }) {
             </li>
           ))}
         </ul>
+        </>
       )}
 
-      {pages > 1 ? (
-        <nav aria-label="Sayfalama" className="mt-8 flex items-center justify-between gap-3">
-          {page > 1 ? (
-            <Link href={hrefFor(server, (f) => ({ ...f, sort }), page - 1)} rel="prev" className={buttonVariants({ variant: "outline", size: "lg" })}>
-              <ArrowLeft aria-hidden="true" data-icon="inline-start" />
-              Önceki
-            </Link>
-          ) : (
-            <span />
-          )}
-          <p className="text-sm text-muted-foreground tabular-nums">
-            {page} / {pages}
-          </p>
-          {page < pages ? (
-            <Link href={hrefFor(server, (f) => ({ ...f, sort }), page + 1)} rel="next" className={buttonVariants({ variant: "outline", size: "lg" })}>
-              Sonraki
-              <ArrowRight aria-hidden="true" data-icon="inline-end" />
-            </Link>
-          ) : (
-            <span />
-          )}
-        </nav>
-      ) : null}
+      <ListPagination page={page} pages={pages} hrefFor={(n) => hrefFor(server, (f) => ({ ...f, sort }), n)} />
     </div>
   )
 }

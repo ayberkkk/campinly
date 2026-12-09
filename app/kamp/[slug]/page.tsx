@@ -1,9 +1,12 @@
 import type { Metadata } from "next"
 import { notFound, permanentRedirect } from "next/navigation"
 import { cache, Suspense } from "react"
+import { Navigation } from "lucide-react"
 
+import { CampActionBar } from "@/components/campsite/action-bar"
 import { CampCard } from "@/components/campsite/camp-card"
 import { CampStatus } from "@/components/campsite/camp-status"
+import { FavoriteProvider } from "@/components/campsite/camp-status-buttons"
 import { CopyCoords } from "@/components/campsite/copy-coords"
 import {
   AmenitiesSection,
@@ -11,6 +14,7 @@ import {
   DirectionsCard,
   InfoCard,
   PhotoArea,
+  PhotoInvite,
   RatingSection,
   ReviewsSection,
   SectionHeading,
@@ -19,8 +23,10 @@ import {
 } from "@/components/campsite/detail-sections"
 import { MiniMapLazy } from "@/components/campsite/mini-map-lazy"
 import { CampIcon } from "@/components/icons/camp-icons"
+import { buttonVariants } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { getCampsiteBySlug } from "@/lib/services/campsites"
+import { directionsLinks } from "@/lib/ui/directions"
 import { campTitle } from "@/lib/ui/display-name"
 import { AMENITY_META, AMENITY_ORDER, FEE_LABEL, formatCoords, formatCoordsDecimal, formatRating, KIND_LABEL, placeLabel } from "@/lib/ui/campsite-format"
 import { cn } from "@/lib/utils"
@@ -67,10 +73,12 @@ async function Detail({ params }: { params: Promise<{ slug: string }> }) {
   const c = r.campsite
 
   const free = c.fee === "FREE"
+  const directions = directionsLinks({ lat: c.lat, lng: c.lng, name: campTitle(c).title })
   const KindIcon = c.kind === "CARAVAN_SITE" ? "caravan" : "tent"
 
   return (
-    <article>
+    <FavoriteProvider slug={c.slug}>
+    <article className="max-md:pb-20">
       <header className="relative isolate overflow-hidden border-b bg-secondary/50">
         <div className="px-safe mx-auto max-w-6xl pt-3 pb-7 md:pb-10">
           <Breadcrumb c={c} />
@@ -99,20 +107,37 @@ async function Detail({ params }: { params: Promise<{ slug: string }> }) {
             </p>
           ) : null}
 
-          {/* Pafta işareti: koordinat, nirengi noktası plakası gibi basılır */}
-          <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2">
-            <div className="rounded-lg border-2 border-foreground/70 bg-card p-1 shadow-[0_2px_0_0_oklch(0.2_0.03_160/0.12)]">
-              <div className="flex items-center gap-3 rounded-md border border-foreground/30 px-3 py-2">
-                <CampIcon name="crosshair" className="size-6 text-ember-foreground dark:text-ember" />
-                <div>
-                  <p className="font-mono text-[0.9375rem] leading-tight font-medium tracking-tight">{formatCoords(c.lat, c.lng)}</p>
-                  <p className="mt-0.5 font-mono text-xs leading-tight text-muted-foreground">{formatCoordsDecimal(c.lat, c.lng)} · WGS 84</p>
-                </div>
-              </div>
-            </div>
-            <CopyCoords value={formatCoordsDecimal(c.lat, c.lng)} />
+          {/* Birincil eylem: yol tarifi. Google varsayılan; Apple ve Yandex ikincil bağlantı. */}
+          <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1">
+            <a href={directions[0].href} target="_blank" rel="noopener noreferrer" className={buttonVariants({ size: "lg", className: "max-md:hidden" })}>
+              <Navigation aria-hidden="true" data-icon="inline-start" />
+              Yol tarifi
+              <span className="sr-only"> (Google Haritalar, yeni sekmede açılır)</span>
+            </a>
+            <p className="flex flex-wrap items-center gap-x-1 text-[0.9375rem] text-muted-foreground">
+              <span>Diğer haritalar:</span>
+              {directions.slice(1).map((l, i) => (
+                <span key={l.id} className="inline-flex items-center gap-1">
+                  {i > 0 ? <span aria-hidden="true">·</span> : null}
+                  <a href={l.href} target="_blank" rel="noopener noreferrer" className="prose-link inline-flex min-h-11 items-center px-1">
+                    {l.label}
+                    <span className="sr-only"> (yeni sekmede açılır)</span>
+                  </a>
+                </span>
+              ))}
+            </p>
           </div>
-          <div className="mt-4 min-h-10">
+
+          {/* Koordinat ikincil: tek satır, soluk; kopyalamak için düğme */}
+          <div className="flex flex-wrap items-center gap-x-1 gap-y-0">
+            <CampIcon name="crosshair" className="size-4 shrink-0 text-muted-foreground" />
+            <p className="font-mono text-[0.8125rem] text-muted-foreground">
+              {formatCoordsDecimal(c.lat, c.lng)}
+              <span className="hidden sm:inline"> · {formatCoords(c.lat, c.lng)}</span>
+            </p>
+            <CopyCoords value={formatCoordsDecimal(c.lat, c.lng)} className="h-11 px-2 text-[0.8125rem]" />
+          </div>
+          <div className="mt-2 min-h-10">
             <Suspense fallback={<Skeleton className="h-10 w-72 max-w-full rounded-full" />}>
               <CampStatus id={c.id} slug={c.slug} />
             </Suspense>
@@ -123,10 +148,12 @@ async function Detail({ params }: { params: Promise<{ slug: string }> }) {
       <div className="px-safe mx-auto max-w-6xl py-6 md:py-10">
         <PhotoArea c={c} />
 
-        <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-12">
+        <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-12">
           <aside aria-label="Konum ve iletişim" className="flex flex-col gap-4 max-lg:order-first lg:order-2 lg:sticky lg:top-20 lg:self-start">
             <MiniMapLazy id={c.id} slug={c.slug} name={c.name} kind={c.kind} fee={c.fee} rating={c.ratingAvg} lat={c.lat} lng={c.lng} />
-            <DirectionsCard c={c} />
+            <div className="max-lg:hidden">
+              <DirectionsCard c={c} />
+            </div>
             <InfoCard c={c} />
           </aside>
 
@@ -139,6 +166,7 @@ async function Detail({ params }: { params: Promise<{ slug: string }> }) {
             ) : null}
             <RatingSection c={c} />
             <AmenitiesSection c={c} />
+            <PhotoInvite c={c} />
             <ReviewsSection c={c} />
             <TopicsSection c={c} />
             {c.nearby.length > 0 ? (
@@ -157,7 +185,9 @@ async function Detail({ params }: { params: Promise<{ slug: string }> }) {
           </div>
         </div>
       </div>
+      <CampActionBar id={c.id} slug={c.slug} title={campTitle(c).title} directionsHref={directions[0].href} />
     </article>
+    </FavoriteProvider>
   )
 }
 
@@ -170,12 +200,11 @@ function DetailSkeleton() {
           <Skeleton className="h-6 w-56" />
           <Skeleton className="mt-3 h-8 w-48 rounded-full" />
           <Skeleton className="mt-3 h-14 w-4/5 max-w-xl" />
-          <Skeleton className="mt-5 h-16 w-72 rounded-lg" />
+          <Skeleton className="mt-5 h-12 w-72 max-w-full rounded-lg" />
         </div>
       </div>
       <div className="px-safe mx-auto max-w-6xl py-6 md:py-10">
-        <Skeleton className="h-52 rounded-2xl sm:h-64 md:h-72" />
-        <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-12">
+        <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-12">
           <div className="flex flex-col gap-4 max-lg:order-first lg:order-2">
             <Skeleton className="h-[17.5rem] rounded-xl" />
             <Skeleton className="h-44 rounded-xl" />

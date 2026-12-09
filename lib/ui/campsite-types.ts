@@ -36,6 +36,8 @@ export type CampsiteSearchResult = {
   total: number
   page: number
   pageSize: number
+  /** `puansayilari=1` ile: en az 3/4/5 puanlı alan sayıları (minRating hariç tüm filtreler uygulanır) */
+  ratingCounts?: { 3: number; 4: number; 5: number }
 }
 
 /** /api/map/points özellik özellikleri */

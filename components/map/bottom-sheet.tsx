@@ -286,7 +286,7 @@ export function BottomSheet({
       style={{ ["--sheet-gap" as string]: `${topGap}px` }}
       className={cn(
         // mobil: haritanın üstünde, alta yapışık sayfa. masaüstü: sabit sol panel.
-        "max-md:absolute max-md:inset-x-0 max-md:bottom-0 max-md:z-20 max-md:h-[calc(100%-var(--sheet-gap))] max-md:will-change-transform max-md:rounded-t-2xl max-md:border-t max-md:shadow-[0_-8px_28px_-10px_oklch(0.2_0.03_160/0.35)]",
+        "max-md:absolute max-md:inset-x-0 max-md:bottom-0 max-md:z-20 max-md:h-[calc(100%-var(--sheet-gap))] max-md:will-change-transform max-md:rounded-t-2xl max-md:shadow-[0_-8px_28px_-10px_oklch(0.2_0.03_160/0.35)]",
         "flex min-h-0 flex-col bg-background md:relative md:h-full md:transform-none! md:border-r",
         className
       )}

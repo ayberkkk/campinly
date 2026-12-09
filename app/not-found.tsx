@@ -1,13 +1,13 @@
+import Image from "next/image"
 import Link from "next/link"
 
-import { ContourLines } from "@/components/brand/contour"
 import { buttonVariants } from "@/components/ui/button"
 
 export default function NotFound() {
   return (
     <div className="relative isolate flex flex-1 items-center justify-center overflow-hidden px-4 py-16">
-      <ContourLines className="absolute inset-0 -z-10 size-full" />
-      <div className="max-w-md text-center">
+      <div className="flex max-w-md flex-col items-center text-center">
+        <Image src="/cizim/404.png" alt="" width={224} height={224} priority className="size-40 sm:size-56" />
         <p className="font-mono text-sm text-muted-foreground">Haritada böyle bir nokta yok</p>
         <h1 className="mt-2 text-title font-bold text-primary">Aradığın sayfayı bulamadık</h1>
         <p className="mt-3 text-muted-foreground">

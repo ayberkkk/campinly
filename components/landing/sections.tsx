@@ -3,14 +3,31 @@ import Link from "next/link"
 import { ArrowRight, Navigation, PenLine, Search, ScanText } from "lucide-react"
 
 import { CampIcon } from "@/components/icons/camp-icons"
-import type { LandingData } from "@/components/landing/data"
-import { buttonVariants } from "@/components/ui/button"
+import { PM_VB, type LandingData, type ProvinceMap } from "@/components/landing/data"
 import type { LandingContent } from "@/content/landing"
 import { formatCount } from "@/lib/ui/campsite-format"
 import { cn } from "@/lib/utils"
 
-/** İl kartlarında fotoğrafı olan iller (public/foto/il/<slug>.jpg). */
-const PROVINCE_PHOTOS = new Set(["antalya", "mugla", "izmir", "istanbul", "isparta", "canakkale", "rize"])
+/**
+ * İl kartı: bu listedeki illerde doğa görseli (public/foto/il/<slug>.jpg, yapay zekâ ile üretilmiş dekor), diğerlerinde
+ * ilin nokta haritası. Eski turistik şehir fotoğrafları (antalya, mugla, izmir, istanbul, isparta, canakkale, rize)
+ * bilerek listede yok; dosyalar duruyor ama kullanılmıyor. Yeni görsel için slug'ı buraya ekle.
+ */
+const PROVINCE_PHOTOS = new Set([
+  "adana", "ankara", "artvin", "aydin", "balikesir", "bitlis", "bolu", "burdur", "denizli", "erzurum", "eskisehir", "gaziantep",
+  "giresun", "kars", "kirklareli", "konya", "manisa", "mardin", "mersin", "nevsehir", "sakarya", "sanliurfa", "trabzon", "van",
+])
+
+/** İlin kendi sınırı ve gerçek kamp noktaları: beyaz zemin, ladin yeşili nokta, ücretsizler sarı. */
+function ProvinceDotMap({ map }: { map: ProvinceMap }) {
+  return (
+    <svg viewBox={`0 0 ${PM_VB.w} ${PM_VB.h}`} aria-hidden="true" focusable="false" preserveAspectRatio="xMidYMid meet" className="absolute inset-x-0 top-0 h-[calc(100%-2.75rem)] w-full px-2 pt-2">
+      <path d={map.outline} fill="var(--accent)" fillOpacity="0.55" stroke="var(--contour)" strokeWidth="1.2" strokeLinejoin="round" />
+      <path d={map.dots} fill="none" stroke="var(--primary)" strokeWidth="3.4" strokeLinecap="round" opacity="0.9" />
+      <path d={map.free} fill="none" stroke="var(--ember)" strokeWidth="4.2" strokeLinecap="round" />
+    </svg>
+  )
+}
 
 /** Sayı kartı: beyaz zemin, solda küçük patika işareti (yeşil levha, beyaz bant). */
 function Plate({ value, label }: { value: number; label: string }) {
@@ -92,7 +109,7 @@ export function Trail({ c }: { c: LandingContent["how"] }) {
                   {s.title}
                   {s.soon ? <span className="ml-2 inline-flex h-6 items-center rounded-full bg-ember px-2 align-middle font-sans text-xs font-semibold text-ember-foreground">Yakında</span> : null}
                 </h3>
-                <p className="mt-1.5 max-w-[40ch] text-muted-foreground">{s.body}</p>
+                <p className="mt-1.5 max-w-[40ch] text-pretty text-muted-foreground">{s.body}</p>
               </div>
             </li>
           )
@@ -123,22 +140,31 @@ export function ProvinceSheets({ c, data }: { c: LandingContent["provinces"]; da
           <li key={p.slug} className={cn(i === 0 && "col-span-2 md:col-span-2")}>
             <Link
               href={`/kamp-alanlari?il=${p.slug}`}
-              className="group/il relative isolate flex h-36 flex-col justify-end overflow-hidden rounded-xl border bg-primary p-3.5 text-white outline-none transition-[border-color,transform] duration-150 ease-out-strong focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.98] hover:border-primary/60 md:h-40"
+              className={cn(
+                "group/il relative isolate flex h-36 flex-col justify-end overflow-hidden rounded-xl border p-3.5 outline-none transition-[border-color,transform] duration-150 ease-out-strong focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.98] hover:border-primary/60 md:h-40",
+                PROVINCE_PHOTOS.has(p.slug) ? "bg-primary text-white" : "bg-card"
+              )}
             >
               {PROVINCE_PHOTOS.has(p.slug) ? (
-                <Image
-                  src={`/foto/il/${p.slug}.jpg`}
-                  alt=""
-                  fill
-                  sizes={i === 0 ? "(min-width: 1152px) 560px, 100vw" : "(min-width: 1152px) 280px, 50vw"}
-                  className="-z-10 object-cover transition-transform duration-500 ease-out-strong group-hover/il:scale-105"
-                />
+                <>
+                  <Image
+                    src={`/foto/il/${p.slug}.jpg`}
+                    alt=""
+                    fill
+                    sizes={i === 0 ? "(min-width: 1152px) 560px, 100vw" : "(min-width: 1152px) 280px, 50vw"}
+                    className="-z-10 object-cover transition-transform duration-500 ease-out-strong group-hover/il:scale-105"
+                  />
+                  <span aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-black/75 via-black/25 to-black/5" />
+                </>
+              ) : p.map ? (
+                <ProvinceDotMap map={p.map} />
               ) : null}
-              <span aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-black/75 via-black/25 to-black/5" />
-              <span className="font-display text-[2.25rem] leading-none font-bold tabular-nums">{formatCount(p.count)}</span>
-              <span className="mt-1 flex items-baseline justify-between gap-2">
-                <span className="truncate font-semibold">{p.name}</span>
-                <span className="shrink-0 text-xs text-white/80">{c.countSuffix}</span>
+              <span className="flex items-baseline justify-between gap-2">
+                <span className={cn("truncate font-semibold", !PROVINCE_PHOTOS.has(p.slug) && "text-foreground")}>{p.name}</span>
+                <span className="flex shrink-0 items-baseline gap-1">
+                  <span className={cn("font-display text-[1.75rem] leading-none font-bold tabular-nums", !PROVINCE_PHOTOS.has(p.slug) && "text-primary")}>{formatCount(p.count)}</span>
+                  <span className={cn("text-xs", PROVINCE_PHOTOS.has(p.slug) ? "text-white/80" : "text-muted-foreground")}>{c.countSuffix}</span>
+                </span>
               </span>
             </Link>
           </li>
@@ -148,30 +174,29 @@ export function ProvinceSheets({ c, data }: { c: LandingContent["provinces"]; da
   )
 }
 
-export function CommunityTeaser({ c }: { c: LandingContent["community"] }) {
+export function CommunityTeaser({ c, actions }: { c: LandingContent["community"]; actions: React.ReactNode }) {
   return (
     <section aria-labelledby="topluluk-baslik" className="grid gap-8 md:grid-cols-[1fr_1.4fr] md:gap-14">
       <div>
         <h2 id="topluluk-baslik" className="text-title font-semibold">
           {c.heading}
         </h2>
-        <p className="mt-3 max-w-[40ch] text-muted-foreground">{c.lead}</p>
-        <Link href={c.cta.href} className={buttonVariants({ size: "lg", className: "mt-6 w-full sm:w-auto" })}>
-          {c.cta.label}
-        </Link>
+        <p className="mt-3 max-w-[40ch] text-pretty text-muted-foreground">{c.lead}</p>
+        {actions}
       </div>
       <dl className="divide-y divide-border border-y">
         {c.items.map((p) => (
           <div key={p.title} className="grid gap-1 py-4 sm:grid-cols-[9rem_1fr] sm:gap-6">
             <dt className="font-display text-lg font-semibold">
-              {p.title}
-              {p.live ? (
-                <span className="mt-1 block w-fit rounded-full bg-primary px-2 py-0.5 font-sans text-xs font-medium text-primary-foreground">Açık</span>
+              {p.href ? (
+                <Link href={p.href} className="rounded-sm outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50">
+                  {p.title}
+                </Link>
               ) : (
-                <span className="mt-1 block w-fit rounded-full border border-dashed border-input px-2 py-0.5 font-sans text-xs font-medium text-muted-foreground">{c.soonLabel}</span>
+                p.title
               )}
             </dt>
-            <dd className="text-muted-foreground">{p.body}</dd>
+            <dd className="max-w-[56ch] text-pretty text-muted-foreground">{p.body}</dd>
           </div>
         ))}
       </dl>
@@ -230,9 +255,9 @@ export function Explore({ c }: { c: LandingContent["explore"] }) {
       <p className="mt-1.5 max-w-[60ch] text-muted-foreground">{c.lead}</p>
       <div className="mt-6 grid grid-cols-3 gap-2 sm:gap-3" aria-hidden="true">
         {[
-          { src: "/foto/kiyi.jpg", pos: "object-[50%_60%]" },
-          { src: "/foto/vadi.jpg", pos: "object-[50%_70%]" },
           { src: "/foto/karavan.jpg", pos: "object-center" },
+          { src: "/foto/aile.jpg", pos: "object-center" },
+          { src: "/foto/gece.jpg", pos: "object-center" },
         ].map((f) => (
           <div key={f.src} className="relative h-32 overflow-hidden rounded-xl bg-secondary sm:h-44 md:h-56">
             <Image src={f.src} alt="" fill sizes="(min-width: 1152px) 380px, 33vw" className={cn("object-cover", f.pos)} />
@@ -251,7 +276,7 @@ export function Explore({ c }: { c: LandingContent["explore"] }) {
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block font-display text-lg leading-tight font-semibold">{it.title}</span>
-                <span className="mt-0.5 block text-[0.9375rem] leading-snug text-muted-foreground">{it.body}</span>
+                <span className="mt-0.5 block text-[0.9375rem] leading-snug text-pretty text-muted-foreground">{it.body}</span>
               </span>
               <ArrowRight aria-hidden="true" className="size-4 shrink-0 text-muted-foreground transition-transform group-hover/ara:translate-x-0.5 group-hover/ara:text-primary" />
             </Link>
@@ -265,6 +290,9 @@ export function Explore({ c }: { c: LandingContent["explore"] }) {
 export function Prep({ c }: { c: LandingContent["prep"] }) {
   return (
     <section aria-labelledby="hazirlik-baslik" className="rounded-2xl bg-secondary px-5 py-8 md:px-10 md:py-12">
+      <div aria-hidden="true" className="relative mb-7 h-36 overflow-hidden rounded-xl md:h-52">
+        <Image src="/foto/baslangic.jpg" alt="" fill sizes="(min-width: 1152px) 1050px, 100vw" className="object-cover object-center" />
+      </div>
       <h2 id="hazirlik-baslik" className="text-title font-semibold">
         {c.heading}
       </h2>
@@ -275,7 +303,7 @@ export function Prep({ c }: { c: LandingContent["prep"] }) {
             <Waymark className="mt-1" />
             <div>
               <h3 className="font-display text-lg font-semibold">{it.title}</h3>
-              <p className="mt-1 max-w-[52ch] text-muted-foreground">{it.body}</p>
+              <p className="mt-1 max-w-[52ch] text-pretty text-muted-foreground">{it.body}</p>
             </div>
           </li>
         ))}
@@ -303,7 +331,7 @@ export function Faq({ c }: { c: LandingContent["faq"] }) {
                 <span className="absolute inset-y-0 left-1/2 w-0.5 -translate-x-1/2 rounded bg-current transition-transform duration-200 group-open/sss:scale-y-0" />
               </span>
             </summary>
-            <p className="max-w-[60ch] pb-4 text-muted-foreground">{it.a}</p>
+            <p className="max-w-[60ch] pb-4 text-pretty text-muted-foreground">{it.a}</p>
           </details>
         ))}
       </div>

@@ -26,7 +26,11 @@ export type CampsiteMapHandle = {
   flyTo: (lng: number, lat: number, opts?: { zoom?: number; offsetY?: number }) => void
   fitBounds: (bbox: Bbox, opts?: { maxZoom?: number; bottom?: number }) => void
   zoomBy: (delta: number) => void
+  getCamera: () => Camera | null
+  restoreCamera: (cam: Camera) => void
 }
+
+export type Camera = { lng: number; lat: number; zoom: number }
 
 const DEFAULT_STYLE = "https://tiles.openfreemap.org/styles/liberty"
 const TURKEY_CENTER: [number, number] = [35.2, 39.0]
@@ -52,6 +56,8 @@ type Props = {
   className?: string
   onSelect?: (props: MapPointProps | null, lngLat?: [number, number]) => void
   onViewport?: (v: ViewportChange) => void
+  /** Kullanıcı haritayı kendi eliyle kaydırdı/yakınlaştırdı (programatik hareketler sayılmaz) */
+  onUserMove?: () => void
   onReady?: () => void
 }
 
@@ -71,6 +77,7 @@ export function CampsiteMap({
   className,
   onSelect,
   onViewport,
+  onUserMove,
   onReady,
 }: Props) {
   const theme = useSystemTheme()
@@ -80,9 +87,9 @@ export function CampsiteMap({
   const [failed, setFailed] = useState(false)
 
   // Her zaman güncel değerler (olay işleyicileri kapanışta eskimesin)
-  const latest = useRef({ data, selectedId, user, onSelect, onViewport, onReady, theme })
+  const latest = useRef({ data, selectedId, user, onSelect, onViewport, onUserMove, onReady, theme })
   useEffect(() => {
-    latest.current = { data, selectedId, user, onSelect, onViewport, onReady, theme }
+    latest.current = { data, selectedId, user, onSelect, onViewport, onUserMove, onReady, theme }
   })
   const unmounted = useRef(false)
   useEffect(() => {
@@ -97,9 +104,11 @@ export function CampsiteMap({
       const map = mapRef.current
       if (!map) return
       const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      // Seçimde bağlam kaybolmasın: en çok `zoom` (varsayılan 11) ve en çok 3 kademe yakınlaş; asla uzaklaşma.
+      const cur = map.getZoom()
       map.easeTo({
         center: [lng, lat],
-        zoom: Math.max(map.getZoom(), opts?.zoom ?? 13),
+        zoom: Math.max(cur, Math.min(opts?.zoom ?? 11, cur + 3)),
         offset: [0, -(opts?.offsetY ?? 0)],
         duration: reduce ? 0 : 700,
         essential: true,
@@ -116,6 +125,18 @@ export function CampsiteMap({
         ],
         { padding: { top: 90, left: 40, right: 40, bottom: opts?.bottom ?? 40 }, maxZoom: opts?.maxZoom ?? 12, duration: reduce ? 0 : 800 }
       )
+    },
+    getCamera: () => {
+      const map = mapRef.current
+      if (!map) return null
+      const c = map.getCenter()
+      return { lng: c.lng, lat: c.lat, zoom: map.getZoom() }
+    },
+    restoreCamera: (cam) => {
+      const map = mapRef.current
+      if (!map) return
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      map.easeTo({ center: [cam.lng, cam.lat], zoom: cam.zoom, duration: reduce ? 0 : 600, essential: true })
     },
     zoomBy: (delta) => {
       const map = mapRef.current
@@ -201,11 +222,16 @@ export function CampsiteMap({
 
         if (interactive) {
           map.on("moveend", (e) => emit(Boolean((e as { originalEvent?: unknown }).originalEvent)))
+          // Yalnızca kullanıcı hareketlerinde originalEvent vardır; seçim yakınlaşması (easeTo) taşımaz
+          map.on("movestart", (e) => {
+            if ((e as { originalEvent?: unknown }).originalEvent) latest.current.onUserMove?.()
+          })
 
           map.on("click", LYR_CLUSTERS, async (e) => {
             const f = e.features?.[0]
             if (!f) return
             const src = map.getSource(SRC_CAMPS) as unknown as { getClusterExpansionZoom: (id: number) => Promise<number> }
+            latest.current.onUserMove?.()
             try {
               const zoom = await src.getClusterExpansionZoom(f.properties.cluster_id as number)
               map.easeTo({ center: (f.geometry as Point).coordinates as [number, number], zoom: zoom + 0.3, duration: 450 })

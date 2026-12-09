@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import Link from "next/link"
 import { useSearchParams } from "next/navigation"
-import { LocateFixed, Loader2, Minus, Plus, SlidersHorizontal, X } from "lucide-react"
+import { Info, LocateFixed, Loader2, Minus, Plus, SlidersHorizontal, Undo2, X } from "lucide-react"
 
 import { CampCard, CampCardSkeleton } from "@/components/campsite/camp-card"
 import { CampIcon } from "@/components/icons/camp-icons"
@@ -15,7 +15,7 @@ import {
   fetchMapPoints,
   type NearPoint,
 } from "@/components/map/campsite-api"
-import { CampsiteMap, type CampsiteMapHandle, type ViewportChange } from "@/components/map/campsite-map"
+import { type Camera, CampsiteMap, type CampsiteMapHandle, type ViewportChange } from "@/components/map/campsite-map"
 import { CampsiteSearch } from "@/components/map/campsite-search"
 import { FilterDrawer } from "@/components/map/filter-drawer"
 import { MapAttribution, MapLegend } from "@/components/map/map-bits"
@@ -44,6 +44,13 @@ export function Explorer({ provinces }: { provinces: ProvinceCount[] }) {
   const mapRef = useRef<CampsiteMapHandle>(null)
   const [snap, setSnap] = useState<Snap>("peek")
   const [filterOpen, setFilterOpen] = useState(false)
+  const [legendOpen, setLegendOpen] = useState(false)
+  // Pin seçimiyle yakınlaşmadan önceki kamera: "Görünüme dön" bunu geri yükler
+  const [prevCam, setPrevCam] = useState<Camera | null>(null)
+  const snapRef = useRef<Snap>(snap)
+  useEffect(() => {
+    snapRef.current = snap
+  })
 
   // --- Harita verisi ---
   const [allPts, setAllPts] = useState<PointsFC | null>(null)
@@ -147,8 +154,20 @@ export function Explorer({ provinces }: { provinces: ProvinceCount[] }) {
     setSelected({ ...p, lng: lngLat[0], lat: lngLat[1] })
     setSnap((s) => (s === "full" ? "peek" : s))
     const mobile = !window.matchMedia("(min-width: 48rem)").matches
-    mapRef.current?.flyTo(lngLat[0], lngLat[1], { zoom: 13.5, offsetY: mobile ? 120 : 0 })
+    // Alt sayfanın örttüğü bölgeyi hesaba kat: pin, görünen alanın ortasına otursun
+    const offsetY = !mobile ? 0 : snapRef.current === "half" ? Math.round(window.innerHeight * 0.25) + 15 : 120
+    setPrevCam((c) => c ?? mapRef.current?.getCamera() ?? null)
+    mapRef.current?.flyTo(lngLat[0], lngLat[1], { zoom: 11, offsetY })
   }, [])
+
+  // Kullanıcı seçimden sonra kendi gezindiyse kayıtlı kamera bayat: "Görünüme dön" kalkar
+  const clearPrevCam = useCallback(() => setPrevCam(null), [])
+
+  const restoreView = () => {
+    if (prevCam) mapRef.current?.restoreCamera(prevCam)
+    setPrevCam(null)
+    setSelected(null)
+  }
 
   // Seçili kamp için ayrıntı (olanaklar, il/ilçe): listede yoksa küçük bbox ile getir
   const inList = selected ? list.items.find((i) => i.id === selected.id) : undefined
@@ -170,6 +189,15 @@ export function Explorer({ provinces }: { provinces: ProvinceCount[] }) {
     select({ id: c.id, slug: c.slug, name: c.name, kind: c.kind, fee: c.fee, rating: c.ratingAvg }, [c.lng, c.lat])
 
   useEffect(() => {
+    if (!legendOpen) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !e.defaultPrevented) setLegendOpen(false)
+    }
+    document.addEventListener("keydown", onKey)
+    return () => document.removeEventListener("keydown", onKey)
+  }, [legendOpen])
+
+  useEffect(() => {
     if (!selected) return
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape" || filterOpen || e.defaultPrevented) return
@@ -184,6 +212,7 @@ export function Explorer({ provinces }: { provinces: ProvinceCount[] }) {
   // --- Filtreler ---
   const applyFilters = useCallback((f: FilterState) => {
     fitNext.current = true
+    setPrevCam(null)
     setFilters(f)
     const qs = filtersToParams(f).toString()
     window.history.replaceState(null, "", qs ? `?${qs}` : window.location.pathname)
@@ -211,6 +240,7 @@ export function Explorer({ provinces }: { provinces: ProvinceCount[] }) {
         setNearOn(true)
         setGeo("idle")
         setSelected(null)
+        setPrevCam(null)
         setSnap("half")
         mapRef.current?.flyTo(p.lng, p.lat, { zoom: 9.6, offsetY: window.matchMedia("(min-width: 48rem)").matches ? 0 : 100 })
       },
@@ -257,18 +287,19 @@ export function Explorer({ provinces }: { provinces: ProvinceCount[] }) {
   const countText = list.total === null ? "…" : formatCount(list.total)
 
   const sheetHeader = (
-    <div className="flex items-center gap-2 px-4 pb-2.5 md:pt-4">
-      <h2 className="font-display text-lg leading-none font-semibold" aria-live="polite" aria-busy={loading}>
-        <span className={cn("tabular-nums transition-opacity", loading && "opacity-60")}>{countText}</span> kamp alanı
+    <div className="flex items-baseline gap-2 px-4 pb-2.5 md:pt-4">
+      <h2 className="font-display text-base leading-none font-semibold" aria-live="polite" aria-busy={loading}>
+        <span className={cn("text-[1.75rem] leading-none font-bold tabular-nums transition-opacity", loading && "opacity-60")}>{countText}</span>{" "}
+        kamp alanı
         <span className="sr-only"> bu harita görünümünde</span>
       </h2>
       <span aria-hidden="true" className="text-sm text-muted-foreground">
         {near ? "yakınında" : "bu görünümde"}
       </span>
-      {filtering || loading ? <Loader2 aria-hidden="true" className="size-4 animate-spin text-muted-foreground" /> : null}
+      {filtering || loading ? <Loader2 aria-hidden="true" className="size-4 animate-spin self-center text-muted-foreground" /> : null}
       <Link
         href={fullListHref}
-        className="ml-auto inline-flex h-9 items-center rounded-lg px-2.5 text-[0.9375rem] font-semibold text-primary underline decoration-primary/40 underline-offset-4 outline-none hover:decoration-primary focus-visible:ring-3 focus-visible:ring-ring/50"
+        className="ml-auto inline-flex h-9 items-center self-center rounded-lg px-2.5 text-[0.9375rem] font-semibold text-primary underline decoration-primary/40 underline-offset-4 outline-none hover:decoration-primary focus-visible:ring-3 focus-visible:ring-ring/50"
       >
         Tam liste
       </Link>
@@ -287,6 +318,7 @@ export function Explorer({ provinces }: { provinces: ProvinceCount[] }) {
           label="Kamp alanları haritası. Aynı alanların listesi haritanın yanında ve altında."
           onSelect={(p, ll) => (p && ll ? select(p, ll) : setSelected(null))}
           onViewport={onViewport}
+          onUserMove={clearPrevCam}
         />
 
         {/* Üst katman: arama, filtre, hızlı seçimler */}
@@ -337,6 +369,16 @@ export function Explorer({ provinces }: { provinces: ProvinceCount[] }) {
               {nearOn ? <X aria-hidden="true" className="size-3.5" /> : null}
               {nearOn ? <span className="sr-only"> (kapatmak için bas)</span> : null}
             </button>
+            <button
+              type="button"
+              onClick={() => setLegendOpen((o) => !o)}
+              aria-expanded={legendOpen}
+              aria-controls="harita-aciklama-mobil"
+              className={cn(chip(legendOpen), "md:hidden")}
+            >
+              <Info aria-hidden="true" className="size-4" />
+              İşaretler
+            </button>
             <button type="button" aria-pressed={quick.tents} className={chip(quick.tents)} onClick={() => toggleQuick((f) => ({ ...f, tents: f.tents ? undefined : true }))}>
               <CampIcon name="tent" className="size-4" />
               Çadır
@@ -367,6 +409,18 @@ export function Explorer({ provinces }: { provinces: ProvinceCount[] }) {
               </button>
             ))}
           </div>
+
+          {legendOpen ? <MapLegend id="harita-aciklama-mobil" onClose={() => setLegendOpen(false)} className="w-64 md:hidden" /> : null}
+          {prevCam ? (
+            <button
+              type="button"
+              onClick={restoreView}
+              className="pointer-events-auto inline-flex h-10 w-fit items-center gap-1.5 rounded-full border border-border bg-card px-3.5 text-[0.9375rem] font-semibold shadow-sm transition-[background-color,transform] duration-150 ease-out-strong outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.96]"
+            >
+              <Undo2 aria-hidden="true" className="size-4" />
+              Görünüme dön
+            </button>
+          ) : null}
 
           {geo !== "idle" && geo !== "asking" ? (
             <p role="status" className="pointer-events-auto flex max-w-xl items-start gap-2 rounded-xl border bg-card p-3 text-sm shadow-sm">
@@ -403,11 +457,11 @@ export function Explorer({ provinces }: { provinces: ProvinceCount[] }) {
         {/* Masaüstü: yakınlaştırma, atıf, açıklama, seçili kart */}
         <div className="pointer-events-none absolute right-4 bottom-4 z-10 hidden flex-col items-end gap-2 md:flex">
           <div className="pointer-events-auto flex flex-col overflow-hidden rounded-xl border bg-card shadow-sm">
-            <button type="button" aria-label="Yakınlaştır" onClick={() => mapRef.current?.zoomBy(1)} className="flex size-11 items-center justify-center outline-none hover:bg-accent focus-visible:bg-accent">
+            <button type="button" aria-label="Yakınlaştır" onClick={() => (clearPrevCam(), mapRef.current?.zoomBy(1))} className="flex size-11 items-center justify-center outline-none hover:bg-accent focus-visible:bg-accent">
               <Plus aria-hidden="true" className="size-5" />
             </button>
             <span aria-hidden="true" className="h-px bg-border" />
-            <button type="button" aria-label="Uzaklaştır" onClick={() => mapRef.current?.zoomBy(-1)} className="flex size-11 items-center justify-center outline-none hover:bg-accent focus-visible:bg-accent">
+            <button type="button" aria-label="Uzaklaştır" onClick={() => (clearPrevCam(), mapRef.current?.zoomBy(-1))} className="flex size-11 items-center justify-center outline-none hover:bg-accent focus-visible:bg-accent">
               <Minus aria-hidden="true" className="size-5" />
             </button>
           </div>
@@ -437,7 +491,7 @@ export function Explorer({ provinces }: { provinces: ProvinceCount[] }) {
         <div className="pb-6">
           {nFilters === 0 && !near && provinces.length > 0 ? (
             <section aria-labelledby="il-baslik" className="border-b pb-3">
-              <h3 id="il-baslik" className="px-4 pt-1 pb-2 font-display text-base font-semibold">
+              <h3 id="il-baslik" className="px-4 pt-1 pb-2 text-[0.9375rem] font-semibold text-muted-foreground">
                 İle göre göz at
               </h3>
               <ul data-sheet-x className="flex touch-pan-x gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
@@ -516,7 +570,7 @@ export function Explorer({ provinces }: { provinces: ProvinceCount[] }) {
                 {near ? "50 km içinde kayıtlı alan bulunamadı." : "Haritayı uzaklaştır ya da filtreleri gevşet."}
               </p>
               <div className="mt-3 flex flex-wrap justify-center gap-2">
-                <Button variant="outline" size="sm" onClick={() => mapRef.current?.fitBounds(TURKEY_BBOX, { maxZoom: 6 })}>
+                <Button variant="outline" size="sm" onClick={() => { setPrevCam(null); mapRef.current?.fitBounds(TURKEY_BBOX, { maxZoom: 6 }) }}>
                   Türkiye&apos;ye uzaklaş
                 </Button>
                 {nFilters > 0 ? (
@@ -548,7 +602,7 @@ export function Explorer({ provinces }: { provinces: ProvinceCount[] }) {
         </div>
       </BottomSheet>
 
-      <FilterDrawer open={filterOpen} onOpenChange={setFilterOpen} value={filters} onApply={applyFilters} provinces={provinces} />
+      <FilterDrawer open={filterOpen} onOpenChange={setFilterOpen} value={filters} onApply={applyFilters} provinces={provinces} bbox={viewport?.bbox} />
     </div>
   )
 }

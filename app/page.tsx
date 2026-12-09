@@ -5,6 +5,7 @@ import { Suspense } from "react"
 import { LocateFixed } from "lucide-react"
 
 import { ContourLines } from "@/components/brand/contour"
+import { CommunityActions, CommunityActionsView } from "@/components/landing/community-actions"
 import { getLandingData } from "@/components/landing/data"
 import { HeroMap } from "@/components/landing/hero-map"
 import { Assurances, CommunityTeaser, Explore, Faq, Figures, Prep, ProvinceSheets, SourcesNote, Trail } from "@/components/landing/sections"
@@ -80,20 +81,27 @@ export default function LandingPage() {
           <Provinces />
         </Suspense>
         <Prep c={landing.prep} />
-        <CommunityTeaser c={landing.community} />
+        <CommunityTeaser
+          c={landing.community}
+          actions={
+            <Suspense fallback={<CommunityActionsView c={landing.community} member={false} />}>
+              <CommunityActions c={landing.community} />
+            </Suspense>
+          }
+        />
         <Faq c={landing.faq} />
         <SourcesNote c={landing.sources} />
       </div>
 
       <section aria-labelledby="son-baslik" className="relative isolate overflow-hidden bg-primary">
-        <Image src="/foto/sis.jpg" alt="" fill sizes="100vw" className="-z-10 object-cover object-[50%_65%]" />
+        <Image src="/foto/hero.jpg" alt="" fill sizes="100vw" className="-z-10 object-cover object-[50%_65%]" />
         <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-r from-black/70 via-black/45 to-black/10" />
         <div className="px-safe mx-auto flex max-w-6xl flex-col items-start gap-4 py-16 md:py-24">
           <h2 id="son-baslik" className="text-title font-semibold text-white">
             {landing.finalCta.heading}
           </h2>
           <p className="max-w-[48ch] text-white/85">{landing.finalCta.body}</p>
-          <Link href={landing.finalCta.button.href} className={buttonVariants({ size: "lg", className: "w-full bg-ember text-ember-foreground hover:bg-ember/90 sm:w-auto" })}>
+          <Link href={landing.finalCta.button.href} className={buttonVariants({ size: "lg", variant: "ember", className: "w-full sm:w-auto" })}>
             {landing.finalCta.button.label}
           </Link>
         </div>

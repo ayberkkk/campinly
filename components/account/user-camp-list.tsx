@@ -1,3 +1,4 @@
+import Image from "next/image"
 import Link from "next/link"
 import { connection } from "next/server"
 import { Suspense } from "react"
@@ -26,7 +27,7 @@ export const USER_LIST_COPY = {
 
 export function AccountTabs({ current }: { current: UserCampsiteList | "profile" }) {
   const tabs = [
-    { key: "profile", href: "/hesap", label: "Profil" },
+    { key: "profile", href: "/hesap", label: "Genel" },
     { key: "favorite", href: "/hesap/favoriler", label: "Favorilerim" },
     { key: "stayed", href: "/hesap/kamp-yaptiklarim", label: "Kamp yaptıklarım" },
   ] as const
@@ -64,7 +65,7 @@ export async function UserCampList({ list }: { list: UserCampsiteList }) {
   if (items.length === 0) {
     return (
       <div className="flex flex-col items-start gap-4 rounded-lg border border-dashed p-6 sm:p-8">
-        <copy.Icon className="size-8 text-primary" aria-hidden="true" />
+        <Image src="/cizim/bos-favori.png" alt="" width={192} height={192} className="size-32 sm:size-40" />
         <p className="max-w-prose text-muted-foreground">{copy.empty}</p>
         <div className="flex flex-wrap gap-3">
           <Link href="/harita" className={buttonVariants({ size: "lg" })}>

@@ -1,7 +1,8 @@
 import { Suspense } from "react"
 import { Quote } from "lucide-react"
 
-import { formatDayTime, initialOf } from "@/components/forum/format"
+import { initialOf } from "@/components/forum/format"
+import { RelativeTime } from "@/components/forum/relative-time"
 import { Markdown } from "@/components/forum/markdown"
 import { PostActions } from "@/components/forum/post-actions"
 import { LikeCount } from "@/components/forum/post-buttons"
@@ -33,7 +34,7 @@ export function PostCard({
           <p className="font-semibold">{name}</p>
           <p className="text-sm text-muted-foreground">
             <a href={`#g-${post.id}`} className="underline-offset-4 hover:underline">
-              <time dateTime={post.createdAt}>{formatDayTime(post.createdAt)}</time>
+              <RelativeTime iso={post.createdAt} withTime />
             </a>
             {post.editedAt ? (
               <>

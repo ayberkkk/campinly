@@ -48,7 +48,8 @@ async function Content({ params, searchParams }: { params: PageProps<"/forum/[ka
   const base = `/forum/${cat.slug}`
 
   return (
-    <div className="px-safe mx-auto w-full max-w-4xl py-6 md:py-10">
+    <div className="px-safe mx-auto w-full max-w-6xl py-6 md:py-10">
+      <div className="max-w-3xl">
       <ForumCrumbs items={[{ label: "Forum", href: "/forum" }, { label: cat.name }]} />
       <header className="mt-2 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
@@ -72,6 +73,7 @@ async function Content({ params, searchParams }: { params: PageProps<"/forum/[ka
         )}
       </div>
       <ForumPagination base={base} page={result.page} pages={pages} />
+      </div>
     </div>
   )
 }

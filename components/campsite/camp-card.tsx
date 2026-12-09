@@ -6,12 +6,12 @@ import { CampIcon } from "@/components/icons/camp-icons"
 import { AmenityRow } from "@/components/campsite/amenity-row"
 import { RatingStamp } from "@/components/campsite/rating-stamp"
 import { campTitle } from "@/lib/ui/display-name"
-import { FEE_LABEL, formatCoords, formatDistance, KIND_LABEL, placeLabel } from "@/lib/ui/campsite-format"
+import { FEE_LABEL, formatDistance, KIND_LABEL, placeLabel } from "@/lib/ui/campsite-format"
 import type { CampsiteListItem } from "@/lib/ui/campsite-types"
 import { cn } from "@/lib/utils"
 
 /**
- * "Kamp kartı": ruhsat/izin kartı gibi. Üstte ad + yer + koordinat, ortada kesik perforasyon çizgisi
+ * "Kamp kartı": ruhsat/izin kartı gibi. Üstte tür + ad + yer, ortada kesik perforasyon çizgisi
  * (iki yanda çentik), altta olanak ikonları ve ücret. Sağda puan damgası.
  * `onShowOnMap` verilirse haritada göster düğmesi çıkar (harita paneli).
  */
@@ -70,7 +70,7 @@ export function CampCard({
         <div className="min-w-0 flex-1">
           <p className="flex items-center gap-1.5 text-[0.8125rem] text-muted-foreground">
             <CampIcon name={item.kind === "CARAVAN_SITE" ? "caravan" : "tent"} className="size-4 text-primary" />
-            <span className="truncate">{[KIND_LABEL[item.kind], place, unnamed ? "adı kayıtlı değil" : null].filter(Boolean).join(" · ")}</span>
+            <span className="truncate">{[KIND_LABEL[item.kind], compact ? place : null, unnamed ? "adı kayıtlı değil" : null].filter(Boolean).join(" · ")}</span>
           </p>
           <h3 className={cn("mt-1 font-display leading-tight font-semibold text-balance", compact ? "text-[1.0625rem]" : "text-xl")}>
             <Link
@@ -84,11 +84,7 @@ export function CampCard({
               {title}
             </Link>
           </h3>
-          {!compact ? (
-            <p className="mt-1.5 font-mono text-[0.6875rem] leading-tight tracking-tight text-muted-foreground">
-              {formatCoords(item.lat, item.lng)}
-            </p>
-          ) : null}
+          {!compact && place ? <p className="mt-1.5 text-[0.9375rem] leading-tight text-muted-foreground">{place}</p> : null}
         </div>
         <RatingStamp avg={item.ratingAvg} count={item.ratingCount} size={compact ? "sm" : "md"} />
       </div>

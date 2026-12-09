@@ -2,8 +2,8 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { Suspense } from "react"
 
-import { formatDay } from "@/components/forum/format"
 import { ForumEmpty } from "@/components/forum/empty"
+import { RelativeTime } from "@/components/forum/relative-time"
 import { ForumSkeleton } from "@/components/forum/skeleton"
 import { TopicList } from "@/components/forum/topic-list"
 import { buttonVariants } from "@/components/ui/button"
@@ -27,7 +27,8 @@ export default function ForumIndexPage() {
 async function Content() {
   const [categories, latest] = await Promise.all([listCategories(), listLatestTopics(10)])
   return (
-    <div className="px-safe mx-auto w-full max-w-4xl py-6 md:py-10">
+    <div className="px-safe mx-auto w-full max-w-6xl py-6 md:py-10">
+      <div className="max-w-3xl">
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="text-title font-bold text-primary">Forum</h1>
@@ -62,7 +63,7 @@ async function Content() {
                   {c.lastTopic ? (
                     <>
                       {" · "}son: <span className="text-foreground">{c.lastTopic.title}</span>{" "}
-                      <time dateTime={c.lastTopic.lastPostAt}>({formatDay(c.lastTopic.lastPostAt)})</time>
+                      (<RelativeTime iso={c.lastTopic.lastPostAt} />)
                     </>
                   ) : null}
                 </p>
@@ -89,6 +90,7 @@ async function Content() {
           <TopicList items={latest} showCategory />
         )}
       </section>
+      </div>
     </div>
   )
 }

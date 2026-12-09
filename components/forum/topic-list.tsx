@@ -1,7 +1,7 @@
 import Link from "next/link"
 import { Lock, MapPin, Pin } from "lucide-react"
 
-import { formatDay } from "@/components/forum/format"
+import { RelativeTime } from "@/components/forum/relative-time"
 import { formatCount } from "@/lib/ui/campsite-format"
 import type { ForumTopicListItem } from "@/lib/services/forum"
 
@@ -36,7 +36,7 @@ export function TopicList({ items, showCategory = false }: { items: ForumTopicLi
               {showCategory ? <span>{t.categoryName}</span> : null}
               <span>{t.author.displayName || t.author.username}</span>
               <span>
-                son ileti <time dateTime={t.lastPostAt}>{formatDay(t.lastPostAt)}</time>
+                son ileti <RelativeTime iso={t.lastPostAt} />
               </span>
               {t.campsite ? (
                 <span className="inline-flex items-center gap-1">

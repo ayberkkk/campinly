@@ -1,7 +1,7 @@
 "use client"
 
 import { useActionState, useState, useTransition } from "react"
-import { Bell, BellOff, Lock, LockOpen, Pin, PinOff } from "lucide-react"
+import { Bell, BellRing, Lock, LockOpen, Pin, PinOff } from "lucide-react"
 
 import { chip } from "@/components/campsite/review-social-buttons"
 import { setTopicFlagAction, toggleSubscriptionAction } from "@/lib/actions/forum"
@@ -31,13 +31,15 @@ export function SubscribeButton({ topicId, initialOn }: { topicId: string; initi
     })
   }
 
-  const Icon = on ? BellOff : Bell
-  // Etiket sabit; durum aria-pressed ile bildirilir
+  const Icon = on ? BellRing : Bell
+  // Görünen etiket duruma göre değişir; durum ayrıca aria-pressed ile bildirilir
   return (
     <span className="inline-flex flex-wrap items-center gap-x-1">
       <button type="button" onClick={toggle} aria-disabled={pending || undefined} aria-pressed={on} className={cn(chip, "border aria-disabled:opacity-60", on && "bg-accent text-primary")}>
-        <Icon className="size-4" aria-hidden />
-        Konuyu takip et
+        <span key={on ? "on" : "off"} className="inline-flex animate-in duration-150 fade-in zoom-in-75 motion-reduce:animate-none">
+          <Icon className="size-4" aria-hidden />
+        </span>
+        {on ? "Takip ediliyor" : "Konuyu takip et"}
       </button>
       {error ? (
         <span role="alert" className="text-xs text-destructive">

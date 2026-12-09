@@ -1,3 +1,4 @@
+import Image from "next/image"
 import { AuthTopLinks } from "@/components/auth/auth-top-links"
 import { ContourLines } from "@/components/brand/contour"
 import { Logo } from "@/components/brand/logo"
@@ -26,7 +27,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
               <div>
                 <h2 className="max-w-[14ch] text-[2rem] leading-[1.1] font-bold text-primary">Kampçı topluluğuna katıl.</h2>
                 <p className="mt-4 max-w-[34ch] leading-relaxed text-foreground/80">
-                  Haritaya üyeliksiz de bakabilirsin. Üyelikle gittiğin yerleri puanlar, deneyimini paylaşırsın. Yorum ve puan açık, diğerleri aşama aşama geliyor.
+                  Haritaya üyeliksiz de bakabilirsin. Üyelikle gittiğin yerleri puanlar, fotoğraf ekler, forumda sorular sorarsın.
                 </p>
               </div>
               <ul className="flex flex-col gap-4">
@@ -48,6 +49,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
                 ))}
               </ul>
             </div>
+            <Image src="/cizim/giris.png" alt="" width={176} height={176} className="absolute right-6 bottom-4 size-36 mix-blend-multiply" />
           </aside>
 
           <div className="p-5 sm:p-8 md:p-10">

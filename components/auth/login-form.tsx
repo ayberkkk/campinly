@@ -31,7 +31,7 @@ export function LoginForm({
   return (
     <div className="flex flex-col gap-5">
       {resetDone ? <Notice tone="success">Şifren güncellendi. Yeni şifrenle giriş yapabilirsin.</Notice> : null}
-      {errorCode ? (
+      {errorCode && !unverified ? (
         <Notice tone="error">
           {errInfo.text}
           {errInfo.action ? (
@@ -49,8 +49,7 @@ export function LoginForm({
         {callbackUrl ? <input type="hidden" name="callbackUrl" value={callbackUrl} /> : null}
         <FormMessage state={state} />
         {unverified ? (
-          <p className="text-[0.9375rem]">
-            E-postanı henüz doğrulamadın.{" "}
+          <p className="-mt-1 text-[0.9375rem]">
             <Link
               href="/dogrulama-bekleniyor"
               onClick={() => savePendingEmail(state.values?.email ?? "")}

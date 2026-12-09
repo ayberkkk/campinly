@@ -66,10 +66,12 @@ async function Content({ searchParams }: { searchParams: PageProps<"/forum/yeni"
 
 export default function NewTopicPage({ searchParams }: PageProps<"/forum/yeni">) {
   return (
-    <div className="px-safe mx-auto w-full max-w-2xl flex-1 py-6 md:py-10">
-      <Suspense fallback={<Skeleton className="h-96 rounded-xl" />}>
-        <Content searchParams={searchParams} />
-      </Suspense>
+    <div className="px-safe mx-auto w-full max-w-6xl flex-1 py-6 md:py-10">
+      <div className="max-w-2xl">
+        <Suspense fallback={<Skeleton className="h-96 rounded-xl" />}>
+          <Content searchParams={searchParams} />
+        </Suspense>
+      </div>
     </div>
   )
 }

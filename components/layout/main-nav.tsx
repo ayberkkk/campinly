@@ -18,7 +18,7 @@ const NAV_ITEMS: NavItem[] = [
   { href: "/harita", label: "Keşfet", icon: Compass, ready: true },
   { href: "/kamp-alanlari", label: "Liste", icon: List, ready: true },
   { href: "/forum", label: "Forum", icon: MessagesSquare, ready: true },
-  { href: "/hesap", label: "Profil", icon: User, ready: true },
+  { href: "/hesap", label: "Hesabım", icon: User, ready: true },
 ]
 
 function isActive(pathname: string, href: string) {

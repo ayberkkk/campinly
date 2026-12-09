@@ -1,9 +1,8 @@
-import Image from "next/image"
 import Link from "next/link"
 import { Suspense } from "react"
-import { ExternalLink, Phone } from "lucide-react"
+import { ArrowRight, Camera, ExternalLink, Phone } from "lucide-react"
 
-import { CampArt } from "@/components/campsite/camp-art"
+import { PhotoGallery, type GalleryPhoto } from "@/components/campsite/photo-gallery"
 import { RatingStamp } from "@/components/campsite/rating-stamp"
 import { ReplyActions, ReviewActions } from "@/components/campsite/review-social"
 import { HelpfulCount } from "@/components/campsite/review-social-buttons"
@@ -39,54 +38,45 @@ export function SectionHeading({ id, children, aside }: { id: string; children: 
   )
 }
 
-/** Fotoğraf alanı: gerçek fotoğraflar kaydırmalı; yoksa kot haritası boş durumu. */
+/** Galeri satırı yoksa ama kapak fotoğrafı varsa (resmî/yönetici kapağı) onu tek fotoğraf olarak göster. */
+function detailPhotos(c: CampsiteDetail): GalleryPhoto[] {
+  if (c.photos.length) return c.photos
+  return c.coverPhotoUrl ? [{ id: "cover", url: c.coverPhotoUrl, width: 1600, height: 1200, caption: null }] : []
+}
+
+/** Fotoğraf galerisi: yalnızca fotoğraf varsa çizilir; yoksa hiç yer kaplamaz (davet satırı için PhotoInvite). */
 export function PhotoArea({ c }: { c: CampsiteDetail }) {
-  // Galeri satırı yoksa ama kapak fotoğrafı varsa (resmî/yönetici kapağı) onu tek fotoğraf olarak göster
-  const photos = c.photos.length ? c.photos : c.coverPhotoUrl ? [{ id: "cover", url: c.coverPhotoUrl, width: 1600, height: 1200, caption: null as string | null }] : []
-  if (photos.length === 0) {
-    return (
-      <div className="relative">
-        <CampArt kind={c.kind} className="h-52 rounded-2xl border sm:h-64 md:h-72 [&>span>span]:size-16 [&_svg:last-child]:size-8" />
-        <div className="absolute inset-x-0 bottom-0 rounded-b-2xl bg-gradient-to-t from-background/95 via-background/70 to-transparent px-4 pt-10 pb-3">
-          <p className="font-display text-lg font-semibold">Henüz fotoğraf yok</p>
-          <p className="text-sm text-muted-foreground">Bu alanı görenler fotoğraf eklediğinde burada görünecek.</p>
-          <Link href={`/kamp/${c.slug}/fotograf`} className={cn(buttonVariants({ variant: "outline" }), "mt-2 h-11")}>
-            Fotoğraf ekle
-          </Link>
-        </div>
-      </div>
-    )
-  }
+  const photos = detailPhotos(c)
+  if (photos.length === 0) return null
   return (
-    <div>
-    <ul
-      aria-label="Fotoğraflar"
-      className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:px-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-    >
-      {photos.map((p, i) => (
-        <li key={p.id} className="w-[88%] shrink-0 snap-center sm:w-[60%]">
-          <figure>
-            <Image
-              src={p.url}
-              alt={p.caption ?? `${campTitle(c).title} fotoğrafı ${i + 1}`}
-              width={p.width}
-              height={p.height}
-              sizes="(min-width: 1024px) 40rem, 88vw"
-              priority={i === 0}
-              className="aspect-[4/3] w-full rounded-2xl border object-cover"
-            />
-            {p.caption ? <figcaption className="mt-1.5 text-sm text-muted-foreground">{p.caption}</figcaption> : null}
-          </figure>
-        </li>
-      ))}
-    </ul>
-    {c.source === "OFFICIAL" ? (
-      <p className="mt-1 text-sm text-muted-foreground">Fotoğraflar: resmî kurum kaydı (kamp alanı yönetimi).</p>
-    ) : null}
-    <Link href={`/kamp/${c.slug}/fotograf`} className="prose-link mt-1 inline-flex min-h-11 items-center">
-      Fotoğraf ekle
-    </Link>
+    <div className="mb-8">
+      <PhotoGallery photos={photos} title={campTitle(c).title} />
+      {c.source === "OFFICIAL" ? <p className="mt-1 text-sm text-muted-foreground">Fotoğraflar: resmî kurum kaydı (kamp alanı yönetimi).</p> : null}
+      <Link href={`/kamp/${c.slug}/fotograf`} className="prose-link mt-1 inline-flex min-h-11 items-center gap-2">
+        <Camera aria-hidden="true" className="size-4" />
+        Fotoğraf ekle
+      </Link>
     </div>
+  )
+}
+
+/** Fotoğraf yokken ince davet satırı (olanaklardan sonra): boş kutu yerine tek dokunuşluk çağrı. */
+export function PhotoInvite({ c }: { c: CampsiteDetail }) {
+  if (detailPhotos(c).length > 0) return null
+  return (
+    <Link
+      href={`/kamp/${c.slug}/fotograf`}
+      className="group/davet flex min-h-16 items-center gap-3.5 rounded-xl border border-dashed p-3 outline-none transition-colors hover:border-primary/50 hover:bg-accent/40 focus-visible:ring-3 focus-visible:ring-ring/50"
+    >
+      <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-secondary text-primary">
+        <Camera aria-hidden="true" className="size-5" />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block font-display text-lg leading-tight font-semibold">İlk fotoğrafı sen ekle</span>
+        <span className="mt-0.5 block text-sm text-muted-foreground">Bu alanı gördüysen bir kare paylaş; sonraki kampçılar yola çıkmadan görsün.</span>
+      </span>
+      <ArrowRight aria-hidden="true" className="size-4 shrink-0 text-muted-foreground transition-transform group-hover/davet:translate-x-0.5 group-hover/davet:text-primary" />
+    </Link>
   )
 }
 

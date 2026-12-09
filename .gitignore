@@ -46,3 +46,4 @@ next-env.d.ts
 
 # OSM/Overpass ham yanıt önbelleği
 /data/cache/
+.impeccable/

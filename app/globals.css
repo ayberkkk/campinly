@@ -269,6 +269,13 @@ body:has([data-fullbleed]) > footer,
 body:has([data-fullbleed]) [data-header-search] {
   display: none;
 }
+/* Tam ekran sayfada başlık da tam genişlikte: logo kenar çubuğunun iç boşluğuyla hizalı, kullanıcı düğmesi sağda */
+body:has([data-fullbleed]) > header [data-header-inner] {
+  max-width: none;
+}
+body:has([data-fullbleed]) > header [data-header-user] {
+  margin-left: auto;
+}
 body:has([data-fullbleed]) > main {
   min-height: 0;
 }
@@ -346,7 +353,7 @@ body:has([data-auth-page]) > div[aria-hidden="true"] {
     animation-delay: 1350ms;
   }
   .land-pin {
-    animation: land-pin 520ms cubic-bezier(0.34, 1.4, 0.64, 1) both;
+    animation: land-pin 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
     animation-delay: calc(1650ms + var(--i, 0) * 170ms);
   }
   @keyframes land-fade {

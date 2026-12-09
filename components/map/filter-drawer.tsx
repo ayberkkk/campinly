@@ -8,11 +8,24 @@ import { AMENITY_ICON, CampIcon } from "@/components/icons/camp-icons"
 import { apiParams, fetchCampsites } from "@/components/map/campsite-api"
 import { Button } from "@/components/ui/button"
 import { AMENITY_META, AMENITY_ORDER, formatCount } from "@/lib/ui/campsite-format"
-import type { Amenity, ProvinceCount } from "@/lib/ui/campsite-types"
+import type { Amenity, Bbox, ProvinceCount } from "@/lib/ui/campsite-types"
 import { activeFilterCount, EMPTY_FILTERS, type FilterState } from "@/lib/ui/filter-params"
 import { cn } from "@/lib/utils"
 
 const MD = "(min-width: 48rem)"
+
+const withCounts = (p: URLSearchParams) => (p.set("puansayilari", "1"), p)
+
+type RatingCounts = Partial<Record<3 | 4 | 5, number>>
+
+/** "En az puan" seçeneklerinin sayıları: sunucu sonucunda varsa okunur, yoksa seçenekler sayısız kalır. */
+function readRatingCounts(r: unknown): RatingCounts | null {
+  const rc = (r as { ratingCounts?: Record<string, unknown> } | null)?.ratingCounts
+  if (!rc) return null
+  const out: RatingCounts = {}
+  for (const k of [3, 4, 5] as const) if (typeof rc[k] === "number") out[k] = rc[k] as number
+  return Object.keys(out).length ? out : null
+}
 
 /** Dokunulabilir seçim karosu: gizli gerçek input (klavye/ekran okuyucu) + görsel karo. */
 function Tile({
@@ -22,6 +35,8 @@ function Tile({
   onChange,
   children,
   className,
+  disabled,
+  describedBy,
 }: {
   type: "checkbox" | "radio"
   name?: string
@@ -29,15 +44,27 @@ function Tile({
   onChange: () => void
   children: React.ReactNode
   className?: string
+  /** Seçilemez ama odaklanabilir kalır (aria-disabled); açıklama `describedBy` ile bağlanır. */
+  disabled?: boolean
+  describedBy?: string
 }) {
   return (
-    <label className={cn("group/tile relative block cursor-pointer", className)}>
-      <input type={type} name={name} checked={checked} onChange={onChange} className="peer sr-only" />
+    <label className={cn("group/tile relative block cursor-pointer", disabled && "cursor-not-allowed", className)}>
+      <input
+        type={type}
+        name={name}
+        checked={checked}
+        onChange={disabled ? () => undefined : onChange}
+        aria-disabled={disabled || undefined}
+        aria-describedby={disabled ? describedBy : undefined}
+        className="peer sr-only"
+      />
       <span
         className={cn(
           "flex min-h-12 w-full items-center gap-2.5 rounded-xl border bg-card px-3 py-2 text-[0.9375rem] font-medium transition-[background-color,border-color,transform,box-shadow] duration-150 ease-out-strong",
           "group-active/tile:scale-[0.97] peer-focus-visible:ring-3 peer-focus-visible:ring-ring/50 peer-focus-visible:border-ring",
-          "peer-checked:border-primary peer-checked:bg-primary peer-checked:text-primary-foreground peer-checked:shadow-[inset_0_0_0_1px_var(--primary)]"
+          "peer-checked:border-primary peer-checked:bg-primary peer-checked:text-primary-foreground peer-checked:shadow-[inset_0_0_0_1px_var(--primary)]",
+          disabled && "border-dashed bg-muted/50 text-muted-foreground group-active/tile:scale-100"
         )}
       >
         {children}
@@ -62,12 +89,15 @@ export function FilterDrawer({
   value,
   onApply,
   provinces,
+  bbox,
 }: {
   open: boolean
   onOpenChange: (o: boolean) => void
   value: FilterState
   onApply: (f: FilterState) => void
   provinces: ProvinceCount[]
+  /** Haritanın şu anki görünümü: "bu görünümde N" sayısı için */
+  bbox?: Bbox | null
 }) {
   const [desktop, setDesktop] = useState(false)
   useEffect(() => {
@@ -90,7 +120,7 @@ export function FilterDrawer({
               "md:h-dvh md:max-h-none md:w-[26rem] md:rounded-none md:border-t-0 md:border-l md:duration-300 md:[transform:translateX(var(--drawer-swipe-movement-x,0px))] md:data-ending-style:translate-x-full md:data-starting-style:translate-x-full md:data-ending-style:translate-y-0 md:data-starting-style:translate-y-0"
             )}
           >
-            <FilterForm value={value} onApply={(f) => (onApply(f), onOpenChange(false))} provinces={provinces} />
+            <FilterForm value={value} onApply={(f) => (onApply(f), onOpenChange(false))} provinces={provinces} bbox={bbox} />
           </Drawer.Popup>
         </Drawer.Viewport>
       </Drawer.Portal>
@@ -98,15 +128,17 @@ export function FilterDrawer({
   )
 }
 
-function FilterForm({ value, onApply, provinces }: { value: FilterState; onApply: (f: FilterState) => void; provinces: ProvinceCount[] }) {
+function FilterForm({ value, onApply, provinces, bbox }: { value: FilterState; onApply: (f: FilterState) => void; provinces: ProvinceCount[]; bbox?: Bbox | null }) {
   const id = useId()
   const [draft, setDraft] = useState<FilterState>(value)
   const [count, setCount] = useState<number | null>(null)
+  const [viewCount, setViewCount] = useState<number | null>(null)
+  const [ratingCounts, setRatingCounts] = useState<RatingCounts | null>(null)
   const [counting, setCounting] = useState(true)
   const [countError, setCountError] = useState(false)
   const first = useRef(true)
 
-  // Canlı sonuç sayısı (taslak üzerinden, tüm Türkiye)
+  // Canlı sonuç sayıları (taslak üzerinden): tüm Türkiye ve açık harita görünümü
   useEffect(() => {
     const ctl = new AbortController()
     const t = setTimeout(
@@ -114,8 +146,14 @@ function FilterForm({ value, onApply, provinces }: { value: FilterState; onApply
         setCounting(true)
         setCountError(false)
         try {
-          const r = await fetchCampsites(apiParams({ ...draft, sort: undefined }, { size: 1 }), ctl.signal)
+          const base = { ...draft, sort: undefined }
+          const [r, v] = await Promise.all([
+            fetchCampsites(withCounts(apiParams(base, { size: 1 })), ctl.signal),
+            bbox ? fetchCampsites(apiParams(base, { bbox, size: 1 }), ctl.signal) : Promise.resolve(null),
+          ])
           setCount(r.total)
+          setViewCount(v ? v.total : null)
+          setRatingCounts(readRatingCounts(r))
         } catch {
           if (!ctl.signal.aborted) setCountError(true)
         } finally {
@@ -129,6 +167,8 @@ function FilterForm({ value, onApply, provinces }: { value: FilterState; onApply
       clearTimeout(t)
       ctl.abort()
     }
+    // bbox açılışta sabit (panel açıkken harita kımıldamaz)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [draft])
 
   const set = (patch: Partial<FilterState>) => setDraft((d) => ({ ...d, ...patch }))
@@ -208,7 +248,7 @@ function FilterForm({ value, onApply, provinces }: { value: FilterState; onApply
           </div>
         </Section>
 
-        <Section legend="En az puan">
+        <Section legend="En az puan" hint="Değerlendirmeler henüz az; bu yüzden yüksek puanlarda az alan çıkabilir.">
           <div className="grid grid-cols-4 gap-2" role="radiogroup" aria-label="En az puan">
             {(
               [
@@ -217,12 +257,33 @@ function FilterForm({ value, onApply, provinces }: { value: FilterState; onApply
                 [4, "4+"],
                 [5, "5"],
               ] as const
-            ).map(([v, label]) => (
-              <Tile key={label} type="radio" name={`${id}-rating`} checked={draft.minRating === v} onChange={() => set({ minRating: v })} className="">
-                <span className="w-full text-center font-display text-lg font-semibold tabular-nums">{label}</span>
-              </Tile>
-            ))}
+            ).map(([v, label]) => {
+              const n = v === undefined ? count : (ratingCounts?.[v] ?? null)
+              const off = v !== undefined && n === 0 && draft.minRating !== v
+              return (
+                <Tile
+                  key={label}
+                  type="radio"
+                  name={`${id}-rating`}
+                  checked={draft.minRating === v}
+                  onChange={() => set({ minRating: v })}
+                  disabled={off}
+                  describedBy={`${id}-rating-off`}
+                  className=""
+                >
+                  <span className="flex w-full flex-col items-center leading-tight">
+                    <span className="font-display text-lg font-semibold tabular-nums">{label}</span>
+                    {n !== null ? <span className="text-xs font-normal tabular-nums opacity-80">{formatCount(n)} alan</span> : null}
+                  </span>
+                </Tile>
+              )
+            })}
           </div>
+          {ratingCounts && [3, 4, 5].some((k) => ratingCounts[k as 3 | 4 | 5] === 0) ? (
+            <p id={`${id}-rating-off`} className="mt-2 text-sm text-muted-foreground">
+              Soluk seçeneklerde, bu filtrelerle o puana ulaşan alan yok.
+            </p>
+          ) : null}
         </Section>
 
         <Section legend="İl">
@@ -246,16 +307,20 @@ function FilterForm({ value, onApply, provinces }: { value: FilterState; onApply
       </div>
 
       <div className="shrink-0 border-t bg-popover px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        <p aria-live="polite" aria-atomic="true" className="mb-2 min-h-5 text-center text-sm text-muted-foreground tabular-nums">
+          {count === null || countError ? null : (
+            <>
+              Türkiye&apos;de <strong className="font-semibold text-foreground">{formatCount(count)}</strong>
+              {viewCount !== null ? (
+                <>
+                  {" · "}bu görünümde <strong className="font-semibold text-foreground">{formatCount(viewCount)}</strong>
+                </>
+              ) : null}
+            </>
+          )}
+        </p>
         <Button type="submit" size="lg" className="w-full" disabled={count === 0 && !counting}>
-          <span aria-live="polite" aria-atomic="true">
-            {countError
-              ? "Sonuçları göster"
-              : count === null
-                ? "Sayılıyor…"
-                : count === 0
-                  ? "Eşleşen alan yok"
-                  : `${formatCount(count)} kamp alanını göster`}
-          </span>
+          {countError ? "Sonuçları göster" : count === null ? "Sayılıyor…" : count === 0 ? "Eşleşen alan yok" : "Alanları göster"}
         </Button>
       </div>
     </form>

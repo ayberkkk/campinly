@@ -57,6 +57,16 @@ async function newTopic(title: string, userId = userIds[A], extra: { campsiteId?
   return t
 }
 
+describe("konu açılış tarihi", () => {
+  it("topic.createdAt ilk gönderinin tarihidir (konu satırı tutarsız olsa bile)", async () => {
+    const t = await newTopic(`${tag} acilis`)
+    await prisma.forumTopic.update({ where: { id: t.topicId }, data: { createdAt: new Date("2020-01-01T00:00:00Z") } })
+    const first = await prisma.forumPost.findFirstOrThrow({ where: { topicId: t.topicId }, orderBy: { createdAt: "asc" } })
+    const page = await loadTopicPage(category.slug, t.slug, 1)
+    expect(page?.topic.createdAt).toBe(first.createdAt.toISOString())
+  })
+})
+
 describe("konu açma", () => {
   it("slug çakışmasında -2, -3 ekler; ilk gönderi, takip ve sayaçlar kurulur", async () => {
     const title = `Kabak Koyu önerisi ${tag}`

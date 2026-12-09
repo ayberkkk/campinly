@@ -5,9 +5,9 @@ import { cache, Suspense } from "react"
 import { Lock, MapPin, Pin } from "lucide-react"
 
 import { ForumCrumbs } from "@/components/forum/crumbs"
-import { formatDay } from "@/components/forum/format"
 import { ForumPagination } from "@/components/forum/pagination"
 import { PostCard } from "@/components/forum/post-card"
+import { RelativeTime } from "@/components/forum/relative-time"
 import { ReplyArea } from "@/components/forum/reply-area"
 import { ReplyProvider } from "@/components/forum/reply-context"
 import { ForumSkeleton } from "@/components/forum/skeleton"
@@ -61,7 +61,8 @@ async function Content({
 
   return (
     <ReplyProvider>
-      <div className="px-safe mx-auto w-full max-w-4xl py-6 md:py-10">
+      <div className="px-safe mx-auto w-full max-w-6xl py-6 md:py-10">
+      <div className="max-w-3xl">
         <ForumCrumbs items={[{ label: "Forum", href: "/forum" }, { label: topic.categoryName, href: `/forum/${topic.categorySlug}` }, { label: topic.title }]} />
         <header className="mt-2">
           <h1 className="text-title font-bold break-words text-primary">{topic.title}</h1>
@@ -79,7 +80,7 @@ async function Content({
               </span>
             ) : null}
             <span>
-              {topic.author.displayName || topic.author.username} açtı · <time dateTime={topic.createdAt}>{formatDay(topic.createdAt)}</time>
+              {topic.author.displayName || topic.author.username} açtı · <RelativeTime iso={topic.createdAt} />
             </span>
             <span className="tabular-nums">{formatCount(topic.replyCount)} yanıt</span>
             {topic.campsite ? (
@@ -111,6 +112,7 @@ async function Content({
           <Suspense fallback={<Skeleton className="h-64 rounded-xl" />}>
             <ReplyArea topicId={topic.id} locked={topic.locked} base={base} totalPosts={totalPosts} />
           </Suspense>
+        </div>
         </div>
       </div>
     </ReplyProvider>

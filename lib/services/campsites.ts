@@ -4,6 +4,7 @@ import { cacheLife, cacheTag } from "next/cache"
 import type { FeatureCollection, Point } from "geojson"
 import { Prisma, prisma } from "@/lib/db"
 import { publicUrl } from "@/lib/storage/url"
+import { campTitle } from "@/lib/ui/display-name"
 import {
   AMENITIES,
   DEFAULT_PAGE_SIZE,
@@ -115,8 +116,20 @@ function whereClause(n: Normalized, excludeId?: string): Prisma.Sql {
   return Prisma.join(w, " AND ")
 }
 
+/**
+ * lib/ui/display-name.ts `isUnnamed`'in SQL aynası (POSIX ARE, ~*). Kural orada değişirse burayı da güncelle.
+ * Amaç: adı olmayan/çöp adlı kayıtlar aynı sıralama diliminde adlı olanların ardından gelsin.
+ */
+const JUNK_NAME_SQL_RE = String.raw`^[^A-Za-zÀ-ɏ]*$|(^|[^A-Za-z])([0-9]+([[:space:]]*[-–][[:space:]]*[0-9]+)?|one|two|three|four|five|few)[[:space:]]*(tents?|çadır)($|[^A-Za-z])|not very good|^(wild camp(ing)?( spot)?|camp(ing)? spot|camp|camping|kamp)$|^(İ|I|i)simsiz kamp`
+/** Latin dışı harf aralıkları (Yunan/Kiril/Ermeni/İbrani/Arap/Tay/Gürcü... ile Yunan uzantısı, Glagolitik..Arap sunum biçimleri, CJK, Hangul). */
+const NONLATIN_CLASS = String.raw`[Ͱ-᷿ἀ-῿Ⰰ-﷿]`
+const LATIN_CLASS = String.raw`[A-Za-zÀ-ɏ]`
+/** display-name.ts isMostlyNonLatin aynası: Latin dışı harf sayısı > Latin harf sayısı. */
+export const junkFlag = () =>
+  Prisma.sql`(c."name" ~* ${JUNK_NAME_SQL_RE} OR length(regexp_replace(c."name", ${"[^" + NONLATIN_CLASS.slice(1)}, '', 'g')) > length(regexp_replace(c."name", ${"[^" + LATIN_CLASS.slice(1)}, '', 'g')))`
+
 function orderClause(n: Normalized): Prisma.Sql {
-  const tail = Prisma.sql`c."name" ASC, c."id" ASC`
+  const tail = Prisma.sql`${junkFlag()} ASC, c."name" ASC, c."id" ASC`
   switch (n.sort) {
     case "distance":
       // Yarıçapla sınırlı küme küçük: kesin mesafe (KNN `<->` küre yaklaşımı, metre altı sıra farkı verebilir).
@@ -254,6 +267,25 @@ async function runSearch(f: CampsiteFilters, opts: { excludeId?: string; skipCou
 
 export async function searchCampsites(f: CampsiteFilters): Promise<{ items: CampsiteListItem[]; total: number; page: number; pageSize: number }> {
   return runSearch(f)
+}
+
+export type RatingCounts = { 3: number; 4: number; 5: number }
+
+/**
+ * "En az puan" eşiklerinin her biri için eşleşen kamp sayısı; verilen filtrelerin TÜMÜ uygulanır (bbox/near dahil)
+ * AMA `minRating` yok sayılır (yoksa seçili eşik dışındakiler hep 0 görünür). Tek sorgu, FILTER ile.
+ */
+export async function countByMinRating(f: CampsiteFilters): Promise<RatingCounts> {
+  const n = normalize({ ...f, minRating: undefined })
+  const rows = await prisma.$queryRaw<{ r3: bigint; r4: bigint; r5: bigint }[]>(
+    Prisma.sql`SELECT
+        count(*) FILTER (WHERE c."ratingCount" > 0 AND c."ratingAvg" >= 3) AS r3,
+        count(*) FILTER (WHERE c."ratingCount" > 0 AND c."ratingAvg" >= 4) AS r4,
+        count(*) FILTER (WHERE c."ratingCount" > 0 AND c."ratingAvg" >= 5) AS r5
+      ${FROM} WHERE ${whereClause(n)}`,
+  )
+  const r = rows[0]
+  return { 3: Number(r?.r3 ?? 0), 4: Number(r?.r4 ?? 0), 5: Number(r?.r5 ?? 0) }
 }
 
 export type UserCampsiteList = "favorite" | "stayed"
@@ -661,4 +693,52 @@ export async function getCampsiteBySlug(slug: string): Promise<CampsiteLookup> {
   const s = slug.trim().toLowerCase()
   if (!s || s.length > 200 || !SLUG_RE.test(s)) return { type: "notFound" }
   return cachedCampsite(s)
+}
+
+// ---------------------------------------------------------------------------
+// Üye katkı özeti (hesap sayfası)
+// ---------------------------------------------------------------------------
+
+export type UserContributionCounts = { reviews: number; photos: number; topics: number; posts: number; favorites: number; stayed: number }
+
+/** Yalnızca YAYINDAKİ içerik; favori/kamp yaptım yalnızca YAYINDAKİ kamplar için sayılır. Konu açılış gönderisi `posts`a dahil DEĞİL. */
+export async function getUserContributionCounts(userId: string): Promise<UserContributionCounts> {
+  const rows = await prisma.$queryRaw<{ reviews: bigint; photos: bigint; topics: bigint; posts: bigint; favorites: bigint; stayed: bigint }[]>`
+    SELECT
+      (SELECT count(*) FROM "Review" x WHERE x."authorId" = ${userId} AND x."status" = 'PUBLISHED') AS reviews,
+      (SELECT count(*) FROM "Photo" x WHERE x."uploaderId" = ${userId} AND x."status" = 'PUBLISHED') AS photos,
+      (SELECT count(*) FROM "ForumTopic" x WHERE x."authorId" = ${userId} AND x."status" = 'PUBLISHED') AS topics,
+      (SELECT count(*) FROM "ForumPost" x JOIN "ForumTopic" t ON t."id" = x."topicId"
+         WHERE x."authorId" = ${userId} AND x."status" = 'PUBLISHED' AND t."status" = 'PUBLISHED' AND x."isFirstPost" = false) AS posts,
+      (SELECT count(*) FROM "Favorite" x JOIN "Campsite" c ON c."id" = x."campsiteId"
+         WHERE x."userId" = ${userId} AND x."list" = 'FAVORITE' AND c."status" = 'PUBLISHED') AS favorites,
+      (SELECT count(*) FROM "CampsiteStay" x JOIN "Campsite" c ON c."id" = x."campsiteId"
+         WHERE x."userId" = ${userId} AND c."status" = 'PUBLISHED') AS stayed`
+  const r = rows[0]
+  return {
+    reviews: Number(r?.reviews ?? 0),
+    photos: Number(r?.photos ?? 0),
+    topics: Number(r?.topics ?? 0),
+    posts: Number(r?.posts ?? 0),
+    favorites: Number(r?.favorites ?? 0),
+    stayed: Number(r?.stayed ?? 0),
+  }
+}
+
+/** "Kamp yaptım" dediği ama yorum yazmadığı (yayında ya da gizli, herhangi bir yorumu olmayan) yayındaki kamplar; en yeni işaret önce. */
+export async function listStayedWithoutReview(userId: string, limit = 5): Promise<Array<{ slug: string; title: string }>> {
+  const rows = await prisma.$queryRaw<{ slug: string; name: string; kind: "CAMP_SITE" | "CARAVAN_SITE"; distName: string | null; provName: string | null }[]>`
+    SELECT c."slug", c."name", c."kind"::text AS "kind", d."name" AS "distName", p."name" AS "provName"
+    FROM "CampsiteStay" m
+    JOIN "Campsite" c ON c."id" = m."campsiteId" AND c."status" = 'PUBLISHED'
+    LEFT JOIN "Province" p ON p."id" = c."provinceId"
+    LEFT JOIN "District" d ON d."id" = c."districtId"
+    WHERE m."userId" = ${userId}
+      AND NOT EXISTS (SELECT 1 FROM "Review" r WHERE r."campsiteId" = c."id" AND r."authorId" = ${userId} AND r."status" = 'PUBLISHED')
+    ORDER BY m."createdAt" DESC, c."id" ASC
+    LIMIT ${Math.max(1, Math.min(Math.trunc(limit) || 5, 50))}`
+  return rows.map((r) => ({
+    slug: r.slug,
+    title: campTitle({ name: r.name, kind: r.kind, district: r.distName ? { name: r.distName } : null, province: r.provName ? { name: r.provName } : null }).title,
+  }))
 }
