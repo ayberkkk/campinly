@@ -48,6 +48,12 @@ export const RATE_LIMITS = {
   /** Profil ve bildirim tercihi güncelleme. */
   "profile:update": { points: 30, durationSec: 60 * 60 },
   "photo:upload": { points: 30, durationSec: 60 * 60 },
+  // Hesap güvenliği ve KVKK (kullanıcı anahtarlı)
+  /** Şifre değiştirme / belirleme bağlantısı isteme: her deneme (yanlış mevcut şifre dahil) sayılır. */
+  "account:password": { points: 5, durationSec: 60 * 60 },
+  "account:avatar": { points: 10, durationSec: 60 * 60 },
+  "account:export": { points: 5, durationSec: 60 * 60 },
+  "account:delete": { points: 3, durationSec: 60 * 60 },
   "report:create": { points: 20, durationSec: 60 * 60 },
   "campsite:suggest": { points: 5, durationSec: 24 * 60 * 60 },
   "google-places:ip": { points: 30, durationSec: 60 * 60 },

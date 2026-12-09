@@ -5,10 +5,10 @@ import { Suspense } from "react"
 import { Bookmark, Tent } from "lucide-react"
 
 import { auth } from "@/auth"
+import { AccountTabs } from "@/components/account/account-tabs"
 import { CampCard, CampCardSkeleton } from "@/components/campsite/camp-card"
 import { buttonVariants } from "@/components/ui/button"
 import { listUserCampsites, USER_LIST_LIMIT, type UserCampsiteList } from "@/lib/services/campsites"
-import { cn } from "@/lib/utils"
 
 export const USER_LIST_COPY = {
   favorite: {
@@ -24,34 +24,6 @@ export const USER_LIST_COPY = {
     Icon: Tent,
   },
 } as const
-
-export function AccountTabs({ current }: { current: UserCampsiteList | "profile" }) {
-  const tabs = [
-    { key: "profile", href: "/hesap", label: "Genel" },
-    { key: "favorite", href: "/hesap/favoriler", label: "Favorilerim" },
-    { key: "stayed", href: "/hesap/kamp-yaptiklarim", label: "Kamp yaptıklarım" },
-  ] as const
-  return (
-    <nav aria-label="Hesap bölümleri" className="-mx-1 flex gap-1 overflow-x-auto overflow-y-hidden border-b">
-      {tabs.map((t) => {
-        const active = t.key === current
-        return (
-          <Link
-            key={t.key}
-            href={t.href}
-            aria-current={active ? "page" : undefined}
-            className={cn(
-              "-mb-px inline-flex min-h-11 shrink-0 items-center border-b-2 px-3 text-[0.9375rem] font-medium transition-colors",
-              active ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:text-foreground",
-            )}
-          >
-            {t.label}
-          </Link>
-        )
-      })}
-    </nav>
-  )
-}
 
 export async function UserCampList({ list }: { list: UserCampsiteList }) {
   // Oturuma bağlı: istek zamanında çözülür, statik kabuğa girmez

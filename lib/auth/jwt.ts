@@ -1,4 +1,4 @@
-import { publicUrl } from "@/lib/storage/url"
+import { avatarUrl } from "@/lib/ui/avatar"
 import type { Role, UserStatus } from "@/lib/authz"
 import type { JWT } from "@auth/core/jwt"
 
@@ -58,7 +58,7 @@ export async function buildJwt(
   token.suspendedUntil = db.suspendedUntil ? db.suspendedUntil.toISOString() : null
   token.emailVerified = db.emailVerified !== null
   token.needsConsent = !(await deps.hasCurrentConsent(db.id))
-  token.picture = db.avatarKey ? publicUrl(db.avatarKey) : db.image
+  token.picture = avatarUrl(db)
   token.checkedAt = now
   return token
 }

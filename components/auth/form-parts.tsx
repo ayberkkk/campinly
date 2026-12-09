@@ -192,15 +192,17 @@ export function SubmitButton({
   pendingLabel,
   variant = "default",
   className,
+  disabled,
 }: {
   children: React.ReactNode
   pendingLabel: string
+  disabled?: boolean
   variant?: ComponentProps<typeof Button>["variant"]
   className?: string
 }) {
   const { pending } = useFormStatus()
   return (
-    <Button type="submit" size="lg" variant={variant} disabled={pending} aria-busy={pending} className={cn("w-full", className)}>
+    <Button type="submit" size="lg" variant={variant} disabled={pending || disabled} aria-busy={pending} className={cn("w-full", className)}>
       {pending ? (
         <>
           <Loader2 className="animate-spin" aria-hidden="true" />

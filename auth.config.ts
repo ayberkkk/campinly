@@ -22,6 +22,7 @@ export const authConfig = {
         session.user.verified = token.emailVerified ?? false
         session.user.needsConsent = token.needsConsent ?? false
         session.user.image = token.picture ?? null
+        session.user.authAt = token.authAt ?? 0
       }
       return session
     },

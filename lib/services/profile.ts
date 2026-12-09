@@ -2,11 +2,11 @@ import "server-only"
 import { cacheLife, cacheTag } from "next/cache"
 import type { LandingData } from "@/components/landing/data"
 import { pos, VB } from "@/components/landing/data"
+import { avatarUrl } from "@/lib/ui/avatar"
 import { prisma } from "@/lib/db"
 import { Prisma } from "@/lib/generated/prisma/client"
 import { listUserBadges, type UserBadgeItem } from "@/lib/services/badges"
 import { getUserContributionCounts, type UserContributionCounts } from "@/lib/services/campsites"
-import { publicUrl } from "@/lib/storage/url"
 import { campTitle } from "@/lib/ui/display-name"
 
 /**
@@ -116,7 +116,7 @@ export async function loadPublicProfile(username: string): Promise<PublicProfile
     id: u.id,
     username: u.username,
     displayName: u.displayName,
-    image: u.avatarKey ? publicUrl(u.avatarKey) : u.image,
+    image: avatarUrl(u),
     joinedAt: u.createdAt.toISOString(),
     bio: u.bio,
     equipment: u.equipment,

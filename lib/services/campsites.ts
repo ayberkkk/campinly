@@ -4,6 +4,7 @@ import { cacheLife, cacheTag } from "next/cache"
 import type { FeatureCollection, Point } from "geojson"
 import { Prisma, prisma } from "@/lib/db"
 import { publicUrl } from "@/lib/storage/url"
+import { avatarUrl } from "@/lib/ui/avatar"
 import { campTitle } from "@/lib/ui/display-name"
 import {
   AMENITIES,
@@ -504,7 +505,7 @@ const AUTHOR_SELECT = { username: true, displayName: true, image: true, avatarKe
 
 function authorOf(a: AuthorRow): { username: string; displayName: string; image: string | null } {
   if (a.status === "DELETED") return { username: "silinmis-uye", displayName: "Silinmiş üye", image: null }
-  return { username: a.username, displayName: a.displayName, image: a.image ?? (a.avatarKey ? publicUrl(a.avatarKey) : null) }
+  return { username: a.username, displayName: a.displayName, image: avatarUrl(a) }
 }
 
 export type CampsiteLookup = { type: "found"; campsite: CampsiteDetail } | { type: "redirect"; slug: string } | { type: "notFound" }

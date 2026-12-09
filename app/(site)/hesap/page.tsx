@@ -11,8 +11,10 @@ import { BadgeList } from "@/components/account/badge-list"
 import { Contributions, ReviewNudge } from "@/components/account/contributions"
 import { NotificationPrefsForm } from "@/components/account/notification-prefs-form"
 import { ProfileForm } from "@/components/account/profile-form"
-import { AccountTabs } from "@/components/account/user-camp-list"
+import { AccountTabs } from "@/components/account/account-tabs"
+import { AvatarEditor } from "@/components/account/avatar-editor"
 import { prisma } from "@/lib/db"
+import { avatarUrl } from "@/lib/ui/avatar"
 import { BADGES, listUserBadges } from "@/lib/services/badges"
 import { getUserContributionCounts, listStayedWithoutReview } from "@/lib/services/campsites"
 
@@ -37,6 +39,8 @@ async function AccountInfo() {
           where: { id: user.id },
           select: {
             username: true,
+            avatarKey: true,
+            image: true,
             displayName: true,
             bio: true,
             equipment: true,
@@ -50,12 +54,13 @@ async function AccountInfo() {
     user.id ? listUserBadges(user.id) : [],
   ])
   const initial = name.trim().charAt(0).toLocaleUpperCase("tr") || "?"
+  const photo = avatarUrl(me ?? { image: user.image })
 
   return (
     <>
       <div className="flex items-center gap-4">
         <Avatar className="size-16">
-          {user.image ? <AvatarImage src={user.image} alt="" /> : null}
+          {photo ? <AvatarImage src={photo} alt="" /> : null}
           <AvatarFallback className="bg-primary text-2xl font-semibold text-primary-foreground">{initial}</AvatarFallback>
         </Avatar>
         <div className="min-w-0">
@@ -75,6 +80,13 @@ async function AccountInfo() {
             </h2>
             <p className="mt-1 mb-4 text-muted-foreground">Katkı yaptıkça kazanırsın; kazandıkların herkese açık profilinde görünür.</p>
             <BadgeList all={[...BADGES]} earned={new Set(earned.map((b) => b.code))} />
+          </section>
+
+          <section aria-labelledby="foto-baslik" className="mt-10">
+            <h2 id="foto-baslik" className="mb-4 font-display text-[1.5rem] leading-tight font-semibold">
+              Profil fotoğrafın
+            </h2>
+            <AvatarEditor src={photo} initial={initial} canRemove={Boolean(me.avatarKey)} />
           </section>
 
           <section aria-labelledby="profil-duzenle-baslik" className="mt-10">

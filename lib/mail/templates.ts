@@ -129,3 +129,82 @@ Bildirim tercihlerini değiştir: ${p.prefsUrl}
 Campinly`
   return { subject, html, text }
 }
+
+/** Şifre değişince bilgilendirme (hesap güvenliği; kullanıcı tercihine bağlı değil). `resetUrl` mutlak olmalı. */
+export function passwordChangedMail(p: { username: string; resetUrl: string }): MailContent {
+  const subject = "Campinly şifren değişti"
+  const html = layout({
+    preheader: "Hesabının şifresi az önce değiştirildi.",
+    title: "Şifren değişti",
+    paragraphs: [
+      `Merhaba ${esc(p.username)},`,
+      "Campinly hesabının şifresi az önce değiştirildi. Diğer cihazlardaki oturumların en geç birkaç dakika içinde kapanır.",
+      "Bunu sen yaptıysan başka bir şey yapman gerekmez. Sen yapmadıysan hemen şifreni sıfırla.",
+    ],
+    cta: { label: "Şifremi sıfırla", url: p.resetUrl },
+    footer: "Bu e-posta hesap güvenliğin için gönderildi; kapatılamaz.",
+  })
+  const text = `Merhaba ${p.username},
+
+Campinly hesabının şifresi az önce değiştirildi. Diğer cihazlardaki oturumların en geç birkaç dakika içinde kapanır.
+
+Bunu sen yaptıysan başka bir şey yapman gerekmez. Sen yapmadıysan hemen şifreni sıfırla:
+
+${p.resetUrl}
+
+Campinly`
+  return { subject, html, text }
+}
+
+/** Yalnızca Google ile giren üye için "şifre belirle" bağlantısı (e-posta sahipliği kanıtı; jeton 1 saat geçerli). */
+export function setPasswordMail(p: { username: string; url: string }): MailContent {
+  const subject = "Campinly şifre belirle"
+  const html = layout({
+    preheader: "Hesabına e-posta ile giriş için şifre belirle.",
+    title: "Şifre belirle",
+    paragraphs: [
+      `Merhaba ${esc(p.username)},`,
+      "Hesabına Google'ın yanında e-posta ve şifreyle de girebilmek için aşağıdaki düğmeyle şifre belirleyebilirsin. Bağlantı 1 saat geçerlidir ve yalnızca bir kez kullanılabilir.",
+    ],
+    cta: { label: "Şifre belirle", url: p.url },
+    footer: "Bu isteği sen yapmadıysan bu e-postayı yok say; hesabında bir şey değişmez.",
+  })
+  const text = `Merhaba ${p.username},
+
+Hesabına Google'ın yanında e-posta ve şifreyle de girebilmek için şifre belirleyebilirsin (1 saat geçerli, tek kullanımlık):
+
+${p.url}
+
+Bu isteği sen yapmadıysan bu e-postayı yok say.
+
+Campinly`
+  return { subject, html, text }
+}
+
+/** Hesap silindikten sonra eski adrese tek seferlik onay (başka e-posta gönderilmez). */
+export function accountDeletedMail(p: { username: string; contentDeleted: boolean }): MailContent {
+  const subject = "Campinly hesabın silindi"
+  const content = p.contentDeleted
+    ? "Yorumların ve forum iletilerin de kaldırıldı."
+    : "Yorumların ve forum iletilerin “Silinmiş üye” adıyla yayında kalmaya devam ediyor."
+  const html = layout({
+    preheader: "Hesabın ve kişisel verilerin silindi.",
+    title: "Hesabın silindi",
+    paragraphs: [
+      `Merhaba ${esc(p.username)},`,
+      `Campinly hesabın ve kişisel verilerin (e-posta, şifre, profil bilgileri, fotoğraflar, favoriler) silindi. ${esc(content)}`,
+      "Bu e-posta adresine bir daha ileti göndermeyeceğiz.",
+    ],
+    footer: "Bu işlemi sen yapmadıysan lütfen bizimle iletişime geç.",
+  })
+  const text = `Merhaba ${p.username},
+
+Campinly hesabın ve kişisel verilerin (e-posta, şifre, profil bilgileri, fotoğraflar, favoriler) silindi. ${content}
+
+Bu e-posta adresine bir daha ileti göndermeyeceğiz.
+
+Bu işlemi sen yapmadıysan lütfen bizimle iletişime geç.
+
+Campinly`
+  return { subject, html, text }
+}

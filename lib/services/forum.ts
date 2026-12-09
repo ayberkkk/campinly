@@ -1,11 +1,11 @@
 import "server-only"
 import { cacheLife, cacheTag } from "next/cache"
+import { avatarUrl } from "@/lib/ui/avatar"
 import { prisma } from "@/lib/db"
 import { Prisma } from "@/lib/generated/prisma/client"
 import { evaluateBadges } from "@/lib/services/badges"
 import { notifyUsers } from "@/lib/services/notifications"
 import { slugify } from "@/lib/slug"
-import { publicUrl } from "@/lib/storage/url"
 import type { TopicFlag } from "@/lib/validation/forum"
 
 /**
@@ -83,7 +83,7 @@ const AUTHOR_SELECT = { username: true, displayName: true, image: true, avatarKe
 
 function authorOf(a: AuthorRow): ForumAuthor {
   if (a.status === "DELETED") return { ...DELETED_AUTHOR }
-  return { username: a.username, displayName: a.displayName, image: a.image ?? (a.avatarKey ? publicUrl(a.avatarKey) : null) }
+  return { username: a.username, displayName: a.displayName, image: avatarUrl(a) }
 }
 
 const TOPIC_LIST_SELECT = {
@@ -405,7 +405,7 @@ async function lockTopic(tx: Tx, topicId: string) {
 }
 
 /** postCount, lastPostAt, lastPostId'yi yayındaki iletilerden yeniden hesaplar (konu satırı kilitliyken çağır). */
-async function recomputeTopic(tx: Tx, topicId: string): Promise<number> {
+export async function recomputeTopic(tx: Tx, topicId: string): Promise<number> {
   const [postCount, last] = await Promise.all([
     tx.forumPost.count({ where: { topicId, status: "PUBLISHED" } }),
     tx.forumPost.findFirst({ where: { topicId, status: "PUBLISHED" }, orderBy: [{ createdAt: "desc" }, { id: "desc" }], select: { id: true, createdAt: true } }),

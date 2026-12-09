@@ -18,6 +18,8 @@ declare module "next-auth" {
       verified: boolean
       /** Güncel KVKK aydınlatma rızası yok: /hesap/onay'a yönlendirilir. */
       needsConsent: boolean
+      /** Bu oturumun açıldığı an (ms); hassas işlemlerde "yakın zamanda giriş" denetimi için. */
+      authAt: number
     } & DefaultSession["user"]
   }
 }

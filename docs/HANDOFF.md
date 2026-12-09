@@ -1,7 +1,7 @@
 # Devir notu — kaldığımız yer (2026-12-09)
 
 Bu dosya başka bir bilgisayarda / yeni bir Claude oturumunda devam edebilmek için yazıldı.
-Önce şunları oku: `PRODUCT.md`, `docs/PLAN.md`, `docs/STAGE-A-CONTRACT.md`, `docs/STAGE-B-CONTRACT.md`, `AGENTS.md`, `README.md`.
+**Yeni oturum için okuma sırası:** bu dosyanın "Durum" ve "Sıradaki adımlar" bölümleri → `PRODUCT.md` → `DESIGN.md` → `docs/PLAN.md` (§8 aşama planı) → üzerinde çalışacağın aşamanın sözleşmesi (`docs/STAGE-*-CONTRACT.md`; son yazılan: `STAGE-E-CONTRACT.md`) → `AGENTS.md` (Next.js 16 farklı: `node_modules/next/dist/docs/`). Kullanıcıya tekrar sorulmayacak kararlar aşağıda "Kullanıcı kararları" bölümünde.
 
 ## Yeni bilgisayarda kurulum
 1. `git clone https://github.com/ayberkkk/campinly.git && cd campinly`
@@ -15,20 +15,23 @@ Bu dosya başka bir bilgisayarda / yeni bir Claude oturumunda devam edebilmek i�
 7. `npm run dev` → http://localhost:3100 · Mailpit http://localhost:8035
    Test hesapları: `admin@ / moderator@ / ayse@ / mehmet@ / zeynep@campinly.local`, şifre `Campinly-Dev-2026!` (yalnızca yerel).
 
-## Durum
-- **Aşama (a)** — bitti, commit `ee52700`. **Aşama (b)** — bitti, commit `dd7d8d2` (WIP).
-- **Redesign "Patika" — yapıldı, commit'lenmedi (2026-12-09).** Beyaz zemin, ladin yeşili, sarı patika vurgusu, imza öğe patika işareti (yeşil üstünde beyaz çubuk). Fontlar: Bricolage Grotesque + Hanken Grotesk. **Yalnızca açık tema** (kullanıcı kararı; koyu palet kodda yedekte). Ayrıntı: `DESIGN.md` (baştan yazıldı). `impeccable` skill'i o bilgisayarda yoktu; `frontend-design` kullanıldı.
-- Ana sayfa zenginleştirildi: hero güven notları, "Nasıl bir yer arıyorsun?", "Yola çıkmadan önce", SSS (+FAQPage JSON-LD). Metinler `content/landing.ts`.
-- Giriş/kayıt: split kart, header/footer gizli, animasyonlu açılış.
-- Küçük işler bitti: `fetchAllMatching` silindi (filtreli `/api/map/points` tek istek, `fetchFilteredPoints`), `lib/ui/safe-url.ts` silindi (`lib/url.ts`), pin kartı `cover` zaten kullanılıyordu.
-- Doğrulama: typecheck, lint, 176 test, `next build` ve prod duman testi (9 rota) temiz. Kontrast ölçüldü.
-- Yeni bilgisayar notu: `package-lock.json` eşzamansız (`npm ci` hata verir) → `npm install --no-package-lock`; PostGIS imajı arm64 değil → `DOCKER_DEFAULT_PLATFORM=linux/amd64 docker compose up -d`; `npx next typegen` (PageProps tipleri) gerekir.
+## Durum (2026-12-09 sonu)
+Plan aşamaları: a altyapı · b OSM/harita · c yorum/foto/kamp yaptım · d forum · **e profil/bildirim/rozet/KVKK** · f admin/moderasyon · g Google kutusu · h SEO/README.
+- **Bitti ve push'landı:** a, b, c (dilim 1-5), d, arayüz yükseltmesi (impeccable critique P1-P3), kullanıcının görselleri + yeni logo (`ec0fbb7`, kullanıcının kendi commit'i), e dilim 1, e dilim 2, ana sayfa yeniden tasarımı. Ayrıntılar aşağıdaki bölümlerde.
+- Son doğrulama: typecheck, lint, 373 test temiz. `next build` en son aşama (d) sonunda çalıştırıldı — sonraki oturumda bir kez çalıştır (dev sunucusunu durdurup).
+- Yeni bilgisayar notu: `package-lock.json` eşzamansız olabilir (`npm ci` hata verirse `npm install`); PostGIS imajı arm64 değil → `DOCKER_DEFAULT_PLATFORM=linux/amd64 docker compose up -d`; `npx next typegen` gerekir; migration'lar `npm run db:deploy`, örnek üyelerin rozetleri `npm run db:badges`.
 
 ## Aşama (d) — Forum (yapıldı, 2026-12-09)
 Sözleşme: `docs/STAGE-D-CONTRACT.md` (+ "bc notları"). `/forum`, `/forum/[kategori]`, `/forum/[kategori]/[konu]`, `/forum/yeni?kategori=&kamp=`. Markdown (`react-markdown` + `remark-gfm`, ham HTML/görsel kapalı, güvenli bağlantılar), alıntı, beğeni, takip, düzenle/sil (yumuşak), moderatör sabitle/kilitle (AuditLog), şikâyet (FORUM_TOPIC/FORUM_POST), bildirim kayıtları (TOPIC_REPLY, QUOTE; commit sonrası, yalnızca aktif üyeler). Proxy'de forum 404 kapısı (`lib/forum-gate.ts`). Yeni üye bağlantı kuralı artık markdown AST ile (`lib/validation/links.ts`, yorumlar dahil). Hız sınırları: forum:topic/post/like/mod. Kalan: düzenle/sil/moderatör akışları tarayıcıda denenmedi; bildirim arayüzü aşama (e).
 
 ## Aşama (e) dilim 1 — bildirimler, profil, rozetler (yapıldı, 2026-12-09)
 Sözleşme: `docs/STAGE-E-CONTRACT.md` (+ bc notları). `/bildirimler` (proxy korumalı), başlıkta zil + okunmamış sayısı, e-posta (ACTIVE + doğrulanmış + tercih; aynı konu/yorum için okunmamış e-postalı bildirim varsa kısılır; `after()` ile commit sonrası). `/u/[username]` herkese açık profil (proxy kapısı: bilinmeyen/aktif olmayan 404, büyük harf 308; e-posta/rol/tercih asla dönmez), "Gittiği kamplar" nokta haritası, rozetler (7 kod, migration `20261209130000_badge_definitions`, `evaluateBadges` olay sonrası; mevcut üyeler için `npm run db:badges`). `/hesap` Genel: profil düzenleme (ayrılmış adlar reddedilir), bildirim tercihleri (`#bildirim-tercihleri`), rozet listesi. Yazar adları profile bağlı. Kalan (dilim 2): KVKK veri indirme + hesap silme, şifre değiştirme, avatar yükleme. Tarayıcıda denenmedi: başka üyenin yanıtıyla zil sayısı + Mailpit e-postası, form kaydetme.
+
+## Aşama (e) dilim 2 — hesap güvenliği ve KVKK (yapıldı, 2026-12-09)
+`/hesap/guvenlik` şifre değiştir (diğer oturumlar `sessionsValidAfter` ile birkaç dakika içinde düşer; Google-only üyeye e-postayla şifre belirleme bağlantısı), `/hesap/gizlilik` verilerimi indir (`/hesap/gizlilik/indir`, JSON, sızıntı testli) + hesap silme (anonimleştir/sil, tek transaction, sayaçlar/ortalamalar yeniden hesaplanır, Google-only üyede son 10 dk giriş şartı, son yönetici korunur), avatar (`POST /api/account/avatar`, sharp 256 WebP, EXIF yok), `avatarUrl()` sırası avatarKey → Google → baş harf, yazma eylemleri `getLiveAccountUser` ile DB durumunu yeniden denetler. cd incelemesi H1/H2/M1-M5/L1-L5 uygulandı. Tarayıcıda yalnızca sayfa görünümü denendi; silme/şifre/avatar testlerle doğrulandı.
+
+## Ana sayfa yeniden tasarımı (yapıldı, 2026-12-09)
+Kullanıcı isteği: daha güçlü, slider'lı. Tam ekran foto slider hero (crossfade + Ken Burns, duraklatma, okunabilir örtü, "Örnek görsel" etiketleri), nokta haritası ayrı bölümde (görünce sahnelenir), 18 illik il carousel'i, öne çıkan kamplar carousel'i, forumdan son konular, kaydırınca belirme. Kütüphane yok (scroll-snap + küçük istemci bileşenleri). DESIGN.md §4 ve §9 güncellendi. Mobilde hero altı tarayıcıda görülmedi.
 
 ## Arayüz yükseltmesi (başladı, 2026-12-09)
 Kullanıcı kararı: "Patika" korunur ve yükseltilir (yeni dünya değil); kapsam ana sayfa, harita, liste+detay, forum+hesap. impeccable critique (dual-agent) sonucu 25/40; 23 bulgu. Kullanıcı seçimi: önce **içerik dürüstlüğü**, kapsam **P1 + P2**:
@@ -38,18 +41,14 @@ Kullanıcı kararı: "Patika" korunur ve yükseltilir (yeni dünya değil); kaps
 **Uygulandı (P1+P2, 2026-12-09):** F1 isim kalitesi (`isLowQualityName`, SQL eşi `JUNK_NAME_SQL_RE`; 83 alan yeni adsız; bilinen yanlış pozitif "Garden Camping … 500 лир"), F2 metin + oturuma duyarlı topluluk CTA'sı, F3 başlıkta Yol tarifi + mobil eylem çubuğu (`action-bar.tsx`), F4 ince foto daveti + galeri/lightbox, F5 `buttonVariants` cn ile birleşiyor, F6/F8 açıklama + mobil "İşaretler", F7 etiketli olanaklar, F9 takip düğmesi, F10 seçim yakınlaşması ≤11 + "Görünüme dön", F11 tam genişlik başlık, F13 "Hesabım", F18, F20 il nokta haritaları (yeni foto izin listesi), dedektör maddeleri. Kullanıcı görselleri bağlandı (bölümler, kapanış CTA, çizimler, OG). Kalan riskler: mobil 390 gerçek cihazda bakılmadı; eylem çubuğundaki favori ile başlıktaki favori ayrı durum tutuyor; "Görünüme dön" elle kaydırınca temizlenmiyor; `public/logo/aday-*.png` logo adayları kullanıcı kararını bekliyor. P3 turu da yapıldı: F12 çekmecede "Türkiye'de N · bu görünümde M", F14 hizalı kapsayıcılar (6xl dış, 3xl sola yaslı okuma sütunu), F15 numaralı sayfalama, F16 puan eşiği sayıları (`/api/campsites?puansayilari=1`), F17 konum varken Mesafe sıralaması, F19, F21 hero etiket çakışma çözümü + mobil başlık satırı, F22 forum göreli tarih (`relative-time.tsx`, sunucuda mutlak), F23 hesap katkı kutucukları + yorum hatırlatması, favori durum paylaşımı, "Görünüme dön" elle harekette temizleniyor, isim kuralı çoğunluk Latin dışıysa.
 ImageFX prompt'ları: `docs/IMAGEFX-PROMPTS.md` (kullanıcı üretip `public/foto`, `public/foto/il`, `public/cizim`, `public/og.jpg` yollarına koyacak). Filtre çip satırı kesilmesi düzeltildi (masaüstünde sarıyor, mobilde kenar soluklaşması).
 
-## Sıradaki adımlar
-1. Kullanıcıdan onay al, sonra commit.
-2. Gerçek cihazda 390px bak (ana sayfa, giriş/kayıt, harita bottom sheet, detay); kamp detay sayfasını görsel kontrol et.
-3. İstenirse pinleri de patika işaretine çevir (`lib/map/map-images.ts`), `/hesap/onay` sayfasını yeni karta taşı.
-4. **Aşama (c) — dilim 1 (yorum + puan) commit `b62dc22`; dilim 2 (fotoğraf yükleme) commit `bcdc408`; dilim 3 ("Burada kamp yaptım" + favori) commit'li** (`lib/services/camp-status.ts`, `lib/actions/camp-status.ts`, detay sayfası başlığında Suspense'li `CampStatus`; favori listesi sayfası henüz yok). Fotoğraf: `/kamp/[slug]/fotograf`, `POST /api/campsites/[slug]/photos` (Origin denetimi, rate limit, 15 MB), `lib/services/photos.ts`. Yeni üye (`approvedPostCount < NEW_USER_LINK_THRESHOLD`) fotoğrafı `PENDING`: **onay arayüzü yok, aşama (f) admin kuyruğunu bekliyor** (o zamana dek DB'den onaylanır). Kalanlar (sırayla):
-   - ~~Favorilerim ve "kamp yaptıklarım" sayfası~~ — yapıldı: `/hesap/favoriler`, `/hesap/kamp-yaptiklarim` (`listUserCampsites` in `lib/services/campsites.ts`, `components/account/user-camp-list.tsx`, hesap sekmeleri + kullanıcı menüsü bağlantıları). "Burada kamp yaptım" düğmesi tarayıcıda denendi, çalışıyor.
-   - ~~Yorum yanıtı, faydalı oyu, şikâyet~~ — yapıldı (dilim 5): `lib/services/review-social.ts`, `lib/actions/review-social.ts`, `lib/validation/social.ts`, `components/campsite/review-social{,-buttons}.tsx`. Yanıtlar önbellekli kamp verisinde (`recentReviews[].replies`, en çok 20); "oy verdim mi / benim mi" kişiye özel, Suspense içinde tek sorguyla. Yanıt silme yumuşak (`status: DELETED`), sahibi ya da moderatör. Yorum sahibine `Notification(REVIEW_REPLY)` düşer (**bildirim arayüzü yok**). Şikâyet: yorum ve yanıt için (`Report`, aynı hedefe açık şikâyet tekrarlanmaz); **moderasyon kuyruğu aşama (f)'de**. Yazan kişinin değişikliği hemen görmesi için yorum/yanıt eylemleri `updateTag` kullanıyor (`revalidateTag(…,"max")` sayfayı yeniden çizmiyordu).
-   - Bildirimler sayfası (`Notification` kayıtları birikiyor, okunmuyor).
-   - Mobil (390px) kontrolü: ana sayfa (yeni fotoğraf şeridi, il kartları), giriş/kayıt, yorum formu, fotoğraf yükleme, harita alt paneli, detay sayfası. Pencere küçültme araca yansımadı, hâlâ doğrulanmadı.
-   - Detay sayfası görsel kontrolü: koordinat plakası hâlâ eski "nirengi plakası" biçiminde; çaprazlama ikonunda ölü `dark:` sınıfı var.
-   - Aşama (f): admin paneli (fotoğraf onay kuyruğu dahil), kullanıcının cross-brow projesinden uyarlanacak.
-   - Küçükler: pinleri waymark şekline çevirmek, `/hesap/onay` yeni kart düzenine, build günlüğündeki `NEXT_PRERENDER_INTERRUPTED` satırları, `official-sites.json` boş.
+## Sıradaki adımlar (bir sonraki oturum buradan başlar)
+1. **Aşama (f) — admin paneli + moderasyon** (sıradaki büyük iş). Kaynak: kullanıcının **cross-brow** projesindeki admin/CMS (aşağıda "Kullanıcı kararları"); `docs/PLAN.md` §6 ekran 13-20 ve §4 yetki. Yeni sözleşme `docs/STAGE-F-CONTRACT.md` yazılacak (önceki sözleşmeleri örnek al). İçerik:
+   - Pano (7/30 gün sayılar), moderasyon kuyruğu (şikâyetler: REVIEW, REVIEW_REPLY, FORUM_TOPIC, FORUM_POST; gizle/sil/uyar/askıya al), **PENDING fotoğraf onay kuyruğu**, kamp önerileri, kamp alanları (düzenle/kilitli alanlar/birleştir; ~500 mükerrer aday), kullanıcılar (rol, askı, geçmiş), audit log, tanıtım metinleri/SSS'nin CMS'ten düzenlenmesi (`content/landing.ts`).
+   - Mutlaka: aşağıdaki "Aşama (f) için notlar" (rozet + profil önbelleği temizleme).
+2. **Gerçek telefonda 390px kontrolü** (hiç yapılmadı; tarayıcı aracı pencereyi daraltamıyor): yeni ana sayfa (hero altı, carousel'ler), harita alt paneli + "İşaretler", kamp detay mobil eylem çubuğu, hesap sekmeleri, giriş/kayıt.
+3. **Tarayıcıda elle denenmemiş akışlar:** başka üyenin yanıtıyla zil sayısı + Mailpit e-postası; profil/tercih formu kaydetme; avatar yükleme; şifre değiştirme; hesap silme (yalnızca deneme hesabıyla); ana sayfa slider'ın fare/klavye ile durması, carousel sürükleme; kamp detayında iki favori düğmesinin eşlenmesi.
+4. Aşama (g) Google kutusu (kapalı başlar, `docs/PLAN.md` §5), aşama (h) SEO (il/ilçe sayfaları, sitemap, JSON-LD) + README.
+5. Küçükler: `next build` + prod duman testi; build günlüğündeki `NEXT_PRERENDER_INTERRUPTED` satırları; `official-sites.json` boş; `/hesap/onay` eski kart düzeninde; pinleri patika işaretine çevirmek (istenirse); kullanılmayan eski stok fotoğraflar (`public/foto/kiyi|sis|vadi.jpg`, `public/foto/il/{antalya,mugla,izmir,istanbul,isparta,canakkale,rize}.jpg`) silinebilir; `mardin.jpg` savan gibi görünüyor (kullanıcı yeniden üretebilir); satır sonları karışık (CRLF/LF) — `.gitattributes` eklemek düşünülebilir.
 
 ## Kullanıcı kararları (tekrar sorma)
 - **Fotoğraf:** üye fotoğrafları + kamp alanının kendi (resmî/admin) kapak fotoğrafı. Wikimedia Commons yok, scraping yok.
@@ -65,11 +64,9 @@ ImageFX prompt'ları: `docs/IMAGEFX-PROMPTS.md` (kullanıcı üretip `public/fot
 - Mobil bottom sheet gerçek cihazda test edilmedi.
 - 500 mükerrer kamp adayı (çoğu isimsiz OSM çiftleri) admin birleştirmesini bekliyor (aşama f).
 
-## Stok fotoğraflar (Pexels)
-
-`public/foto/` altında 4 Pexels fotoğrafı (kiyi=12921226, sis=8985295, karavan=13601011, vadi=33102155). Pexels lisansı atıf zorunlu tutmaz. Yalnızca ana sayfada **dekor** olarak kullanılır (Explore şeridi, kapanış bölümü); hiçbir kampın fotoğrafı gibi sunulmaz. Kamp fotoğrafları yalnızca üye yüklemesinden gelir. Kot çizgileri (ContourLines) sadece ana sayfa hero, giriş/kayıt ve 404'te kalır; detay başlığı, il kartları, boş durum ve CampArt'tan çıkarıldı.
-
-İl kartları: `public/foto/il/<slug>.jpg` (Pexels; antalya=22921961, mugla=8011460, izmir=40164352, istanbul=41335265, isparta=8669165, canakkale=8000391, rize=10348767). Listede olmayan il kartı düz yeşil gradyan görünür; yeni il eklemek için dosyayı koy ve `PROVINCE_PHOTOS` kümesine slug'ı ekle (`components/landing/sections.tsx`). Fotoğraflar ilin genel manzarası, kamp alanı değil.
+## Görseller
+- Ana sayfa ve bölüm görselleri kullanıcının ImageFX ile ürettiği **dekor** görsellerdir (`docs/IMAGEFX-PROMPTS.md`): `public/foto/{hero,karavan,aile,gece,baslangic}.jpg`, il görselleri `public/foto/il/<slug>.jpg` (izin listesi `components/landing/province-photos.ts`; listede olmayan il nokta haritası gösterir), çizimler `public/cizim/*.png`, paylaşım görseli `app/opengraph-image.jpg`. Hiçbiri bir kamp alanının fotoğrafı gibi sunulmaz ("Örnek görsel" etiketi). Kamp fotoğrafları yalnızca üye yüklemesi / resmî kaynaktan gelir.
+- Logo: kullanıcı kendisi değiştirdi (`ec0fbb7`, `public/logo/`).
 
 ## Aşama (f) için notlar (aşama e'den)
 - Fotoğraf onayı (admin kuyruğu): onaylayınca `evaluateBadges(uploaderId)` + `updateTag(userTag(uploaderId))` çağır (PHOTOGRAPHER rozeti, profil sayacı).

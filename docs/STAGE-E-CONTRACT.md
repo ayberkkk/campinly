@@ -59,3 +59,35 @@ Bitince inceleme: yetki (başkasının bildirimini açma/okundu sayma), IDOR, e-
 - Profil önbelleği: bulunursa `user:<id>`, bulunamazsa 1 sn'lik `user:name:<username>`; üye durumu değişince `forgetProfileGate` + etiketler (bkz. `lib/services/profile.ts` başlığı).
 - Görünen ad değişince forum/yorum önbelleklerindeki yazar adları dakikalar içinde güncellenir (kabul edilen bayatlık).
 - Ayrılmış görünen adlar (campinly, yönetici, admin, moderatör, destek, silinmiş üye) tam kelime olarak reddedilir.
+
+---
+
+# Dilim 2 — hesap güvenliği ve KVKK (bc / fr / cd)
+
+Aynı kurallar (3100 açık, build yok, commit yok). Kaynak: `docs/PLAN.md` §7 KVKK.
+
+## Kararlar
+### Şifre değiştirme (`/hesap/guvenlik`)
+- Şifresi olan üye: mevcut şifre + yeni şifre (mevcut kurallar `lib/auth/password` / kayıt şeması) + tekrar. Başarıda diğer oturumlar geçersiz olur (JWT: kullanıcıda `passwordChangedAt` ya da mevcut bir sürüm alanı varsa onu kullan; yoksa migration ile `sessionVersion Int @default(0)` ekle, `lib/auth/jwt.ts` token'daki sürüm DB'dekinden küçükse oturumu düşürür; mevcut oturum yeni sürümle yenilenir). Bilgilendirme e-postası ("şifren değişti, sen değilsen şifreni sıfırla").
+- Yalnızca Google ile giren (şifresiz) üye: "Şifre belirle" — mevcut şifre istenmez ama son 10 dakika içinde giriş yapmış olmalı; değilse "yeniden giriş yap" bağlantısı. (Basit tutmak için alternatif: şifremi unuttum akışına yönlendir — bc karar versin, gerekçeyi yazsın.)
+- Hız sınırı `account:password` (5/saat). Yanlış mevcut şifre genel mesaj.
+
+### Avatar
+- `/hesap` Genel'de yükleme: JPEG/PNG/WebP, ≤ 5 MB, sharp ile 256×256 kare kırpma, WebP, EXIF temizlenir; anahtar `avatars/<userId>/<rastgele>.webp`; eskisi depodan silinir; `avatarKey` set. "Kaldır" düğmesi. Görüntülemede öncelik: avatarKey → Google image → baş harf. Mevcut fotoğraf yükleme hattını (`lib/services/photos.ts`, `app/api/campsites/[slug]/photos/route.ts`: Origin denetimi, boyut sınırı, rate limit) örnek al. Hız sınırı `account:avatar` (10/saat). `updateTag(userTag)`.
+- Tek bir yardımcı: `avatarUrl(user)` — tüm avatar gösterimleri (başlık, profil, forum, yorum) bunu kullanır.
+
+### Veri indirme (`/hesap/gizlilik`)
+- "Verilerimi indir" → JSON dosyası (`campinly-verilerim-<tarih>.json`, `Content-Disposition: attachment`), anında. İçerik: profil (e-posta dahil — kendi verisi), bildirim tercihleri, rıza kayıtları, yorumlar (+ yanıtlar), forum konuları ve iletileri, favoriler, kamp yaptıkları, fotoğraflar (bağlantı), bildirimler, rozetler, şikâyetleri (kendi yaptığı). Şifre hash'i, oturum, token, başkalarının kişisel verisi YOK. Route handler GET `/hesap/gizlilik/indir` (oturum zorunlu, `Cache-Control: no-store`), hız sınırı `account:export` (5/saat).
+
+### Hesap silme (`/hesap/gizlilik`)
+- Onay: kullanıcı adını yazarak + (şifresi varsa) şifre. Seçenek: yorumlar ve forum iletileri **anonimleştirilsin (varsayılan)** ya da **silinsin**.
+- Silinen: e-posta (benzersiz yer tutucu `deleted+<id>@campinly.invalid`), şifre hash'i, avatar (depodan), bio, ekipman, görünen ad → "Silinmiş üye", kullanıcı adı → `silinmis-<kısa id>`, Account bağlantıları, oturumlar/tokenlar, favoriler, kamp yaptıkları, bildirimler, abonelikler, beğeniler (sayaçlar yeniden hesaplanır), rıza kayıtları iptal edilir (`revokedAt`), fotoğraflar depodan + DB'den silinir (kamp kapakları/sayaçları tutarlı). `status = DELETED`, `deletedAt`.
+- "Silinsin" seçeneği: yorumlar `DELETED` (kamp puan ortalamaları yeniden hesaplanır), forum iletileri `DELETED`; ilk iletisi silinen konu, başka yayındaki ileti yoksa `DELETED`, varsa konu kalır ve ilk ileti "Bu ileti kaldırıldı" görünür (mevcut silme mantığını yeniden kullan). Anonimleştirmede içerik kalır, yazar "Silinmiş üye".
+- AuditLog `user.self_delete` (metadata: seçenek; e-posta yazılmaz). Profil kapısı + `userTag` + `user:name:<eski ad>` + etkilenen kamp/forum etiketleri temizlenir. Oturum kapatılır, ana sayfaya "Hesabın silindi" bildirimiyle dönülür.
+- Hepsi tek transaction'da (depo silmeleri commit sonrası, hata loglanır). Hız sınırı `account:delete` (3/saat).
+
+## bc — sahiplik
+`lib/services/account.ts` (+test: export içeriği sızıntı testi, silme iki seçenek, sayaç/ortalama tutarlılığı), `lib/actions/account.ts`, `lib/validation/account.ts` (+test), `lib/services/avatar.ts` (+test), `app/hesap/gizlilik/indir/route.ts` ya da `app/(site)/hesap/gizlilik/indir/route.ts`, avatar yükleme route'u (gerekirse), `lib/auth/jwt.ts` (oturum sürümü), `prisma/migrations/*`, `lib/rate-limit.ts`, `lib/mail/templates.ts`, `lib/ui/avatar.ts` (`avatarUrl`), `proxy.ts`. İmzaları bitirince raporla.
+
+## fr — sahiplik
+`app/(site)/hesap/guvenlik/**`, `app/(site)/hesap/gizlilik/page.tsx`, `components/account/**` (sekmeler: Genel / Favorilerim / Kamp yaptıklarım / Güvenlik / Gizlilik), avatar yükleme bileşeni, tüm avatar gösterimlerinin `avatarUrl` kullanması (`components/layout`, `components/profile`, `components/forum`, `components/campsite` içinde yalnızca avatar render eden yerler), silme sonrası ana sayfa bildirimi. Silme onay formu: tehlikeli eylem görünümü (destructive), iki seçenek açıklamalı radyo, kullanıcı adı yazma alanı, şifre alanı (varsa).
