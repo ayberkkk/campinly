@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { useTransition } from "react"
-import { LogOut, UserRound } from "lucide-react"
+import { Bookmark, LogOut, Tent, UserRound } from "lucide-react"
 
 import { signOutAction } from "@/lib/actions/auth"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
@@ -54,6 +54,14 @@ export function UserMenu({ user }: { user: UserMenuUser }) {
         <DropdownMenuItem render={<Link href="/hesap" />} className="min-h-11 gap-2 text-[0.9375rem]">
           <UserRound className="size-4" aria-hidden="true" />
           Hesabım
+        </DropdownMenuItem>
+        <DropdownMenuItem render={<Link href="/hesap/favoriler" />} className="min-h-11 gap-2 text-[0.9375rem]">
+          <Bookmark className="size-4" aria-hidden="true" />
+          Favorilerim
+        </DropdownMenuItem>
+        <DropdownMenuItem render={<Link href="/hesap/kamp-yaptiklarim" />} className="min-h-11 gap-2 text-[0.9375rem]">
+          <Tent className="size-4" aria-hidden="true" />
+          Kamp yaptıklarım
         </DropdownMenuItem>
         <DropdownMenuItem
           disabled={pending}

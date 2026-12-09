@@ -29,11 +29,10 @@ Bu dosya başka bir bilgisayarda / yeni bir Claude oturumunda devam edebilmek i�
 2. Gerçek cihazda 390px bak (ana sayfa, giriş/kayıt, harita bottom sheet, detay); kamp detay sayfasını görsel kontrol et.
 3. İstenirse pinleri de patika işaretine çevir (`lib/map/map-images.ts`), `/hesap/onay` sayfasını yeni karta taşı.
 4. **Aşama (c) — dilim 1 (yorum + puan) commit `b62dc22`; dilim 2 (fotoğraf yükleme) commit `bcdc408`; dilim 3 ("Burada kamp yaptım" + favori) commit'li** (`lib/services/camp-status.ts`, `lib/actions/camp-status.ts`, detay sayfası başlığında Suspense'li `CampStatus`; favori listesi sayfası henüz yok). Fotoğraf: `/kamp/[slug]/fotograf`, `POST /api/campsites/[slug]/photos` (Origin denetimi, rate limit, 15 MB), `lib/services/photos.ts`. Yeni üye (`approvedPostCount < NEW_USER_LINK_THRESHOLD`) fotoğrafı `PENDING`: **onay arayüzü yok, aşama (f) admin kuyruğunu bekliyor** (o zamana dek DB'den onaylanır). Kalanlar (sırayla):
-   - Favorilerim ve "kamp yaptıklarım" sayfası (`/hesap/...`; `getCampStatus` hazır, liste sorgusu yok).
+   - ~~Favorilerim ve "kamp yaptıklarım" sayfası~~ — yapıldı: `/hesap/favoriler`, `/hesap/kamp-yaptiklarim` (`listUserCampsites` in `lib/services/campsites.ts`, `components/account/user-camp-list.tsx`, hesap sekmeleri + kullanıcı menüsü bağlantıları). "Burada kamp yaptım" düğmesi tarayıcıda denendi, çalışıyor.
    - Yorum yanıtı, faydalı oyu, şikâyet (aşama d/e).
    - Mobil (390px) kontrolü: ana sayfa (yeni fotoğraf şeridi, il kartları), giriş/kayıt, yorum formu, fotoğraf yükleme, harita alt paneli, detay sayfası. Pencere küçültme araca yansımadı, hâlâ doğrulanmadı.
    - Detay sayfası görsel kontrolü: koordinat plakası hâlâ eski "nirengi plakası" biçiminde; çaprazlama ikonunda ölü `dark:` sınıfı var.
-   - "Burada kamp yaptım" düğmesi tarayıcıda tıklanıp denenmedi (favori denendi, çalışıyor).
    - Aşama (f): admin paneli (fotoğraf onay kuyruğu dahil), kullanıcının cross-brow projesinden uyarlanacak.
    - Küçükler: pinleri waymark şekline çevirmek, `/hesap/onay` yeni kart düzenine, build günlüğündeki `NEXT_PRERENDER_INTERRUPTED` satırları, `official-sites.json` boş.
 

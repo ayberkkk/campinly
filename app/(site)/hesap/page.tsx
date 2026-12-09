@@ -6,6 +6,7 @@ import { auth } from "@/auth"
 import { signOutAction } from "@/lib/actions/auth"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
+import { AccountTabs } from "@/components/account/user-camp-list"
 
 export const metadata: Metadata = { title: "Hesabım", robots: { index: false } }
 
@@ -59,8 +60,11 @@ export default function AccountPage() {
     <div className="px-safe mx-auto w-full max-w-2xl py-8 md:py-14">
       <h1 className="text-title font-bold text-primary">Hesabım</h1>
       <p className="mt-2 text-muted-foreground">
-        Profil düzenleme, favoriler, bildirimler ve verilerini yönetme seçenekleri sonraki sürümlerde burada olacak.
+        Favorilerin ve kamp yaptığın yerler sekmelerde. Profil düzenleme, bildirimler ve verilerini yönetme sonraki sürümlerde gelecek.
       </p>
+      <div className="mt-6">
+        <AccountTabs current="profile" />
+      </div>
       <div className="mt-8">
         <Suspense fallback={<div className="h-40 animate-pulse rounded-lg bg-muted" aria-hidden="true" />}>
           <AccountInfo />

@@ -256,6 +256,36 @@ export async function searchCampsites(f: CampsiteFilters): Promise<{ items: Camp
   return runSearch(f)
 }
 
+export type UserCampsiteList = "favorite" | "stayed"
+export const USER_LIST_LIMIT = 200
+
+/**
+ * Üyenin favorileri ya da "burada kamp yaptım" dediği kamplar, en yeni işaret önce.
+ * Yalnızca YAYINDAKİ kamplar; birleştirilen/kaldırılan kamp listeden düşer (kayıt silinmez).
+ */
+export async function listUserCampsites(userId: string, list: UserCampsiteList, limit = USER_LIST_LIMIT): Promise<CampsiteListItem[]> {
+  const join =
+    list === "favorite"
+      ? Prisma.sql`JOIN "Favorite" m ON m."campsiteId" = c."id" AND m."userId" = ${userId} AND m."list" = 'FAVORITE'`
+      : Prisma.sql`JOIN "CampsiteStay" m ON m."campsiteId" = c."id" AND m."userId" = ${userId}`
+  const rows = await prisma.$queryRaw<ListRow[]>(
+    Prisma.sql`SELECT c."id", c."slug", c."name", c."kind"::text AS "kind",
+        ST_Y(c."location"::geometry) AS lat, ST_X(c."location"::geometry) AS lng,
+        c."fee"::text AS "fee", c."hasWater", c."hasElectricity", c."hasShower", c."hasToilet", c."petsAllowed", c."nearSea", c."forested",
+        c."tentsAllowed", c."caravansAllowed", c."ratingAvg", c."ratingCount", c."reviewCount", c."stayCount",
+        p."name" AS "provName", p."slug" AS "provSlug", d."name" AS "distName", d."slug" AS "distSlug",
+        NULL::float8 AS "distanceM",
+        ph."storageKey" AS "photoKey", ph."variants" AS "photoVariants"
+      ${FROM}
+      ${join}
+      ${COVER_LATERAL}
+      WHERE c."status" = 'PUBLISHED' AND c."location" IS NOT NULL
+      ORDER BY m."createdAt" DESC, c."id" ASC
+      LIMIT ${Math.max(1, Math.min(limit, USER_LIST_LIMIT))}`,
+  )
+  return rows.map(toListItem)
+}
+
 /**
  * Hafif harita noktası. `cover` (320 px URL) yalnızca kapak fotoğrafı olan kamplarda VARDIR (yoksa alan hiç yazılmaz;
  * fr: `props.cover ?? null`). `id` fr tarafından kullanılıyor, kalsın.
