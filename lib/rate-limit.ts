@@ -37,6 +37,8 @@ export const RATE_LIMITS = {
   // Sonraki aşamalar (kullanıcı veya IP anahtarlı)
   "review:create": { points: 5, durationSec: 60 * 60 },
   "review:edit": { points: 20, durationSec: 60 * 60 },
+  "review:reply": { points: 20, durationSec: 60 * 60 },
+  "review:vote": { points: 60, durationSec: 60 * 60 },
   "forum:topic": { points: 5, durationSec: 60 * 60 },
   "forum:post": { points: 20, durationSec: 60 * 60 },
   "photo:upload": { points: 30, durationSec: 60 * 60 },

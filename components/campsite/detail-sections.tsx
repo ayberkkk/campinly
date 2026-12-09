@@ -1,14 +1,17 @@
 import Image from "next/image"
 import Link from "next/link"
+import { Suspense } from "react"
 import { ExternalLink, Phone } from "lucide-react"
 
 import { CampArt } from "@/components/campsite/camp-art"
 import { RatingStamp } from "@/components/campsite/rating-stamp"
+import { ReplyActions, ReviewActions } from "@/components/campsite/review-social"
+import { HelpfulCount } from "@/components/campsite/review-social-buttons"
 import { AMENITY_ICON, CampIcon } from "@/components/icons/camp-icons"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { buttonVariants } from "@/components/ui/button"
 import { AMENITY_META, AMENITY_ORDER, formatCount, formatRating } from "@/lib/ui/campsite-format"
-import type { CampsiteDetail, CampsiteReview } from "@/lib/ui/campsite-types"
+import type { CampsiteDetail, CampsiteReview, CampsiteReviewReply } from "@/lib/ui/campsite-types"
 import { directionsLinks } from "@/lib/ui/directions"
 import { campTitle } from "@/lib/ui/display-name"
 import { safeHttpUrl } from "@/lib/url"
@@ -298,7 +301,35 @@ export function InfoCard({ c }: { c: CampsiteDetail }) {
   )
 }
 
-function ReviewItem({ r }: { r: CampsiteReview }) {
+function initialOf(name: string): string {
+  return name.trim().charAt(0).toLocaleUpperCase("tr") || "?"
+}
+
+function ReplyItem({ x }: { x: CampsiteReviewReply }) {
+  const name = x.author.displayName || x.author.username
+  return (
+    <li className="flex gap-2.5">
+      <Avatar className="size-7">
+        {x.author.image ? <AvatarImage src={x.author.image} alt="" /> : null}
+        <AvatarFallback className="bg-muted text-xs font-semibold">{initialOf(name)}</AvatarFallback>
+      </Avatar>
+      <div className="min-w-0 flex-1">
+        <p className="text-sm">
+          <span className="font-semibold">{name}</span>{" "}
+          <span className="text-muted-foreground">
+            · <time dateTime={new Date(x.createdAt).toISOString()}>{dayFmt.format(new Date(x.createdAt))}</time>
+          </span>
+        </p>
+        <p className="mt-0.5 max-w-[64ch] whitespace-pre-line break-words text-[0.9375rem]">{x.body}</p>
+        <Suspense fallback={null}>
+          <ReplyActions replyId={x.id} authorId={x.authorId} />
+        </Suspense>
+      </div>
+    </li>
+  )
+}
+
+function ReviewItem({ r, slug, pageReviewIds }: { r: CampsiteReview; slug: string; pageReviewIds: string[] }) {
   const name = r.author.displayName || r.author.username
   const visited = r.visitedOn ? dateFmt.format(new Date(r.visitedOn)) : null
   return (
@@ -306,7 +337,7 @@ function ReviewItem({ r }: { r: CampsiteReview }) {
       <div className="flex items-start gap-3">
         <Avatar className="size-10">
           {r.author.image ? <AvatarImage src={r.author.image} alt="" /> : null}
-          <AvatarFallback className="bg-secondary font-semibold text-secondary-foreground">{name.trim().charAt(0).toLocaleUpperCase("tr")}</AvatarFallback>
+          <AvatarFallback className="bg-secondary font-semibold text-secondary-foreground">{initialOf(name)}</AvatarFallback>
         </Avatar>
         <div className="min-w-0 flex-1">
           <p className="font-semibold">{name}</p>
@@ -317,7 +348,24 @@ function ReviewItem({ r }: { r: CampsiteReview }) {
         <RatingStamp avg={r.overall} count={undefined} size="sm" />
       </div>
       {r.body ? <p className="mt-3 max-w-[68ch] whitespace-pre-line">{r.body}</p> : null}
-      {r.helpfulCount > 0 ? <p className="mt-2 text-sm text-muted-foreground">{formatCount(r.helpfulCount)} kişi faydalı buldu</p> : null}
+      <div className="mt-2">
+        <Suspense fallback={<HelpfulCount count={r.helpfulCount} />}>
+          <ReviewActions review={{ id: r.id, authorId: r.authorId, helpfulCount: r.helpfulCount, authorName: name }} pageReviewIds={pageReviewIds} slug={slug} />
+        </Suspense>
+      </div>
+      {r.replies.length > 0 ? (
+        <div className="mt-3 border-l-2 border-primary/20 pl-3">
+          <h4 className="sr-only">Yanıtlar</h4>
+          <ul className="flex flex-col gap-3">
+            {r.replies.map((x) => (
+              <ReplyItem key={x.id} x={x} />
+            ))}
+          </ul>
+          {r.replyCount > r.replies.length ? (
+            <p className="mt-2 text-sm text-muted-foreground">ve {formatCount(r.replyCount - r.replies.length)} yanıt daha</p>
+          ) : null}
+        </div>
+      ) : null}
     </li>
   )
 }
@@ -331,6 +379,7 @@ function WriteReviewLink({ slug, className }: { slug: string; className?: string
 }
 
 export function ReviewsSection({ c }: { c: CampsiteDetail }) {
+  const pageReviewIds = c.recentReviews.map((r) => r.id)
   return (
     <section aria-labelledby="yorum-baslik">
       <SectionHeading id="yorum-baslik" aside={c.reviewCount > 0 ? <span className="text-sm text-muted-foreground tabular-nums">{formatCount(c.reviewCount)} yorum</span> : null}>
@@ -345,7 +394,7 @@ export function ReviewsSection({ c }: { c: CampsiteDetail }) {
       ) : (
         <ul className="flex flex-col gap-3">
           {c.recentReviews.map((r) => (
-            <ReviewItem key={r.id} r={r} />
+            <ReviewItem key={r.id} r={r} slug={c.slug} pageReviewIds={pageReviewIds} />
           ))}
         </ul>
       )}

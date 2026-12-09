@@ -435,6 +435,8 @@ export type CampsiteDetail = CampsiteListItem & {
   ratingHistogram: [number, number, number, number, number]
   recentReviews: Array<{
     id: string
+    /** Yalnızca sunucu bileşenlerinde "senin mi?" denetimi için; istemciye geçirme. */
+    authorId: string
     author: { username: string; displayName: string; image: string | null }
     overall: number
     body: string
@@ -443,12 +445,34 @@ export type CampsiteDetail = CampsiteListItem & {
     stayType: "TENT" | "CARAVAN" | "ROOFTOP" | "CAR" | "OTHER"
     helpfulCount: number
     createdAt: string
+    /** Yayındaki yanıtlar, eskiden yeniye; en çok REPLIES_PER_REVIEW. */
+    replies: ReviewReplyItem[]
+    replyCount: number
   }>
   /** Kapak önce, sonra resmî/yönetici, sonra üye fotoğrafları (en yeni önce). En çok 24. */
   photos: CampsitePhoto[]
   relatedTopics: Array<{ id: string; slug: string; title: string; postCount: number; lastPostAt: string; categorySlug: string }>
   nearby: CampsiteListItem[]
   updatedAt: string
+}
+
+export const REPLIES_PER_REVIEW = 20
+
+export type ReviewReplyItem = {
+  id: string
+  /** Yalnızca sunucu bileşenlerinde "senin mi?" denetimi için; istemciye geçirme. */
+  authorId: string
+  author: { username: string; displayName: string; image: string | null }
+  body: string
+  createdAt: string
+}
+
+type AuthorRow = { username: string; displayName: string; image: string | null; avatarKey: string | null; status: string }
+const AUTHOR_SELECT = { username: true, displayName: true, image: true, avatarKey: true, status: true } as const
+
+function authorOf(a: AuthorRow): { username: string; displayName: string; image: string | null } {
+  if (a.status === "DELETED") return { username: "silinmis-uye", displayName: "Silinmiş üye", image: null }
+  return { username: a.username, displayName: a.displayName, image: a.image ?? (a.avatarKey ? publicUrl(a.avatarKey) : null) }
 }
 
 export type CampsiteLookup = { type: "found"; campsite: CampsiteDetail } | { type: "redirect"; slug: string } | { type: "notFound" }
@@ -527,8 +551,15 @@ export async function loadCampsiteBySlug(slug: string): Promise<CampsiteLookup> 
       orderBy: { createdAt: "desc" },
       take: 10,
       select: {
-        id: true, overall: true, body: true, visitedOn: true, stayType: true, helpfulCount: true, createdAt: true,
-        author: { select: { username: true, displayName: true, image: true, avatarKey: true, status: true } },
+        id: true, authorId: true, overall: true, body: true, visitedOn: true, stayType: true, helpfulCount: true, createdAt: true,
+        author: { select: AUTHOR_SELECT },
+        replies: {
+          where: { status: "PUBLISHED" },
+          orderBy: { createdAt: "asc" },
+          take: REPLIES_PER_REVIEW,
+          select: { id: true, authorId: true, body: true, createdAt: true, author: { select: AUTHOR_SELECT } },
+        },
+        _count: { select: { replies: { where: { status: "PUBLISHED" } } } },
       },
     }),
     prisma.review.groupBy({ by: ["overall"], where: { campsiteId: c.id, status: "PUBLISHED" }, _count: { _all: true } }),
@@ -591,21 +622,19 @@ export async function loadCampsiteBySlug(slug: string): Promise<CampsiteLookup> 
       osmUrl: c.osmType && c.osmId !== null ? `https://www.openstreetmap.org/${c.osmType}/${c.osmId}` : null,
       subRatings: { cleanliness: subNum("cleanliness"), quiet: subNum("quiet"), safety: subNum("safety"), scenery: subNum("scenery"), access: subNum("access") },
       ratingHistogram: histogram,
-      recentReviews: reviews.map((r) => {
-        const gone = r.author.status === "DELETED"
-        return {
-          id: r.id,
-          author: gone
-            ? { username: "silinmis-uye", displayName: "Silinmiş üye", image: null }
-            : { username: r.author.username, displayName: r.author.displayName, image: r.author.image ?? (r.author.avatarKey ? publicUrl(r.author.avatarKey) : null) },
-          overall: r.overall,
-          body: r.body,
-          visitedOn: r.visitedOn.toISOString().slice(0, 10),
-          stayType: r.stayType,
-          helpfulCount: r.helpfulCount,
-          createdAt: r.createdAt.toISOString(),
-        }
-      }),
+      recentReviews: reviews.map((r) => ({
+        id: r.id,
+        authorId: r.authorId,
+        author: authorOf(r.author),
+        overall: r.overall,
+        body: r.body,
+        visitedOn: r.visitedOn.toISOString().slice(0, 10),
+        stayType: r.stayType,
+        helpfulCount: r.helpfulCount,
+        createdAt: r.createdAt.toISOString(),
+        replies: r.replies.map((x) => ({ id: x.id, authorId: x.authorId, author: authorOf(x.author), body: x.body, createdAt: x.createdAt.toISOString() })),
+        replyCount: r._count.replies,
+      })),
       photos,
       relatedTopics: topics.map((t) => ({ id: t.id, slug: t.slug, title: t.title, postCount: t.postCount, lastPostAt: t.lastPostAt.toISOString(), categorySlug: t.category.slug })),
       nearby: nearby.items,

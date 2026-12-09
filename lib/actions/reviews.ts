@@ -1,7 +1,7 @@
 "use server"
 
 import { redirect } from "next/navigation"
-import { revalidateTag } from "next/cache"
+import { updateTag } from "next/cache"
 import { z } from "zod"
 
 import { auth } from "@/auth"
@@ -74,7 +74,7 @@ export async function saveReviewAction(_prev: ActionState, formData: FormData): 
     if (!rl.ok) return { message: rl.message, values }
 
     await saveReview({ campsiteId: camp.id, userId: user.id, input: parsed.data })
-    revalidateTag(campsiteTag(camp.slug), "max")
+    updateTag(campsiteTag(camp.slug))
   } catch (err) {
     console.error("[saveReviewAction]", err)
     return { message: GENERIC_ERROR, values }
@@ -99,7 +99,7 @@ export async function deleteReviewAction(_prev: ActionState, formData: FormData)
     const rl = await enforceRateLimit("review:edit", user.id)
     if (!rl.ok) return { message: rl.message }
     await deleteReview(own.id)
-    revalidateTag(campsiteTag(camp.slug), "max")
+    updateTag(campsiteTag(camp.slug))
   } catch (err) {
     console.error("[deleteReviewAction]", err)
     return { message: GENERIC_ERROR }

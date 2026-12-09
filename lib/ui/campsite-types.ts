@@ -66,6 +66,18 @@ export type CampsiteReview = {
   stayType: string | null
   helpfulCount: number
   createdAt: Date | string
+  /** Sunucu tarafı "senin mi?" denetimi için; istemci bileşenine geçirme. */
+  authorId: string
+  replies: CampsiteReviewReply[]
+  replyCount: number
+}
+
+export type CampsiteReviewReply = {
+  id: string
+  authorId: string
+  author: { username: string; displayName: string | null; image: string | null }
+  body: string
+  createdAt: Date | string
 }
 
 export type CampsiteDetail = CampsiteListItem & {
