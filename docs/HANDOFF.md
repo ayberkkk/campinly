@@ -28,7 +28,7 @@ Bu dosya başka bir bilgisayarda / yeni bir Claude oturumunda devam edebilmek i�
 1. Kullanıcıdan onay al, sonra commit.
 2. Gerçek cihazda 390px bak (ana sayfa, giriş/kayıt, harita bottom sheet, detay); kamp detay sayfasını görsel kontrol et.
 3. İstenirse pinleri de patika işaretine çevir (`lib/map/map-images.ts`), `/hesap/onay` sayfasını yeni karta taşı.
-4. Aşama (c): yorum + puan + fotoğraf yükleme (yükleme hattı `lib/images.ts` hazır; yorumda `revalidateTag(campsiteTag(slug), "max")`).
+4. **Aşama (c) — dilim 1 (yorum + puan) commit `b62dc22`; dilim 2 (fotoğraf yükleme) yazıldı, commit'lenmedi.** Fotoğraf: `/kamp/[slug]/fotograf`, `POST /api/campsites/[slug]/photos` (Origin denetimi, rate limit, 15 MB), `lib/services/photos.ts`. Yeni üye (`approvedPostCount < NEW_USER_LINK_THRESHOLD`) fotoğrafı `PENDING`: **onay arayüzü yok, aşama (f) admin kuyruğunu bekliyor** (o zamana dek DB'den onaylanır). Kalanlar: "Burada kamp yaptım", favoriler, yorum yanıtı / faydalı oyu, şikâyet (aşama d/e), yorum formunun mobil kontrolü.
 
 ## Kullanıcı kararları (tekrar sorma)
 - **Fotoğraf:** üye fotoğrafları + kamp alanının kendi (resmî/admin) kapak fotoğrafı. Wikimedia Commons yok, scraping yok.

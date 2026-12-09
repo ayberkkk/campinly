@@ -47,6 +47,9 @@ export function PhotoArea({ c }: { c: CampsiteDetail }) {
         <div className="absolute inset-x-0 bottom-0 rounded-b-2xl bg-gradient-to-t from-background/95 via-background/70 to-transparent px-4 pt-10 pb-3">
           <p className="font-display text-lg font-semibold">Henüz fotoğraf yok</p>
           <p className="text-sm text-muted-foreground">Bu alanı görenler fotoğraf eklediğinde burada görünecek.</p>
+          <Link href={`/kamp/${c.slug}/fotograf`} className={cn(buttonVariants({ variant: "outline" }), "mt-2 h-11")}>
+            Fotoğraf ekle
+          </Link>
         </div>
       </div>
     )
@@ -77,6 +80,9 @@ export function PhotoArea({ c }: { c: CampsiteDetail }) {
     {c.source === "OFFICIAL" ? (
       <p className="mt-1 text-sm text-muted-foreground">Fotoğraflar: resmî kurum kaydı (kamp alanı yönetimi).</p>
     ) : null}
+    <Link href={`/kamp/${c.slug}/fotograf`} className="prose-link mt-1 inline-flex min-h-11 items-center">
+      Fotoğraf ekle
+    </Link>
     </div>
   )
 }
