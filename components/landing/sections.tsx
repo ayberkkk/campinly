@@ -1,6 +1,7 @@
 import Link from "next/link"
 import { ArrowRight, Navigation, PenLine, Search, ScanText } from "lucide-react"
 
+import { CampIcon } from "@/components/icons/camp-icons"
 import { ContourLines } from "@/components/brand/contour"
 import { contourPeaks } from "@/components/campsite/camp-art"
 import type { LandingData } from "@/components/landing/data"
@@ -9,13 +10,16 @@ import type { LandingContent } from "@/content/landing"
 import { formatCount } from "@/lib/ui/campsite-format"
 import { cn } from "@/lib/utils"
 
-/** Nirengi plakası: çift çerçeveli sayı (kamp detayındaki koordinat plakasıyla aynı dil). */
+/** Sayı kartı: beyaz zemin, solda küçük patika işareti (yeşil levha, beyaz bant). */
 function Plate({ value, label }: { value: number; label: string }) {
   return (
-    <div className="h-full rounded-lg border-2 border-foreground/70 bg-card p-1 shadow-[0_2px_0_0_oklch(0.2_0.03_160/0.12)]">
-      <div className="flex h-full flex-col justify-between gap-1 rounded-md border border-foreground/30 px-3 py-2.5">
+    <div className="flex h-full items-stretch gap-3 rounded-xl border bg-card p-3">
+      <span aria-hidden="true" className="relative my-0.5 w-2.5 shrink-0 overflow-hidden rounded-[4px] bg-primary">
+        <span className="absolute inset-x-0 top-1/2 h-3.5 -translate-y-1/2 bg-background" />
+      </span>
+      <div className="flex min-w-0 flex-1 flex-col justify-between gap-1.5">
         <p className="font-display text-[clamp(2rem,1.4rem+2.6vw,3.25rem)] leading-none font-bold text-primary tabular-nums">{formatCount(value)}</p>
-        <p className="font-mono text-[0.75rem] leading-tight text-muted-foreground">{label}</p>
+        <p className="text-[0.8125rem] leading-tight text-muted-foreground">{label}</p>
       </div>
     </div>
   )
@@ -44,7 +48,7 @@ export function Figures({ c, data }: { c: LandingContent["figures"]; data: Landi
           </div>
         ))}
       </dl>
-      <p className="mt-2 font-mono text-[0.75rem] text-muted-foreground">{c.heading}. {c.note}</p>
+      <p className="mt-2 text-[0.8125rem] text-muted-foreground">{c.heading}. {c.note}</p>
     </section>
   )
 }
@@ -123,7 +127,7 @@ export function ProvinceSheets({ c, data }: { c: LandingContent["provinces"]; da
               <span className="font-display text-[2.25rem] leading-none font-bold text-primary tabular-nums">{formatCount(p.count)}</span>
               <span className="mt-1 flex items-baseline justify-between gap-2">
                 <span className="truncate font-semibold">{p.name}</span>
-                <span className="shrink-0 font-mono text-xs text-muted-foreground">{c.countSuffix}</span>
+                <span className="shrink-0 text-xs text-muted-foreground">{c.countSuffix}</span>
               </span>
             </Link>
           </li>
@@ -177,5 +181,106 @@ export function SourcesNote({ c }: { c: LandingContent["sources"] }) {
         </a>
       </p>
     </aside>
+  )
+}
+
+/** Küçük patika işareti: madde imi olarak da kullanılır. */
+export function Waymark({ className }: { className?: string }) {
+  return (
+    <span aria-hidden="true" className={cn("relative inline-block h-5 w-2 shrink-0 overflow-hidden rounded-[3px] bg-primary", className)}>
+      <span className="waymark-bar absolute inset-x-0 top-1/2 h-2 -translate-y-1/2 bg-background" />
+    </span>
+  )
+}
+
+export function Assurances({ items }: { items: string[] }) {
+  return (
+    <ul className="mt-6 flex flex-col gap-2 text-[0.9375rem] text-muted-foreground sm:flex-row sm:flex-wrap sm:gap-x-6">
+      {items.map((t) => (
+        <li key={t} className="flex items-center gap-2.5">
+          <Waymark />
+          {t}
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+export function Explore({ c }: { c: LandingContent["explore"] }) {
+  return (
+    <section aria-labelledby="ara-baslik">
+      <h2 id="ara-baslik" className="text-title font-semibold">
+        {c.heading}
+      </h2>
+      <p className="mt-1.5 max-w-[60ch] text-muted-foreground">{c.lead}</p>
+      <ul className="mt-6 grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
+        {c.items.map((it) => (
+          <li key={it.title} className="border-b">
+            <Link
+              href={it.href}
+              className="group/ara -mx-2 flex min-h-[4.5rem] items-center gap-3.5 rounded-lg px-2 py-3 outline-none transition-colors hover:bg-accent/60 focus-visible:ring-3 focus-visible:ring-ring/50"
+            >
+              <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-secondary text-primary transition-colors group-hover/ara:bg-primary group-hover/ara:text-primary-foreground">
+                <CampIcon name={it.icon} className="size-6" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block font-display text-lg leading-tight font-semibold">{it.title}</span>
+                <span className="mt-0.5 block text-[0.9375rem] leading-snug text-muted-foreground">{it.body}</span>
+              </span>
+              <ArrowRight aria-hidden="true" className="size-4 shrink-0 text-muted-foreground transition-transform group-hover/ara:translate-x-0.5 group-hover/ara:text-primary" />
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+export function Prep({ c }: { c: LandingContent["prep"] }) {
+  return (
+    <section aria-labelledby="hazirlik-baslik" className="rounded-2xl bg-secondary px-5 py-8 md:px-10 md:py-12">
+      <h2 id="hazirlik-baslik" className="text-title font-semibold">
+        {c.heading}
+      </h2>
+      <p className="mt-1.5 max-w-[60ch] text-muted-foreground">{c.lead}</p>
+      <ul className="mt-7 grid gap-x-10 gap-y-6 md:grid-cols-2">
+        {c.items.map((it) => (
+          <li key={it.title} className="flex gap-4">
+            <Waymark className="mt-1" />
+            <div>
+              <h3 className="font-display text-lg font-semibold">{it.title}</h3>
+              <p className="mt-1 max-w-[52ch] text-muted-foreground">{it.body}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+export function Faq({ c }: { c: LandingContent["faq"] }) {
+  return (
+    <section aria-labelledby="sss-baslik" className="grid gap-8 md:grid-cols-[1fr_1.6fr] md:gap-14">
+      <div>
+        <h2 id="sss-baslik" className="text-title font-semibold">
+          {c.heading}
+        </h2>
+        <p className="mt-3 max-w-[36ch] text-muted-foreground">{c.lead}</p>
+      </div>
+      <div className="divide-y border-y">
+        {c.items.map((it) => (
+          <details key={it.q} className="group/sss py-1">
+            <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 rounded-md py-2.5 font-display text-lg font-semibold outline-none focus-visible:ring-3 focus-visible:ring-ring/50 [&::-webkit-details-marker]:hidden">
+              {it.q}
+              <span aria-hidden="true" className="relative size-4 shrink-0 text-primary">
+                <span className="absolute inset-x-0 top-1/2 h-0.5 -translate-y-1/2 rounded bg-current" />
+                <span className="absolute inset-y-0 left-1/2 w-0.5 -translate-x-1/2 rounded bg-current transition-transform duration-200 group-open/sss:scale-y-0" />
+              </span>
+            </summary>
+            <p className="max-w-[60ch] pb-4 text-muted-foreground">{it.a}</p>
+          </details>
+        ))}
+      </div>
+    </section>
   )
 }

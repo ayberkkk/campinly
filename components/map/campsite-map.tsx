@@ -34,16 +34,9 @@ const TURKEY_CENTER: [number, number] = [35.2, 39.0]
 const MAX_BOUNDS: [[number, number], [number, number]] = [[20, 33], [50, 45]]
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n))
 
+/** Yalnızca açık tema (kullanıcı kararı); koyu palet `colors.ts` içinde hazır duruyor. */
 function useSystemTheme(): MapTheme {
-  const [theme, setTheme] = useState<MapTheme>("light")
-  useEffect(() => {
-    const mq = window.matchMedia("(prefers-color-scheme: dark)")
-    const update = () => setTheme(mq.matches ? "dark" : "light")
-    update()
-    mq.addEventListener("change", update)
-    return () => mq.removeEventListener("change", update)
-  }, [])
-  return theme
+  return "light"
 }
 
 type Props = {

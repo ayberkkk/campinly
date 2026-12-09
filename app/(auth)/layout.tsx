@@ -1,15 +1,66 @@
+import { AuthTopLinks } from "@/components/auth/auth-top-links"
 import { ContourLines } from "@/components/brand/contour"
+import { Logo } from "@/components/brand/logo"
+import { Waymark } from "@/components/landing/sections"
+import { landing } from "@/content/landing"
 
+const LEGAL = [
+  { href: "/yasal/aydinlatma-metni", label: "Aydınlatma metni" },
+  { href: "/yasal/acik-riza", label: "Açık rıza metni" },
+  { href: "/yasal/kullanim-sartlari", label: "Kullanım şartları" },
+]
+
+/** Giriş ve kayıt: ortada tek kart. Solda tanıtım paneli (yalnızca geniş ekranda), sağda form. */
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
+  const c = landing.community
   return (
-    <div className="relative isolate flex flex-1 flex-col overflow-hidden">
-      <ContourLines
-        animate={false}
-        className="absolute inset-0 -z-10 size-full opacity-50"
-        peaks={[{ cx: 330, cy: 80, rings: 12, r0: 20, step: 18, seed: 1.2 }]}
-      />
-      <div className="px-safe mx-auto flex w-full max-w-md flex-1 flex-col justify-start py-8 sm:justify-center sm:py-14">
-        {children}
+    <div data-auth-page className="flex flex-1 flex-col">
+      <div className="px-safe mx-auto flex w-full max-w-5xl flex-1 flex-col justify-start py-6 sm:justify-center sm:py-12">
+        <div
+          data-split
+          className="auth-card group/auth grid overflow-hidden rounded-2xl border bg-card shadow-[0_1px_2px_oklch(0.22_0.025_165/0.05),0_16px_40px_-20px_oklch(0.22_0.025_165/0.18)] md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]"
+        >
+          <aside className="relative isolate hidden overflow-hidden bg-secondary p-10 md:block">
+            <ContourLines animate className="absolute inset-0 -z-10 size-full opacity-70" peaks={[{ cx: 120, cy: 360, rings: 12, r0: 20, step: 18, seed: 1.2 }]} />
+            <div className="sticky top-24 flex flex-col gap-10">
+              <div>
+                <h2 className="max-w-[14ch] text-[2rem] leading-[1.1] font-bold text-primary">Kampçı topluluğuna katıl.</h2>
+                <p className="mt-4 max-w-[34ch] leading-relaxed text-foreground/80">
+                  Haritaya üyeliksiz de bakabilirsin. Üyelikle gittiğin yerleri puanlar, deneyimini paylaşırsın. Bunlar aşama aşama açılıyor.
+                </p>
+              </div>
+              <ul className="flex flex-col gap-4">
+                {c.items.map((it, i) => (
+                  <li key={it.title} style={{ "--i": i } as React.CSSProperties} className="auth-item flex gap-3.5">
+                    <Waymark className="mt-0.5" />
+                    <div>
+                      <p className="font-display font-semibold">
+                        {it.title}
+                        <span className="ml-2 rounded-full border border-dashed border-input bg-background/70 px-2 py-0.5 align-middle font-sans text-xs font-medium text-muted-foreground">{c.soonLabel}</span>
+                      </p>
+                      <p className="mt-0.5 max-w-[40ch] text-[0.9375rem] leading-snug text-muted-foreground">{it.body}</p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </aside>
+
+          <div className="p-5 sm:p-8 md:p-10">
+            <div className="mb-8 flex items-center justify-between gap-3">
+              <Logo />
+              <AuthTopLinks />
+            </div>
+            {children}
+          </div>
+        </div>
+        <nav aria-label="Yasal bağlantılar" className="mt-5 flex flex-wrap justify-center gap-x-5 gap-y-1 text-sm text-muted-foreground">
+          {LEGAL.map((l) => (
+            <a key={l.href} href={l.href} className="inline-flex min-h-9 items-center underline decoration-border underline-offset-4 hover:text-foreground hover:decoration-foreground">
+              {l.label}
+            </a>
+          ))}
+        </nav>
       </div>
     </div>
   )

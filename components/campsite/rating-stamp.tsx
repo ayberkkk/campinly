@@ -2,7 +2,7 @@ import { formatCount, formatRating } from "@/lib/ui/campsite-format"
 import { cn } from "@/lib/utils"
 
 /**
- * Puan "damgası": çift halkalı, kesik çizgili pafta/parkur işareti. Sayı Zilla Slab.
+ * Puan "damgası": çift halkalı, kesik çizgili pafta/parkur işareti. Sayı Bricolage Grotesque.
  * Puan yoksa boş (kesik çizgili) damga ve dürüst bir "Puan yok".
  */
 export function RatingStamp({

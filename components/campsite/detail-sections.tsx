@@ -11,7 +11,7 @@ import { AMENITY_META, AMENITY_ORDER, formatCount, formatRating } from "@/lib/ui
 import type { CampsiteDetail, CampsiteReview } from "@/lib/ui/campsite-types"
 import { directionsLinks } from "@/lib/ui/directions"
 import { campTitle } from "@/lib/ui/display-name"
-import { safeHttpUrl } from "@/lib/ui/safe-url"
+import { safeHttpUrl } from "@/lib/url"
 import { cn } from "@/lib/utils"
 
 const dateFmt = new Intl.DateTimeFormat("tr-TR", { month: "long", year: "numeric" })

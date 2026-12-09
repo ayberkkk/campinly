@@ -67,7 +67,7 @@ export function HeroMap({ data, ariaLabel, caption, className }: { data: Landing
           </Link>
         ))}
       </div>
-      <figcaption className="mt-2 font-mono text-[0.75rem] text-muted-foreground">{caption}</figcaption>
+      <figcaption className="mt-2 text-[0.75rem] text-muted-foreground">{caption}</figcaption>
     </figure>
   )
 }

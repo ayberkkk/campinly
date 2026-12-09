@@ -2,7 +2,7 @@ import Link from "next/link"
 
 import { cn } from "@/lib/utils"
 
-/** Çadır + kot çizgisi + kıvılcım. Özgün, tek renk (currentColor) + ember vurgusu. */
+/** Patika işareti: yeşil zemin üstünde beyaz çubuk (yürüyüş yollarındaki boya işareti) + üstte sarı nokta. */
 export function LogoMark({
   className,
   ...props
@@ -15,19 +15,9 @@ export function LogoMark({
       className={cn("size-8 shrink-0", className)}
       {...props}
     >
-      <path
-        fillRule="evenodd"
-        clipRule="evenodd"
-        fill="currentColor"
-        d="M3.4 23.5 14.9 6.8a1.3 1.3 0 0 1 2.2 0l11.5 16.7a1 1 0 0 1-.8 1.5H4.2a1 1 0 0 1-.8-1.5ZM16 14.6 11.6 25h8.8L16 14.6Z"
-      />
-      <path
-        d="M2.5 28.6c3-1.7 5.6-1.7 8.5 0s5.6 1.7 8.5 0 5.6-1.7 8.5 0"
-        stroke="currentColor"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-      />
-      <circle cx="25.8" cy="7.6" r="2.3" fill="var(--ember)" />
+      <rect x="6" y="2" width="20" height="28" rx="6" fill="currentColor" />
+      <rect x="6" y="13" width="20" height="8" fill="var(--background)" />
+      <circle cx="16" cy="7.4" r="2.2" fill="var(--ember)" />
     </svg>
   )
 }

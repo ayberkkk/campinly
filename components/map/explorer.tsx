@@ -10,10 +10,9 @@ import { CampIcon } from "@/components/icons/camp-icons"
 import { BottomSheet, type Snap } from "@/components/map/bottom-sheet"
 import {
   apiParams,
-  fetchAllMatching,
   fetchCampsites,
+  fetchFilteredPoints,
   fetchMapPoints,
-  itemsToFC,
   type NearPoint,
 } from "@/components/map/campsite-api"
 import { CampsiteMap, type CampsiteMapHandle, type ViewportChange } from "@/components/map/campsite-map"
@@ -72,13 +71,13 @@ export function Explorer({ provinces }: { provinces: ProvinceCount[] }) {
       return
     }
     const ctl = new AbortController()
-    fetchAllMatching(filters, ctl.signal)
-      .then((items) => {
-        setFiltered({ key: filtersKey, fc: itemsToFC(items) })
-        if (fitNext.current && items.length) {
+    fetchFilteredPoints(filters, ctl.signal)
+      .then((fc) => {
+        setFiltered({ key: filtersKey, fc })
+        if (fitNext.current && fc.features.length) {
           fitNext.current = false
-          const lngs = items.map((i) => i.lng)
-          const lats = items.map((i) => i.lat)
+          const lngs = fc.features.map((f) => f.geometry.coordinates[0])
+          const lats = fc.features.map((f) => f.geometry.coordinates[1])
           mapRef.current?.fitBounds([Math.min(...lngs), Math.min(...lats), Math.max(...lngs), Math.max(...lats)], { maxZoom: 11, bottom: 140 })
         }
       })

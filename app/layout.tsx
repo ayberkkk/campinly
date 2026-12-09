@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next"
 import { Suspense } from "react"
-import { IBM_Plex_Mono, Instrument_Sans, Zilla_Slab } from "next/font/google"
+import { Bricolage_Grotesque, Hanken_Grotesk, IBM_Plex_Mono } from "next/font/google"
 
 import { MainNav } from "@/components/layout/main-nav"
 import { SiteFooter } from "@/components/layout/site-footer"
@@ -10,16 +10,16 @@ import { Toaster } from "@/components/ui/sonner"
 import "./globals.css"
 
 // Türkçe karakterler (ğ ş ı İ ç ö ü) için latin-ext zorunlu.
-const body = Instrument_Sans({
+const body = Hanken_Grotesk({
   variable: "--font-body-src",
   subsets: ["latin", "latin-ext"],
   display: "swap",
 })
 
-const display = Zilla_Slab({
+const display = Bricolage_Grotesque({
   variable: "--font-display-src",
   subsets: ["latin", "latin-ext"],
-  weight: ["500", "600", "700"],
+  weight: ["600", "700"],
   display: "swap",
 })
 
@@ -59,12 +59,9 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: "cover",
   interactiveWidget: "resizes-content",
-  colorScheme: "light dark",
+  colorScheme: "light",
   // Sayfanın en üstündeki renkle (başlık zemini) eşleşir; bkz. DESIGN.md
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f5f7ef" },
-    { media: "(prefers-color-scheme: dark)", color: "#0a1a13" },
-  ],
+  themeColor: "#ffffff",
 }
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

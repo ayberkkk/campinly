@@ -2,8 +2,8 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-/* Koyu tema, sistem tercihini izler (kamp gecesi). Elle tema anahtarı yok; bkz. DESIGN.md. */
-@custom-variant dark (@media (prefers-color-scheme: dark));
+/* Yalnızca açık tema: kullanıcı kararı (beyaz ağırlıklı). `dark:` varyantı hiçbir zaman eşleşmez; bkz. DESIGN.md. */
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme inline {
   --color-background: var(--background);
@@ -79,88 +79,47 @@
   }
 }
 
-/* "Harita kâğıdı": hafif yeşilimsi gri kâğıt, orman mürekkebi, ladin yeşili, işaret turuncusu */
+/* "Patika": beyaz zemin, ladin yeşili, patika işareti sarısı. Ayrıntı: DESIGN.md */
 :root {
-  --background: oklch(0.972 0.01 115);
-  --foreground: oklch(0.24 0.03 160);
-  --card: oklch(0.99 0.005 115);
-  --card-foreground: oklch(0.24 0.03 160);
-  --popover: oklch(0.99 0.005 115);
-  --popover-foreground: oklch(0.24 0.03 160);
-  --primary: oklch(0.38 0.075 160);
-  --primary-foreground: oklch(0.975 0.01 115);
-  --secondary: oklch(0.935 0.02 120);
-  --secondary-foreground: oklch(0.3 0.05 160);
-  --muted: oklch(0.935 0.02 120);
-  --muted-foreground: oklch(0.46 0.03 160);
-  --accent: oklch(0.91 0.035 125);
-  --accent-foreground: oklch(0.28 0.05 160);
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.22 0.025 165);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.22 0.025 165);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.22 0.025 165);
+  --primary: oklch(0.4 0.09 156);
+  --primary-foreground: oklch(0.99 0.004 150);
+  --secondary: oklch(0.972 0.008 150);
+  --secondary-foreground: oklch(0.3 0.06 158);
+  --muted: oklch(0.972 0.008 150);
+  --muted-foreground: oklch(0.46 0.025 165);
+  --accent: oklch(0.95 0.028 150);
+  --accent-foreground: oklch(0.28 0.06 158);
   --destructive: oklch(0.5 0.19 27);
-  --border: oklch(0.88 0.018 125);
-  --input: oklch(0.6 0.03 135);
-  --ring: oklch(0.56 0.16 48);
-  --ember: oklch(0.7 0.17 50);
-  --ember-foreground: oklch(0.22 0.03 50);
+  --border: oklch(0.91 0.01 150);
+  --input: oklch(0.62 0.02 155);
+  --ring: oklch(0.5 0.13 155);
+  --ember: oklch(0.83 0.16 88);
+  --ember-foreground: oklch(0.25 0.05 85);
   --water: oklch(0.5 0.09 235);
-  --contour: oklch(0.62 0.05 150);
-  --chart-1: oklch(0.38 0.075 160);
-  --chart-2: oklch(0.7 0.17 50);
+  --contour: oklch(0.64 0.06 150);
+  --chart-1: oklch(0.4 0.09 156);
+  --chart-2: oklch(0.83 0.16 88);
   --chart-3: oklch(0.5 0.09 235);
-  --chart-4: oklch(0.62 0.05 150);
-  --chart-5: oklch(0.46 0.03 160);
-  --radius: 0.5rem;
-  --sidebar: oklch(0.99 0.005 115);
-  --sidebar-foreground: oklch(0.24 0.03 160);
-  --sidebar-primary: oklch(0.38 0.075 160);
-  --sidebar-primary-foreground: oklch(0.975 0.01 115);
-  --sidebar-accent: oklch(0.91 0.035 125);
-  --sidebar-accent-foreground: oklch(0.28 0.05 160);
-  --sidebar-border: oklch(0.88 0.018 125);
-  --sidebar-ring: oklch(0.56 0.16 48);
+  --chart-4: oklch(0.72 0.05 150);
+  --chart-5: oklch(0.46 0.025 165);
+  --radius: 0.625rem;
+  --sidebar: oklch(0.985 0.005 150);
+  --sidebar-foreground: oklch(0.22 0.025 165);
+  --sidebar-primary: oklch(0.4 0.09 156);
+  --sidebar-primary-foreground: oklch(0.99 0.004 150);
+  --sidebar-accent: oklch(0.95 0.028 150);
+  --sidebar-accent-foreground: oklch(0.28 0.06 158);
+  --sidebar-border: oklch(0.91 0.01 150);
+  --sidebar-ring: oklch(0.5 0.13 155);
 
   --tabbar-height: 3.5rem;
-  color-scheme: light dark;
-}
-
-/* "Kamp gecesi": ateşin karşısındaki koyu orman */
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: oklch(0.2 0.025 165);
-    --foreground: oklch(0.94 0.012 120);
-    --card: oklch(0.25 0.03 165);
-    --card-foreground: oklch(0.94 0.012 120);
-    --popover: oklch(0.25 0.03 165);
-    --popover-foreground: oklch(0.94 0.012 120);
-    --primary: oklch(0.8 0.11 140);
-    --primary-foreground: oklch(0.2 0.025 165);
-    --secondary: oklch(0.3 0.03 165);
-    --secondary-foreground: oklch(0.94 0.012 120);
-    --muted: oklch(0.28 0.03 165);
-    --muted-foreground: oklch(0.74 0.03 150);
-    --accent: oklch(0.32 0.04 160);
-    --accent-foreground: oklch(0.94 0.012 120);
-    --destructive: oklch(0.74 0.16 25);
-    --border: oklch(0.34 0.03 160);
-    --input: oklch(0.5 0.03 160);
-    --ring: oklch(0.76 0.15 55);
-    --ember: oklch(0.76 0.15 55);
-    --ember-foreground: oklch(0.2 0.03 50);
-    --water: oklch(0.74 0.09 230);
-    --contour: oklch(0.55 0.05 155);
-    --chart-1: oklch(0.8 0.11 140);
-    --chart-2: oklch(0.76 0.15 55);
-    --chart-3: oklch(0.74 0.09 230);
-    --chart-4: oklch(0.55 0.05 155);
-    --chart-5: oklch(0.74 0.03 150);
-    --sidebar: oklch(0.25 0.03 165);
-    --sidebar-foreground: oklch(0.94 0.012 120);
-    --sidebar-primary: oklch(0.8 0.11 140);
-    --sidebar-primary-foreground: oklch(0.2 0.025 165);
-    --sidebar-accent: oklch(0.32 0.04 160);
-    --sidebar-accent-foreground: oklch(0.94 0.012 120);
-    --sidebar-border: oklch(0.34 0.03 160);
-    --sidebar-ring: oklch(0.76 0.15 55);
-  }
+  color-scheme: light;
 }
 
 @layer base {
@@ -312,6 +271,58 @@ body:has([data-fullbleed]) [data-header-search] {
 }
 body:has([data-fullbleed]) > main {
   min-height: 0;
+}
+
+/* Giriş ve kayıt kartı: site başlığı, alt bilgi ve alt sekme çubuğu gizlenir */
+body:has([data-auth-page]) > header,
+body:has([data-auth-page]) > footer,
+body:has([data-auth-page]) > nav,
+body:has([data-auth-page]) > div[aria-hidden="true"] {
+  display: none;
+}
+
+/* Giriş ve kayıt: tek sahnelenmiş açılış (kart, kot çizgileri, maddeler, işaret boyası) */
+@media (prefers-reduced-motion: no-preference) {
+  .auth-card {
+    animation: auth-card-in 520ms var(--ease-out-strong) both;
+  }
+  .auth-item {
+    animation: auth-item-in 560ms var(--ease-out-strong) both;
+    animation-delay: calc(350ms + var(--i, 0) * 120ms);
+  }
+  .auth-item .waymark-bar {
+    animation: waymark-paint 420ms var(--ease-out-strong) both;
+    animation-delay: calc(550ms + var(--i, 0) * 120ms);
+    transform-origin: left center;
+  }
+  @keyframes auth-card-in {
+    from {
+      opacity: 0;
+      transform: translateY(14px) scale(0.985);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes auth-item-in {
+    from {
+      opacity: 0;
+      transform: translateX(-12px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes waymark-paint {
+    from {
+      transform: scaleY(0);
+    }
+    to {
+      transform: scaleY(1);
+    }
+  }
 }
 
 /* MapLibre: kendi atıf bileşenimizi kullanıyoruz; varsayılan kontrol ve logoyu gizle */

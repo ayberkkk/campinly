@@ -6,7 +6,7 @@ import { LocateFixed } from "lucide-react"
 import { ContourLines } from "@/components/brand/contour"
 import { getLandingData } from "@/components/landing/data"
 import { HeroMap } from "@/components/landing/hero-map"
-import { CommunityTeaser, Figures, ProvinceSheets, SourcesNote, Trail } from "@/components/landing/sections"
+import { Assurances, CommunityTeaser, Explore, Faq, Figures, Prep, ProvinceSheets, SourcesNote, Trail } from "@/components/landing/sections"
 import { buttonVariants } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { landing } from "@/content/landing"
@@ -17,6 +17,13 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
   openGraph: { type: "website", locale: "tr_TR", siteName: "Campinly", title: landing.meta.ogTitle, description: landing.meta.ogDescription, url: "/" },
   twitter: { card: "summary", title: landing.meta.ogTitle, description: landing.meta.ogDescription },
+}
+
+const faqLd = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  inLanguage: "tr",
+  mainEntity: landing.faq.items.map((i) => ({ "@type": "Question", name: i.q, acceptedAnswer: { "@type": "Answer", text: i.a } })),
 }
 
 const jsonLd = {
@@ -36,7 +43,8 @@ export default function LandingPage() {
   const h = landing.hero
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\u003c") }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd).replace(/</g, "\\u003c") }} />
       <section aria-labelledby="ana-baslik" className="relative isolate overflow-hidden border-b">
         <div className="px-safe mx-auto max-w-6xl pt-8 pb-8 md:pt-14 md:pb-12">
           <h1 id="ana-baslik" className="max-w-[16ch] text-display font-bold text-primary">
@@ -56,6 +64,8 @@ export default function LandingPage() {
             </Link>
           </div>
 
+          <Assurances items={h.assurances} />
+
           <Suspense fallback={<HeroSkeleton />}>
             <HeroAndFigures />
           </Suspense>
@@ -64,10 +74,13 @@ export default function LandingPage() {
 
       <div className="px-safe mx-auto flex w-full max-w-6xl flex-col gap-14 py-10 md:gap-20 md:py-16">
         <Trail c={landing.how} />
+        <Explore c={landing.explore} />
         <Suspense fallback={<Skeleton className="h-64 rounded-xl" />}>
           <Provinces />
         </Suspense>
+        <Prep c={landing.prep} />
         <CommunityTeaser c={landing.community} />
+        <Faq c={landing.faq} />
         <SourcesNote c={landing.sources} />
       </div>
 

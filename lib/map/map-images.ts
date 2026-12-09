@@ -6,7 +6,7 @@ import { PALETTES, type MapTheme } from "./colors"
  *  - Pin: "tabela" biçimi (aşağı sivri levha). Gövde ücrete göre: ücretli = ladin yeşili,
  *    ücretsiz = ember, bilinmiyor = kâğıt + çizgi. İçinde çadır ya da karavan.
  *  - Seçili pin: büyük, altında kot halkaları.
- *  - Küme: taş yığını (cairn), alttaki taşın üstünde sayı (Zilla Slab).
+ *  - Küme: patika işareti (yeşil levha, beyaz bant, bantta sayı; Bricolage Grotesque).
  */
 export type ImageData2 = { width: number; height: number; data: Uint8ClampedArray; pixelRatio: number }
 
@@ -153,56 +153,46 @@ export function drawSelectedPin(theme: MapTheme, kind: Kind, fee: Fee, dpr: numb
   return finish(canvas, ctx, dpr)
 }
 
-function stone(ctx: CanvasRenderingContext2D, cx: number, cy: number, rx: number, ry: number, rot: number) {
-  ctx.beginPath()
-  ctx.ellipse(cx, cy, rx, ry, rot, 0, Math.PI * 2)
-}
-
-/** Küme: taş yığını. `label`: "12", "1.2k" gibi. */
+/** Küme: patika işareti. Yeşil yuvarlak levha, ortada beyaz bant, bantta sayı. `label`: "12", "1.2k" gibi. */
 export function drawCairn(theme: MapTheme, label: string, family: string, dpr: number): ImageData2 {
   const p = PALETTES[theme]
   const big = /k$/i.test(label) || Number(label) >= 100
   const mid = !big && Number(label) >= 10
-  const rx = big ? 25 : mid ? 22 : 19
-  const ry = big ? 17 : mid ? 15 : 13.5
-  const W = rx * 2 + 14
-  const H = ry * 2 + 40
+  const w = big ? 50 : mid ? 44 : 38
+  const h = 44
+  const pad = 5
+  const W = w + pad * 2
+  const H = h + pad * 2
   const { canvas, ctx } = makeCanvas(W, H, dpr)
-  const cx = W / 2
-  const baseY = H - ry - 5
-  const midY = baseY - ry - 5
-  const topY = midY - 9.5
-
-  const draw = (x: number, y: number, a: number, b: number, rot: number, fill: string) => {
-    ctx.save()
-    ctx.shadowColor = "rgba(8, 24, 16, 0.3)"
-    ctx.shadowBlur = 3
-    ctx.shadowOffsetY = 1.5
-    stone(ctx, x, y, a, b, rot)
-    ctx.lineWidth = 5
-    ctx.strokeStyle = p.paper
-    ctx.stroke()
-    ctx.restore()
-    stone(ctx, x, y, a, b, rot)
-    ctx.fillStyle = fill
-    ctx.fill()
+  const r = 12
+  const rect = (x: number, y: number, ww: number, hh: number, rr: number) => {
+    ctx.beginPath()
+    ctx.roundRect(x, y, ww, hh, rr)
   }
-  draw(cx + 1, topY, 6.5, 4.8, -0.25, p.primary)
-  draw(cx - 2, midY, rx * 0.56, ry * 0.5, 0.18, p.primary)
-  draw(cx, baseY, rx, ry, -0.04, p.primary)
-  // kot halkası (patika işareti gibi)
+  // kâğıt halesi + gölge
   ctx.save()
-  ctx.setLineDash([2.5, 3])
-  ctx.lineWidth = 1.2
-  ctx.strokeStyle = p.primaryOn
-  ctx.globalAlpha = 0.55
-  stone(ctx, cx, baseY, rx - 3.5, ry - 3.5, -0.04)
-  ctx.stroke()
+  ctx.shadowColor = "rgba(8, 24, 16, 0.28)"
+  ctx.shadowBlur = 4
+  ctx.shadowOffsetY = 1.5
+  rect(pad - 2.5, pad - 2.5, w + 5, h + 5, r + 2.5)
+  ctx.fillStyle = p.paper
+  ctx.fill()
   ctx.restore()
+  // yeşil levha
+  rect(pad, pad, w, h, r)
+  ctx.fillStyle = p.primary
+  ctx.fill()
+  // beyaz bant (patika işareti)
+  ctx.save()
+  rect(pad, pad, w, h, r)
+  ctx.clip()
   ctx.fillStyle = p.primaryOn
+  ctx.fillRect(pad, pad + h / 2 - 11, w, 22)
+  ctx.restore()
+  ctx.fillStyle = p.primary
   ctx.textAlign = "center"
   ctx.textBaseline = "middle"
-  ctx.font = `700 ${big ? 17 : 16}px ${family}`
-  ctx.fillText(label, cx, baseY + 0.5)
+  ctx.font = `700 ${big ? 16 : 17}px ${family}`
+  ctx.fillText(label, W / 2, H / 2 + 0.5)
   return finish(canvas, ctx, dpr)
 }

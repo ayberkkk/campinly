@@ -16,26 +16,26 @@ Bu dosya başka bir bilgisayarda / yeni bir Claude oturumunda devam edebilmek i�
    Test hesapları: `admin@ / moderator@ / ayse@ / mehmet@ / zeynep@campinly.local`, şifre `Campinly-Dev-2026!` (yalnızca yerel).
 
 ## Durum
-- **Aşama (a)** — bitti, commit `ee52700`.
-- **Aşama (b)** — işlev olarak bitti (bu commit, WIP): 2.403 OSM kampı, il/ilçe sınırları, harita `/harita`, liste `/kamp-alanlari`, detay `/kamp/[slug]` (proxy'de gerçek 404/308), filtreli `/api/map/points` ve `/api/campsites`, foto altyapısı (`lib/images.ts`, `Photo.source`, `Campsite.coverPhotoId`, resmî foto içe aktarma), CSP, tanıtım sayfası iskeleti (`content/landing.ts`, `components/landing/`). typecheck/lint/176 test temiz. **`next build` ve cd son incelemesi redesign sonrasına bırakıldı.**
-- **Görsel tasarım REDDEDİLDİ** — kullanıcı: koyu + baştan sona yeşil "saha rehberi" görünümü "çok yapay zeka". İstek: **beyaz ağırlıklı, beyaz ve yeşil uyumlu, gerçekten farklı bir tasarım dili**, kurulu UI/UX skill'leri kullanılarak.
+- **Aşama (a)** — bitti, commit `ee52700`. **Aşama (b)** — bitti, commit `dd7d8d2` (WIP).
+- **Redesign "Patika" — yapıldı, commit'lenmedi (2026-12-09).** Beyaz zemin, ladin yeşili, sarı patika vurgusu, imza öğe patika işareti (yeşil üstünde beyaz çubuk). Fontlar: Bricolage Grotesque + Hanken Grotesk. **Yalnızca açık tema** (kullanıcı kararı; koyu palet kodda yedekte). Ayrıntı: `DESIGN.md` (baştan yazıldı). `impeccable` skill'i o bilgisayarda yoktu; `frontend-design` kullanıldı.
+- Ana sayfa zenginleştirildi: hero güven notları, "Nasıl bir yer arıyorsun?", "Yola çıkmadan önce", SSS (+FAQPage JSON-LD). Metinler `content/landing.ts`.
+- Giriş/kayıt: split kart, header/footer gizli, animasyonlu açılış.
+- Küçük işler bitti: `fetchAllMatching` silindi (filtreli `/api/map/points` tek istek, `fetchFilteredPoints`), `lib/ui/safe-url.ts` silindi (`lib/url.ts`), pin kartı `cover` zaten kullanılıyordu.
+- Doğrulama: typecheck, lint, 176 test, `next build` ve prod duman testi (9 rota) temiz. Kontrast ölçüldü.
+- Yeni bilgisayar notu: `package-lock.json` eşzamansız (`npm ci` hata verir) → `npm install --no-package-lock`; PostGIS imajı arm64 değil → `DOCKER_DEFAULT_PLATFORM=linux/amd64 docker compose up -d`; `npx next typegen` (PageProps tipleri) gerekir.
 
 ## Sıradaki adımlar
-1. **Redesign (impeccable akışı):** `impeccable` skill'i Skill aracıyla doğrudan çalıştır (alt ajanlar skill çağıramıyor). `PRODUCT.md` (init) hazır ve onaylı — tekrar sorma. Devam: `reference/new-work.md` + `reference/new-work-world.md` → kullanıcıyla yeni görsel dünyayı seç → `DESIGN.md`'yi baştan yaz (eski DESIGN.md yalnızca "neyden kaçınılacak" kanıtı) → her UI düzenlemesinden önce `reference/craft-floor.md`. Görüntü üretimi yok → code-first.
-2. Yeni dile göre yeniden boya: `app/globals.css` token'ları, fontlar, logo (yeniden tasarlanabilir), `lib/map/colors.ts` + `lib/map/map-style.ts` (harita renkleri), `lib/map/map-images.ts` (pin/küme çizimleri), kartlar, detay, tanıtım sayfası (`/`). Tanıtım sayfası **Persuade** modunda; harita/liste/detay **Operate**.
-3. Redesign sonrası bekleyen küçük işler:
-   - `components/map/campsite-api.ts` içindeki `fetchAllMatching`'i sil, filtreli `/api/map/points`'i tek istekle kullan (bc hazırladı).
-   - `lib/ui/safe-url.ts` yerine `lib/url.ts` (`safeHttpUrl`) kullan.
-   - Harita noktalarındaki `cover` (320px) alanını pin kartında kullan (`props.cover ?? null`).
-   - `DESIGN.md` §5 ve §9 eskimiş — redesign'da zaten baştan yazılacak.
-4. Doğrulama: typecheck, lint, test, `npm run build`, prod duman testi (`SKIP_ENV_VALIDATION=1 npx next start -p 3100` — yerelde dev `.env` ile prod kontrolü bilerek reddeder), tarayıcıda 390/1280 açık/koyu bakış, cd incelemesi → kullanıcıya sorup commit.
-5. Sonra aşama (c): yorum + puan + fotoğraf yükleme (yükleme hattı `lib/images.ts` hazır; yorumda `revalidateTag(campsiteTag(slug), "max")`).
+1. Kullanıcıdan onay al, sonra commit.
+2. Gerçek cihazda 390px bak (ana sayfa, giriş/kayıt, harita bottom sheet, detay); kamp detay sayfasını görsel kontrol et.
+3. İstenirse pinleri de patika işaretine çevir (`lib/map/map-images.ts`), `/hesap/onay` sayfasını yeni karta taşı.
+4. Aşama (c): yorum + puan + fotoğraf yükleme (yükleme hattı `lib/images.ts` hazır; yorumda `revalidateTag(campsiteTag(slug), "max")`).
 
 ## Kullanıcı kararları (tekrar sorma)
 - **Fotoğraf:** üye fotoğrafları + kamp alanının kendi (resmî/admin) kapak fotoğrafı. Wikimedia Commons yok, scraping yok.
 - **Rotalar:** campinly.com (`/`) = tanıtım sayfası; harita `/harita`.
 - **Admin paneli (aşama f):** kullanıcının **cross-brow** projesindeki admin/CMS'ten uyarlanacak (`public/admin.html|css|js`, `admin-charts.js`; tanıtım metinleri/SSS CMS'ten düzenlenir; müşteri yönetimi: doğrula/askıya al/sil). cross-brow düz HTML/JS + Node — dosyaları kopyalama, yapıyı ve örüntüleri React/shadcn'e taşı. Tanıtım sayfası metinleri bu yüzden tek modülde: `content/landing.ts`.
 - **Açık sorulara varsayılanlar:** public Overpass; nearSea/forested toplu otomatik tespit + admin düzeltmesi; il/ilçe sınırları OSM'den; SMTP_URL; `NEXT_PUBLIC_SITE_URL`; yorumlara her üye yanıt yazabilir; `tentsAllowed` etiket yoksa `null`.
+- **Tasarım:** beyaz ağırlıklı, yeşil uyumlu, yalnızca açık tema; koyu + baştan yeşil reddedildi.
 - **Çalışma şekli:** bc (backend) / fr (frontend) / cd (review) ajanları, dosya sahipliği sözleşmelerde. Kullanıcı istemeden commit/push yok.
 
 ## Bilinen açıklar

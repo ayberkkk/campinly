@@ -1,4 +1,4 @@
-import type { Bbox, CampsiteListItem, CampsiteSearchResult, PointsFC } from "@/lib/ui/campsite-types"
+import type { Bbox, CampsiteSearchResult, PointsFC } from "@/lib/ui/campsite-types"
 import { filtersToParams, type FilterState } from "@/lib/ui/filter-params"
 import type { SortKey } from "@/lib/ui/campsite-types"
 
@@ -46,29 +46,11 @@ export function fetchMapPoints(): Promise<PointsFC> {
   return pointsPromise
 }
 
-export function itemsToFC(items: CampsiteListItem[]): PointsFC {
-  return {
-    type: "FeatureCollection",
-    features: items.map((c) => ({
-      type: "Feature",
-      geometry: { type: "Point", coordinates: [c.lng, c.lat] },
-      properties: { id: c.id, slug: c.slug, name: c.name, kind: c.kind, fee: c.fee, rating: c.ratingAvg, cover: c.coverPhotoUrl },
-    })),
-  }
-}
-
-/** Filtreye uyan TÜM kampları (üst sınır dahilinde) sayfalayarak toplar; harita kaynağı için. */
-export async function fetchAllMatching(f: FilterState, signal: AbortSignal, cap = 1200): Promise<CampsiteListItem[]> {
-  const first = await fetchCampsites(apiParams(f, { size: 60, sort: "name" }), signal)
-  const all = [...first.items]
-  const pages = Math.min(Math.ceil(first.total / Math.max(1, first.pageSize)), Math.ceil(cap / Math.max(1, first.pageSize)))
-  for (let start = 2; start <= pages; start += 4) {
-    const batch = await Promise.all(
-      Array.from({ length: Math.min(4, pages - start + 1) }, (_, i) =>
-        fetchCampsites(apiParams(f, { size: 60, sort: "name", page: start + i }), signal)
-      )
-    )
-    for (const b of batch) all.push(...b.items)
-  }
-  return all
+/** Filtreye uyan noktalar tek istekte (sunucu süzer); yakın konum ve görünüm kutusu gönderilmez. */
+export async function fetchFilteredPoints(f: FilterState, signal: AbortSignal): Promise<PointsFC> {
+  const params = apiParams(f)
+  const res = await fetch(`/api/map/points?${params.toString()}`, { signal, headers: { accept: "application/json" } })
+  if (res.status === 429) throw new Error("Çok fazla istek. Birkaç saniye sonra tekrar dene.")
+  if (!res.ok) throw new Error("Harita noktaları alınamadı.")
+  return (await res.json()) as PointsFC
 }
