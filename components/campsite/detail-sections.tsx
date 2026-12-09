@@ -404,19 +404,38 @@ export function ReviewsSection({ c }: { c: CampsiteDetail }) {
 }
 
 export function TopicsSection({ c }: { c: CampsiteDetail }) {
-  if (c.relatedTopics.length === 0) return null
+  const newTopic = (
+    <Link href={`/forum/yeni?kamp=${encodeURIComponent(c.slug)}`} className={cn(buttonVariants({ variant: c.relatedTopics.length ? "outline" : "default", size: "lg", className: "w-full sm:w-auto" }))}>
+      Bu alan hakkında konu aç
+    </Link>
+  )
   return (
     <section aria-labelledby="forum-baslik">
       <SectionHeading id="forum-baslik">Forumda bu alan</SectionHeading>
-      <ul className="divide-y rounded-xl border bg-card">
-        {c.relatedTopics.map((t) => (
-          <li key={t.id} className="flex items-center justify-between gap-3 p-3.5">
-            <span className="min-w-0 font-medium">{t.title}</span>
-            <span className="shrink-0 text-sm text-muted-foreground tabular-nums">{formatCount(t.postCount)} ileti</span>
-          </li>
-        ))}
-      </ul>
-      <p className="mt-2 text-sm text-muted-foreground">Forum çok yakında açılıyor; konulara o zaman buradan gidebileceksin.</p>
+      {c.relatedTopics.length === 0 ? (
+        <div className="rounded-2xl border border-dashed p-6">
+          <p className="font-display text-lg font-semibold">Bu alan hakkında henüz konu yok</p>
+          <p className="mt-1 max-w-[52ch] text-muted-foreground">Yol durumu, yer önerisi ya da bir sorun varsa forumda sor; diğer kampçılar yanıtlasın.</p>
+          <div className="mt-4">{newTopic}</div>
+        </div>
+      ) : (
+        <>
+          <ul className="divide-y rounded-xl border bg-card">
+            {c.relatedTopics.map((t) => (
+              <li key={t.id}>
+                <Link
+                  href={`/forum/${t.categorySlug}/${t.slug}`}
+                  className="flex min-h-14 items-center justify-between gap-3 p-3.5 outline-none hover:bg-accent/40 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset"
+                >
+                  <span className="min-w-0 font-medium break-words">{t.title}</span>
+                  <span className="shrink-0 text-sm text-muted-foreground tabular-nums">{formatCount(t.postCount)} ileti</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <div className="mt-3">{newTopic}</div>
+        </>
+      )}
     </section>
   )
 }

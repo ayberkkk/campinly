@@ -3,6 +3,7 @@ import { NextResponse } from "next/server"
 import { authConfig } from "@/auth.config"
 import { isModerator, isSuspended } from "@/lib/authz"
 import { isValidSlug, resolveSlugGate } from "@/lib/campsite-gate"
+import { resolveForumGate } from "@/lib/forum-gate"
 
 // Edge-safe yapılandırma (DB yok). Rol/durum JWT'den okunur; asıl yetki kontrolü sunucuda can() ile yapılır.
 const { auth } = NextAuth(authConfig)
@@ -35,6 +36,32 @@ export default auth(async (req) => {
         url.search = search
         return NextResponse.redirect(url, 308)
       }
+      if (gate?.type === "notFound") return NextResponse.rewrite(new URL("/404", req.nextUrl.origin), { status: 404 })
+    }
+  }
+  // /forum/:kategori[/:konu]: bilinmeyen kategori / yayında olmayan konu için gerçek 404 (/forum/yeni hariç).
+  if ((req.method === "GET" || req.method === "HEAD") && pathname.startsWith("/forum/")) {
+    const m = /^\/forum\/([^/]+)(?:\/([^/]+))?\/?$/.exec(pathname)
+    if (m && !(m[1] === "yeni" && !m[2])) {
+      let rawCat: string | null = null
+      let rawTopic: string | null = null
+      try {
+        rawCat = decodeURIComponent(m[1])
+        rawTopic = m[2] ? decodeURIComponent(m[2]) : null
+      } catch {
+        rawCat = null
+      }
+      const cat = rawCat?.toLowerCase() ?? null
+      const topic = rawTopic?.toLowerCase() ?? null
+      if (cat === null || !isValidSlug(cat) || (topic !== null && !isValidSlug(topic))) {
+        return NextResponse.rewrite(new URL("/404", req.nextUrl.origin), { status: 404 })
+      }
+      if (rawCat !== cat || rawTopic !== topic || pathname.endsWith("/")) {
+        const url = new URL(topic ? `/forum/${cat}/${topic}` : `/forum/${cat}`, req.nextUrl.origin)
+        url.search = search
+        return NextResponse.redirect(url, 308)
+      }
+      const gate = await resolveForumGate(cat, topic)
       if (gate?.type === "notFound") return NextResponse.rewrite(new URL("/404", req.nextUrl.origin), { status: 404 })
     }
   }

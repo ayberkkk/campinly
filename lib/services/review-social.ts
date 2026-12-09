@@ -92,8 +92,18 @@ export async function createReport(reporterId: string, input: ReportInput): Prom
 
 /** Şikâyet hedefinin yazarı; hedef yoksa ya da görünür değilse (gizli/silinmiş) null. */
 export async function reportTargetAuthor(input: Pick<ReportInput, "targetType" | "targetId">): Promise<string | null> {
-  const ref = input.targetType === "REVIEW" ? await findPublishedReview(input.targetId) : await findPublishedReply(input.targetId)
-  return ref?.authorId ?? null
+  switch (input.targetType) {
+    case "REVIEW":
+      return (await findPublishedReview(input.targetId))?.authorId ?? null
+    case "REVIEW_REPLY":
+      return (await findPublishedReply(input.targetId))?.authorId ?? null
+    case "FORUM_TOPIC":
+      return (await prisma.forumTopic.findFirst({ where: { id: input.targetId, status: "PUBLISHED" }, select: { authorId: true } }))?.authorId ?? null
+    case "FORUM_POST":
+      return (
+        (await prisma.forumPost.findFirst({ where: { id: input.targetId, status: "PUBLISHED", topic: { status: "PUBLISHED" } }, select: { authorId: true } }))?.authorId ?? null
+      )
+  }
 }
 
 /** Sayfadaki yorumlar için oturum sahibinin faydalı oyları (tek sorgu). */

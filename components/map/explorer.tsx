@@ -319,7 +319,7 @@ export function Explorer({ provinces }: { provinces: ProvinceCount[] }) {
 
           <div
             data-sheet-x
-            className="pointer-events-auto -mx-3 flex touch-pan-x gap-2 overflow-x-auto px-3 pb-1 md:mx-0 md:max-w-xl md:px-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            className="pointer-events-auto -mx-3 flex touch-pan-x gap-2 overflow-x-auto px-3 pb-1 [mask-image:linear-gradient(to_right,#000_calc(100%-2rem),transparent)] md:mx-0 md:max-w-2xl md:flex-wrap md:overflow-visible md:px-0 md:[mask-image:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           >
             <button
               type="button"

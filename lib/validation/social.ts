@@ -23,8 +23,8 @@ export const REPORT_REASON_LABEL: Record<ReportReasonValue, string> = {
   DIGER: "Başka bir sebep",
 }
 
-/** Bu dilimde şikâyet edilebilen hedefler (forum/fotoğraf/kamp sonraki aşamalarda eklenecek). */
-export const REPORT_TARGETS = ["REVIEW", "REVIEW_REPLY"] as const
+/** Şikâyet edilebilen hedefler (fotoğraf/kamp/üye sonraki aşamalarda eklenecek). */
+export const REPORT_TARGETS = ["REVIEW", "REVIEW_REPLY", "FORUM_TOPIC", "FORUM_POST"] as const
 export type ReportTargetValue = (typeof REPORT_TARGETS)[number]
 
 export const reportSchema = z

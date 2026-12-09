@@ -107,6 +107,23 @@ describe("şikâyet", () => {
     expect(results.sort()).toEqual(["created", "duplicate"])
   })
 
+  it("forum konusu ve iletisinin yazarı bulunur; gizlenince/silinince null", async () => {
+    const cat = await prisma.forumCategory.findFirstOrThrow({ select: { id: true } })
+    const topic = await prisma.forumTopic.create({ data: { categoryId: cat.id, authorId: userIds[0], title: tag, slug: tag, postCount: 1 } })
+    const post = await prisma.forumPost.create({ data: { topicId: topic.id, authorId: userIds[1], body: "merhaba dünya", isFirstPost: true } })
+    try {
+      expect(await reportTargetAuthor({ targetType: "FORUM_TOPIC", targetId: topic.id })).toBe(userIds[0])
+      expect(await reportTargetAuthor({ targetType: "FORUM_POST", targetId: post.id })).toBe(userIds[1])
+      expect(await reportTargetAuthor({ targetType: "FORUM_POST", targetId: topic.id })).toBeNull()
+      await prisma.forumPost.update({ where: { id: post.id }, data: { status: "DELETED" } })
+      expect(await reportTargetAuthor({ targetType: "FORUM_POST", targetId: post.id })).toBeNull()
+      await prisma.forumTopic.update({ where: { id: topic.id }, data: { status: "HIDDEN" } })
+      expect(await reportTargetAuthor({ targetType: "FORUM_TOPIC", targetId: topic.id })).toBeNull()
+    } finally {
+      await prisma.forumTopic.delete({ where: { id: topic.id } })
+    }
+  })
+
   it("gizlenen içerik şikâyet edilemez", async () => {
     await prisma.review.update({ where: { id: reviewId }, data: { status: "HIDDEN" } })
     expect(await reportTargetAuthor({ targetType: "REVIEW", targetId: reviewId })).toBeNull()

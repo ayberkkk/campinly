@@ -12,6 +12,10 @@ describe("reportSchema", () => {
     expect(r.success).toBe(false)
     expect(r.error?.issues[0].path).toEqual(["note"])
   })
+  it("forum konusu ve iletisi hedef olabilir", () => {
+    expect(reportSchema.safeParse({ targetType: "FORUM_TOPIC", targetId: id, reason: "SPAM" }).success).toBe(true)
+    expect(reportSchema.safeParse({ targetType: "FORUM_POST", targetId: id, reason: "SPAM" }).success).toBe(true)
+  })
   it("bilinmeyen hedef ve sebebi reddeder", () => {
     expect(reportSchema.safeParse({ targetType: "USER", targetId: id, reason: "SPAM" }).success).toBe(false)
     expect(reportSchema.safeParse({ targetType: "REVIEW", targetId: id, reason: "KÖTÜ" }).success).toBe(false)

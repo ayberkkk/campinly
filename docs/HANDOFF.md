@@ -24,6 +24,16 @@ Bu dosya başka bir bilgisayarda / yeni bir Claude oturumunda devam edebilmek i�
 - Doğrulama: typecheck, lint, 176 test, `next build` ve prod duman testi (9 rota) temiz. Kontrast ölçüldü.
 - Yeni bilgisayar notu: `package-lock.json` eşzamansız (`npm ci` hata verir) → `npm install --no-package-lock`; PostGIS imajı arm64 değil → `DOCKER_DEFAULT_PLATFORM=linux/amd64 docker compose up -d`; `npx next typegen` (PageProps tipleri) gerekir.
 
+## Aşama (d) — Forum (yapıldı, 2026-12-09)
+Sözleşme: `docs/STAGE-D-CONTRACT.md` (+ "bc notları"). `/forum`, `/forum/[kategori]`, `/forum/[kategori]/[konu]`, `/forum/yeni?kategori=&kamp=`. Markdown (`react-markdown` + `remark-gfm`, ham HTML/görsel kapalı, güvenli bağlantılar), alıntı, beğeni, takip, düzenle/sil (yumuşak), moderatör sabitle/kilitle (AuditLog), şikâyet (FORUM_TOPIC/FORUM_POST), bildirim kayıtları (TOPIC_REPLY, QUOTE; commit sonrası, yalnızca aktif üyeler). Proxy'de forum 404 kapısı (`lib/forum-gate.ts`). Yeni üye bağlantı kuralı artık markdown AST ile (`lib/validation/links.ts`, yorumlar dahil). Hız sınırları: forum:topic/post/like/mod. Kalan: düzenle/sil/moderatör akışları tarayıcıda denenmedi; bildirim arayüzü aşama (e).
+
+## Arayüz yükseltmesi (başladı, 2026-12-09)
+Kullanıcı kararı: "Patika" korunur ve yükseltilir (yeni dünya değil); kapsam ana sayfa, harita, liste+detay, forum+hesap. impeccable critique (dual-agent) sonucu 25/40; 23 bulgu. Kullanıcı seçimi: önce **içerik dürüstlüğü**, kapsam **P1 + P2**:
+- P1: F1 bozuk OSM isimleri başlıkta ("1 tent", Kiril) → `lib/ui/display-name.ts` isim kalitesi kontrolü + listede adsızları arkaya; F2 ana sayfa "çok yakında" metinleri (forum/favori/foto canlı) + üyeye oturuma göre CTA (`content/landing.ts`, `components/landing/sections.tsx`); F3 detayda "Yol tarifi" başlığa + mobil sabit eylem çubuğu.
+- P2: F4 boş foto kutusu → ince davet satırı, galeri yalnızca foto varsa; F5 `buttonVariants({className})` twMerge yok → son CTA yeşil kalıyor; F6 harita açıklaması renk=ücret / simge=tür ayrımı; F7 olanaklar simge+etiket; F8 mobilde harita açıklaması yok; F9 takip düğmesi durumu; F10 pin seçiminde z13 dalışı; F11 harita sayfasında başlık ızgarası; F20 il kartlarında turistik şehir fotoğrafları → doğa görseli ya da il nokta haritası.
+- Dedektör: `/kamp-alanlari` h1→h3 atlama, telefonda iç içe kart, `.land-pin` sekme eğrisi.
+ImageFX prompt'ları: `docs/IMAGEFX-PROMPTS.md` (kullanıcı üretip `public/foto`, `public/foto/il`, `public/cizim`, `public/og.jpg` yollarına koyacak). Filtre çip satırı kesilmesi düzeltildi (masaüstünde sarıyor, mobilde kenar soluklaşması).
+
 ## Sıradaki adımlar
 1. Kullanıcıdan onay al, sonra commit.
 2. Gerçek cihazda 390px bak (ana sayfa, giriş/kayıt, harita bottom sheet, detay); kamp detay sayfasını görsel kontrol et.

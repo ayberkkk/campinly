@@ -19,7 +19,7 @@ import {
   SelfVoteError,
   setHelpful,
 } from "@/lib/services/review-social"
-import { containsLink } from "@/lib/validation/review"
+import { containsLinkStrict as containsLink } from "@/lib/validation/links"
 import { replySchema, reportSchema } from "@/lib/validation/social"
 import type { ActionState } from "./types"
 

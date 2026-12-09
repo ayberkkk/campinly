@@ -12,8 +12,16 @@ import { formatCount } from "@/lib/ui/campsite-format"
 import { cn } from "@/lib/utils"
 import { REPLY_MAX, REPORT_NOTE_MAX, REPORT_REASON_LABEL, REPORT_REASONS, type ReportTargetValue } from "@/lib/validation/social"
 
-const chip =
+export const chip =
   "inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-60"
+
+/** Şikâyet diyaloğu başlığındaki nesne eki ("Bu ___ şikâyet et"). */
+const REPORT_WHAT: Record<string, string> = {
+  REVIEW: "yorumu",
+  REVIEW_REPLY: "yanıtı",
+  FORUM_TOPIC: "konuyu",
+  FORUM_POST: "iletiyi",
+}
 
 export function HelpfulCount({ count }: { count: number }) {
   if (count <= 0) return null
@@ -23,11 +31,12 @@ export function HelpfulCount({ count }: { count: number }) {
 /** Faydalı oyu: iyimser güncelleme, hata olursa geri alınır. */
 export function HelpfulButton({ reviewId, initialOn, initialCount }: { reviewId: string; initialOn: boolean; initialCount: number }) {
   const [on, setOn] = useState(initialOn)
-  const [count, setCount] = useState(initialCount)
+  const [count, setCount] = useState(Math.max(initialCount, initialOn ? 1 : 0))
   const [error, setError] = useState<string | null>(null)
   const [pending, startTransition] = useTransition()
 
   function toggle() {
+    if (pending) return
     const next = !on
     setOn(next)
     setCount((c) => Math.max(0, c + (next ? 1 : -1)))
@@ -47,7 +56,7 @@ export function HelpfulButton({ reviewId, initialOn, initialCount }: { reviewId:
 
   return (
     <span className="inline-flex flex-wrap items-center gap-x-1">
-      <button type="button" onClick={toggle} disabled={pending} aria-pressed={on} className={cn(chip, on && "text-primary")}>
+      <button type="button" onClick={toggle} aria-disabled={pending || undefined} aria-pressed={on} className={cn(chip, "aria-disabled:opacity-60", on && "text-primary")}>
         <ThumbsUp className="size-4" aria-hidden fill={on ? "currentColor" : "none"} />
         Faydalı{count > 0 ? <span className="tabular-nums"> · {formatCount(count)}</span> : null}
       </button>
@@ -157,7 +166,7 @@ export function ReportButton({ targetType, targetId, small = false }: { targetTy
   const done = state.ok === true
   const noteErr = state.fieldErrors?.note?.[0]
   const reasonErr = state.fieldErrors?.reason?.[0]
-  const what = targetType === "REVIEW" ? "yorumu" : "yanıtı"
+  const what = REPORT_WHAT[targetType] ?? "içeriği"
 
   return (
     <>
