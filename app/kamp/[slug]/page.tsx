@@ -2,8 +2,8 @@ import type { Metadata } from "next"
 import { notFound, permanentRedirect } from "next/navigation"
 import { cache, Suspense } from "react"
 
-import { ContourLines } from "@/components/brand/contour"
 import { CampCard } from "@/components/campsite/camp-card"
+import { CampStatus } from "@/components/campsite/camp-status"
 import { CopyCoords } from "@/components/campsite/copy-coords"
 import {
   AmenitiesSection,
@@ -72,7 +72,6 @@ async function Detail({ params }: { params: Promise<{ slug: string }> }) {
   return (
     <article>
       <header className="relative isolate overflow-hidden border-b bg-secondary/50">
-        <ContourLines className="absolute inset-0 -z-10 size-full opacity-60" animate={false} />
         <div className="px-safe mx-auto max-w-6xl pt-3 pb-7 md:pb-10">
           <Breadcrumb c={c} />
           <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -112,6 +111,11 @@ async function Detail({ params }: { params: Promise<{ slug: string }> }) {
               </div>
             </div>
             <CopyCoords value={formatCoordsDecimal(c.lat, c.lng)} />
+          </div>
+          <div className="mt-4 min-h-10">
+            <Suspense fallback={<Skeleton className="h-10 w-72 max-w-full rounded-full" />}>
+              <CampStatus id={c.id} slug={c.slug} />
+            </Suspense>
           </div>
         </div>
       </header>

@@ -4,7 +4,6 @@ import Link from "next/link"
 import { Suspense } from "react"
 import { ArrowLeft, ArrowRight, Map as MapIcon, Rows3, X } from "lucide-react"
 
-import { ContourLines } from "@/components/brand/contour"
 import { CampCard } from "@/components/campsite/camp-card"
 import { ListFilterButton, ListNearButton } from "@/components/campsite/list-controls"
 import { ListSkeleton } from "@/components/campsite/list-skeleton"
@@ -161,7 +160,6 @@ async function ListContent({ searchParams }: { searchParams: Promise<SP> }) {
 
       {items.length === 0 ? (
         <div className="relative isolate mt-6 overflow-hidden rounded-2xl border border-dashed bg-card px-6 py-14 text-center">
-          <ContourLines className="absolute inset-0 -z-10 size-full opacity-70" animate={false} />
           <h2 className="font-display text-2xl font-semibold">Bu aramada kamp alanı bulunamadı</h2>
           <p className="mx-auto mt-2 max-w-[44ch] text-muted-foreground">
             Filtreleri biraz gevşetmeyi dene. Eksik bir yer biliyorsan, yakında yeni alan önerebileceksin.

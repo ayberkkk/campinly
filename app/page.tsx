@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import Image from "next/image"
 import Link from "next/link"
 import { Suspense } from "react"
 import { LocateFixed } from "lucide-react"
@@ -84,14 +85,15 @@ export default function LandingPage() {
         <SourcesNote c={landing.sources} />
       </div>
 
-      <section aria-labelledby="son-baslik" className="relative isolate overflow-hidden border-t bg-secondary/60">
-        <ContourLines animate={false} className="absolute inset-0 -z-10 size-full opacity-60" />
-        <div className="px-safe mx-auto flex max-w-6xl flex-col items-start gap-4 py-12 md:py-16">
-          <h2 id="son-baslik" className="text-title font-semibold text-primary">
+      <section aria-labelledby="son-baslik" className="relative isolate overflow-hidden bg-primary">
+        <Image src="/foto/sis.jpg" alt="" fill sizes="100vw" className="-z-10 object-cover object-[50%_65%]" />
+        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-r from-black/70 via-black/45 to-black/10" />
+        <div className="px-safe mx-auto flex max-w-6xl flex-col items-start gap-4 py-16 md:py-24">
+          <h2 id="son-baslik" className="text-title font-semibold text-white">
             {landing.finalCta.heading}
           </h2>
-          <p className="text-muted-foreground">{landing.finalCta.body}</p>
-          <Link href={landing.finalCta.button.href} className={buttonVariants({ size: "lg", className: "w-full sm:w-auto" })}>
+          <p className="max-w-[48ch] text-white/85">{landing.finalCta.body}</p>
+          <Link href={landing.finalCta.button.href} className={buttonVariants({ size: "lg", className: "w-full bg-ember text-ember-foreground hover:bg-ember/90 sm:w-auto" })}>
             {landing.finalCta.button.label}
           </Link>
         </div>

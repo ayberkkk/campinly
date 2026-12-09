@@ -38,7 +38,7 @@ export function MiniMapLazy(props: Props) {
         <MiniMap {...props} />
       ) : (
         <div className="overflow-hidden rounded-xl border">
-          <CampArt seed={props.slug} kind={props.kind} className="h-60" />
+          <CampArt kind={props.kind} className="h-60" />
           <div className="h-[2.375rem] border-t bg-card" />
         </div>
       )}

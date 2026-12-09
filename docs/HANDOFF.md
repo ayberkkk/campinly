@@ -28,7 +28,14 @@ Bu dosya başka bir bilgisayarda / yeni bir Claude oturumunda devam edebilmek i�
 1. Kullanıcıdan onay al, sonra commit.
 2. Gerçek cihazda 390px bak (ana sayfa, giriş/kayıt, harita bottom sheet, detay); kamp detay sayfasını görsel kontrol et.
 3. İstenirse pinleri de patika işaretine çevir (`lib/map/map-images.ts`), `/hesap/onay` sayfasını yeni karta taşı.
-4. **Aşama (c) — dilim 1 (yorum + puan) commit `b62dc22`; dilim 2 (fotoğraf yükleme) yazıldı, commit'lenmedi.** Fotoğraf: `/kamp/[slug]/fotograf`, `POST /api/campsites/[slug]/photos` (Origin denetimi, rate limit, 15 MB), `lib/services/photos.ts`. Yeni üye (`approvedPostCount < NEW_USER_LINK_THRESHOLD`) fotoğrafı `PENDING`: **onay arayüzü yok, aşama (f) admin kuyruğunu bekliyor** (o zamana dek DB'den onaylanır). Kalanlar: "Burada kamp yaptım", favoriler, yorum yanıtı / faydalı oyu, şikâyet (aşama d/e), yorum formunun mobil kontrolü.
+4. **Aşama (c) — dilim 1 (yorum + puan) commit `b62dc22`; dilim 2 (fotoğraf yükleme) commit `bcdc408`; dilim 3 ("Burada kamp yaptım" + favori) commit'li** (`lib/services/camp-status.ts`, `lib/actions/camp-status.ts`, detay sayfası başlığında Suspense'li `CampStatus`; favori listesi sayfası henüz yok). Fotoğraf: `/kamp/[slug]/fotograf`, `POST /api/campsites/[slug]/photos` (Origin denetimi, rate limit, 15 MB), `lib/services/photos.ts`. Yeni üye (`approvedPostCount < NEW_USER_LINK_THRESHOLD`) fotoğrafı `PENDING`: **onay arayüzü yok, aşama (f) admin kuyruğunu bekliyor** (o zamana dek DB'den onaylanır). Kalanlar (sırayla):
+   - Favorilerim ve "kamp yaptıklarım" sayfası (`/hesap/...`; `getCampStatus` hazır, liste sorgusu yok).
+   - Yorum yanıtı, faydalı oyu, şikâyet (aşama d/e).
+   - Mobil (390px) kontrolü: ana sayfa (yeni fotoğraf şeridi, il kartları), giriş/kayıt, yorum formu, fotoğraf yükleme, harita alt paneli, detay sayfası. Pencere küçültme araca yansımadı, hâlâ doğrulanmadı.
+   - Detay sayfası görsel kontrolü: koordinat plakası hâlâ eski "nirengi plakası" biçiminde; çaprazlama ikonunda ölü `dark:` sınıfı var.
+   - "Burada kamp yaptım" düğmesi tarayıcıda tıklanıp denenmedi (favori denendi, çalışıyor).
+   - Aşama (f): admin paneli (fotoğraf onay kuyruğu dahil), kullanıcının cross-brow projesinden uyarlanacak.
+   - Küçükler: pinleri waymark şekline çevirmek, `/hesap/onay` yeni kart düzenine, build günlüğündeki `NEXT_PRERENDER_INTERRUPTED` satırları, `official-sites.json` boş.
 
 ## Kullanıcı kararları (tekrar sorma)
 - **Fotoğraf:** üye fotoğrafları + kamp alanının kendi (resmî/admin) kapak fotoğrafı. Wikimedia Commons yok, scraping yok.
@@ -43,3 +50,9 @@ Bu dosya başka bir bilgisayarda / yeni bir Claude oturumunda devam edebilmek i�
 - Google girişi `GOOGLE_CLIENT_ID` olmadan denenmedi.
 - Mobil bottom sheet gerçek cihazda test edilmedi.
 - 500 mükerrer kamp adayı (çoğu isimsiz OSM çiftleri) admin birleştirmesini bekliyor (aşama f).
+
+## Stok fotoğraflar (Pexels)
+
+`public/foto/` altında 4 Pexels fotoğrafı (kiyi=12921226, sis=8985295, karavan=13601011, vadi=33102155). Pexels lisansı atıf zorunlu tutmaz. Yalnızca ana sayfada **dekor** olarak kullanılır (Explore şeridi, kapanış bölümü); hiçbir kampın fotoğrafı gibi sunulmaz. Kamp fotoğrafları yalnızca üye yüklemesinden gelir. Kot çizgileri (ContourLines) sadece ana sayfa hero, giriş/kayıt ve 404'te kalır; detay başlığı, il kartları, boş durum ve CampArt'tan çıkarıldı.
+
+İl kartları: `public/foto/il/<slug>.jpg` (Pexels; antalya=22921961, mugla=8011460, izmir=40164352, istanbul=41335265, isparta=8669165, canakkale=8000391, rize=10348767). Listede olmayan il kartı düz yeşil gradyan görünür; yeni il eklemek için dosyayı koy ve `PROVINCE_PHOTOS` kümesine slug'ı ekle (`components/landing/sections.tsx`). Fotoğraflar ilin genel manzarası, kamp alanı değil.

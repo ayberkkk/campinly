@@ -43,7 +43,7 @@ export function PhotoArea({ c }: { c: CampsiteDetail }) {
   if (photos.length === 0) {
     return (
       <div className="relative">
-        <CampArt seed={c.slug} kind={c.kind} animate className="h-52 rounded-2xl border sm:h-64 md:h-72 [&>span>span]:size-16 [&_svg:last-child]:size-8" />
+        <CampArt kind={c.kind} className="h-52 rounded-2xl border sm:h-64 md:h-72 [&>span>span]:size-16 [&_svg:last-child]:size-8" />
         <div className="absolute inset-x-0 bottom-0 rounded-b-2xl bg-gradient-to-t from-background/95 via-background/70 to-transparent px-4 pt-10 pb-3">
           <p className="font-display text-lg font-semibold">Henüz fotoğraf yok</p>
           <p className="text-sm text-muted-foreground">Bu alanı görenler fotoğraf eklediğinde burada görünecek.</p>

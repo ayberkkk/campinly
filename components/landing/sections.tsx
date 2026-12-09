@@ -1,14 +1,16 @@
+import Image from "next/image"
 import Link from "next/link"
 import { ArrowRight, Navigation, PenLine, Search, ScanText } from "lucide-react"
 
 import { CampIcon } from "@/components/icons/camp-icons"
-import { ContourLines } from "@/components/brand/contour"
-import { contourPeaks } from "@/components/campsite/camp-art"
 import type { LandingData } from "@/components/landing/data"
 import { buttonVariants } from "@/components/ui/button"
 import type { LandingContent } from "@/content/landing"
 import { formatCount } from "@/lib/ui/campsite-format"
 import { cn } from "@/lib/utils"
+
+/** İl kartlarında fotoğrafı olan iller (public/foto/il/<slug>.jpg). */
+const PROVINCE_PHOTOS = new Set(["antalya", "mugla", "izmir", "istanbul", "isparta", "canakkale", "rize"])
 
 /** Sayı kartı: beyaz zemin, solda küçük patika işareti (yeşil levha, beyaz bant). */
 function Plate({ value, label }: { value: number; label: string }) {
@@ -121,13 +123,22 @@ export function ProvinceSheets({ c, data }: { c: LandingContent["provinces"]; da
           <li key={p.slug} className={cn(i === 0 && "col-span-2 md:col-span-2")}>
             <Link
               href={`/kamp-alanlari?il=${p.slug}`}
-              className="group/il relative isolate flex h-32 flex-col justify-end overflow-hidden rounded-xl border bg-secondary p-3.5 outline-none transition-[border-color,transform] duration-150 ease-out-strong focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.98] hover:border-primary/60"
+              className="group/il relative isolate flex h-36 flex-col justify-end overflow-hidden rounded-xl border bg-primary p-3.5 text-white outline-none transition-[border-color,transform] duration-150 ease-out-strong focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.98] hover:border-primary/60 md:h-40"
             >
-              <ContourLines peaks={contourPeaks(p.slug)} animate={false} className="absolute inset-0 -z-10 size-full opacity-90 transition-transform duration-300 ease-out-strong group-hover/il:scale-105" />
-              <span className="font-display text-[2.25rem] leading-none font-bold text-primary tabular-nums">{formatCount(p.count)}</span>
+              {PROVINCE_PHOTOS.has(p.slug) ? (
+                <Image
+                  src={`/foto/il/${p.slug}.jpg`}
+                  alt=""
+                  fill
+                  sizes={i === 0 ? "(min-width: 1152px) 560px, 100vw" : "(min-width: 1152px) 280px, 50vw"}
+                  className="-z-10 object-cover transition-transform duration-500 ease-out-strong group-hover/il:scale-105"
+                />
+              ) : null}
+              <span aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-black/75 via-black/25 to-black/5" />
+              <span className="font-display text-[2.25rem] leading-none font-bold tabular-nums">{formatCount(p.count)}</span>
               <span className="mt-1 flex items-baseline justify-between gap-2">
                 <span className="truncate font-semibold">{p.name}</span>
-                <span className="shrink-0 text-xs text-muted-foreground">{c.countSuffix}</span>
+                <span className="shrink-0 text-xs text-white/80">{c.countSuffix}</span>
               </span>
             </Link>
           </li>
@@ -217,6 +228,17 @@ export function Explore({ c }: { c: LandingContent["explore"] }) {
         {c.heading}
       </h2>
       <p className="mt-1.5 max-w-[60ch] text-muted-foreground">{c.lead}</p>
+      <div className="mt-6 grid grid-cols-3 gap-2 sm:gap-3" aria-hidden="true">
+        {[
+          { src: "/foto/kiyi.jpg", pos: "object-[50%_60%]" },
+          { src: "/foto/vadi.jpg", pos: "object-[50%_70%]" },
+          { src: "/foto/karavan.jpg", pos: "object-center" },
+        ].map((f) => (
+          <div key={f.src} className="relative h-32 overflow-hidden rounded-xl bg-secondary sm:h-44 md:h-56">
+            <Image src={f.src} alt="" fill sizes="(min-width: 1152px) 380px, 33vw" className={cn("object-cover", f.pos)} />
+          </div>
+        ))}
+      </div>
       <ul className="mt-6 grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
         {c.items.map((it) => (
           <li key={it.title} className="border-b">
