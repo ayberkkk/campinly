@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import Link from "next/link"
 import { Suspense } from "react"
 import { connection } from "next/server"
 
@@ -6,8 +7,13 @@ import { auth } from "@/auth"
 import { signOutAction } from "@/lib/actions/auth"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
+import { BadgeList } from "@/components/account/badge-list"
 import { Contributions, ReviewNudge } from "@/components/account/contributions"
+import { NotificationPrefsForm } from "@/components/account/notification-prefs-form"
+import { ProfileForm } from "@/components/account/profile-form"
 import { AccountTabs } from "@/components/account/user-camp-list"
+import { prisma } from "@/lib/db"
+import { BADGES, listUserBadges } from "@/lib/services/badges"
 import { getUserContributionCounts, listStayedWithoutReview } from "@/lib/services/campsites"
 
 export const metadata: Metadata = { title: "Hesabım", robots: { index: false } }
@@ -22,9 +28,26 @@ async function AccountInfo() {
   if (!user) return <p className="text-muted-foreground">Oturum bulunamadı. Lütfen tekrar giriş yap.</p>
 
   const name = user.username ?? user.name ?? user.email ?? "Hesabım"
-  const [counts, unreviewed] = await Promise.all([
+  const [counts, unreviewed, me, earned] = await Promise.all([
     user.id ? getUserContributionCounts(user.id) : null,
     user.id ? listStayedWithoutReview(user.id, 50) : [],
+    // Kendi profil ve tercih değerleri (kişiye özel, önbelleğe girmez)
+    user.id
+      ? prisma.user.findUnique({
+          where: { id: user.id },
+          select: {
+            username: true,
+            displayName: true,
+            bio: true,
+            equipment: true,
+            notifyInAppTopicReply: true,
+            notifyEmailTopicReply: true,
+            notifyInAppReviewReply: true,
+            notifyEmailReviewReply: true,
+          },
+        })
+      : null,
+    user.id ? listUserBadges(user.id) : [],
   ])
   const initial = name.trim().charAt(0).toLocaleUpperCase("tr") || "?"
 
@@ -44,7 +67,46 @@ async function AccountInfo() {
       {counts ? <Contributions counts={counts} /> : null}
       <ReviewNudge camps={unreviewed} />
 
-      <dl className="mt-8 divide-y divide-border border-y">
+      {me ? (
+        <>
+          <section aria-labelledby="rozet-baslik" className="mt-10">
+            <h2 id="rozet-baslik" className="font-display text-[1.5rem] leading-tight font-semibold">
+              Rozetlerin
+            </h2>
+            <p className="mt-1 mb-4 text-muted-foreground">Katkı yaptıkça kazanırsın; kazandıkların herkese açık profilinde görünür.</p>
+            <BadgeList all={[...BADGES]} earned={new Set(earned.map((b) => b.code))} />
+          </section>
+
+          <section aria-labelledby="profil-duzenle-baslik" className="mt-10">
+            <h2 id="profil-duzenle-baslik" className="mb-4 font-display text-[1.5rem] leading-tight font-semibold">
+              Profilini düzenle
+            </h2>
+            <ProfileForm initial={{ username: me.username, displayName: me.displayName, bio: me.bio, equipment: me.equipment }} />
+            <p className="mt-4 text-sm">
+              <Link href={`/u/${me.username}`} className="font-medium text-primary underline underline-offset-4">
+                Herkese açık profilini gör
+              </Link>
+            </p>
+          </section>
+
+          <section id="bildirim-tercihleri" aria-labelledby="bildirim-tercih-baslik" className="mt-10 scroll-mt-24">
+            <h2 id="bildirim-tercih-baslik" className="mb-4 font-display text-[1.5rem] leading-tight font-semibold">
+              Bildirim tercihleri
+            </h2>
+            <NotificationPrefsForm
+              initial={{
+                notifyInAppTopicReply: me.notifyInAppTopicReply,
+                notifyEmailTopicReply: me.notifyEmailTopicReply,
+                notifyInAppReviewReply: me.notifyInAppReviewReply,
+                notifyEmailReviewReply: me.notifyEmailReviewReply,
+              }}
+            />
+          </section>
+        </>
+      ) : null}
+
+      <h2 className="mt-10 font-display text-[1.5rem] leading-tight font-semibold">Hesap bilgilerin</h2>
+      <dl className="mt-3 divide-y divide-border border-y">
         <div className="grid gap-1 py-3 sm:grid-cols-[10rem_1fr]">
           <dt className="text-muted-foreground">E-posta</dt>
           <dd className="break-all">{user.email}</dd>

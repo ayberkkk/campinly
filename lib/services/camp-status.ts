@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/db"
+import { evaluateBadges } from "@/lib/services/badges"
 
 export type CampStatus = { favorite: boolean; stayed: boolean }
 
@@ -25,4 +26,5 @@ export async function setStayed(userId: string, campsiteId: string, on: boolean)
     const stayCount = await tx.campsiteStay.count({ where: { campsiteId } })
     await tx.campsite.update({ where: { id: campsiteId }, data: { stayCount } })
   })
+  if (on) await evaluateBadges(userId)
 }

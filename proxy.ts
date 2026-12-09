@@ -4,6 +4,7 @@ import { authConfig } from "@/auth.config"
 import { isModerator, isSuspended } from "@/lib/authz"
 import { isValidSlug, resolveSlugGate } from "@/lib/campsite-gate"
 import { resolveForumGate } from "@/lib/forum-gate"
+import { resolveProfileGate } from "@/lib/profile-gate"
 
 // Edge-safe yapılandırma (DB yok). Rol/durum JWT'den okunur; asıl yetki kontrolü sunucuda can() ile yapılır.
 const { auth } = NextAuth(authConfig)
@@ -65,9 +66,30 @@ export default auth(async (req) => {
       if (gate?.type === "notFound") return NextResponse.rewrite(new URL("/404", req.nextUrl.origin), { status: 404 })
     }
   }
+  // /u/:kullanici: büyük harf 308, geçersiz/yok/ACTIVE olmayan üye için gerçek 404.
+  if ((req.method === "GET" || req.method === "HEAD") && pathname.startsWith("/u/")) {
+    const m = /^\/u\/([^/]+)\/?$/.exec(pathname)
+    if (m) {
+      let raw: string | null = null
+      try {
+        raw = decodeURIComponent(m[1])
+      } catch {
+        raw = null
+      }
+      const name = raw?.toLowerCase() ?? null
+      if (name === null || !/^[a-z0-9_]{3,20}$/.test(name)) return NextResponse.rewrite(new URL("/404", req.nextUrl.origin), { status: 404 })
+      if (raw !== name || pathname.endsWith("/")) {
+        const url = new URL(`/u/${name}`, req.nextUrl.origin)
+        url.search = search
+        return NextResponse.redirect(url, 308)
+      }
+      const gate = await resolveProfileGate(name)
+      if (gate?.type === "notFound") return NextResponse.rewrite(new URL("/404", req.nextUrl.origin), { status: 404 })
+    }
+  }
   const user = req.auth?.user
   const isProtected =
-    pathname === "/hesap" || pathname.startsWith("/hesap/") || pathname === "/admin" || pathname.startsWith("/admin/")
+    pathname === "/hesap" || pathname.startsWith("/hesap/") || pathname === "/bildirimler" || pathname === "/admin" || pathname.startsWith("/admin/")
 
   if (!user) {
     if (!isProtected) return NextResponse.next()

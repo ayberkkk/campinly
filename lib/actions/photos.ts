@@ -1,6 +1,6 @@
 "use server"
 
-import { revalidatePath, revalidateTag } from "next/cache"
+import { revalidatePath, revalidateTag, updateTag } from "next/cache"
 
 import { auth } from "@/auth"
 import { can } from "@/lib/authz"
@@ -8,6 +8,7 @@ import { toAuthzUser } from "@/lib/auth/session-user"
 import { prisma } from "@/lib/db"
 import { enforceRateLimit } from "@/lib/rate-limit"
 import { campsiteTag } from "@/lib/services/campsites"
+import { userTag } from "@/lib/services/profile"
 import { deletePhoto } from "@/lib/services/photos"
 import type { ActionState } from "./types"
 
@@ -23,6 +24,7 @@ export async function deletePhotoAction(_prev: ActionState, formData: FormData):
     const rl = await enforceRateLimit("review:edit", user.id)
     if (!rl.ok) return { message: rl.message }
     await deletePhoto(id)
+    if (p.uploaderId) updateTag(userTag(p.uploaderId))
     if (p.campsite?.slug) {
       revalidateTag(campsiteTag(p.campsite.slug), "max")
       revalidatePath(`/kamp/${p.campsite.slug}/fotograf`)

@@ -11,6 +11,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { buttonVariants } from "@/components/ui/button"
 import { AMENITY_META, AMENITY_ORDER, formatCount, formatRating } from "@/lib/ui/campsite-format"
 import type { CampsiteDetail, CampsiteReview, CampsiteReviewReply } from "@/lib/ui/campsite-types"
+import { AuthorName } from "@/components/profile/author-link"
 import { directionsLinks } from "@/lib/ui/directions"
 import { campTitle } from "@/lib/ui/display-name"
 import { safeHttpUrl } from "@/lib/url"
@@ -305,7 +306,7 @@ function ReplyItem({ x }: { x: CampsiteReviewReply }) {
       </Avatar>
       <div className="min-w-0 flex-1">
         <p className="text-sm">
-          <span className="font-semibold">{name}</span>{" "}
+          <AuthorName username={x.author.username} name={name} className="font-semibold" />{" "}
           <span className="text-muted-foreground">
             · <time dateTime={new Date(x.createdAt).toISOString()}>{dayFmt.format(new Date(x.createdAt))}</time>
           </span>
@@ -330,7 +331,9 @@ function ReviewItem({ r, slug, pageReviewIds }: { r: CampsiteReview; slug: strin
           <AvatarFallback className="bg-secondary font-semibold text-secondary-foreground">{initialOf(name)}</AvatarFallback>
         </Avatar>
         <div className="min-w-0 flex-1">
-          <p className="font-semibold">{name}</p>
+          <p className="font-semibold">
+            <AuthorName username={r.author.username} name={name} />
+          </p>
           <p className="text-sm text-muted-foreground">
             {[r.stayType ? (STAY_LABEL[r.stayType] ?? null) : null, visited ? `${visited} ziyareti` : `${dayFmt.format(new Date(r.createdAt))} tarihli yorum`].filter(Boolean).join(" · ")}
           </p>

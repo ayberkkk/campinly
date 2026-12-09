@@ -2,6 +2,8 @@ import "server-only"
 import { cacheLife, cacheTag } from "next/cache"
 import { prisma } from "@/lib/db"
 import { Prisma } from "@/lib/generated/prisma/client"
+import { evaluateBadges } from "@/lib/services/badges"
+import { notifyUsers } from "@/lib/services/notifications"
 import { slugify } from "@/lib/slug"
 import { publicUrl } from "@/lib/storage/url"
 import type { TopicFlag } from "@/lib/validation/forum"
@@ -336,6 +338,7 @@ export async function findPublishedCampsiteBySlug(slug: string): Promise<{ id: s
 export type TopicRef = {
   id: string
   slug: string
+  title: string
   authorId: string
   categoryId: string
   categorySlug: string
@@ -346,6 +349,7 @@ export type TopicRef = {
 const TOPIC_REF_SELECT = {
   id: true,
   slug: true,
+  title: true,
   authorId: true,
   categoryId: true,
   locked: true,
@@ -354,7 +358,7 @@ const TOPIC_REF_SELECT = {
 } satisfies Prisma.ForumTopicSelect
 
 function toTopicRef(t: Prisma.ForumTopicGetPayload<{ select: typeof TOPIC_REF_SELECT }>): TopicRef {
-  return { id: t.id, slug: t.slug, authorId: t.authorId, categoryId: t.categoryId, categorySlug: t.category.slug, locked: t.locked, campsiteSlug: t.campsite?.slug ?? null }
+  return { id: t.id, slug: t.slug, title: t.title, authorId: t.authorId, categoryId: t.categoryId, categorySlug: t.category.slug, locked: t.locked, campsiteSlug: t.campsite?.slug ?? null }
 }
 
 /** Yalnızca YAYINDAKİ konu. */
@@ -437,7 +441,7 @@ export async function createTopic(
 ): Promise<CreatedTopic> {
   for (let attempt = 0; ; attempt++) {
     try {
-      return await prisma.$transaction(async (tx) => {
+      const created = await prisma.$transaction(async (tx) => {
         const slug = await uniqueTopicSlug(tx, input.category.id, input.title)
         const topic = await tx.forumTopic.create({
           data: { categoryId: input.category.id, authorId: userId, title: input.title, slug, campsiteId: input.campsiteId ?? null, postCount: 1 },
@@ -448,6 +452,8 @@ export async function createTopic(
         await tx.topicSubscription.create({ data: { topicId: topic.id, userId } })
         return { topicId: topic.id, postId: post.id, slug, categorySlug: input.category.slug }
       })
+      await evaluateBadges(userId) // hata vermez; kazanılan rozet için çağıran updateTag("user:<id>") yapar
+      return created
     } catch (err) {
       if (attempt < 4 && err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002") continue
       throw err
@@ -490,36 +496,29 @@ export async function createPost(
     return { postId: post.id, topic, postCount, quotedAuthorId }
   })
   try {
-    await notifyPost(userId, created.topic, created.postId, created.quotedAuthorId)
+    await notifyPost(userId, created.topic, created.postId, created.quotedAuthorId, input.body, created.postCount)
   } catch (err) {
     console.error("[forum] bildirim yazılamadı", err)
   }
+  await evaluateBadges(userId)
   return { postId: created.postId, topic: created.topic, postCount: created.postCount }
 }
 
-async function notifyPost(userId: string, topic: TopicRef, postId: string, quotedAuthorId: string | null) {
+async function notifyPost(userId: string, topic: TopicRef, postId: string, quotedAuthorId: string | null, body: string, postCount: number) {
   const payload = { topicId: topic.id, postId, categorySlug: topic.categorySlug, topicSlug: topic.slug, fromUserId: userId }
   const notifyQuote = quotedAuthorId !== null && quotedAuthorId !== userId
-  const now = new Date()
-  const subs = await prisma.topicSubscription.findMany({
-    where: {
-      topicId: topic.id,
-      userId: { not: userId },
-      user: { OR: [{ status: "ACTIVE" }, { status: "SUSPENDED", suspendedUntil: { lte: now } }] },
-    },
-    select: { userId: true },
-  })
-  const rows: Prisma.NotificationCreateManyInput[] = subs
-    .filter((s) => !(notifyQuote && s.userId === quotedAuthorId))
-    .map((s) => ({ userId: s.userId, type: "TOPIC_REPLY", payload }))
-  if (notifyQuote) {
-    const q = await prisma.user.findFirst({
-      where: { id: quotedAuthorId!, OR: [{ status: "ACTIVE" }, { status: "SUSPENDED", suspendedUntil: { lte: now } }] },
-      select: { id: true },
-    })
-    if (q) rows.push({ userId: q.id, type: "QUOTE", payload })
+  const page = Math.max(Math.ceil(postCount / FORUM_PAGE_SIZE), 1)
+  const email = {
+    subject: topic.title,
+    excerpt: plainExcerpt(body, 160),
+    path: `/forum/${topic.categorySlug}/${topic.slug}${page > 1 ? `?sayfa=${page}` : ""}#g-${postId}`,
   }
-  for (let i = 0; i < rows.length; i += 500) await prisma.notification.createMany({ data: rows.slice(i, i + 500) })
+  const base = { actorId: userId, payload, throttle: { key: "topicId", value: topic.id }, email } as const
+  // Alıcı süzme (durum, site içi/e-posta tercihi, kısma) notifyUsers içinde.
+  const subs = await prisma.topicSubscription.findMany({ where: { topicId: topic.id, userId: { not: userId } }, select: { userId: true } })
+  const replyTo = subs.map((s) => s.userId).filter((id) => !(notifyQuote && id === quotedAuthorId))
+  await notifyUsers({ ...base, type: "TOPIC_REPLY", recipientIds: replyTo })
+  if (notifyQuote) await notifyUsers({ ...base, type: "QUOTE", recipientIds: [quotedAuthorId!] })
 }
 
 /** İleti düzenler (sahiplik action'da `can()` ile denetlenir). Başlık yalnızca ilk iletide değişir; slug sabit kalır. */

@@ -45,6 +45,8 @@ export const RATE_LIMITS = {
   "forum:like": { points: 60, durationSec: 60 * 60 },
   /** Silme, sabitleme, kilitleme (moderasyon dahil). */
   "forum:mod": { points: 120, durationSec: 60 * 60 },
+  /** Profil ve bildirim tercihi güncelleme. */
+  "profile:update": { points: 30, durationSec: 60 * 60 },
   "photo:upload": { points: 30, durationSec: 60 * 60 },
   "report:create": { points: 20, durationSec: 60 * 60 },
   "campsite:suggest": { points: 5, durationSec: 24 * 60 * 60 },

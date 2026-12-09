@@ -10,6 +10,7 @@ import { toAuthzUser } from "@/lib/auth/session-user"
 import { prisma } from "@/lib/db"
 import { getEnv } from "@/lib/env"
 import { enforceRateLimit } from "@/lib/rate-limit"
+import { userTag } from "@/lib/services/profile"
 import { campsiteTag } from "@/lib/services/campsites"
 import { deleteReview, saveReview } from "@/lib/services/reviews"
 import { containsLinkStrict as containsLink } from "@/lib/validation/links"
@@ -76,6 +77,7 @@ export async function saveReviewAction(_prev: ActionState, formData: FormData): 
 
     await saveReview({ campsiteId: camp.id, userId: user.id, input: parsed.data })
     updateTag(campsiteTag(camp.slug))
+    updateTag(userTag(user.id))
   } catch (err) {
     console.error("[saveReviewAction]", err)
     return { message: GENERIC_ERROR, values }
@@ -101,6 +103,7 @@ export async function deleteReviewAction(_prev: ActionState, formData: FormData)
     if (!rl.ok) return { message: rl.message }
     await deleteReview(own.id)
     updateTag(campsiteTag(camp.slug))
+    updateTag(userTag(user.id))
   } catch (err) {
     console.error("[deleteReviewAction]", err)
     return { message: GENERIC_ERROR }

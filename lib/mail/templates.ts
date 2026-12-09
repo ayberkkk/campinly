@@ -101,3 +101,31 @@ Bu işlemi sen yapmadıysan hiçbir şey yapman gerekmez.
 Campinly`
   return { subject, html, text }
 }
+
+export type NotificationMailKind = "TOPIC_REPLY" | "QUOTE" | "REVIEW_REPLY"
+
+/** Bildirim e-postası: kim, nerede, kısa düz metin alıntı, bağlantı, tercih bağlantısı. `url`/`prefsUrl` mutlak olmalı. */
+export function notificationMail(p: { kind: NotificationMailKind; actor: string; subject: string; excerpt: string; url: string; prefsUrl: string }): MailContent {
+  const headline =
+    p.kind === "TOPIC_REPLY"
+      ? `${p.actor}, takip ettiğin “${p.subject}” konusuna yanıt yazdı`
+      : p.kind === "QUOTE"
+        ? `${p.actor} iletini “${p.subject}” konusunda alıntıladı`
+        : `${p.actor}, “${p.subject}” yorumuna yanıt yazdı`
+  const subject = `Campinly: ${headline}`.replace(/\s+/g, " ").slice(0, 200)
+  const html = layout({
+    preheader: p.excerpt || headline,
+    title: headline,
+    paragraphs: p.excerpt ? [`<em style="color:#3b4a40">“${esc(p.excerpt)}”</em>`] : [],
+    cta: { label: p.kind === "REVIEW_REPLY" ? "Yanıtı gör" : "İletiyi gör", url: p.url },
+    footer: `Bu e-postayı bildirim tercihlerin nedeniyle aldın. <a href="${esc(p.prefsUrl)}" style="color:#2f6b3f">Bildirim tercihlerini değiştir</a>`,
+  })
+  const text = `${headline}
+
+${p.excerpt ? `“${p.excerpt}”\n\n` : ""}${p.url}
+
+Bildirim tercihlerini değiştir: ${p.prefsUrl}
+
+Campinly`
+  return { subject, html, text }
+}

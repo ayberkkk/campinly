@@ -2,6 +2,7 @@ import "server-only"
 
 import type { Prisma } from "@/lib/generated/prisma/client"
 import { prisma } from "@/lib/db"
+import { evaluateBadges } from "@/lib/services/badges"
 import { parseVisitMonth, SUB_RATINGS, type ReviewInput } from "@/lib/validation/review"
 
 type Tx = Prisma.TransactionClient
@@ -77,7 +78,7 @@ export async function saveReview(args: { campsiteId: string; userId: string; inp
     visitedOn,
     stayType: input.stayType,
   }
-  return prisma.$transaction(async (tx) => {
+  const result = await prisma.$transaction(async (tx) => {
     const existing = await tx.review.findUnique({ where: { campsiteId_authorId: { campsiteId, authorId: userId } } })
     let reviewId: string
     let created = false
@@ -112,6 +113,9 @@ export async function saveReview(args: { campsiteId: string; userId: string; inp
     await recomputeCampsiteStats(tx, campsiteId)
     return { created, reviewId }
   })
+  // Yeni (ya da silinmişten dönen) yorum: rozetleri değerlendir (hata vermez). Çağıran updateTag("user:<id>") yapar.
+  if (result.created) await evaluateBadges(userId)
+  return result
 }
 
 /** Yumuşak silme (DELETED); puanlar yeniden hesaplanır. */

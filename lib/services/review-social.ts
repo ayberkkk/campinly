@@ -4,17 +4,18 @@
  */
 import { prisma } from "@/lib/db"
 import { Prisma } from "@/lib/generated/prisma/client"
+import { notifyUsers } from "@/lib/services/notifications"
 import type { ReportInput } from "@/lib/validation/social"
 
-export type ReviewRef = { id: string; authorId: string; campsiteId: string; slug: string }
+export type ReviewRef = { id: string; authorId: string; campsiteId: string; slug: string; campsiteName: string }
 
 /** Yalnızca YAYINDAKİ bir kamptaki YAYINDAKİ yorum. */
 export async function findPublishedReview(reviewId: string): Promise<ReviewRef | null> {
   const r = await prisma.review.findFirst({
     where: { id: reviewId, status: "PUBLISHED", campsite: { status: "PUBLISHED" } },
-    select: { id: true, authorId: true, campsiteId: true, campsite: { select: { slug: true } } },
+    select: { id: true, authorId: true, campsiteId: true, campsite: { select: { slug: true, name: true } } },
   })
-  return r ? { id: r.id, authorId: r.authorId, campsiteId: r.campsiteId, slug: r.campsite.slug } : null
+  return r ? { id: r.id, authorId: r.authorId, campsiteId: r.campsiteId, slug: r.campsite.slug, campsiteName: r.campsite.name } : null
 }
 
 export class SelfVoteError extends Error {}
@@ -34,17 +35,31 @@ export async function setHelpful(userId: string, review: Pick<ReviewRef, "id" | 
   })
 }
 
-/** Yanıt ekler; yorum sahibi başkasıysa ona bildirim düşer. */
+/**
+ * Yanıt ekler; yorum sahibi başkasıysa (tercihi açıksa) ona bildirim düşer (işlem bittikten sonra; hata yanıtı geri almaz).
+ * E-posta kısması aynı yorum için okunmamış + e-postası gitmiş bildirim varsa uygular.
+ */
 export async function createReply(userId: string, review: ReviewRef, body: string): Promise<string> {
-  return prisma.$transaction(async (tx) => {
+  const replyId = await prisma.$transaction(async (tx) => {
     const reply = await tx.reviewReply.create({ data: { reviewId: review.id, authorId: userId, body }, select: { id: true } })
-    if (review.authorId !== userId) {
-      await tx.notification.create({
-        data: { userId: review.authorId, type: "REVIEW_REPLY", payload: { reviewId: review.id, replyId: reply.id, slug: review.slug, fromUserId: userId } },
-      })
-    }
     return reply.id
   })
+  if (review.authorId !== userId) {
+    try {
+      const excerpt = body.replace(/\s+/g, " ").trim()
+      await notifyUsers({
+        type: "REVIEW_REPLY",
+        recipientIds: [review.authorId],
+        actorId: userId,
+        payload: { reviewId: review.id, replyId, slug: review.slug, fromUserId: userId },
+        throttle: { key: "reviewId", value: review.id },
+        email: { subject: review.campsiteName, excerpt: excerpt.length > 160 ? `${excerpt.slice(0, 160).trimEnd()}…` : excerpt, path: `/kamp/${review.slug}#yorum-baslik` },
+      })
+    } catch (err) {
+      console.error("[review-social] bildirim yazılamadı", err)
+    }
+  }
+  return replyId
 }
 
 export type ReplyRef = { id: string; authorId: string; reviewId: string; slug: string }

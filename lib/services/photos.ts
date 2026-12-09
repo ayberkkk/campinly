@@ -1,6 +1,7 @@
 import "server-only"
 
 import { prisma } from "@/lib/db"
+import { evaluateBadges } from "@/lib/services/badges"
 import { getEnv } from "@/lib/env"
 import { ImageError, storeImage } from "@/lib/images"
 import { deleteObject } from "@/lib/storage/s3"
@@ -26,8 +27,9 @@ export async function uploadUserPhoto(args: { campsiteId: string; userId: string
   const status = (user?.approvedPostCount ?? 0) >= getEnv().NEW_USER_LINK_THRESHOLD ? "PUBLISHED" : "PENDING"
 
   const stored = await storeImage(input, `campsites/${campsiteId}`)
+  let result: UploadResult
   try {
-    return await prisma.$transaction(async (tx) => {
+    result = await prisma.$transaction(async (tx) => {
       const photo = await tx.photo.create({
         data: {
           uploaderId: userId,
@@ -49,6 +51,9 @@ export async function uploadUserPhoto(args: { campsiteId: string; userId: string
     await Promise.allSettled(Object.values(stored.variants).map((k) => deleteObject(k)))
     throw err
   }
+  // Yalnızca yayındaki fotoğraf sayılır; onay bekleyenler için moderasyon onayında da evaluateBadges çağrılmalı.
+  if (result.status === "PUBLISHED") await evaluateBadges(userId)
+  return result
 }
 
 export type OwnPhoto = { id: string; url: string; width: number; height: number; caption: string | null; status: "PUBLISHED" | "PENDING" | "HIDDEN" }

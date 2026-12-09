@@ -197,7 +197,8 @@ describe("beğeni", () => {
     expect(await setLike(userIds[B], post, true)).toBe(1)
     expect(await setLike(userIds[B], post, true)).toBe(1)
     expect(await setLike(userIds[C], post, true)).toBe(2)
-    await Promise.all([setLike(userIds[B], post, false), setLike(userIds[C], post, true), setLike(userIds[B], post, true), setLike(userIds[B], post, false)])
+    // Eşzamanlı ama sonucu sıradan bağımsız: her kullanıcı için tek yönlü istekler (B kaldırır, C tekrar beğenir).
+    await Promise.all([setLike(userIds[B], post, false), setLike(userIds[C], post, true), setLike(userIds[B], post, false), setLike(userIds[C], post, true)])
     const row = await prisma.forumPost.findUniqueOrThrow({ where: { id: t.postId } })
     expect(row.likeCount).toBe(await prisma.forumPostLike.count({ where: { postId: t.postId } }))
     expect(row.likeCount).toBe(1)

@@ -1,6 +1,6 @@
 "use server"
 
-import { revalidateTag } from "next/cache"
+import { revalidateTag, updateTag } from "next/cache"
 
 import { auth } from "@/auth"
 import { can } from "@/lib/authz"
@@ -8,6 +8,7 @@ import { toAuthzUser } from "@/lib/auth/session-user"
 import { prisma } from "@/lib/db"
 import { enforceRateLimit } from "@/lib/rate-limit"
 import { campsiteTag } from "@/lib/services/campsites"
+import { userTag } from "@/lib/services/profile"
 import { setFavorite, setStayed } from "@/lib/services/camp-status"
 import type { ActionState } from "./types"
 
@@ -27,6 +28,7 @@ async function toggle(formData: FormData, kind: "favorite" | "stay"): Promise<Ac
     else {
       await setStayed(user.id, camp.id, on)
       revalidateTag(campsiteTag(slug), "max")
+      updateTag(userTag(user.id)) // profil: "Gittiğim kamplar", sayaç, rozet
     }
     return { ok: true }
   } catch (err) {

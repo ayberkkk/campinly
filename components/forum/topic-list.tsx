@@ -1,6 +1,7 @@
 import Link from "next/link"
 import { Lock, MapPin, Pin } from "lucide-react"
 
+import { AuthorName } from "@/components/profile/author-link"
 import { RelativeTime } from "@/components/forum/relative-time"
 import { formatCount } from "@/lib/ui/campsite-format"
 import type { ForumTopicListItem } from "@/lib/services/forum"
@@ -34,7 +35,7 @@ export function TopicList({ items, showCategory = false }: { items: ForumTopicLi
                 </span>
               ) : null}
               {showCategory ? <span>{t.categoryName}</span> : null}
-              <span>{t.author.displayName || t.author.username}</span>
+              <AuthorName username={t.author.username} name={t.author.displayName || t.author.username} className="relative z-10" />
               <span>
                 son ileti <RelativeTime iso={t.lastPostAt} />
               </span>

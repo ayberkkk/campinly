@@ -4,6 +4,8 @@ import { connection } from "next/server"
 import { auth } from "@/auth"
 import { buttonVariants } from "@/components/ui/button"
 import { UserMenu } from "@/components/layout/user-menu"
+import { NotificationBell } from "@/components/notifications/notification-bell"
+import { countUnread } from "@/lib/services/notifications"
 
 /** Oturuma bağlı kısım: istek zamanında çözülür, başlıkta Suspense içinde kullanılır. */
 export async function HeaderUser() {
@@ -25,15 +27,21 @@ export async function HeaderUser() {
     )
   }
 
+  // Zil: kişiye özel sayı, önbelleğe girmez (bu bileşen zaten istek zamanında çözülür)
+  const unread = user.id ? await countUnread(user.id).catch(() => 0) : 0
+
   return (
-    <UserMenu
-      user={{
-        username: user.username,
-        name: user.name,
-        email: user.email,
-        image: user.image,
-      }}
-    />
+    <div className="flex items-center gap-0.5">
+      <NotificationBell unread={unread} />
+      <UserMenu
+        user={{
+          username: user.username,
+          name: user.name,
+          email: user.email,
+          image: user.image,
+        }}
+      />
+    </div>
   )
 }
 

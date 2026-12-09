@@ -11,6 +11,7 @@ import { getEnv } from "@/lib/env"
 import { forgetForumGate } from "@/lib/forum-gate"
 import { enforceRateLimit } from "@/lib/rate-limit"
 import { campsiteTag } from "@/lib/services/campsites"
+import { userTag } from "@/lib/services/profile"
 import {
   createPost,
   createTopic,
@@ -114,6 +115,7 @@ export async function createTopicAction(_prev: ActionState, formData: FormData):
     updateTag(forumTags.category(created.categorySlug))
     updateTag(forumTags.topic(created.topicId))
     if (campsiteSlug) updateTag(campsiteTag(campsiteSlug))
+    updateTag(userTag(user.id)) // profil: son konular, sayaç, rozet
     forgetForumGate(created.categorySlug, created.slug)
     forgetForumGate(created.categorySlug, null)
   } catch (err) {
@@ -150,6 +152,7 @@ export async function createPostAction(_prev: ActionState, formData: FormData): 
     if (!rl.ok) return { message: rl.message, values }
     const res = await createPost(user.id, { topicId: topic.id, body: parsed.data.body, quotedPostId: parsed.data.quotedPostId, allowLocked: isModerator(user) })
     refreshTopic(res.topic)
+    updateTag(userTag(user.id))
     const page = Math.max(Math.ceil(res.postCount / FORUM_PAGE_SIZE), 1)
     target = `/forum/${res.topic.categorySlug}/${res.topic.slug}${page > 1 ? `?sayfa=${page}` : ""}#g-${res.postId}`
   } catch (err) {
@@ -210,6 +213,7 @@ export async function deletePostAction(_prev: ActionState, formData: FormData): 
     if (!rl.ok) return { message: rl.message }
     const res = await deletePost(post, { id: user.id, isModerator: isModerator(user) })
     refreshTopic(post.topic)
+    updateTag(userTag(post.authorId))
     if (res.topicDeleted) {
       topicDeletedCategory = post.topic.categorySlug
       forgetForumGate(post.topic.categorySlug, post.topic.slug)

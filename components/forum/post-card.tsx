@@ -2,6 +2,7 @@ import { Suspense } from "react"
 import { Quote } from "lucide-react"
 
 import { initialOf } from "@/components/forum/format"
+import { AuthorName } from "@/components/profile/author-link"
 import { RelativeTime } from "@/components/forum/relative-time"
 import { Markdown } from "@/components/forum/markdown"
 import { PostActions } from "@/components/forum/post-actions"
@@ -31,7 +32,9 @@ export function PostCard({
           <AvatarFallback className="bg-secondary font-semibold text-secondary-foreground">{initialOf(name)}</AvatarFallback>
         </Avatar>
         <div className="min-w-0 flex-1">
-          <p className="font-semibold">{name}</p>
+          <p className="font-semibold">
+            <AuthorName username={post.author.username} name={name} />
+          </p>
           <p className="text-sm text-muted-foreground">
             <a href={`#g-${post.id}`} className="underline-offset-4 hover:underline">
               <RelativeTime iso={post.createdAt} withTime />

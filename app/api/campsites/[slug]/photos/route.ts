@@ -7,6 +7,7 @@ import { prisma } from "@/lib/db"
 import { MAX_INPUT_BYTES } from "@/lib/images"
 import { enforceRateLimit } from "@/lib/rate-limit"
 import { campsiteTag } from "@/lib/services/campsites"
+import { userTag } from "@/lib/services/profile"
 import { ImageError, PhotoLimitError, uploadUserPhoto } from "@/lib/services/photos"
 
 const noStore = { "Cache-Control": "no-store" }
@@ -54,7 +55,10 @@ export async function POST(req: Request, ctx: { params: Promise<{ slug: string }
 
   try {
     const r = await uploadUserPhoto({ campsiteId: camp.id, userId: user.id, input: Buffer.from(await file.arrayBuffer()), caption })
-    if (r.status === "PUBLISHED") revalidateTag(campsiteTag(camp.slug), "max")
+    if (r.status === "PUBLISHED") {
+      revalidateTag(campsiteTag(camp.slug), "max")
+      revalidateTag(userTag(user.id), "max") // profil sayacı / rozet
+    }
     return Response.json({ ok: true, id: r.id, status: r.status }, { status: 201, headers: noStore })
   } catch (err) {
     if (err instanceof ImageError) return fail(415, err.message)
