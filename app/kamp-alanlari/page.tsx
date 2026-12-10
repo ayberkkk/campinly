@@ -9,6 +9,7 @@ import { ListFilterButton, ListNearButton } from "@/components/campsite/list-con
 import { ListPagination } from "@/components/campsite/list-pagination"
 import { ListSkeleton } from "@/components/campsite/list-skeleton"
 import { buttonVariants } from "@/components/ui/button"
+import { degradeCache } from "@/lib/cache/read-fallback"
 import { listProvincesWithCounts, parseCampsiteFilters, searchCampsites, serializeCampsiteFilters, type CampsiteFilters } from "@/lib/services/campsites"
 import { DISTRICT_INDEX_MIN, getDistrictPage, getProvincePage } from "@/lib/services/places"
 import { AMENITY_META, formatCount, SORT_LABEL } from "@/lib/ui/campsite-format"
@@ -20,8 +21,14 @@ type SP = Record<string, string | string[] | undefined>
 
 async function getProvinces(): Promise<ProvinceCount[]> {
   "use cache"
-  cacheLife("hours")
-  return listProvincesWithCounts()
+  try {
+    const out = await listProvincesWithCounts()
+    cacheLife("hours")
+    return out
+  } catch (err) {
+    degradeCache("provinces", err)
+    return []
+  }
 }
 
 

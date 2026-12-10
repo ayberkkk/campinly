@@ -2,6 +2,7 @@ import "server-only"
 
 import { cacheLife } from "next/cache"
 
+import { degradeCache } from "@/lib/cache/read-fallback"
 import { searchCampsites } from "@/lib/services/campsites"
 import { AMENITY_ORDER, placeLabel } from "@/lib/ui/campsite-format"
 import type { Amenity, CampsiteKind, FeeKind } from "@/lib/ui/campsite-types"
@@ -26,7 +27,17 @@ const MAX_CARDS = 10
 /** Öne çıkan alanlar: puanı yüksek, adı olan, yayında olanlar. Saatlik önbellek. */
 export async function getFeaturedCamps(): Promise<FeaturedCamp[]> {
   "use cache"
-  cacheLife("hours")
+  try {
+    const out = await loadFeaturedCamps()
+    cacheLife("hours")
+    return out
+  } catch (err) {
+    degradeCache("featured", err)
+    return []
+  }
+}
+
+async function loadFeaturedCamps(): Promise<FeaturedCamp[]> {
   const top = await searchCampsites({ sort: "rating", pageSize: 40 })
   const named = top.items.filter((c) => !isUnnamed(c.name))
   const rated = named.filter((c) => c.ratingAvg !== null)

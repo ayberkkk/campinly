@@ -4,6 +4,7 @@ import { Suspense } from "react"
 
 import { Explorer } from "@/components/map/explorer"
 import { ExplorerSkeleton } from "@/components/map/explorer-skeleton"
+import { degradeCache } from "@/lib/cache/read-fallback"
 import { listProvincesWithCounts } from "@/lib/services/campsites"
 import type { ProvinceCount } from "@/lib/ui/campsite-types"
 
@@ -15,8 +16,14 @@ export const metadata: Metadata = {
 
 async function getProvinces(): Promise<ProvinceCount[]> {
   "use cache"
-  cacheLife("hours")
-  return listProvincesWithCounts()
+  try {
+    const out = await listProvincesWithCounts()
+    cacheLife("hours")
+    return out
+  } catch (err) {
+    degradeCache("provinces", err)
+    return []
+  }
 }
 
 async function ExplorerLoader() {

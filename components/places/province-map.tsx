@@ -2,12 +2,19 @@ import "server-only"
 
 import { cacheLife } from "next/cache"
 
+import { degradeCache } from "@/lib/cache/read-fallback"
 import { loadProvinceMaps, PM_VB, type ProvinceMap } from "@/components/landing/data"
 
 async function getMap(slug: string): Promise<ProvinceMap | null> {
   "use cache"
-  cacheLife("hours")
-  return (await loadProvinceMaps([slug]))[slug] ?? null
+  try {
+    const out = (await loadProvinceMaps([slug]))[slug] ?? null
+    cacheLife("hours")
+    return out
+  } catch (err) {
+    degradeCache("province-map", err)
+    return null
+  }
 }
 
 /** İlin sınırı ve gerçek kamp noktaları (ücretsizler sarı). Dekoratif; veri yoksa hiç çizilmez. */

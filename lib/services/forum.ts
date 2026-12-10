@@ -1,6 +1,7 @@
 import "server-only"
 import { cacheLife, cacheTag } from "next/cache"
 import { avatarUrl } from "@/lib/ui/avatar"
+import { degradeCache } from "@/lib/cache/read-fallback"
 import { prisma } from "@/lib/db"
 import { Prisma } from "@/lib/generated/prisma/client"
 import { evaluateBadges } from "@/lib/services/badges"
@@ -262,16 +263,28 @@ export async function loadTopicPage(categorySlug: string, topicSlug: string, pag
 
 export async function listCategories(): Promise<ForumCategoryItem[]> {
   "use cache"
-  cacheLife("minutes")
   cacheTag(forumTags.index)
-  return loadCategories()
+  try {
+    const out = await loadCategories()
+    cacheLife("minutes")
+    return out
+  } catch (err) {
+    degradeCache("forum", err)
+    return []
+  }
 }
 
 export async function listLatestTopics(limit = 10): Promise<ForumTopicListItem[]> {
   "use cache"
-  cacheLife("minutes")
   cacheTag(forumTags.index)
-  return loadLatestTopics(limit)
+  try {
+    const out = await loadLatestTopics(limit)
+    cacheLife("minutes")
+    return out
+  } catch (err) {
+    degradeCache("forum", err)
+    return []
+  }
 }
 
 export async function getCategory(slug: string): Promise<{ id: string; slug: string; name: string; description: string } | null> {

@@ -2,6 +2,7 @@ import "server-only"
 
 import { cacheLife } from "next/cache"
 
+import { degradeCache } from "@/lib/cache/read-fallback"
 import { PROVINCE_PHOTOS } from "@/components/landing/province-photos"
 import { prisma } from "@/lib/db"
 import { getMapPoints, listProvincesWithCounts, searchCampsites } from "@/lib/services/campsites"
@@ -94,7 +95,17 @@ export async function loadProvinceMaps(slugs: string[]): Promise<Record<string, 
 /** Açılış sayfası için tüm gerçek veri; saatlik önbellek. Nokta şekli Türkiye'nin kendisini çizer. */
 export async function getLandingData(): Promise<LandingData> {
   "use cache"
-  cacheLife("hours")
+  try {
+    const out = await loadLandingData()
+    cacheLife("hours")
+    return out
+  } catch (err) {
+    degradeCache("landing-data", err)
+    return { total: 0, provinceCount: 0, free: 0, caravans: 0, bands: Array.from({ length: BANDS }, () => ""), freePath: "", outline: "", topProvinces: [], featured: [] }
+  }
+}
+
+async function loadLandingData(): Promise<LandingData> {
   const [fc, provinces, top, outline] = await Promise.all([
     getMapPoints(),
     listProvincesWithCounts(),
