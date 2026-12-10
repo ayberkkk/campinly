@@ -1,0 +1,299 @@
+"use server"
+
+import { updateTag } from "next/cache"
+
+import { can, ForbiddenError, type Action, type AuthzUser, type Role } from "@/lib/authz"
+import { prisma } from "@/lib/db"
+import { AccountUnavailableError, LastAdminError } from "@/lib/services/account"
+import { getLiveActor } from "@/lib/services/admin/actor"
+import { InvalidInputError } from "@/lib/services/admin/shared"
+import { closeReports, InvalidStateError, moderateContent, NoOpenReportsError, TargetNotFoundError, UnsupportedTargetError } from "@/lib/services/admin/moderation"
+import { approvePhotos, rejectPhotos } from "@/lib/services/admin/photos-review"
+import { ConfirmMismatchError, deleteUserAsAdmin, setUserRole, suspendUser, unsuspendUser, UserUnavailableError, warnUser } from "@/lib/services/admin/users"
+import { enforceRateLimit, getClientIp } from "@/lib/rate-limit"
+import { CONTENT_STATE_LABEL, PHOTO_REJECT_REASON_LABEL, ROLE_LABEL, SUSPEND_DURATION_LABEL } from "@/lib/admin-labels"
+import {
+  approvePhotosSchema,
+  closeReportsSchema,
+  deleteUserSchema,
+  moderateContentSchema,
+  rejectPhotosSchema,
+  setRoleSchema,
+  suspendUserSchema,
+  unsuspendUserSchema,
+  warnUserSchema,
+} from "@/lib/validation/admin"
+import type { ActionState } from "./types"
+
+/**
+ * Yönetim eylemleri (aşama f, dilim 1). Hepsi: canlı kullanıcı (rol/askı DB'den) → `can()` → Zod → hız sınırı (`admin:action`)
+ * → servis (kendi `can()` + transaction + AuditLog) → `updateTag`. Form alanları her eylemin üstündeki yorumda.
+ * Başarıda `{ ok: true, message }`; hatada `{ ok: false, message?, fieldErrors?, values? }`. Hiçbiri yönlendirmez.
+ */
+
+const GENERIC_ERROR = "Bir şeyler ters gitti. Lütfen daha sonra tekrar dene."
+const FORBIDDEN = "Bu işlem için yetkin yok."
+
+function str(fd: FormData, key: string): string {
+  const v = fd.get(key)
+  return typeof v === "string" ? v : ""
+}
+
+function strs(fd: FormData, key: string): string[] {
+  return fd.getAll(key).filter((v): v is string => typeof v === "string" && v !== "")
+}
+
+function fieldErrorsOf(error: { issues: { path: PropertyKey[]; message: string }[] }): Record<string, string[]> {
+  const out: Record<string, string[]> = {}
+  for (const i of error.issues) (out[i.path.length ? String(i.path[0]) : "_form"] ??= []).push(i.message)
+  return out
+}
+
+const invalid = (error: { issues: { path: PropertyKey[]; message: string }[] }, values?: Record<string, string>): ActionState => ({
+  ok: false,
+  message: "Lütfen formdaki hataları düzelt.",
+  fieldErrors: fieldErrorsOf(error),
+  values,
+})
+
+function refresh(tags: string[]) {
+  for (const t of new Set(tags)) updateTag(t)
+}
+
+/** Giriş + yetki kapısı. */
+async function gate(action: Action, resource?: Parameters<typeof can>[2]): Promise<{ actor: AuthzUser } | { state: ActionState }> {
+  const actor = await getLiveActor()
+  if (!actor) return { state: { ok: false, message: "Giriş yapmalısın." } }
+  if (!can(actor, action, resource)) return { state: { ok: false, message: FORBIDDEN } }
+  return { actor }
+}
+
+async function limited(actor: AuthzUser): Promise<ActionState | null> {
+  const rl = await enforceRateLimit("admin:action", actor.id)
+  return rl.ok ? null : { ok: false, message: rl.message }
+}
+
+async function targetUser(userId: string): Promise<{ id: string; role: Role; status: string } | null> {
+  return prisma.user.findUnique({ where: { id: userId }, select: { id: true, role: true, status: true } })
+}
+
+function mapError(err: unknown, values?: Record<string, string>): ActionState {
+  if (err instanceof ForbiddenError) return { ok: false, message: FORBIDDEN, values }
+  if (err instanceof TargetNotFoundError) return { ok: false, message: "İçerik bulunamadı. Şikâyeti kapatabilirsin.", values }
+  if (err instanceof UnsupportedTargetError) return { ok: false, message: "Bu hedef türünde içerik eylemi yok; şikâyeti reddedebilir ya da çözüldü olarak kapatabilirsin.", values }
+  if (err instanceof InvalidStateError) {
+    const msg = err.state === "DELETED" ? "İçerik zaten silinmiş." : err.state === "HIDDEN" ? "İçerik zaten gizli." : err.state === "PENDING" ? "İçerik onay bekliyor." : "İçerik şu anda bu işleme uygun değil."
+    return { ok: false, message: `${msg} Sayfayı yenile.`, values }
+  }
+  if (err instanceof NoOpenReportsError) return { ok: false, message: "Bu hedef için açık şikâyet kalmadı. Sayfayı yenile.", values }
+  if (err instanceof InvalidInputError) return { ok: false, message: "Geçersiz istek.", values }
+  if (err instanceof LastAdminError) return { ok: false, message: "Tek aktif yönetici olduğu için bu işlem yapılamaz. Önce başka bir yöneticiyi yetkilendir.", values }
+  if (err instanceof UserUnavailableError || err instanceof AccountUnavailableError) return { ok: false, message: "Üye bulunamadı ya da bu işlem artık uygulanamaz.", values }
+  if (err instanceof ConfirmMismatchError) return { ok: false, fieldErrors: { confirmUsername: ["Kullanıcı adı eşleşmiyor."] }, values }
+  console.error("[admin action]", err)
+  return { ok: false, message: GENERIC_ERROR, values }
+}
+
+// ---------------------------------------------------------------------------
+// Şikâyet kuyruğu ve içerik
+// ---------------------------------------------------------------------------
+
+/**
+ * Gizle / yeniden yayınla / sil. Alanlar: targetType (REVIEW | REVIEW_REPLY | FORUM_TOPIC | FORUM_POST | PHOTO), targetId,
+ * op ("hide" | "restore" | "delete"), reason (isteğe bağlı, ≤500). Gizle/sil hedefin tüm açık şikâyetlerini kapatır.
+ */
+export async function moderateContentAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const values = { targetType: str(formData, "targetType"), targetId: str(formData, "targetId"), op: str(formData, "op"), reason: str(formData, "reason") }
+  const parsed = moderateContentSchema.safeParse(values)
+  const op = parsed.success ? parsed.data.op : values.op
+  const g = await gate(op === "delete" ? "content.delete" : "content.hide")
+  if ("state" in g) return g.state
+  if (!parsed.success) return invalid(parsed.error, values)
+  const rl = await limited(g.actor)
+  if (rl) return { ...rl, values }
+  try {
+    const res = await moderateContent(g.actor, { ...parsed.data, ip: await getClientIp() })
+    refresh(res.tags)
+    const closed = res.resolvedReports > 0 ? ` ${res.resolvedReports} şikâyet kapandı.` : ""
+    const verb = parsed.data.op === "hide" ? "gizlendi" : parsed.data.op === "restore" ? "yeniden yayınlandı" : "silindi"
+    return { ok: true, message: `İçerik ${verb} (${CONTENT_STATE_LABEL[res.state].toLowerCase()}).${closed}` }
+  } catch (err) {
+    return mapError(err, values)
+  }
+}
+
+async function closeAction(mode: "dismiss" | "resolve", formData: FormData): Promise<ActionState> {
+  const values = { targetType: str(formData, "targetType"), targetId: str(formData, "targetId"), reason: str(formData, "reason") }
+  const g = await gate("report.handle")
+  if ("state" in g) return g.state
+  const parsed = closeReportsSchema.safeParse(values)
+  if (!parsed.success) return invalid(parsed.error, values)
+  const rl = await limited(g.actor)
+  if (rl) return { ...rl, values }
+  try {
+    const res = await closeReports(g.actor, { ...parsed.data, mode, ip: await getClientIp() })
+    refresh(res.tags)
+    return { ok: true, message: mode === "dismiss" ? `${res.closed} şikâyet reddedildi; içerik olduğu gibi kaldı.` : `${res.closed} şikâyet çözüldü olarak kapatıldı.` }
+  } catch (err) {
+    return mapError(err, values)
+  }
+}
+
+/** Şikâyetleri reddet (içerik dokunulmaz). Alanlar: targetType, targetId, reason (isteğe bağlı). */
+export async function dismissReportsAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  return closeAction("dismiss", formData)
+}
+
+/** "Çözüldü olarak kapat" (USER / CAMPSITE hedefleri ve hedefi kalmamış kayıtlar). Alanlar: targetType, targetId, reason. */
+export async function resolveReportsAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  return closeAction("resolve", formData)
+}
+
+// ---------------------------------------------------------------------------
+// Fotoğraf onayı
+// ---------------------------------------------------------------------------
+
+function bulkMessage(done: number, skipped: number, doneText: string): string {
+  const skip = skipped > 0 ? ` ${skipped} fotoğraf atlandı (başkası işlemiş ya da bulunamadı).` : ""
+  return done > 0 ? `${done} fotoğraf ${doneText}.${skip}` : `Hiçbir fotoğraf işlenmedi.${skip}`
+}
+
+/** Onayla (tekli ya da toplu, en çok 50). Alan: ids (birden çok `ids` alanı). */
+export async function approvePhotosAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const g = await gate("content.hide")
+  if ("state" in g) return g.state
+  const parsed = approvePhotosSchema.safeParse({ ids: strs(formData, "ids") })
+  if (!parsed.success) return invalid(parsed.error)
+  const rl = await limited(g.actor)
+  if (rl) return rl
+  try {
+    const res = await approvePhotos(g.actor, parsed.data.ids, { ip: await getClientIp() })
+    refresh(res.tags)
+    return { ok: res.done.length > 0, message: bulkMessage(res.done.length, res.skipped.length, "onaylandı") }
+  } catch (err) {
+    return mapError(err)
+  }
+}
+
+/** Reddet (tekli ya da toplu). Alanlar: ids (çoklu), reason ("OFF_TOPIC" | "PRIVACY" | "COPYRIGHT" | "LOW_QUALITY" | "OTHER"). */
+export async function rejectPhotosAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const g = await gate("content.hide")
+  if ("state" in g) return g.state
+  const values = { reason: str(formData, "reason") }
+  const parsed = rejectPhotosSchema.safeParse({ ids: strs(formData, "ids"), reason: values.reason })
+  if (!parsed.success) return invalid(parsed.error, values)
+  const rl = await limited(g.actor)
+  if (rl) return { ...rl, values }
+  try {
+    const res = await rejectPhotos(g.actor, parsed.data.ids, parsed.data.reason, { ip: await getClientIp() })
+    refresh(res.tags)
+    return {
+      ok: res.done.length > 0,
+      message: `${bulkMessage(res.done.length, res.skipped.length, `reddedildi (${PHOTO_REJECT_REASON_LABEL[parsed.data.reason].toLowerCase()})`)}`,
+    }
+  } catch (err) {
+    return mapError(err, values)
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Kullanıcılar
+// ---------------------------------------------------------------------------
+
+/** Kullanıcı eylemi ortak giriş: hedefi yükler, `can()` hedef rolüyle denetlenir. */
+async function userGate(action: Action, userId: string): Promise<{ actor: AuthzUser } | { state: ActionState }> {
+  const base = await getLiveActor()
+  if (!base) return { state: { ok: false, message: "Giriş yapmalısın." } }
+  if (!can(base, "admin.access")) return { state: { ok: false, message: FORBIDDEN } }
+  const t = /^[a-z0-9]{10,40}$/.test(userId) ? await targetUser(userId) : null
+  if (!t || t.status === "DELETED") return { state: { ok: false, message: "Üye bulunamadı ya da bu işlem artık uygulanamaz." } }
+  if (!can(base, action, { targetUser: { id: t.id, role: t.role } })) return { state: { ok: false, message: FORBIDDEN } }
+  return { actor: base }
+}
+
+/** Yazarı uyar. Alanlar: userId, message (10–500). Bildirim (MOD_WARNING) + e-posta. */
+export async function warnUserAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const values = { userId: str(formData, "userId"), message: str(formData, "message") }
+  const g = await userGate("user.warn", values.userId)
+  if ("state" in g) return { ...g.state, values }
+  const parsed = warnUserSchema.safeParse(values)
+  if (!parsed.success) return invalid(parsed.error, values)
+  const rl = await limited(g.actor)
+  if (rl) return { ...rl, values }
+  try {
+    refresh((await warnUser(g.actor, { ...parsed.data, ip: await getClientIp() })).tags)
+    return { ok: true, message: "Uyarı gönderildi (bildirim ve e-posta)." }
+  } catch (err) {
+    return mapError(err, values)
+  }
+}
+
+/** Askıya al. Alanlar: userId, duration ("1d" | "7d" | "30d" | "forever"), reason (zorunlu, 5–500). */
+export async function suspendUserAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const values = { userId: str(formData, "userId"), duration: str(formData, "duration"), reason: str(formData, "reason") }
+  const g = await userGate("user.suspend", values.userId)
+  if ("state" in g) return { ...g.state, values }
+  const parsed = suspendUserSchema.safeParse(values)
+  if (!parsed.success) return invalid(parsed.error, values)
+  const rl = await limited(g.actor)
+  if (rl) return { ...rl, values }
+  try {
+    refresh((await suspendUser(g.actor, { ...parsed.data, ip: await getClientIp() })).tags)
+    return { ok: true, message: `Üye askıya alındı (${SUSPEND_DURATION_LABEL[parsed.data.duration].toLowerCase()}). Bilgilendirme e-postası gönderildi.` }
+  } catch (err) {
+    return mapError(err, values)
+  }
+}
+
+/** Askıyı kaldır. Alan: userId. */
+export async function unsuspendUserAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const values = { userId: str(formData, "userId") }
+  const g = await userGate("user.suspend", values.userId)
+  if ("state" in g) return { ...g.state, values }
+  const parsed = unsuspendUserSchema.safeParse(values)
+  if (!parsed.success) return invalid(parsed.error, values)
+  const rl = await limited(g.actor)
+  if (rl) return { ...rl, values }
+  try {
+    refresh((await unsuspendUser(g.actor, { ...parsed.data, ip: await getClientIp() })).tags)
+    return { ok: true, message: "Askı kaldırıldı." }
+  } catch (err) {
+    return mapError(err, values)
+  }
+}
+
+/** Rol değiştir (yalnızca admin; kendi rolünü değiştiremez; son aktif admin düşürülemez). Alanlar: userId, role. */
+export async function setUserRoleAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const values = { userId: str(formData, "userId"), role: str(formData, "role") }
+  const g = await userGate("role.assign", values.userId)
+  if ("state" in g) return { ...g.state, values }
+  const parsed = setRoleSchema.safeParse(values)
+  if (!parsed.success) return invalid(parsed.error, values)
+  const rl = await limited(g.actor)
+  if (rl) return { ...rl, values }
+  try {
+    const res = await setUserRole(g.actor, { ...parsed.data, ip: await getClientIp() })
+    refresh(res.tags)
+    return { ok: true, message: res.changed ? `Rol “${ROLE_LABEL[parsed.data.role]}” olarak değiştirildi.` : "Üye zaten bu rolde." }
+  } catch (err) {
+    return mapError(err, values)
+  }
+}
+
+/** Hesabı sil (yalnızca admin). Alanlar: userId, confirmUsername (kullanıcı adı), contentMode ("anonymize" | "delete"; varsayılan anonymize). */
+export async function deleteUserAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const values = { userId: str(formData, "userId"), confirmUsername: str(formData, "confirmUsername"), contentMode: str(formData, "contentMode") }
+  const g = await userGate("user.delete", values.userId)
+  if ("state" in g) return { ...g.state, values }
+  const parsed = deleteUserSchema.safeParse({ ...values, contentMode: values.contentMode || undefined })
+  if (!parsed.success) return invalid(parsed.error, values)
+  const rl = await limited(g.actor)
+  if (rl) return { ...rl, values }
+  try {
+    const res = await deleteUserAsAdmin(g.actor, { ...parsed.data, ip: await getClientIp() })
+    refresh(res.tags)
+    return { ok: true, message: "Hesap silindi. Kullanıcıya bilgilendirme e-postası gönderildi." }
+  } catch (err) {
+    return mapError(err, values)
+  }
+}

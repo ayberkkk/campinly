@@ -58,6 +58,7 @@ export const ACTIONS = [
   "osm.import",
   "google.match",
   "role.assign",
+  "user.delete",
   "stats.view",
   "audit.view",
 ] as const
@@ -68,7 +69,7 @@ export type Action = (typeof ACTIONS)[number]
 export type AuthzResource = {
   /** İçeriğin sahibi (kendi içeriğini düzenleme/silme). */
   ownerId?: string
-  /** user.suspend / user.warn / role.assign için hedef kullanıcı. */
+  /** user.suspend / user.warn / role.assign / user.delete için hedef kullanıcı. */
   targetUser?: { id: string; role: Role }
   /** forum.post.create için: konu kilitli mi. */
   topicLocked?: boolean
@@ -126,6 +127,7 @@ const ADMIN_ACTIONS = new Set<Action>([
   "osm.import",
   "google.match",
   "role.assign",
+  "user.delete",
   "stats.view",
   "audit.view",
 ])
@@ -180,9 +182,9 @@ export function can(user: AuthzUser | null | undefined, action: Action, resource
 
   if (ADMIN_ACTIONS.has(action)) {
     if (!isAdmin(user)) return false
-    if (action === "role.assign") {
+    if (action === "role.assign" || action === "user.delete") {
       const target = resource.targetUser
-      if (target && target.id === user.id) return false // kendi rolünü değiştiremez
+      if (target && target.id === user.id) return false // kendi rolünü değiştiremez / kendini yönetimden silemez (hesap ayarlarından silinir)
     }
     return true
   }

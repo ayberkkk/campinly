@@ -68,3 +68,15 @@ foreground/background 17.2, muted-foreground/background 7.0, primary/background 
 - **Kaydırınca belirme** (`reveal.tsx`): rise / slide / fade / stagger / stage türleri; sunucu çıktısı ve JS'siz görünüm tam görünür, ekranda olan bölüm animasyonsuz kalır.
 - Başlıktaki arama mobilde gizlenir (kahramanın kendi araması var). Sayfa önbellekli kalır; oturuma bağlı parçalar Suspense içinde.
 
+
+## 10. Yönetim paneli (`/admin`)
+
+Operate yüzeyi: çalışan bir araç, süs yok. "Patika" yalnızca ton ve işaret olarak taşınır; yalnızca açık tema (cross-brow'un koyu kenar çubuğu alınmadı, düzeni alındı).
+- **Kabuk** (`components/admin/admin-shell.tsx`): sabit sol menü 256px (`bg-sidebar`, 1px kenar), küçük grup etiketleri (Genel, Moderasyon, Topluluk, Sistem), etkin öğe `bg-accent` + ladin yeşili simge, bekleyen sayıları dolu yeşil hap rozet. Mobilde menü soldan `Sheet` çekmece. Üst çubuk: ekmek kırıntısı (mobilde yalnızca bulunulan sayfa), "Siteyi aç" (yeni sekme), kullanıcı. Site başlığı/altbilgisi/sekme çubuğu `data-admin-page` ile gizlenir (`globals.css`). Denetim kaydı menüde yalnızca yöneticiye görünür.
+- **Sayfa:** başlık (`text-title`, ladin yeşili) + açıklama + sağda eylemler; içerik en çok `max-w-6xl`.
+- **Tablo** (`data-table.tsx`): semantik `<table>`, `caption` sr-only, dar ekranda kaydırılabilir kap (klavye odaklı), `tabular-nums`, hover tonu; tüm satır tıklanabilir olsun diye ilk hücredeki gerçek `<a>` satırı kaplar (`RowLink`), satır içi diğer bağlantılar `relative z-10`.
+- **Durum rozeti** (`status-badge.tsx`): renk + simge + metin (yalnız renk değil). Yayında/aktif yeşil, bekliyor/askıda patika sarısı zemin, gizli nötr, silinmiş/hata kırmızı.
+- **Sayı kutusu:** başta patika işareti, sayı `font-display` + `tabular-nums`; yalnızca gerçek veri, sahte karşılaştırma yok.
+- **Onay diyaloğu** (`confirm-dialog.tsx`): ne olacağını cümleyle söyler, isteğe bağlı gerekçe, yıkıcıda "geri alınamaz" ve kırmızı düğme, gerekirse yazarak onay. Eylem sonucu `sonner` ile duyurulur.
+- **Grafik** (`bar-chart.tsx`): kütüphanesiz SVG sütun, tek ton (ladin yeşili), eksen etiketli, her sütun odaklanır (`<title>` + okuma satırı), gizli tablo eşdeğeri, boş veri durumu.
+- **Boş durum:** kesikli kenar, tek simge, tek cümle; "Kuyruk boş" başarı gibi sakin okunur.

@@ -1,7 +1,8 @@
 import NextAuth from "next-auth"
 import { NextResponse } from "next/server"
 import { authConfig } from "@/auth.config"
-import { isModerator, isSuspended } from "@/lib/authz"
+import { isAdminOnlyPath } from "@/lib/admin-paths"
+import { isAdmin, isModerator, isSuspended } from "@/lib/authz"
 import { isValidSlug, resolveSlugGate } from "@/lib/campsite-gate"
 import { resolveForumGate } from "@/lib/forum-gate"
 import { resolveProfileGate } from "@/lib/profile-gate"
@@ -115,7 +116,8 @@ export default auth(async (req) => {
 
   if (pathname === "/admin" || pathname.startsWith("/admin/")) {
     const ok = isModerator(user) && !isSuspended({ status: user.status, suspendedUntil: user.suspendedUntil })
-    if (!ok) {
+    // Yalnızca admin sayfaları (denetim kaydı): moderatöre de 404 (Suspense içi notFound() 200 döndüğü için burada).
+    if (!ok || (isAdminOnlyPath(pathname) && !isAdmin(user))) {
       // Yönetim paneli varlığını sızdırma: 404 sayfasını göster.
       return NextResponse.rewrite(new URL("/404", req.nextUrl.origin), { status: 404 })
     }

@@ -55,6 +55,8 @@ export const RATE_LIMITS = {
   "account:export": { points: 5, durationSec: 60 * 60 },
   "account:delete": { points: 3, durationSec: 60 * 60 },
   "report:create": { points: 20, durationSec: 60 * 60 },
+  /** Yönetim eylemleri (moderasyon, kullanıcı yönetimi; aktör anahtarlı). Kaza/otomasyon freni, toplu işlem tek nokta sayılır. */
+  "admin:action": { points: 300, durationSec: 60 * 60 },
   "campsite:suggest": { points: 5, durationSec: 24 * 60 * 60 },
   "google-places:ip": { points: 30, durationSec: 60 * 60 },
   // Herkese açık okuma API'leri (harita noktaları, kamp listesi). Cömert; IP bilinmiyorsa genel kova.

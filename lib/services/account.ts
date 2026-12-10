@@ -1,6 +1,8 @@
 import "server-only"
 
+import { assertCan, ForbiddenError, type AuthzUser } from "@/lib/authz"
 import { prisma } from "@/lib/db"
+import type { Prisma } from "@/lib/generated/prisma/client"
 import { getEnv } from "@/lib/env"
 import { hashPassword, verifyPassword } from "@/lib/auth/password"
 import { forgetProfileGate } from "@/lib/profile-gate"
@@ -240,8 +242,22 @@ export function exportFilename(now = new Date()): string {
 // ---------------------------------------------------------------------------
 
 export class AccountUnavailableError extends Error {}
-/** Tek aktif yönetici kendini silemez (yönetimsiz kalınmasın). */
+/** Tek aktif yönetici kendini silemez / düşürülemez (yönetimsiz kalınmasın). */
 export class LastAdminError extends Error {}
+
+/**
+ * Tüm AKTİF yöneticileri id sırasıyla kilitler. KİLİT SIRASI (tüm yazarlar için tek kural): önce yöneticiler (bu
+ * fonksiyon), sonra hedef kullanıcı satırı. Böylece eşzamanlı rol değişimi/silme/askı birbirini kilitlemez (deadlock yok).
+ */
+export async function lockActiveAdmins(tx: Prisma.TransactionClient): Promise<string[]> {
+  const rows = await tx.$queryRaw<{ id: string }[]>`SELECT "id" FROM "User" WHERE "role" = 'ADMIN' AND "status" = 'ACTIVE' ORDER BY "id" FOR UPDATE`
+  return rows.map((r) => r.id)
+}
+
+/** `targetId` dışında aktif bir yönetici yoksa `LastAdminError`. Çağıran `lockActiveAdmins` ile kilitlemiş olmalı. */
+export function assertAnotherAdmin(adminIds: string[], targetId: string): void {
+  if (!adminIds.some((id) => id !== targetId)) throw new LastAdminError()
+}
 
 export type DeleteAccountResult = {
   /** Silinmeden önceki kullanıcı adı (profil önbelleği/geçidi temizliği için). */
@@ -267,7 +283,12 @@ const REMOVED_BODY = "*Bu ileti kaldırıldı.*"
  * temizlik adımı kullanıcı satırı güncellenmeden hemen önce BİR KEZ DAHA çalıştırılır (süpürme, idempotent). Kalan pencere
  * milisaniyeler; ayrıca oturumlar aynı işlemde geçersiz kılınır.
  */
-export async function deleteAccount(args: { userId: string; contentMode: ContentMode }): Promise<DeleteAccountResult> {
+export async function deleteAccount(args: {
+  userId: string
+  contentMode: ContentMode
+  /** Yönetici silmesi: AuditLog `user.delete` aktör (yönetici) ve ip ile yazılır; verilmezse `user.self_delete`. */
+  admin?: { actor: AuthzUser; ip?: string | null }
+}): Promise<DeleteAccountResult> {
   const { userId, contentMode } = args
   const now = new Date()
   const storageKeys = new Set<string>()
@@ -277,14 +298,23 @@ export async function deleteAccount(args: { userId: string; contentMode: Content
 
   const out = await prisma.$transaction(
     async (tx) => {
+      // Kilit sırası: önce (hedef yöneticiyse) tüm aktif yöneticiler, sonra hedef satır (bkz. lockActiveAdmins).
+      const peek = await tx.user.findUnique({ where: { id: userId }, select: { role: true } })
+      let admins: string[] | null = null
+      if (peek?.role === "ADMIN") admins = await lockActiveAdmins(tx)
       // Çift gönderim / eşzamanlı silme: kullanıcı satırını kilitle.
       await tx.$queryRaw`SELECT "id" FROM "User" WHERE "id" = ${userId} FOR UPDATE`
       const u = await tx.user.findUnique({ where: { id: userId }, select: { id: true, email: true, username: true, avatarKey: true, role: true, status: true } })
       if (!u || u.status === "DELETED") throw new AccountUnavailableError()
       if (u.role === "ADMIN") {
-        // Tüm aktif yöneticileri sıralı kilitle: iki yönetici aynı anda silinirse biri bekler ve sayımı yeniden görür.
-        const admins = await tx.$queryRaw<{ id: string }[]>`SELECT "id" FROM "User" WHERE "role" = 'ADMIN' AND "status" = 'ACTIVE' ORDER BY "id" FOR UPDATE`
-        if (!admins.some((a) => a.id !== u.id)) throw new LastAdminError()
+        admins ??= await lockActiveAdmins(tx) // rol bu arada yükseltildiyse (nadir)
+        if (u.status === "ACTIVE") assertAnotherAdmin(admins, u.id)
+      }
+      if (args.admin) {
+        // Yönetici silmesi: aktör kilitler altında canlı DB durumuyla yeniden doğrulanır.
+        const a = await tx.user.findUnique({ where: { id: args.admin.actor.id }, select: { role: true, status: true, suspendedUntil: true, emailVerified: true } })
+        if (!a) throw new ForbiddenError("user.delete")
+        assertCan({ ...args.admin.actor, role: a.role, status: a.status, suspendedUntil: a.suspendedUntil, emailVerified: !!a.emailVerified }, "user.delete", { targetUser: { id: u.id, role: u.role } })
       }
       if (u.avatarKey) storageKeys.add(u.avatarKey)
 
@@ -432,7 +462,9 @@ export async function deleteAccount(args: { userId: string; contentMode: Content
       })
 
       await tx.auditLog.create({
-        data: { actorId: userId, action: "user.self_delete", targetType: "USER", targetId: userId, metadata: { contentMode, counts } },
+        data: args.admin
+          ? { actorId: args.admin.actor.id, action: "user.delete", targetType: "USER", targetId: userId, metadata: { contentMode, counts }, ip: args.admin.ip ?? null }
+          : { actorId: userId, action: "user.self_delete", targetType: "USER", targetId: userId, metadata: { contentMode, counts } },
       })
       return { username: u.username, email: u.email, tags: [...tags] }
     },

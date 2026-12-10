@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { useTransition } from "react"
-import { Bookmark, CircleUser, LogOut, Tent, UserRound } from "lucide-react"
+import { Bookmark, CircleUser, LogOut, ShieldCheck, Tent, UserRound } from "lucide-react"
 
 import { signOutAction } from "@/lib/actions/auth"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
@@ -21,6 +21,8 @@ export type UserMenuUser = {
   name?: string | null
   email?: string | null
   image?: string | null
+  /** Moderatör/yönetici ise "Yönetim" bağlantısı gösterilir. */
+  role?: "MEMBER" | "MODERATOR" | "ADMIN"
 }
 
 export function UserMenu({ user }: { user: UserMenuUser }) {
@@ -69,6 +71,12 @@ export function UserMenu({ user }: { user: UserMenuUser }) {
           <Tent className="size-4" aria-hidden="true" />
           Kamp yaptıklarım
         </DropdownMenuItem>
+        {user.role === "MODERATOR" || user.role === "ADMIN" ? (
+          <DropdownMenuItem render={<Link href="/admin" />} className="min-h-11 gap-2 text-[0.9375rem]">
+            <ShieldCheck className="size-4" aria-hidden="true" />
+            Yönetim
+          </DropdownMenuItem>
+        ) : null}
         <DropdownMenuItem
           disabled={pending}
           onClick={() => startTransition(() => signOutAction())}

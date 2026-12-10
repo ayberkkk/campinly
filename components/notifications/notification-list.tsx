@@ -1,4 +1,4 @@
-import { MessageSquareQuote, MessageSquareReply, MessagesSquare, type LucideIcon } from "lucide-react"
+import { ImageOff, MessageSquareQuote, MessageSquareReply, MessagesSquare, TriangleAlert, type LucideIcon } from "lucide-react"
 
 import { RelativeTime } from "@/components/forum/relative-time"
 import { openNotificationAction } from "@/lib/actions/notifications"
@@ -9,10 +9,26 @@ const ICONS: Record<NotificationItem["type"], LucideIcon> = {
   TOPIC_REPLY: MessagesSquare,
   QUOTE: MessageSquareQuote,
   REVIEW_REPLY: MessageSquareReply,
+  MOD_WARNING: TriangleAlert,
+  PHOTO_REJECTED: ImageOff,
 }
 
 /** İleti metni; kalın olan yalnızca kim. Silinmiş hedef: "Bu içerik kaldırıldı". */
 function Sentence({ n }: { n: NotificationItem }) {
+  // Moderasyon bildirimleri: kaldırılmış hedef kavramı yok; moderatör kimliği gösterilmez.
+  if (n.type === "MOD_WARNING")
+    return (
+      <>
+        <strong className="font-semibold">Moderatörlerden uyarı:</strong> {n.message}
+      </>
+    )
+  if (n.type === "PHOTO_REJECTED")
+    return (
+      <>
+        {n.subject ? <>“{n.subject}” için yüklediğin fotoğraf yayınlanmadı</> : <>Yüklediğin fotoğraf yayınlanmadı</>}
+        {n.message ? <>: {n.message}</> : null}
+      </>
+    )
   const who = <strong className="font-semibold">{n.actor?.displayName ?? "Silinmiş üye"}</strong>
   if (n.removed || !n.subject) return <>Bu içerik kaldırıldı</>
   if (n.type === "QUOTE")

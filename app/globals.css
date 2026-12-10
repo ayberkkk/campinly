@@ -292,6 +292,14 @@ body:has([data-auth-page]) > div[aria-hidden="true"] {
   display: none;
 }
 
+/* Yönetim paneli: kendi kabuğu var; site başlığı, alt bilgi ve alt sekme çubuğu gizlenir */
+body:has([data-admin-page]) > header,
+body:has([data-admin-page]) > footer,
+body:has([data-admin-page]) > nav,
+body:has([data-admin-page]) > div[aria-hidden="true"] {
+  display: none;
+}
+
 /* Giriş ve kayıt: tek sahnelenmiş açılış (kart, kot çizgileri, maddeler, işaret boyası) */
 @media (prefers-reduced-motion: no-preference) {
   .auth-card {

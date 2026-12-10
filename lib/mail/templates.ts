@@ -208,3 +208,63 @@ Bu işlemi sen yapmadıysan lütfen bizimle iletişime geç.
 Campinly`
   return { subject, html, text }
 }
+
+/** Moderatör uyarısı (hizmet iletisi; bildirim tercihinden bağımsız). `message` moderatörün yazdığı düz metin. */
+export function modWarningMail(p: { username: string; message: string; guidelinesUrl: string }): MailContent {
+  const subject = "Campinly: hesabın için bir uyarı aldın"
+  const html = layout({
+    preheader: "Bir moderatör hesabın için uyarı gönderdi.",
+    title: "Bir uyarı aldın",
+    paragraphs: [
+      `Merhaba ${esc(p.username)},`,
+      "Campinly moderatörleri hesabınla ilgili şu uyarıyı gönderdi:",
+      `<em style="color:#3b4a40;white-space:pre-line">“${esc(p.message)}”</em>`,
+      "Topluluğumuzu herkes için güvenli ve yararlı tutmak istiyoruz. Tekrarlanan ihlallerde hesabın askıya alınabilir.",
+    ],
+    cta: { label: "Topluluk kuralları", url: p.guidelinesUrl },
+    footer: "Bu e-posta hesabının güvenliği ve topluluk düzeni için gönderildi; kapatılamaz.",
+  })
+  const text = `Merhaba ${p.username},
+
+Campinly moderatörleri hesabınla ilgili şu uyarıyı gönderdi:
+
+“${p.message}”
+
+Topluluğumuzu herkes için güvenli ve yararlı tutmak istiyoruz. Tekrarlanan ihlallerde hesabın askıya alınabilir.
+
+Topluluk kuralları: ${p.guidelinesUrl}
+
+Campinly`
+  return { subject, html, text }
+}
+
+/** Hesap askıya alındığında: süre (`until` null = süresiz) ve moderatörün gerekçesi. */
+export function accountSuspendedMail(p: { username: string; until: Date | null; reason: string }): MailContent {
+  const subject = "Campinly hesabın askıya alındı"
+  const when = p.until
+    ? `Askı ${p.until.toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Istanbul" })} tarihine kadar sürecek.`
+    : "Askı süresizdir."
+  const html = layout({
+    preheader: "Hesabın askıya alındı.",
+    title: "Hesabın askıya alındı",
+    paragraphs: [
+      `Merhaba ${esc(p.username)},`,
+      `Campinly hesabın askıya alındı. ${esc(when)}`,
+      `<em style="color:#3b4a40;white-space:pre-line">Gerekçe: ${esc(p.reason)}</em>`,
+      "Askı süresince siteyi okuyabilir ve hesap ayarlarına girebilirsin; yorum, forum iletisi ve fotoğraf ekleyemezsin.",
+    ],
+    footer: "Bu karara itirazın varsa bu e-postayı yanıtlayarak bize ulaşabilirsin.",
+  })
+  const text = `Merhaba ${p.username},
+
+Campinly hesabın askıya alındı. ${when}
+
+Gerekçe: ${p.reason}
+
+Askı süresince siteyi okuyabilir ve hesap ayarlarına girebilirsin; yorum, forum iletisi ve fotoğraf ekleyemezsin.
+
+Bu karara itirazın varsa bu e-postayı yanıtlayarak bize ulaşabilirsin.
+
+Campinly`
+  return { subject, html, text }
+}

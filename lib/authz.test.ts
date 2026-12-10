@@ -21,7 +21,7 @@ const MEMBER_LEVEL: Action[] = [
 const MOD_LEVEL: Action[] = [
   "admin.access", "content.hide", "content.delete", "topic.lock", "topic.pin", "suggestion.review", "campsite.edit", "report.handle",
 ]
-const ADMIN_ONLY: Action[] = ["campsite.merge", "osm.import", "google.match", "role.assign", "stats.view", "audit.view"]
+const ADMIN_ONLY: Action[] = ["campsite.merge", "osm.import", "google.match", "role.assign", "user.delete", "stats.view", "audit.view"]
 
 describe("can(): ziyaretçi", () => {
   it("yalnızca okuyabilir", () => {
@@ -141,6 +141,11 @@ describe("can(): admin", () => {
   it("rol atar ama kendi rolünü değiştiremez", () => {
     expect(can(admin, "role.assign", { targetUser: { id: "u1", role: "MEMBER" } })).toBe(true)
     expect(can(admin, "role.assign", { targetUser: { id: "a1", role: "ADMIN" } })).toBe(false)
+  })
+  it("üye siler ama kendini yönetimden silemez; moderatör silemez", () => {
+    expect(can(admin, "user.delete", { targetUser: { id: "u1", role: "MEMBER" } })).toBe(true)
+    expect(can(admin, "user.delete", { targetUser: { id: "a1", role: "ADMIN" } })).toBe(false)
+    expect(can(mod, "user.delete", { targetUser: { id: "u1", role: "MEMBER" } })).toBe(false)
   })
 })
 

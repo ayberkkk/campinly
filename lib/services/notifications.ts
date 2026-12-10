@@ -4,6 +4,7 @@ import { getEnv } from "@/lib/env"
 import { Prisma } from "@/lib/generated/prisma/client"
 import { notificationMail, sendMailSafe } from "@/lib/mail"
 import { runInBackground } from "@/lib/mail/background"
+import { PHOTO_REJECT_REASON_LABEL, type PhotoRejectReason } from "@/lib/admin-labels"
 
 /**
  * Bildirimler (aşama e). Kayıt yazımı (`notifyUsers`) forum/yorum servislerinden, işlem tamamlandıktan sonra çağrılır:
@@ -12,8 +13,20 @@ import { runInBackground } from "@/lib/mail/background"
  */
 
 export const NOTIFICATIONS_PAGE_SIZE = 20
-export const NOTIFICATION_KINDS = ["TOPIC_REPLY", "QUOTE", "REVIEW_REPLY"] as const
+/** Üyeye görünen bildirim türleri (liste, zil, okunmamış sayısı). SUGGESTION_* aşama f dilim 2'de eklenir. */
+export const NOTIFICATION_KINDS = ["TOPIC_REPLY", "QUOTE", "REVIEW_REPLY", "MOD_WARNING", "PHOTO_REJECTED"] as const
 export type NotificationKind = (typeof NOTIFICATION_KINDS)[number]
+/** `notifyUsers` ile (tercih/kısma kurallarıyla) gönderilen yanıt türleri; moderasyon bildirimleri doğrudan yazılır. */
+export type ReplyNotificationKind = "TOPIC_REPLY" | "QUOTE" | "REVIEW_REPLY"
+
+/** Notification.payload şemaları (yönetim servisleri yazar; yalnızca bu alanlar). */
+export type ModWarningPayload = { message: string }
+export type PhotoRejectedPayload = {
+  campsiteSlug: string
+  campsiteName: string
+  /** PhotoRejectReason kodu (lib/admin-labels.ts). */
+  reason: string
+}
 
 const FORUM_PAGE_SIZE = 20 // lib/services/forum.ts FORUM_PAGE_SIZE ile aynı (döngüsel içe aktarmadan kaçınmak için)
 
@@ -26,6 +39,11 @@ export type NotificationItem = {
   actor: { username: string; displayName: string } | null
   /** Konu başlığı (TOPIC_REPLY, QUOTE) ya da kamp adı (REVIEW_REPLY). Hedef kaldırıldıysa null. */
   subject: string | null
+  /**
+   * MOD_WARNING: moderatörün uyarı metni. PHOTO_REJECTED: Türkçe red gerekçesi etiketi ("Kampla ilgisiz" vb.).
+   * Diğer türlerde null.
+   */
+  message: string | null
   /** Hedef silinmiş/gizlenmiş: "Bu içerik kaldırıldı", bağlantısız. */
   removed: boolean
   /** Site içi yol (örn. /forum/kat/konu?sayfa=2#g-<id>); kaldırıldıysa null. */
@@ -96,6 +114,17 @@ async function hydrate(rows: Row[]): Promise<NotificationItem[]> {
       createdAt: r.createdAt.toISOString(),
       read: r.readAt !== null,
       actor: u ? { username: u.username, displayName: u.displayName } : null,
+      message: null as string | null,
+    }
+    if (r.type === "MOD_WARNING") {
+      // Moderatör kimliği üyeye gösterilmez (actor her zaman null).
+      return { ...base, actor: null, message: pstr(r.payload, "message") ?? "", subject: null, removed: false, href: null }
+    }
+    if (r.type === "PHOTO_REJECTED") {
+      const slug = pstr(r.payload, "campsiteSlug")
+      const code = pstr(r.payload, "reason") as PhotoRejectReason | null
+      const label = code ? (PHOTO_REJECT_REASON_LABEL[code] ?? null) : null
+      return { ...base, actor: null, message: label, subject: pstr(r.payload, "campsiteName"), removed: false, href: slug ? `/kamp/${slug}` : null }
     }
     const removed = { ...base, subject: null, removed: true, href: null }
     if (r.type === "REVIEW_REPLY") {
@@ -151,7 +180,7 @@ export async function markAllRead(userId: string): Promise<number> {
 // ---------------------------------------------------------------------------
 
 export type NotifyArgs = {
-  type: NotificationKind
+  type: ReplyNotificationKind
   recipientIds: string[]
   /** Eylemi yapan; alıcılardan her zaman çıkarılır. */
   actorId: string
@@ -164,14 +193,14 @@ export type NotifyArgs = {
 
 type Recipient = { id: string; email: string; emailVerified: Date | null }
 
-const THROTTLE_GROUP: Record<NotificationKind, NotificationKind[]> = {
+const THROTTLE_GROUP: Record<ReplyNotificationKind, ReplyNotificationKind[]> = {
   TOPIC_REPLY: ["TOPIC_REPLY", "QUOTE"],
   QUOTE: ["TOPIC_REPLY", "QUOTE"],
   REVIEW_REPLY: ["REVIEW_REPLY"],
 }
 
-const emailPrefKey = (t: NotificationKind) => (t === "REVIEW_REPLY" ? "notifyEmailReviewReply" : "notifyEmailTopicReply")
-const inAppPrefKey = (t: NotificationKind) => (t === "REVIEW_REPLY" ? "notifyInAppReviewReply" : "notifyInAppTopicReply")
+const emailPrefKey = (t: ReplyNotificationKind) => (t === "REVIEW_REPLY" ? "notifyEmailReviewReply" : "notifyEmailTopicReply")
+const inAppPrefKey = (t: ReplyNotificationKind) => (t === "REVIEW_REPLY" ? "notifyInAppReviewReply" : "notifyInAppTopicReply")
 
 /**
  * Site içi kayıtları yazar (tercih kapalıysa YAZMAZ; kayıt yoksa e-posta da yok) ve e-postayı yanıttan sonra arka planda
