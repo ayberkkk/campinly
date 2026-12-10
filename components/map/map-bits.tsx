@@ -1,6 +1,5 @@
 import { X } from "lucide-react"
 
-import { CampIcon } from "@/components/icons/camp-icons"
 import { cn } from "@/lib/utils"
 
 /** Zorunlu atıf: © OpenStreetMap katkıcıları + OpenFreeMap (+ OpenMapTiles). Her zaman görünür. */
@@ -70,29 +69,26 @@ export function MapLegend({ className, onClose, id }: { className?: string; onCl
             </li>
           </ul>
         </section>
-        <section aria-labelledby={`${id ?? "legend"}-simge`}>
-          <p id={`${id ?? "legend"}-simge`} className={cn(group, "mb-1.5")}>
-            Simge = tür
-          </p>
-          <ul className="grid gap-1.5">
-            <li className="flex items-center gap-2">
-              <CampIcon name="tent" className="size-5 text-foreground" />
-              Çadır alanı
-            </li>
-            <li className="flex items-center gap-2">
-              <CampIcon name="caravan" className="size-5 text-foreground" />
-              Karavan alanı
-            </li>
-          </ul>
-        </section>
         <div className="flex items-center gap-2 border-t pt-2.5">
-          {/* Küme işareti: haritadaki patika işaretinin aynısı (yeşil levha, beyaz bant, bantta sayı) */}
-          <span
-            aria-hidden="true"
-            className="relative flex h-7 w-8 shrink-0 items-center justify-center overflow-hidden rounded-[0.6rem] bg-primary ring-2 ring-background outline-1 outline-border"
-          >
-            <span className="absolute inset-x-0 top-1/2 h-4 -translate-y-1/2 bg-primary-foreground" />
-            <span className="relative font-display text-[0.8125rem] leading-none font-bold text-primary tabular-nums">12</span>
+          {/* Küme işareti: haritadakinin aynısı (yeşil logo + sayı etiketi) */}
+          <span aria-hidden="true" className="relative inline-flex h-8 w-9 shrink-0">
+            <svg viewBox="0 0 32 32" className="size-8 text-primary-foreground">
+              <path
+                d="M22.2 20.6 15.5 29.4 7.3 16.8C6.7 15.4 6.3 14 6.3 12.4 6.2 7.5 10.2 3.7 15.7 3.7 20.6 3.7 24.6 6.4 25.4 10 25.7 11.4 25.5 12.8 24.8 14.1L22.3 13.4Z"
+                className="fill-primary stroke-primary"
+                strokeWidth={1.9}
+                strokeLinejoin="round"
+              />
+              <g fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.9}>
+                <path d="M22.2 20.6 15.5 29.4 7.3 16.8C6.7 15.4 6.3 14 6.3 12.4 6.2 7.5 10.2 3.7 15.7 3.7 20.6 3.7 24.6 6.4 25.4 10 25.7 11.4 25.5 12.8 24.8 14.1L22.3 13.4" />
+                <path d="M20.4 12.2C20.1 10 18.2 8.4 15.7 8.4 12.8 8.4 10.8 10.4 11 13L12 18.2C12.4 20 13.8 21.2 15.5 21.2 17 21.2 18.3 20.4 18.9 19.2" />
+                <path d="M22.3 13.4 20.6 20.2" strokeWidth={1.5} />
+              </g>
+              <circle cx={15.6} cy={14.8} r={2.3} className="fill-ember" />
+            </svg>
+            <span className="absolute -top-0.5 -right-0.5 rounded-full border border-primary bg-background px-1 font-display text-[0.625rem] leading-[0.9rem] font-bold text-primary tabular-nums">
+              12
+            </span>
           </span>
           Yakın alanlar bir arada. Dokununca açılır.
         </div>

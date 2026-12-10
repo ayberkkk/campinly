@@ -1,12 +1,11 @@
-import { ICON_PATHS } from "@/lib/ui/icon-paths"
 import { PALETTES, type MapTheme } from "./colors"
 
 /**
- * Harita işaretleri (canvas ile çizilir; özgün):
- *  - Pin: "tabela" biçimi (aşağı sivri levha). Gövde ücrete göre: ücretli = ladin yeşili,
- *    ücretsiz = ember, bilinmiyor = kâğıt + çizgi. İçinde çadır ya da karavan.
- *  - Seçili pin: büyük, altında kot halkaları.
- *  - Küme: patika işareti (yeşil levha, beyaz bant, bantta sayı; Bricolage Grotesque).
+ * Harita işaretleri (canvas ile çizilir): Campinly logosunun kendisi (app/icon.svg, 32×32 görünüm kutusu).
+ *  - Pin: logo; iç dolgu ücrete göre (ücretli = ladin yeşili, ücretsiz = ember, bilinmiyor = kâğıt), çizgiler
+ *    dolguya göre açık/koyu, ortadaki nokta ember (ember dolguda kâğıt).
+ *  - Seçili pin: büyük logo, altında kot halkaları.
+ *  - Küme: yeşil logo + başın sağ üstünde sayı etiketi (Bricolage Grotesque).
  */
 export type ImageData2 = { width: number; height: number; data: Uint8ClampedArray; pixelRatio: number }
 
@@ -17,6 +16,62 @@ export const PIN_TIP_FROM_BOTTOM = 7
 
 type Fee = "free" | "paid" | "unk"
 type Kind = "tent" | "van"
+
+// Logo yolları (app/icon.svg ile aynı). Uç noktası (15.5, 29.4).
+const LOGO_OUTER =
+  "M22.2 20.6 15.5 29.4 7.3 16.8C6.7 15.4 6.3 14 6.3 12.4 6.2 7.5 10.2 3.7 15.7 3.7 20.6 3.7 24.6 6.4 25.4 10 25.7 11.4 25.5 12.8 24.8 14.1L22.3 13.4"
+const LOGO_INNER = "M20.4 12.2C20.1 10 18.2 8.4 15.7 8.4 12.8 8.4 10.8 10.4 11 13L12 18.2C12.4 20 13.8 21.2 15.5 21.2 17 21.2 18.3 20.4 18.9 19.2"
+const LOGO_NOTCH = "M22.3 13.4 20.6 20.2"
+const LOGO_TIP = { x: 15.5, y: 29.4 }
+const LOGO_DOT = { x: 15.6, y: 14.8, r: 2.3 }
+
+type LogoColors = { fill: string; line: string; dot: string; halo: string; shadow: number }
+
+/** Logoyu, ucu (tipX, tipY) noktasına gelecek biçimde s ölçeğiyle çizer. */
+function drawLogo(ctx: CanvasRenderingContext2D, tipX: number, tipY: number, s: number, c: LogoColors) {
+  ctx.save()
+  ctx.translate(tipX - LOGO_TIP.x * s, tipY - LOGO_TIP.y * s)
+  ctx.scale(s, s)
+  ctx.lineCap = "round"
+  ctx.lineJoin = "round"
+  const silhouette = new Path2D(LOGO_OUTER + "Z")
+  // hale + gölge
+  ctx.save()
+  ctx.shadowColor = `rgba(8, 24, 16, ${c.shadow})`
+  ctx.shadowBlur = 4
+  ctx.shadowOffsetY = 2
+  ctx.strokeStyle = c.halo
+  ctx.lineWidth = 5.5 / s + 1.9
+  ctx.stroke(silhouette)
+  ctx.fillStyle = c.halo
+  ctx.fill(silhouette)
+  ctx.restore()
+  // dolgu
+  ctx.fillStyle = c.fill
+  ctx.strokeStyle = c.fill
+  ctx.lineWidth = 1.9
+  ctx.stroke(silhouette)
+  ctx.fill(silhouette)
+  // logo çizgileri
+  ctx.strokeStyle = c.line
+  ctx.lineWidth = 1.9
+  ctx.stroke(new Path2D(LOGO_OUTER))
+  ctx.stroke(new Path2D(LOGO_INNER))
+  ctx.lineWidth = 1.5
+  ctx.stroke(new Path2D(LOGO_NOTCH))
+  ctx.fillStyle = c.dot
+  ctx.beginPath()
+  ctx.arc(LOGO_DOT.x, LOGO_DOT.y, LOGO_DOT.r, 0, Math.PI * 2)
+  ctx.fill()
+  ctx.restore()
+}
+
+function feeColors(theme: MapTheme, fee: Fee): Omit<LogoColors, "halo" | "shadow"> {
+  const p = PALETTES[theme]
+  if (fee === "paid") return { fill: p.primary, line: p.primaryOn, dot: p.ember }
+  if (fee === "free") return { fill: p.ember, line: p.emberOn, dot: p.paper }
+  return { fill: p.paper, line: p.primary, dot: p.ember }
+}
 
 function makeCanvas(w: number, h: number, dpr: number) {
   const canvas = document.createElement("canvas")
@@ -32,75 +87,11 @@ function finish(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D, dpr: n
   return { width: img.width, height: img.height, data: img.data, pixelRatio: dpr }
 }
 
-function glyph(ctx: CanvasRenderingContext2D, names: readonly string[], cx: number, cy: number, size: number, color: string, lw: number) {
-  ctx.save()
-  const s = size / 24
-  ctx.translate(cx - size / 2, cy - size / 2)
-  ctx.scale(s, s)
-  ctx.strokeStyle = color
-  ctx.lineWidth = lw / s
-  ctx.lineCap = "round"
-  ctx.lineJoin = "round"
-  for (const d of names) ctx.stroke(new Path2D(d))
-  ctx.restore()
-}
-
-function plaque(ctx: CanvasRenderingContext2D, ox: number, oy: number, k: number) {
-  // Köşeleri yuvarlak, aşağı sivri levha. Yuvarlatma için kalın yuvarlak birleşimli çizgi kullanılır.
-  const pts = [
-    [-10, -13],
-    [10, -13],
-    [10, 2],
-    [0, 14],
-    [-10, 2],
-  ]
-  const path = new Path2D()
-  pts.forEach(([x, y], i) => {
-    const px = ox + x * k
-    const py = oy + y * k
-    if (i === 0) path.moveTo(px, py)
-    else path.lineTo(px, py)
-  })
-  path.closePath()
-  return path
-}
-
 export function drawPin(theme: MapTheme, kind: Kind, fee: Fee, dpr: number): ImageData2 {
+  void kind // tür, logoda gösterilmez (süzgeç çipleri ve kart gösterir)
   const p = PALETTES[theme]
   const { canvas, ctx } = makeCanvas(PIN_W, PIN_H, dpr)
-  const cx = PIN_W / 2
-  // Levhanın ucu: oy + 14 + 4.5 (yuvarlatma). Görselin altından PIN_TIP_FROM_BOTTOM yukarıda.
-  const tipY = PIN_H - PIN_TIP_FROM_BOTTOM
-  const oy = tipY - 14 - 4.5
-  const path = plaque(ctx, cx, oy, 1)
-
-  const body = fee === "free" ? p.ember : fee === "paid" ? p.primary : p.paper
-  const glyphColor = fee === "free" ? p.emberOn : fee === "paid" ? p.primaryOn : p.primary
-
-  ctx.lineJoin = "round"
-  // gölge + kâğıt halesi
-  ctx.save()
-  ctx.shadowColor = "rgba(8, 24, 16, 0.38)"
-  ctx.shadowBlur = 4
-  ctx.shadowOffsetY = 2
-  ctx.strokeStyle = p.paper
-  ctx.lineWidth = 12.5
-  ctx.stroke(path)
-  ctx.fillStyle = p.paper
-  ctx.fill(path)
-  ctx.restore()
-  // gövde
-  ctx.lineWidth = 9
-  ctx.strokeStyle = fee === "unk" ? p.primary : body
-  ctx.stroke(path)
-  ctx.fillStyle = body
-  if (fee === "unk") {
-    ctx.lineWidth = 6
-    ctx.strokeStyle = body
-    ctx.stroke(path)
-  }
-  ctx.fill(path)
-  glyph(ctx, ICON_PATHS[kind === "van" ? "caravan" : "tent"], cx, oy - 2, 17, glyphColor, 1.9)
+  drawLogo(ctx, PIN_W / 2, PIN_H - PIN_TIP_FROM_BOTTOM, 1.22, { ...feeColors(theme, fee), halo: p.paper, shadow: 0.38 })
   return finish(canvas, ctx, dpr)
 }
 
@@ -109,11 +100,11 @@ export const SEL_H = 110
 
 /** Seçili pin: görselin MERKEZİ pin ucudur (icon-anchor: center). Altta kot halkaları. */
 export function drawSelectedPin(theme: MapTheme, kind: Kind, fee: Fee, dpr: number): ImageData2 {
+  void kind
   const p = PALETTES[theme]
   const { canvas, ctx } = makeCanvas(SEL_W, SEL_H, dpr)
   const cx = SEL_W / 2
   const tipY = SEL_H / 2
-  // kot halkaları
   ctx.lineWidth = 1.6
   for (let i = 0; i < 3; i++) {
     ctx.strokeStyle = p.ember
@@ -123,76 +114,44 @@ export function drawSelectedPin(theme: MapTheme, kind: Kind, fee: Fee, dpr: numb
     ctx.stroke()
   }
   ctx.globalAlpha = 1
-  const k = 1.3
-  const oy = tipY - (14 + 4.5) * k
-  const path = plaque(ctx, cx, oy, k)
-  const body = fee === "free" ? p.ember : fee === "paid" ? p.primary : p.paper
-  const glyphColor = fee === "free" ? p.emberOn : fee === "paid" ? p.primaryOn : p.primary
-  ctx.lineJoin = "round"
-  ctx.save()
-  ctx.shadowColor = "rgba(8, 24, 16, 0.4)"
-  ctx.shadowBlur = 6
-  ctx.shadowOffsetY = 3
-  ctx.strokeStyle = p.ink
-  ctx.lineWidth = 12.5 * k
-  ctx.stroke(path)
-  ctx.fillStyle = p.ink
-  ctx.fill(path)
-  ctx.restore()
-  ctx.strokeStyle = p.paper
-  ctx.lineWidth = 10 * k
-  ctx.stroke(path)
-  ctx.fillStyle = p.paper
-  ctx.fill(path)
-  ctx.strokeStyle = body
-  ctx.lineWidth = 7.5 * k
-  ctx.stroke(path)
-  ctx.fillStyle = body
-  ctx.fill(path)
-  glyph(ctx, ICON_PATHS[kind === "van" ? "caravan" : "tent"], cx, oy - 2 * k, 17 * k, glyphColor, 1.9)
+  drawLogo(ctx, cx, tipY, 1.65, { ...feeColors(theme, fee), halo: p.paper, shadow: 0.45 })
   return finish(canvas, ctx, dpr)
 }
 
-/** Küme: patika işareti. Yeşil yuvarlak levha, ortada beyaz bant, bantta sayı. `label`: "12", "1.2k" gibi. */
+/** Küme: yeşil logo + başın sağ üstünde sayı etiketi. Ucu görselin altından PIN_TIP_FROM_BOTTOM yukarıda. */
 export function drawCairn(theme: MapTheme, label: string, family: string, dpr: number): ImageData2 {
   const p = PALETTES[theme]
   const big = /k$/i.test(label) || Number(label) >= 100
   const mid = !big && Number(label) >= 10
-  const w = big ? 50 : mid ? 44 : 38
-  const h = 44
-  const pad = 5
-  const W = w + pad * 2
-  const H = h + pad * 2
+  const s = big ? 1.6 : mid ? 1.5 : 1.4
+  const font = `700 12px ${family}`
+  const measure = document.createElement("canvas").getContext("2d")!
+  measure.font = font
+  const pillH = 18
+  const pillW = Math.max(pillH, Math.ceil(measure.measureText(label).width) + 11)
+  // Etiket, logonun baş kısmının sağ üstüne biner. Görsel yatayda uca göre simetrik olmalı (icon-anchor: bottom).
+  const pillX = (20.5 - LOGO_TIP.x) * s // uca göre
+  const half = Math.ceil(Math.max(pillX + pillW + 2, (25.7 - LOGO_TIP.x) * s + 5))
+  const W = half * 2
+  const H = Math.ceil((LOGO_TIP.y - 3.7) * s + PIN_TIP_FROM_BOTTOM + 8)
   const { canvas, ctx } = makeCanvas(W, H, dpr)
-  const r = 12
-  const rect = (x: number, y: number, ww: number, hh: number, rr: number) => {
-    ctx.beginPath()
-    ctx.roundRect(x, y, ww, hh, rr)
-  }
-  // kâğıt halesi + gölge
-  ctx.save()
-  ctx.shadowColor = "rgba(8, 24, 16, 0.28)"
-  ctx.shadowBlur = 4
-  ctx.shadowOffsetY = 1.5
-  rect(pad - 2.5, pad - 2.5, w + 5, h + 5, r + 2.5)
+  const tipX = W / 2
+  const tipY = H - PIN_TIP_FROM_BOTTOM
+  drawLogo(ctx, tipX, tipY, s, { fill: p.primary, line: p.primaryOn, dot: p.ember, halo: p.paper, shadow: 0.32 })
+  // sayı etiketi
+  const py = tipY - (LOGO_TIP.y - 4.5) * s
+  const px = tipX + pillX
+  ctx.beginPath()
+  ctx.roundRect(px, py, pillW, pillH, pillH / 2)
   ctx.fillStyle = p.paper
   ctx.fill()
-  ctx.restore()
-  // yeşil levha
-  rect(pad, pad, w, h, r)
+  ctx.lineWidth = 1.6
+  ctx.strokeStyle = p.primary
+  ctx.stroke()
   ctx.fillStyle = p.primary
-  ctx.fill()
-  // beyaz bant (patika işareti)
-  ctx.save()
-  rect(pad, pad, w, h, r)
-  ctx.clip()
-  ctx.fillStyle = p.primaryOn
-  ctx.fillRect(pad, pad + h / 2 - 11, w, 22)
-  ctx.restore()
-  ctx.fillStyle = p.primary
+  ctx.font = font
   ctx.textAlign = "center"
   ctx.textBaseline = "middle"
-  ctx.font = `700 ${big ? 16 : 17}px ${family}`
-  ctx.fillText(label, W / 2, H / 2 + 0.5)
+  ctx.fillText(label, px + pillW / 2, py + pillH / 2 + 0.5)
   return finish(canvas, ctx, dpr)
 }

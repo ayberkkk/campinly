@@ -156,7 +156,7 @@ export function buildMapStyle(base: StyleJSON, theme: MapTheme, pinTipOffset: nu
         "icon-allow-overlap": true,
         "icon-ignore-placement": true,
         "icon-anchor": "bottom",
-        "icon-offset": [0, 3],
+        "icon-offset": [0, pinTipOffset],
       },
     },
     {
