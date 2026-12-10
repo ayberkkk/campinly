@@ -56,7 +56,7 @@ export function ProvinceCarousel({ c, carousel, data }: { c: LandingContent["pro
           return (
             <li key={p.slug} style={{ "--i": Math.min(i, 5) } as React.CSSProperties} className="rv w-[14.5rem] shrink-0 snap-start md:w-[16.5rem]">
               <Link
-                href={`/kamp-alanlari?il=${p.slug}`}
+                href={`/kamp-alanlari/${p.slug}`}
                 draggable={false}
                 className={cn(
                   "group/il relative isolate flex h-[21rem] flex-col justify-end overflow-hidden rounded-2xl border p-4 outline-none transition-[border-color,transform] duration-150 ease-out-strong focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.985] hover:border-primary/60 md:h-[23rem]",

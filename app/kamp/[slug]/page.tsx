@@ -21,10 +21,12 @@ import {
   SourceNote,
   TopicsSection,
 } from "@/components/campsite/detail-sections"
+import { JsonLd } from "@/components/seo/json-ld"
 import { MiniMapLazy } from "@/components/campsite/mini-map-lazy"
 import { CampIcon } from "@/components/icons/camp-icons"
 import { buttonVariants } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
+import { breadcrumbJsonLd, campgroundJsonLd } from "@/lib/seo/jsonld"
 import { getCampsiteBySlug } from "@/lib/services/campsites"
 import { directionsLinks } from "@/lib/ui/directions"
 import { campTitle } from "@/lib/ui/display-name"
@@ -78,6 +80,18 @@ async function Detail({ params }: { params: Promise<{ slug: string }> }) {
 
   return (
     <FavoriteProvider slug={c.slug}>
+    <JsonLd
+      data={[
+        campgroundJsonLd(c),
+        breadcrumbJsonLd([
+          { name: "Ana sayfa", path: "/" },
+          { name: "Kamp alanları", path: "/kamp-alanlari" },
+          ...(c.province ? [{ name: c.province.name, path: `/kamp-alanlari/${c.province.slug}` }] : []),
+          ...(c.province && c.district ? [{ name: c.district.name, path: `/kamp-alanlari/${c.province.slug}/${c.district.slug}` }] : []),
+          { name: campTitle(c).title, path: `/kamp/${c.slug}` },
+        ]),
+      ]}
+    />
     <article className="max-md:pb-20">
       <header className="relative isolate overflow-hidden border-b bg-secondary/50">
         <div className="px-safe mx-auto max-w-6xl pt-3 pb-7 md:pb-10">

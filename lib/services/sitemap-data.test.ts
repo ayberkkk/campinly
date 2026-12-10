@@ -1,0 +1,73 @@
+import { afterAll, beforeAll, describe, expect, it } from "vitest"
+import { prisma } from "@/lib/db"
+import { loadSitemapEntries } from "./sitemap-data"
+import { loadIndexablePlaces } from "./places"
+import { mkUser, run } from "./admin/test-helpers"
+
+const userIds: string[] = []
+const campIds: string[] = []
+let provId = ""
+let catId = ""
+const prov = `sm${run}p`
+const dist3 = `sm${run}a`
+const dist2 = `sm${run}b`
+const urls = { pub: `smk-${run}-pub`, hid: `smk-${run}-hid`, pen: `smk-${run}-pen` }
+
+async function camp(slug: string, status: "PUBLISHED" | "HIDDEN" | "PENDING", districtId: string) {
+  const c = await prisma.campsite.create({ data: { slug, name: slug, kind: "CAMP_SITE", status, source: "USER", fee: "UNKNOWN", provinceId: provId, districtId } })
+  campIds.push(c.id)
+  await prisma.$executeRaw`UPDATE "Campsite" SET "location" = ST_SetSRID(ST_MakePoint(35, 39), 4326)::geography WHERE "id" = ${c.id}`
+  return c
+}
+
+beforeAll(async () => {
+  const u = await mkUser(userIds, "sm")
+  const p = await prisma.province.create({ data: { name: "Sınama İli", slug: prov, plateCode: 9000 + Math.floor(Math.random() * 900) } })
+  provId = p.id
+  const d3 = await prisma.district.create({ data: { provinceId: provId, name: "Üçlü", slug: dist3 } })
+  const d2 = await prisma.district.create({ data: { provinceId: provId, name: "İkili", slug: dist2 } })
+  await camp(urls.pub, "PUBLISHED", d3.id)
+  await camp(`${urls.pub}-2`, "PUBLISHED", d3.id)
+  await camp(`${urls.pub}-3`, "PUBLISHED", d3.id)
+  await camp(urls.hid, "HIDDEN", d3.id)
+  await camp(urls.pen, "PENDING", d3.id)
+  await camp(`${urls.pub}-x`, "PUBLISHED", d2.id)
+  await camp(`${urls.hid}-x`, "PUBLISHED", d2.id)
+  const cat = await prisma.forumCategory.create({ data: { slug: `smc-${run}`, name: "Sınama" } })
+  catId = cat.id
+  await prisma.forumTopic.create({ data: { categoryId: catId, authorId: u.id, title: "Yayında", slug: `smt-${run}-pub`, status: "PUBLISHED" } })
+  await prisma.forumTopic.create({ data: { categoryId: catId, authorId: u.id, title: "Gizli", slug: `smt-${run}-hid`, status: "HIDDEN" } })
+  await prisma.forumTopic.create({ data: { categoryId: catId, authorId: u.id, title: "Silinmiş", slug: `smt-${run}-del`, status: "DELETED" } })
+})
+
+afterAll(async () => {
+  await prisma.forumTopic.deleteMany({ where: { categoryId: catId } })
+  await prisma.forumCategory.deleteMany({ where: { id: catId } })
+  await prisma.campsite.deleteMany({ where: { id: { in: campIds } } })
+  await prisma.district.deleteMany({ where: { provinceId: provId } })
+  await prisma.province.deleteMany({ where: { id: provId } })
+  await prisma.user.deleteMany({ where: { id: { in: userIds } } })
+})
+
+describe("site haritası verisi", () => {
+  it("yalnızca PUBLISHED kamp ve konu içerir; profil içermez", async () => {
+    const list = (await loadSitemapEntries()).map((e) => e.url)
+    expect(list.some((u) => u.endsWith(`/kamp/${urls.pub}`))).toBe(true)
+    expect(list.some((u) => u.endsWith(`/kamp/${urls.hid}`))).toBe(false)
+    expect(list.some((u) => u.endsWith(`/kamp/${urls.pen}`))).toBe(false)
+    expect(list.some((u) => u.endsWith(`/forum/smc-${run}/smt-${run}-pub`))).toBe(true)
+    expect(list.some((u) => u.endsWith(`smt-${run}-hid`) || u.endsWith(`smt-${run}-del`))).toBe(false)
+    expect(list.some((u) => u.includes("/u/"))).toBe(false)
+  })
+
+  it("indeks eşikleri: il >=1, ilçe >=3 (gizli kamplar sayılmaz)", async () => {
+    const pl = await loadIndexablePlaces()
+    expect(pl.provinces).toContain(prov)
+    expect(pl.districts).toContainEqual({ il: prov, ilce: dist3 })
+    // dist2: 1 yayında + 1 gizli = 1 sayılır, eşik altı
+    expect(pl.districts.find((d) => d.ilce === dist2)).toBeUndefined()
+    const list = (await loadSitemapEntries()).map((e) => e.url)
+    expect(list.some((u) => u.endsWith(`/kamp-alanlari/${prov}/${dist3}`))).toBe(true)
+    expect(list.some((u) => u.endsWith(`/kamp-alanlari/${prov}/${dist2}`))).toBe(false)
+  })
+})

@@ -1,0 +1,51 @@
+import type { Metadata } from "next"
+import { notFound } from "next/navigation"
+
+import { parsePlacePage, PLACE_PAGE_SIZE, PlaceView } from "@/components/places/place-page"
+import { getDistrictPage, placeSummarySentence, provinceLocative } from "@/lib/services/places"
+import { formatCount } from "@/lib/ui/campsite-format"
+
+/** Bilinmeyen il/ilçe için gerçek 404 (params üstte await edilir); bu yüzden rota bilinçli olarak engelleyici. */
+export const instant = false
+
+export async function generateMetadata({ params, searchParams }: PageProps<"/kamp-alanlari/[il]/[ilce]">): Promise<Metadata> {
+  const { il, ilce } = await params
+  const data = await getDistrictPage(il, ilce)
+  if (!data || data.summary.total === 0) return { title: "Kamp alanı bulunamadı", robots: { index: false, follow: false } }
+  const page = parsePlacePage((await searchParams).sayfa)
+  const { name } = data.district
+  const base = `/kamp-alanlari/${data.province.slug}/${data.district.slug}`
+  const pages = Math.max(1, Math.ceil(data.summary.total / PLACE_PAGE_SIZE))
+  const suffix = page > 1 ? ` – sayfa ${page}` : ""
+  const title = `${name} kamp alanları (${data.province.name}): ${formatCount(data.summary.total)} kamp ve karavan alanı${suffix}`
+  const description = placeSummarySentence(name, data.summary, provinceLocative(name)).split(/(?<=\.)\s/)[0] + suffix
+  const canonical = page > 1 ? `${base}?sayfa=${page}` : base
+  return {
+    title,
+    description,
+    alternates: { canonical },
+    openGraph: { type: "website", locale: "tr_TR", title, description, url: canonical },
+    robots: data.summary.total >= 3 && page <= pages ? { index: true, follow: true } : { index: false, follow: true },
+  }
+}
+
+export default async function DistrictPage({ params, searchParams }: PageProps<"/kamp-alanlari/[il]/[ilce]">) {
+  const { il, ilce } = await params
+  const data = await getDistrictPage(il, ilce)
+  if (!data || data.summary.total === 0) notFound()
+  const { province, district, summary, siblings } = data
+  return (
+    <PlaceView
+      path={`/kamp-alanlari/${province.slug}/${district.slug}`}
+      heading={`${district.name} kamp alanları (${province.name})`}
+      provinceSlug={province.slug}
+      districtSlug={district.slug}
+      provinceName={province.name}
+      name={district.name}
+      summary={summary}
+      related={siblings}
+      relatedTitle={`${province.name} ilindeki diğer ilçeler`}
+      searchParams={searchParams}
+    />
+  )
+}

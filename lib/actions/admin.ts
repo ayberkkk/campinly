@@ -41,6 +41,7 @@ import {
 } from "@/lib/validation/admin"
 import { ContentConflictError, LandingValidationError, saveLandingContent } from "@/lib/services/site-content"
 import type { LandingErrors, LandingInput } from "@/lib/content/landing-fields"
+import { CAMP_SET_TAGS } from "@/lib/seo/tags"
 import type { ActionState } from "./types"
 
 /**
@@ -349,7 +350,7 @@ export async function updateCampsiteAction(_prev: ActionState, formData: FormDat
   if (rl) return { ...rl, values: raw }
   try {
     const res = await updateCampsite(g.actor, parsed.data, { ip: await getClientIp() })
-    refresh(res.tags)
+    refresh([...res.tags, ...CAMP_SET_TAGS])
     return { ok: true, message: res.changed.length ? `Kaydedildi (${res.changed.length} alan değişti ve kilitlendi).` : "Değişiklik yok." }
   } catch (err) {
     return mapError(err, raw)
@@ -367,7 +368,7 @@ export async function setCampsiteStatusAction(_prev: ActionState, formData: Form
   if (rl) return { ...rl, values }
   try {
     const res = await setCampsiteStatus(g.actor, { ...parsed.data, ip: await getClientIp() })
-    refresh(res.tags)
+    refresh([...res.tags, ...CAMP_SET_TAGS])
     return res.changed ? { ok: true, message: `Kamp ${CAMPSITE_STATUS_LABEL[parsed.data.status].toLowerCase()} yapıldı.` } : { ok: false, message: "Kamp bu duruma uygun değil. Sayfayı yenile." }
   } catch (err) {
     return mapError(err, values)
@@ -384,7 +385,7 @@ export async function bulkHideMissingAction(_prev: ActionState, formData: FormDa
   if (rl) return rl
   try {
     const res = await bulkHideMissing(g.actor, parsed.data.ids, { ip: await getClientIp() })
-    refresh(res.tags)
+    refresh([...res.tags, ...CAMP_SET_TAGS])
     return { ok: true, message: `${res.done.length} kamp gizlendi${res.skipped.length ? `, ${res.skipped.length} kamp atlandı` : ""}.` }
   } catch (err) {
     return mapError(err)
@@ -438,7 +439,7 @@ export async function mergeCampsitesAction(_prev: ActionState, formData: FormDat
   if (rl) return { ...rl, values }
   try {
     const res = await mergeCampsites(g.actor, { ...parsed.data, ip: await getClientIp() })
-    refresh(res.tags)
+    refresh([...res.tags, ...CAMP_SET_TAGS])
     const m = res.moved
     return { ok: true, message: `Birleştirildi: ${m.reviews + m.reviewConflicts} yorum, ${m.photos} fotoğraf, ${m.stays} kamp yaptım ve ${m.favorites} favori taşındı. Eski adres yeni kampa yönlenir.` }
   } catch (err) {
@@ -474,7 +475,7 @@ export async function approveSuggestionAction(_prev: ActionState, formData: Form
   if (rl) return { ...rl, values }
   try {
     const res = await approveSuggestion(g.actor, { ...parsed.data, ip: await getClientIp() })
-    refresh(res.tags)
+    refresh([...res.tags, ...CAMP_SET_TAGS])
     return { ok: true, message: "Öneri onaylandı ve yayına alındı." }
   } catch (err) {
     return mapError(err, values)

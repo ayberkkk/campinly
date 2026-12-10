@@ -58,7 +58,7 @@ async function loadOutline(): Promise<string> {
 }
 
 /** En çok kampı olan illerin küçük haritaları: ilin kendi sınırı, içine o ilin kamp noktaları. */
-async function loadProvinceMaps(slugs: string[]): Promise<Record<string, ProvinceMap>> {
+export async function loadProvinceMaps(slugs: string[]): Promise<Record<string, ProvinceMap>> {
   if (slugs.length === 0) return {}
   try {
     const [geoms, pts] = await Promise.all([

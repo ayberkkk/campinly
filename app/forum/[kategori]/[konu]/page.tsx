@@ -12,8 +12,10 @@ import { ReplyArea } from "@/components/forum/reply-area"
 import { ReplyProvider } from "@/components/forum/reply-context"
 import { ForumSkeleton } from "@/components/forum/skeleton"
 import { TopicToolbar } from "@/components/forum/topic-toolbar"
+import { JsonLd } from "@/components/seo/json-ld"
 import { Skeleton } from "@/components/ui/skeleton"
-import { getTopicPage, plainExcerpt } from "@/lib/services/forum"
+import { forumTopicJsonLd } from "@/lib/seo/jsonld"
+import { getTopicPage, isDeletedAuthorUsername, plainExcerpt } from "@/lib/services/forum"
 import { parsePage } from "@/lib/validation/forum"
 import { formatCount } from "@/lib/ui/campsite-format"
 
@@ -61,6 +63,15 @@ async function Content({
 
   return (
     <ReplyProvider>
+      <JsonLd
+        data={forumTopicJsonLd({
+          title: topic.title,
+          path: base,
+          author: { name: topic.author.displayName || topic.author.username, path: isDeletedAuthorUsername(topic.author.username) ? null : `/u/${topic.author.username}` },
+          publishedAt: topic.createdAt,
+          replyCount: topic.replyCount,
+        })}
+      />
       <div className="px-safe mx-auto w-full max-w-6xl py-6 md:py-10">
       <div className="max-w-3xl">
         <ForumCrumbs items={[{ label: "Forum", href: "/forum" }, { label: topic.categoryName, href: `/forum/${topic.categorySlug}` }, { label: topic.title }]} />

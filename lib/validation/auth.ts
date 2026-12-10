@@ -2,8 +2,11 @@ import { z } from "zod"
 
 export const RESERVED_USERNAMES = new Set([
   "admin", "administrator", "moderator", "mod", "campinly", "destek", "support", "root", "system",
-  "sistem", "forum", "hesap", "giris", "kayit", "api", "yonetim", "silinmis_uye", "anonim", "null", "undefined",
+  "sistem", "forum", "hesap", "giris", "kayit", "api", "yonetim", "silinmis_uye", "silinmis-uye", "anonim", "null", "undefined",
 ])
+
+/** Ayrılmış adlar ve "silinmis-" öneki (silinmiş üyeler için üretilen kullanıcı adları; ayrıca "silinmis_" biçimi). */
+export const isReservedUsername = (v: string) => RESERVED_USERNAMES.has(v) || v.startsWith("silinmis-") || v.startsWith("silinmis_")
 
 export const emailSchema = z
   .string({ error: "E-posta adresi gerekli." })
@@ -20,7 +23,7 @@ export const usernameSchema = z
   .min(3, "Kullanıcı adı en az 3 karakter olmalı.")
   .max(20, "Kullanıcı adı en fazla 20 karakter olabilir.")
   .regex(/^[a-z0-9_]+$/, "Kullanıcı adı yalnızca küçük harf (a-z), rakam ve alt çizgi içerebilir.")
-  .refine((v) => !RESERVED_USERNAMES.has(v), "Bu kullanıcı adı kullanılamaz.")
+  .refine((v) => !isReservedUsername(v), "Bu kullanıcı adı kullanılamaz.")
 
 export const passwordSchema = z
   .string({ error: "Şifre gerekli." })

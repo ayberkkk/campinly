@@ -17,7 +17,9 @@ import type { TopicFlag } from "@/lib/validation/forum"
 
 export const FORUM_PAGE_SIZE = 20
 const EXCERPT_LEN = 200
-const DELETED_AUTHOR = { username: "silinmis-uye", displayName: "Silinmiş üye", image: null }
+export const DELETED_AUTHOR = { username: "silinmis-uye", displayName: "Silinmiş üye", image: null }
+/** Silinmiş üye kullanıcı adları ("silinmis-uye" ve hesap silmede üretilen "silinmis-<kimlik>"). */
+export const isDeletedAuthorUsername = (username: string) => username.startsWith("silinmis-")
 
 export const forumTags = {
   index: "forum:index",

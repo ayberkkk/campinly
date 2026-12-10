@@ -507,7 +507,7 @@ export function Explorer({ provinces }: { provinces: ProvinceCount[] }) {
                 {provinces.slice(0, 16).map((p) => (
                   <li key={p.slug} className="shrink-0">
                     <Link
-                      href={`/kamp-alanlari?il=${p.slug}`}
+                      href={`/kamp-alanlari/${p.slug}`}
                       className="relative inline-flex h-10 items-center gap-2 rounded-full border bg-card pr-3 pl-3.5 text-[0.9375rem] font-medium outline-none after:absolute after:-inset-y-0.5 after:inset-x-0 after:content-[''] hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.97]"
                     >
                       {p.name}

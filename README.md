@@ -1,83 +1,172 @@
 # Campinly
 
-Türkiye kamp rehberi ve topluluğu (Next.js 16 · Prisma 7 · PostgreSQL/PostGIS · Auth.js v5). Bu README **aşama (a)** (altyapı, şema, seed, kimlik doğrulama) ve **aşama (b)** (veri içe aktarma, kamp alanı API'si) için.
+Türkiye için kamp ve karavan alanı rehberi ve topluluğu. Kamp alanlarını harita ve listede keşfet, filtrele; yorum, puan, fotoğraf ve forum ile deneyimini paylaş. Arayüz Türkçedir.
 
-## Kurulum (geliştirme)
+Teknoloji: Next.js 16 (Cache Components) · React 19 · Prisma 7 · PostgreSQL + PostGIS · Auth.js v5 · MinIO (S3 uyumlu) · MapLibre GL.
+
+Kamp verisi OpenStreetMap katkıcılarından ve resmî kaynaklardan gelir; yerler Campinly üyeleri tarafından yorumlanır. Google verisi kullanılmaz. Görseller yalnızca dekordur.
+
+## Gereksinimler
+
+- Node.js 24 (Dockerfile `node:24-alpine`) ve npm
+- Docker + Docker Compose (PostGIS, MinIO, Mailpit için)
+- `openssl` (gizli anahtar üretmek için; isteğe bağlı)
+
+## Yerel kurulum
 
 ```bash
-cp .env.example .env            # AUTH_SECRET üret (aşağıda)
-docker compose up -d            # yalnızca altyapı: postgis, minio (+bucket), mailpit
+cp .env.example .env            # yerel varsayılanlar çalışır; AUTH_SECRET'i aşağıdaki gibi üret
+docker compose up -d            # altyapı: db (PostGIS), minio (+ bucket), mailpit
 npm install
-npm run db:generate             # Prisma istemcisi (lib/generated, gitignored)
+npm run db:generate             # Prisma istemcisi (lib/generated, gitignore'da)
 npm run db:migrate              # migration'ları uygula
-npm run db:seed                 # iller, kullanıcılar, ~20 kamp, forum
+npm run db:seed                 # iller, örnek kullanıcılar, örnek kamp ve forum verisi
 npm run dev                     # http://localhost:3100
 ```
 
-### Port ve adresler
+`.env.example` içindeki yerel geliştirme değerleri yalnızca kendi makinen içindir. Port ve geliştirme hesapları `docker-compose.yml` ile `scripts/seed.ts` içinde tanımlıdır; seed yalnızca yerel veritabanında çalışır (üretimde çalıştırma).
 
-| Servis | Adres |
-|---|---|
-| Uygulama | http://localhost:3100 |
-| Postgres/PostGIS | `localhost:5455` (`campinly` / `campinly`) |
-| MinIO API / konsol | http://localhost:9010 / http://localhost:9011 (`campinly` / `campinly-secret`) |
-| Mailpit (SMTP / arayüz) | `localhost:1035` / http://localhost:8035 |
-
-### AUTH_SECRET
+`AUTH_SECRET` üret (üretimde en az 32 karakter olmalı):
 
 ```bash
 openssl rand -base64 32     # veya: npx auth secret
 ```
-Üretimde en az 32 karakter olmalı ve `change-me` içermemeli; aksi halde uygulama açılışta durur.
 
-## Dev hesapları (YALNIZCA geliştirme)
+### Ortam değişkenleri (yalnızca adlar ve anlamları)
 
-> Bu hesaplar herkesçe bilinen parolayla gelir. Seed yalnızca yerel veritabanında (`localhost`/`127.0.0.1`/`db`) çalışır; üretimde çalıştırmayın (`SEED_ALLOW_PRODUCTION=1` ve güçlü `SEED_PASSWORD` gerekir).
+Değerler `.env` dosyasında tutulur; depoya girmez. Şema ve doğrulama: `lib/env.ts`.
 
-Parola (hepsi): `Campinly-Dev-2026!` (`SEED_PASSWORD` ile değiştirilebilir)
-
-| E-posta | Kullanıcı adı | Rol |
-|---|---|---|
-| admin@campinly.local | admin | ADMIN |
-| moderator@campinly.local | moderator | MODERATOR |
-| ayse@campinly.local | kampci_ayse | MEMBER |
-| mehmet@campinly.local | kampci_mehmet | MEMBER |
-| zeynep@campinly.local | kampci_zeynep | MEMBER |
-
-Seed verisindeki koordinatlar yaklaşık, olanak/ücret bilgileri örnektir; doğrulanmamıştır.
+| Değişken | Anlamı |
+|---|---|
+| `NEXT_PUBLIC_SITE_URL` | Kanonik site adresi (sitemap, robots, JSON-LD, e-posta bağlantıları, OAuth dönüşü). Derleme anında gömülür |
+| `NEXT_PUBLIC_MAP_STYLE_URL` | MapLibre stil adresi (varsayılan OpenFreeMap). Derleme anında gömülür |
+| `TRUST_PROXY_HEADER` | İstemci IP'sinin okunacağı başlık: `none`, `x-real-ip`, `x-forwarded-for`, `cf-connecting-ip` |
+| `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, `DB_PORT` | Compose'taki PostGIS servisi |
+| `DATABASE_URL` | Uygulamanın veritabanı bağlantısı |
+| `AUTH_SECRET` | Auth.js oturum anahtarı |
+| `AUTH_TRUST_HOST` | Ters vekil arkasında Host başlığına güven |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Google ile giriş (boşsa düğme gizlenir) |
+| `SMTP_URL`, `MAIL_FROM` | E-posta gönderimi |
+| `MAILPIT_SMTP_PORT`, `MAILPIT_UI_PORT` | Yerel Mailpit portları |
+| `S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`, `S3_FORCE_PATH_STYLE` | S3 uyumlu depolama |
+| `S3_PUBLIC_URL` | Tarayıcıya verilen herkese açık görsel taban adresi |
+| `MINIO_PORT`, `MINIO_CONSOLE_PORT` | Yerel MinIO portları |
+| `NEW_USER_LINK_THRESHOLD` | Bu kadar onaylı gönderisi olmayan üyeler bağlantı paylaşamaz |
+| `OVERPASS_URL` | OSM içe aktarma için Overpass adresi |
+| `GOOGLE_PLACES_ENABLED`, `GOOGLE_PLACES_API_KEY`, `GOOGLE_PLACES_DAILY_LIMIT` | Aşama g (şimdilik kapalı) |
+| `APP_PORT`, `APP_SMTP_URL`, `APP_S3_ENDPOINT` | Docker `app` servisi (profil: `app`) |
+| `SKIP_ENV_VALIDATION` | Yalnızca derleme / yerel duman testi; üretim çalışma zamanında KULLANMA |
 
 ## Komutlar
 
 | Komut | Açıklama |
 |---|---|
 | `npm run dev` / `build` / `start` | Next (port 3100); `build` önce Prisma istemcisini üretir |
-| `npm run typecheck` / `lint` / `test` | Tip denetimi / ESLint / Vitest (DB ve Mailpit gerektiren entegrasyon testleri dahil) |
-| `npm run db:migrate` | `prisma migrate dev` (yeni migration) |
+| `npm run typecheck` | TypeScript tip denetimi |
+| `npm run lint` | ESLint |
+| `npm test` | Vitest (DB ve Mailpit gerektiren entegrasyon testleri dahil; önce `docker compose up -d`) |
+| `npm run db:generate` | Prisma istemcisini üret |
+| `npm run db:migrate` | `prisma migrate dev` (yeni migration, geliştirme) |
 | `npm run db:deploy` | `prisma migrate deploy` (üretim) |
 | `npm run db:seed` | Idempotent seed |
-| `npm run db:reset` | DB'yi sıfırla + seed (YIKICI, yalnızca dev) |
+| `npm run db:badges` | Rozet geri doldurma |
+| `npm run db:seed:moderation` | Moderasyon örnek verisi |
+| `npm run db:reset` | DB'yi sıfırla + seed (YIKICI, yalnızca yerel) |
 | `npm run db:studio` | Prisma Studio |
-| `npm run import:boundaries` | OSM il/ilçe sınırları -> `Province.geom` / `District` (bkz. Aşama b) |
+| `npm run import:boundaries` | OSM il/ilçe sınırları -> `Province.geom` / `District` |
 | `npm run import:osm` | OSM kamp alanları (`tourism=camp_site/caravan_site`) -> `Campsite` |
 | `npm run import:official` | `data/official-sites.json` -> `Campsite` (`source=OFFICIAL`) |
 
-## Docker ile uygulama (üretim benzeri)
+İçe aktarma sırası önemlidir: seed, sonra sınırlar, sonra kamp alanları. Ayrıntılar ve bayraklar aşağıda "Veri içe aktarma" bölümünde.
 
 ```bash
-docker compose --profile app up -d --build
-```
-`app` servisi `NODE_ENV=production` ile çalışır ve zayıf/varsayılan sırları reddeder: `.env` içinde `AUTH_SECRET`, `S3_ACCESS_KEY`, `S3_SECRET_KEY` ve `POSTGRES_PASSWORD` **varsayılan dışı** olmalı, `NEXT_PUBLIC_SITE_URL` `https://` olmalı. Compose, eksik sırlarda hata verir (`${VAR:?}`). Geliştirme varsayılanlarıyla (`http://localhost:3100`, `campinly` parolaları) `app` kasıtlı olarak açılmaz; `.env.example`'ı olduğu gibi kullanırsanız konteyner "güvensiz ayarlar" hatasıyla çıkar. Örnek üretim `.env`:
-
-```env
-NEXT_PUBLIC_SITE_URL=https://campinly.example
-AUTH_SECRET=<openssl rand -base64 32 çıktısı>
-POSTGRES_PASSWORD=<güçlü parola>
-S3_ACCESS_KEY=<rastgele>
-S3_SECRET_KEY=<rastgele, uzun>
-TRUST_PROXY_HEADER=x-real-ip
+npm run db:seed
+npm run import:boundaries -- --save
+npm run import:osm -- --save
+npm run import:official
 ```
 
-MinIO resmî imajları artık yayınlanmadığından Chainguard imajı (digest ile sabit) kullanılır; Mailpit ve aws-cli sürüm etiketiyle sabitlidir.
+## SEO
+
+- `app/sitemap.ts`: ana sayfa, harita, liste, forum, yasal sayfalar, kamp içeren iller (>=1 alan), ilçeler (>=3 alan), yayındaki kamp detayları, forum kategorileri ve yayındaki konular. Üye profilleri (`/u/*`) herkese açık sayfalardır ama site haritasına konmaz. Veri `"use cache"` + saatlik yenilenir (etiketler: `places`, `sitemap`).
+- `app/robots.ts`: `NEXT_PUBLIC_SITE_URL` `https://` ile başlamıyorsa (yerel/önizleme) her şeyi kapatır ve sitemap vermez. Üretimde yönetim, API, hesap ve yazma sayfalarını kapatır, `sitemap.xml` adresini bildirir. `NEXT_PUBLIC_SITE_URL` derleme anında gömüldüğü için üretim imajı gerçek `https://` adresiyle derlenmelidir.
+- JSON-LD üreticileri: `lib/seo/jsonld.ts` (saf, birim testli). Yalnızca bilinen veri yazılır; bilinmeyen (`null`) alanlar çıktıda yer almaz.
+- İl/ilçe sayfa verisi: `lib/services/places.ts`.
+
+## Üretim dağıtımı
+
+Genel adımlar (alan adı, sır ve sunucu ayrıntıları bu depoda tutulmaz):
+
+1. `.env` dosyasını üretim değerleriyle oluştur. Yukarıdaki tabloda şu değişkenler üretimde zorunlu ve varsayılan dışı olmalıdır: `NEXT_PUBLIC_SITE_URL` (`https://`), `AUTH_SECRET` (>= 32 karakter), `POSTGRES_PASSWORD` / `DATABASE_URL` parolası, `S3_ACCESS_KEY`, `S3_SECRET_KEY`, gerçek `SMTP_URL` ve `MAIL_FROM`. Ters vekil arkasındaysan `TRUST_PROXY_HEADER`'ı vekilin yazdığı başlığa ayarla.
+2. Veritabanı şemasını uygula: `npm run db:deploy` (Docker profilinde `migrate` servisi bunu yapar).
+3. Derle ve çalıştır: `npm run build` ardından `npm run start`, ya da `docker compose --profile app up -d --build`.
+4. İlk kurulumda sınırları ve kamp verisini içe aktar (yukarıdaki sıra). Seed'i üretimde çalıştırma.
+5. Ters vekil (TLS sonlandırma, `X-Real-IP`) ve yedekleme zamanlamasını kur.
+
+Güvenlik denetimi: `lib/env.ts` içindeki `productionProblems` üretimde zayıf/varsayılan `AUTH_SECRET`, S3 anahtarları, veritabanı parolası ve `https://` olmayan `NEXT_PUBLIC_SITE_URL` değerlerini reddeder; uygulama bu durumda açılmaz. `SKIP_ENV_VALIDATION=1` bu denetimi gevşetir: yalnızca Docker derlemesi ve yerel duman testi içindir, canlı çalışan süreçte tanımlama.
+
+Docker `app` servisi `NODE_ENV=production` ile çalışır; compose eksik sırlarda hata verir (`${VAR:?}`). MinIO imajı (digest ile sabit), Mailpit ve aws-cli sürüm etiketiyle sabitlidir.
+
+## Yedekleme ve geri yükleme
+
+Yedeklenecekler: PostgreSQL veritabanı ve MinIO bucket'ı (üye fotoğrafları). Aşağıdaki örnekler genel kalıptır; kullanıcı, veritabanı, bucket ve dizin adlarını kendi ortamına göre uyarla. Parolaları komut satırına yazma: `~/.pgpass`, ortam değişkeni veya `mc alias` kaydı kullan.
+
+### PostgreSQL (`pg_dump`)
+
+Sıkıştırılmış, tarihli dosya (custom biçim zaten sıkıştırır):
+
+```bash
+# Compose içindeki db servisinden
+docker compose exec -T db sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc -Z 9' \
+  > /yedekler/campinly/db-$(date +%F).dump
+```
+
+Saklama süresi: 14 günlük günlük + 8 haftalık yedek öner; en az 14 gün tut.
+
+```bash
+find /yedekler/campinly -name 'db-*.dump' -mtime +14 -delete
+```
+
+Cron örneği (her gün 03:15, `crontab -e`; `%` karakterleri cron'da kaçırılmalıdır):
+
+```cron
+15 3 * * * cd /opt/campinly && docker compose exec -T db sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc -Z 9' > /yedekler/campinly/db-$(date +\%F).dump && find /yedekler/campinly -name 'db-*.dump' -mtime +14 -delete
+```
+
+### MinIO (`mc mirror`)
+
+```bash
+# Bir kez: bağlantı takma adı (anahtarlar ortamdan/dosyadan; komuta düz yazma)
+mc alias set campinly "$S3_ENDPOINT" "$S3_ACCESS_KEY" "$S3_SECRET_KEY"
+
+# Bucket'ı yedek dizinine aynala (silinenleri de yansıtmaz; --remove ekleme)
+mc mirror --overwrite campinly/"$S3_BUCKET" /yedekler/campinly/minio
+```
+
+Cron örneği (her gün 03:45):
+
+```cron
+45 3 * * * mc mirror --overwrite campinly/campinly /yedekler/campinly/minio
+```
+
+Yedek dizinini ayrıca farklı bir makineye/depolamaya kopyala (yalnızca aynı diskte tutulan yedek yedek sayılmaz). Yedeklerin açılabildiğini periyodik olarak dene.
+
+### Geri yükleme
+
+1. Uygulamayı durdur (`docker compose --profile app stop app`).
+2. Boş bir veritabanına geri yükle (PostGIS uzantısı imajda hazırdır; migration'lar dump'ın içindedir):
+   ```bash
+   docker compose exec -T db sh -c 'pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" --clean --if-exists --no-owner' \
+     < /yedekler/campinly/db-YYYY-AA-GG.dump
+   ```
+3. Görselleri geri koy: `mc mirror --overwrite /yedekler/campinly/minio campinly/"$S3_BUCKET"`; bucket'ta anonim okuma politikasının açık olduğunu doğrula (`minio-init` servisi bunu kurar).
+4. `npm run db:deploy` ile bekleyen migration varsa uygula, uygulamayı başlat ve bir kamp detayı ile bir fotoğrafın açıldığını kontrol et.
+
+## Atıflar ve lisanslar
+
+- Kamp alanları ve idari sınırlar © [OpenStreetMap](https://www.openstreetmap.org/copyright) katkıcıları, [ODbL](https://opendatacommons.org/licenses/odbl/) lisanslıdır. Harita üzerinde ve "Veri kaynakları" sayfasında atıf görünür kalmalıdır.
+- Harita karoları [OpenFreeMap](https://openfreemap.org) üzerinden, © [OpenMapTiles](https://www.openmaptiles.org) şemasıyla sunulur.
+- Resmî kaynaklı fotoğraflarda kaynak ve lisans kamp detayında gösterilir.
 
 ## İstemci IP'si ve ters vekil (`TRUST_PROXY_HEADER`)
 
@@ -114,7 +203,7 @@ IPv6 adresleri /64 önekine indirgenir.
 - Parolalar argon2id; e-posta jetonları yalnızca sha256 özetiyle saklanır (doğrulama 24 sa, sıfırlama 1 sa, tek kullanım).
 - Hata kodları: `lib/auth/error-codes.ts` (`/giris?error=` değerleri).
 
-## Aşama (b): veri içe aktarma, kamp alanı API'si
+## Veri içe aktarma ve kamp alanı API'si (aşama b)
 
 Ham Overpass yanıtları `data/cache/` altına yazılır (gitignore'da); `--from-file` ile ağsız yeniden çalıştırılabilir.
 Çalıştırma sırası **önemli**: önce seed, sonra sınırlar, sonra kamp alanları (il/ilçe ataması sınırlara bağlı).

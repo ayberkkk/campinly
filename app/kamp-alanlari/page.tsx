@@ -10,6 +10,7 @@ import { ListPagination } from "@/components/campsite/list-pagination"
 import { ListSkeleton } from "@/components/campsite/list-skeleton"
 import { buttonVariants } from "@/components/ui/button"
 import { listProvincesWithCounts, parseCampsiteFilters, searchCampsites, serializeCampsiteFilters, type CampsiteFilters } from "@/lib/services/campsites"
+import { DISTRICT_INDEX_MIN, getDistrictPage, getProvincePage } from "@/lib/services/places"
 import { AMENITY_META, formatCount, SORT_LABEL } from "@/lib/ui/campsite-format"
 import type { ProvinceCount, SortKey } from "@/lib/ui/campsite-types"
 import { activeFilterCount, filtersFromSearch, filtersToParams } from "@/lib/ui/filter-params"
@@ -37,16 +38,31 @@ export async function generateMetadata({ searchParams }: PageProps<"/kamp-alanla
   const f = filtersFromSearch(sp)
   let il: string | undefined
   if (f.il) il = (await getProvinces().catch(() => [])).find((p) => p.slug === f.il)?.name
-  const onlyIl = Boolean(f.il) && activeFilterCount({ ...f, il: undefined }) === 0 && !sp.sayfa && !sp.yakin && !sp.sirala
+  const onlyIl = Boolean(f.il) && !f.ilce && activeFilterCount({ ...f, il: undefined }) === 0 && !sp.sayfa && !sp.yakin && !sp.sirala
+  const onlyIlIlce = Boolean(f.il) && Boolean(f.ilce) && activeFilterCount({ ...f, il: undefined, ilce: undefined }) === 0 && !sp.sayfa && !sp.yakin && !sp.sirala
   const plain = activeFilterCount(f) === 0 && !sp.sayfa && !sp.yakin && !sp.sirala
+  // Canonical yalnızca gerçekten var olan (ilçede indekslenebilir) sayfaya işaret eder
+  let canonical = "/kamp-alanlari"
+  let known = !f.il
+  if (onlyIl && f.il) {
+    const pg = await getProvincePage(f.il).catch(() => null)
+    known = Boolean(pg)
+    if (pg) canonical = `/kamp-alanlari/${pg.province.slug}`
+  } else if (onlyIlIlce && f.il && f.ilce) {
+    const dg = await getDistrictPage(f.il, f.ilce).catch(() => null)
+    known = Boolean(dg)
+    if (dg && dg.summary.total >= DISTRICT_INDEX_MIN) canonical = `/kamp-alanlari/${dg.province.slug}/${dg.district.slug}`
+  } else if (f.il) {
+    known = Boolean(il)
+  }
   return {
     title: il ? `${il} kamp alanları ve karavan parkları` : "Kamp alanları",
     description: il
       ? `${il} ilindeki kamp ve karavan alanları: ücret, olanaklar ve kampçı puanlarıyla.`
       : "Türkiye'deki kamp ve karavan alanları: ücret, olanak ve puana göre süz, haritada gör.",
-    alternates: { canonical: onlyIl ? `/kamp-alanlari?il=${f.il}` : "/kamp-alanlari" },
+    alternates: { canonical },
     // Süzülmüş/sayfalanmış görünümler dizine girmez; il sayfası ve ana liste girer
-    robots: plain || onlyIl ? { index: true, follow: true } : { index: false, follow: true },
+    robots: known && (plain || onlyIl || onlyIlIlce) ? { index: true, follow: true } : { index: false, follow: true },
   }
 }
 

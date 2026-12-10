@@ -489,7 +489,7 @@ export function Breadcrumb({ c }: { c: CampsiteDetail }) {
           <>
             <li>{sep}</li>
             <li>
-              <Link href={`/kamp-alanlari?il=${c.province.slug}`} className="inline-flex min-h-9 items-center underline-offset-4 hover:text-foreground hover:underline">
+              <Link href={`/kamp-alanlari/${c.province.slug}`} className="inline-flex min-h-9 items-center underline-offset-4 hover:text-foreground hover:underline">
                 {c.province.name}
               </Link>
             </li>
