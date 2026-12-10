@@ -18,7 +18,7 @@ Bu dosya başka bir bilgisayarda / yeni bir Claude oturumunda devam edebilmek i�
 ## Durum (2026-12-09 sonu)
 Plan aşamaları: a altyapı · b OSM/harita · c yorum/foto/kamp yaptım · d forum · **e profil/bildirim/rozet/KVKK** · f admin/moderasyon · g Google kutusu · h SEO/README.
 - **Bitti ve push'landı:** a, b, c (dilim 1-5), d, arayüz yükseltmesi (impeccable critique P1-P3), kullanıcının görselleri + yeni logo (`ec0fbb7`, kullanıcının kendi commit'i), e dilim 1, e dilim 2, ana sayfa yeniden tasarımı. **f dilim 1, 2 ve 3 yapıldı (2026-12-10); aşama f bitti.** Ayrıntılar aşağıdaki bölümlerde.
-- Son doğrulama: typecheck, lint, 461 test temiz. `next build` en son aşama (d) sonunda çalıştırıldı — sonraki oturumda bir kez çalıştır (dev sunucusunu durdurup).
+- Son doğrulama (2026-12-10, aşama f sonu): typecheck, lint, 461 test temiz; `next build` başarılı; yerel prod duman testi (`SKIP_ENV_VALIDATION=1 npx next start -p 3101`; bu bayrak olmadan `lib/env.ts` yerel geliştirme parolalarıyla üretim başlatmayı bilerek reddeder) ana sayfa, harita, liste, forum, giriş/kayıt, yasal, öneri sayfaları 200; /admin girişe yönlendiriyor. `/sitemap.xml` henüz yok (aşama h).
 - Yeni bilgisayar notu: `package-lock.json` eşzamansız olabilir (`npm ci` hata verirse `npm install`); PostGIS imajı arm64 değil → `DOCKER_DEFAULT_PLATFORM=linux/amd64 docker compose up -d`; `npx next typegen` gerekir; migration'lar `npm run db:deploy`, örnek üyelerin rozetleri `npm run db:badges`.
 
 ## Aşama (d) — Forum (yapıldı, 2026-12-09)
@@ -51,11 +51,10 @@ Kullanıcı kararı: "Patika" korunur ve yükseltilir (yeni dünya değil); kaps
 ImageFX prompt'ları: `docs/IMAGEFX-PROMPTS.md` (kullanıcı üretip `public/foto`, `public/foto/il`, `public/cizim`, `public/og.jpg` yollarına koyacak). Filtre çip satırı kesilmesi düzeltildi (masaüstünde sarıyor, mobilde kenar soluklaşması).
 
 ## Sıradaki adımlar (bir sonraki oturum buradan başlar)
-1. **`next build`** (dev sunucusunu durdurup) + prod duman testi: aşama f'nin önceden oluşturmayla (özellikle `getLandingContent` derlemede sahte DB'ye düşünce) sorunsuz derlendiğini doğrula.
-2. **Gerçek telefonda 390px kontrolü** (hiç yapılmadı; tarayıcı aracı pencereyi daraltamıyor): yeni ana sayfa (hero altı, carousel'ler), harita alt paneli + "İşaretler", kamp detay mobil eylem çubuğu, hesap sekmeleri, giriş/kayıt.
-3. **Tarayıcıda elle denenmemiş akışlar:** başka üyenin yanıtıyla zil sayısı + Mailpit e-postası; profil/tercih formu kaydetme; avatar yükleme; şifre değiştirme; hesap silme (yalnızca deneme hesabıyla); ana sayfa slider'ın fare/klavye ile durması, carousel sürükleme; kamp detayında iki favori düğmesinin eşlenmesi.
-4. Aşama (g) Google kutusu (kapalı başlar, `docs/PLAN.md` §5), aşama (h) SEO (il/ilçe sayfaları, sitemap, JSON-LD) + README.
-5. Küçükler: `next build` + prod duman testi; build günlüğündeki `NEXT_PRERENDER_INTERRUPTED` satırları; `official-sites.json` boş; `/hesap/onay` eski kart düzeninde; kullanılmayan eski stok fotoğraflar (`public/foto/kiyi|sis|vadi.jpg`, `public/foto/il/{antalya,mugla,izmir,istanbul,isparta,canakkale,rize}.jpg`) silinebilir; `mardin.jpg` savan gibi görünüyor (kullanıcı yeniden üretebilir); satır sonları karışık (CRLF/LF) — `.gitattributes` eklemek düşünülebilir.
+1. **Gerçek telefonda 390px kontrolü** (hiç yapılmadı; tarayıcı aracı pencereyi daraltamıyor): yeni ana sayfa (hero altı, carousel'ler), harita alt paneli + "İşaretler", kamp detay mobil eylem çubuğu, hesap sekmeleri, giriş/kayıt.
+2. **Tarayıcıda elle denenmemiş akışlar:** başka üyenin yanıtıyla zil sayısı + Mailpit e-postası; profil/tercih formu kaydetme; avatar yükleme; şifre değiştirme; hesap silme (yalnızca deneme hesabıyla); ana sayfa slider'ın fare/klavye ile durması, carousel sürükleme; kamp detayında iki favori düğmesinin eşlenmesi.
+3. Aşama (g) Google kutusu (kapalı başlar, `docs/PLAN.md` §5), aşama (h) SEO (il/ilçe sayfaları, sitemap, JSON-LD) + README.
+4. Küçükler: build günlüğündeki `NEXT_PRERENDER_INTERRUPTED` satırları; `official-sites.json` boş; `/hesap/onay` eski kart düzeninde; kullanılmayan eski stok fotoğraflar (`public/foto/kiyi|sis|vadi.jpg`, `public/foto/il/{antalya,mugla,izmir,istanbul,isparta,canakkale,rize}.jpg`) silinebilir; `mardin.jpg` savan gibi görünüyor (kullanıcı yeniden üretebilir); satır sonları karışık (CRLF/LF) — `.gitattributes` eklemek düşünülebilir.
 
 ## Kullanıcı kararları (tekrar sorma)
 - **Fotoğraf:** üye fotoğrafları + kamp alanının kendi (resmî/admin) kapak fotoğrafı. Wikimedia Commons yok, scraping yok.
