@@ -280,3 +280,12 @@ Tümü `server-only` servis (yetki: `campsite.edit` = moderatör+, `campsite.mer
 - Favori / "kamp yaptım" / yorum yazımı kamp satırını FOR SHARE kilitleyip PUBLISHED doğrular (`CampsiteGoneError`, `lib/services/campsite-lock.ts`); birleştirme ile yarışta yetim kayıt kalmaz. Eylemler bu hatayı şimdilik genel hata olarak gösterir.
 - Bilinen sınır: harita noktaları önbelleği ve kapı önbelleği süreç içidir; çok örnekli dağıtımda diğer örnekler gizle/birleştirmeyi en çok 60 sn geç görür (Next etiketleri tüm örnekleri tazeler, süreç içi haritalar tazelemez).
 - `listDuplicateCandidates` satırlarına `a` ve `b` eklendi (`DuplicateSide`: `id, slug, displayName` (campTitle), `province`, `district`, `kind`, `fee`, `reviewCount`); eski düz alanlar (`aId, aName, ...`) duruyor.
+
+
+## Dilim 3: site metinleri (CMS) — yapıldı
+
+- Yetki `site.content.edit` (yalnızca admin); `/admin/icerik` `ADMIN_ONLY_PATHS`'te.
+- `lib/content/landing-fields.ts` (saf): `LANDING_FIELDS` (anahtar, grup, etiket, sınır, çok satırlı mı), `validateLandingInput`, `toOverrides`, `parseOverrides` (bozuk kayda karşı savunmalı), `mergeLanding`, `currentValues`. SSS ≤20, soru ≤200, cevap ≤1200; vurgu başlığın sonu olmalı.
+- `lib/services/site-content.ts`: `getLandingContent()` (önbellekli), `getLandingEditor(viewer)`, `saveLandingContent(actor, { content, baseUpdatedAt, ip })` → `ContentConflictError` | `LandingValidationError(errors)`. Okuma ve kilitli okuma aynı ham sorgu yolundan (`readRow`).
+- Eylem `saveLandingContentAction` (payload JSON ≤200 KB) → `updateTag("site-content:landing")`.
+- Bilinen sınırlar: tarayıcı geri/ileri düğmesi kaydedilmemiş değişiklik korumasının dışında; ilk kayıtta eşzamanlı oluşturma testte değil (P2002 → çakışma).

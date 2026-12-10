@@ -61,6 +61,7 @@ export const ACTIONS = [
   "user.delete",
   "stats.view",
   "audit.view",
+  "site.content.edit",
 ] as const
 
 export type Action = (typeof ACTIONS)[number]
@@ -130,6 +131,7 @@ const ADMIN_ACTIONS = new Set<Action>([
   "user.delete",
   "stats.view",
   "audit.view",
+  "site.content.edit",
 ])
 
 /** Yalnızca sahibi düzenleyebilir (moderatör içeriği gizler/siler, düzenlemez). */

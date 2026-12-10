@@ -88,6 +88,8 @@ export function summarizeAuditMetadata(metadata: unknown): string | null {
   if (rr) parts.push(`Neden: ${SUGGESTION_REJECT_REASON_LABEL[rr as SuggestionRejectReason] ?? rr}`)
   if (typeof m.mergedReviews === "number") parts.push(`${m.mergedReviews} yorum, ${m.mergedPhotos ?? 0} fotoğraf taşındı`)
   if (m.topicAlsoChanged === true) parts.push("Konu da etkilendi")
+  if (typeof m.changedFields === "number" && m.changedFields > 0) parts.push(`${m.changedFields} metin alanı değişti`)
+  if (m.faqChanged === true) parts.push("SSS güncellendi")
   const mode = str(m.contentMode)
   if (mode) parts.push(mode === "delete" ? "İçerikler silindi" : "İçerikler anonimleştirildi")
   return parts.length ? parts.join(" · ") : null

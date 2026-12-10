@@ -69,7 +69,7 @@ export function Trail({ c }: { c: LandingContent["how"] }) {
           const last = i === c.steps.length - 1
           return (
             <li
-              key={s.title}
+              key={i}
               style={{ "--i": i } as React.CSSProperties}
               className={cn(
                 "rv relative grid grid-cols-[2.75rem_1fr] gap-x-4 pb-9 last:pb-0 md:block md:pb-0",
@@ -111,8 +111,8 @@ export function CommunityTeaser({ c, actions, forum }: { c: LandingContent["comm
         </h2>
         <p className="mt-3 max-w-[40ch] text-pretty text-muted-foreground">{c.lead}</p>
         <ul className="mt-6 flex flex-col gap-4">
-          {c.items.map((p) => (
-            <li key={p.title} className="flex gap-4">
+          {c.items.map((p, i) => (
+            <li key={i} className="flex gap-4">
               <Waymark className="mt-1" />
               <div>
                 <h3 className="font-display text-lg font-semibold">
@@ -163,8 +163,8 @@ export function Assurances({ items }: { items: string[] }) {
   return (
     <div className="border-b">
       <ul className="px-safe mx-auto grid max-w-6xl gap-2.5 py-5 text-[0.9375rem] text-muted-foreground md:grid-cols-3 md:gap-x-8">
-        {items.map((t) => (
-          <li key={t} className="flex items-center gap-2.5">
+        {items.map((t, i) => (
+          <li key={i} className="flex items-center gap-2.5">
             <Waymark />
             {t}
           </li>
@@ -183,7 +183,7 @@ export function Explore({ c }: { c: LandingContent["explore"] }) {
       <p className="mt-1.5 max-w-[60ch] text-muted-foreground">{c.lead}</p>
       <ul className="mt-6 grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
         {c.items.map((it, i) => (
-          <li key={it.title} style={{ "--i": i % 3 } as React.CSSProperties} className="rv border-b">
+          <li key={i} style={{ "--i": i % 3 } as React.CSSProperties} className="rv border-b">
             <Link
               href={it.href}
               className="group/ara -mx-2 flex min-h-[4.5rem] items-center gap-3.5 rounded-lg px-2 py-3 outline-none transition-colors hover:bg-accent/60 focus-visible:ring-3 focus-visible:ring-ring/50"
@@ -215,8 +215,8 @@ export function Prep({ c }: { c: LandingContent["prep"] }) {
       </h2>
       <p className="mt-1.5 max-w-[60ch] text-muted-foreground">{c.lead}</p>
       <ul className="mt-7 grid gap-x-10 gap-y-6 md:grid-cols-2">
-        {c.items.map((it) => (
-          <li key={it.title} className="flex gap-4">
+        {c.items.map((it, i) => (
+          <li key={i} className="flex gap-4">
             <Waymark className="mt-1" />
             <div>
               <h3 className="font-display text-lg font-semibold">{it.title}</h3>
@@ -230,6 +230,7 @@ export function Prep({ c }: { c: LandingContent["prep"] }) {
 }
 
 export function Faq({ c }: { c: LandingContent["faq"] }) {
+  if (!c.items.length) return null
   return (
     <Reveal as="section" kind="rise" aria-labelledby="sss-baslik" className="grid gap-8 md:grid-cols-[1fr_1.6fr] md:gap-14">
       <div>
@@ -239,8 +240,8 @@ export function Faq({ c }: { c: LandingContent["faq"] }) {
         <p className="mt-3 max-w-[36ch] text-muted-foreground">{c.lead}</p>
       </div>
       <div className="divide-y border-y">
-        {c.items.map((it) => (
-          <details key={it.q} className="group/sss py-1">
+        {c.items.map((it, i) => (
+          <details key={i} className="group/sss py-1">
             <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 rounded-md py-2.5 font-display text-lg font-semibold outline-none focus-visible:ring-3 focus-visible:ring-ring/50 [&::-webkit-details-marker]:hidden">
               {it.q}
               <span aria-hidden="true" className="relative size-4 shrink-0 text-primary">
@@ -248,7 +249,7 @@ export function Faq({ c }: { c: LandingContent["faq"] }) {
                 <span className="absolute inset-y-0 left-1/2 w-0.5 -translate-x-1/2 rounded bg-current transition-transform duration-200 group-open/sss:scale-y-0" />
               </span>
             </summary>
-            <p className="max-w-[60ch] pb-4 text-pretty text-muted-foreground">{it.a}</p>
+            <p className="max-w-[60ch] pb-4 text-pretty whitespace-pre-line text-muted-foreground">{it.a}</p>
           </details>
         ))}
       </div>

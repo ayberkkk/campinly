@@ -414,6 +414,15 @@ model DuplicateDismissal {
   @@id([aId, bId])
 }
 
+/// Yönetim panelinden düzenlenen site metinleri (aşama f dilim 3). key = "landing": yalnızca varsayılandan farklı alanlar
+/// ({ values: { "hero.title": "..." }, faq: [...] | null }); varsayılanlar content/landing.ts'te.
+model SiteContent {
+  key         String   @id
+  value       Json
+  updatedById String?
+  updatedAt   DateTime @default(now())
+}
+
 /// Birleştirmede eski slug -> yeni kamp (SEO için 301).
 model CampsiteRedirect {
   id         String   @id @default(cuid())

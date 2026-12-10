@@ -21,7 +21,7 @@ const MEMBER_LEVEL: Action[] = [
 const MOD_LEVEL: Action[] = [
   "admin.access", "content.hide", "content.delete", "topic.lock", "topic.pin", "suggestion.review", "campsite.edit", "report.handle",
 ]
-const ADMIN_ONLY: Action[] = ["campsite.merge", "osm.import", "google.match", "role.assign", "user.delete", "stats.view", "audit.view"]
+const ADMIN_ONLY: Action[] = ["campsite.merge", "osm.import", "google.match", "role.assign", "user.delete", "stats.view", "audit.view", "site.content.edit"]
 
 describe("can(): ziyaretçi", () => {
   it("yalnızca okuyabilir", () => {

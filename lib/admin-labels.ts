@@ -51,6 +51,7 @@ export const SUSPEND_DURATION_DAYS: Record<SuspendDuration, number | null> = { "
 
 /** Denetim kaydı eylem kodları → Türkçe etiket. Bilinmeyen kod olduğu gibi gösterilir (`auditActionLabel`). */
 export const AUDIT_ACTION_LABEL: Record<string, string> = {
+  "site_content.update": "Site metinleri güncellendi",
   "review.hide": "Yorum gizlendi",
   "review.restore": "Yorum yeniden yayınlandı",
   "review.delete": "Yorum silindi",

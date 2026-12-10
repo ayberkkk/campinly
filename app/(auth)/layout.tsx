@@ -3,7 +3,7 @@ import { AuthTopLinks } from "@/components/auth/auth-top-links"
 import { ContourLines } from "@/components/brand/contour"
 import { Logo } from "@/components/brand/logo"
 import { Waymark } from "@/components/landing/sections"
-import { landing } from "@/content/landing"
+import { getLandingContent } from "@/lib/services/site-content"
 
 const LEGAL = [
   { href: "/yasal/aydinlatma-metni", label: "Aydınlatma metni" },
@@ -12,8 +12,8 @@ const LEGAL = [
 ]
 
 /** Giriş ve kayıt: ortada tek kart. Solda tanıtım paneli (yalnızca geniş ekranda), sağda form. */
-export default function AuthLayout({ children }: { children: React.ReactNode }) {
-  const c = landing.community
+export default async function AuthLayout({ children }: { children: React.ReactNode }) {
+  const c = (await getLandingContent()).community
   return (
     <div data-auth-page className="flex flex-1 flex-col">
       <div className="px-safe mx-auto flex w-full max-w-5xl flex-1 flex-col justify-start py-6 sm:justify-center sm:py-12">
@@ -32,7 +32,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
               </div>
               <ul className="flex flex-col gap-4">
                 {c.items.map((it, i) => (
-                  <li key={it.title} style={{ "--i": i } as React.CSSProperties} className="auth-item flex gap-3.5">
+                  <li key={i} style={{ "--i": i } as React.CSSProperties} className="auth-item flex gap-3.5">
                     <Waymark className="mt-0.5" />
                     <div>
                       <p className="font-display font-semibold">

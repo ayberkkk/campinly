@@ -142,3 +142,16 @@ export const rejectSuggestionSchema = z.object({
   /** "Zaten var" ise mevcut kampın kimliği (isteğe bağlı). */
   duplicateOfId: z.union([id, z.literal("")]).optional().transform((v) => v || undefined),
 })
+
+// ---------------------------------------------------------------------------
+// Dilim 3: site metinleri (CMS). Ayrıntılı kurallar (alan sınırları, vurgu, SSS) lib/content/landing-fields.ts'te;
+// buradaki şema yalnızca biçim ve kaba boyut korumasıdır.
+// ---------------------------------------------------------------------------
+
+export const LANDING_PAYLOAD_MAX = 200_000
+
+export const landingPayloadSchema = z.object({
+  values: z.record(z.string().max(100), z.string().max(5000)).refine((o) => Object.keys(o).length <= 200),
+  faq: z.array(z.object({ q: z.string().max(2000), a: z.string().max(5000) })).max(50),
+  baseUpdatedAt: z.string().max(40).nullable(),
+})

@@ -18,6 +18,8 @@ import { CampsiteUnavailableError, MergeError, OutsideTurkeyError, SuggestionSta
 import { mergeCampsites } from "@/lib/services/admin/merge"
 import { approveSuggestion, rejectSuggestion } from "@/lib/services/admin/suggestions"
 import {
+  LANDING_PAYLOAD_MAX,
+  landingPayloadSchema,
   approveSuggestionSchema,
   bulkHideSchema,
   campsiteEditSchema,
@@ -37,6 +39,8 @@ import {
   unsuspendUserSchema,
   warnUserSchema,
 } from "@/lib/validation/admin"
+import { ContentConflictError, LandingValidationError, saveLandingContent } from "@/lib/services/site-content"
+import type { LandingErrors, LandingInput } from "@/lib/content/landing-fields"
 import type { ActionState } from "./types"
 
 /**
@@ -492,5 +496,63 @@ export async function rejectSuggestionAction(_prev: ActionState, formData: FormD
     return { ok: true, message: `Öneri reddedildi (${SUGGESTION_REJECT_REASON_LABEL[parsed.data.reason].toLowerCase()}).` }
   } catch (err) {
     return mapError(err, values)
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Site metinleri (dilim 3)
+// ---------------------------------------------------------------------------
+
+export type SaveLandingState = ActionState & {
+  /** Hata anahtarları: alan anahtarı ("hero.title"), "faq.<i>.q|a", "faq". */
+  errors?: LandingErrors
+  /** Başka bir yönetici arada kaydetti: sayfa yenilenmeli. */
+  conflict?: boolean
+  /** Başarıda kaydedilmiş (normalize edilmiş) içerik ve yeni sürüm. */
+  content?: LandingInput
+  updatedAt?: string | null
+}
+
+/**
+ * Açılış sayfası metinlerini ve SSS'yi kaydeder. Alan: payload (JSON: { values, faq, baseUpdatedAt }).
+ * Yalnızca admin. Yalnızca varsayılandan farklı metinler saklanır; değişiklik yoksa kayıt/denetim yazılmaz.
+ */
+export async function saveLandingContentAction(_prev: SaveLandingState, formData: FormData): Promise<SaveLandingState> {
+  const g = await gate("site.content.edit")
+  if ("state" in g) return g.state
+  const raw = str(formData, "payload")
+  if (!raw || raw.length > LANDING_PAYLOAD_MAX) return { ok: false, message: "Geçersiz istek." }
+  let json: unknown
+  try {
+    json = JSON.parse(raw)
+  } catch {
+    return { ok: false, message: "Geçersiz istek." }
+  }
+  const parsed = landingPayloadSchema.safeParse(json)
+  if (!parsed.success) return { ok: false, message: "Geçersiz istek." }
+  const rl = await limited(g.actor)
+  if (rl) return rl
+  try {
+    const res = await saveLandingContent(g.actor, {
+      content: { values: parsed.data.values, faq: parsed.data.faq },
+      baseUpdatedAt: parsed.data.baseUpdatedAt,
+      ip: await getClientIp(),
+    })
+    refresh(res.tags)
+    return {
+      ok: true,
+      message: res.changed ? "Metinler kaydedildi. Ana sayfa güncellendi." : "Değişiklik yoktu; bir şey kaydedilmedi.",
+      content: { values: res.values, faq: res.faq },
+      updatedAt: res.updatedAt,
+    }
+  } catch (err) {
+    if (err instanceof LandingValidationError) {
+      const n = Object.keys(err.errors).length
+      return { ok: false, message: `${n} alanda hata var. İşaretli alanları düzelt.`, errors: err.errors }
+    }
+    if (err instanceof ContentConflictError) {
+      return { ok: false, conflict: true, message: "Sen düzenlerken başka bir yönetici metinleri kaydetti. Değişikliklerini kopyalayıp sayfayı yenile." }
+    }
+    return mapError(err)
   }
 }

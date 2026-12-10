@@ -1,4 +1,4 @@
-import { Camera, Copy, DatabaseZap, FileClock, Flag, Inbox, LayoutDashboard, Tent, Users, type LucideIcon } from "lucide-react"
+import { Camera, Copy, DatabaseZap, FileClock, FileText, Flag, Inbox, LayoutDashboard, Tent, Users, type LucideIcon } from "lucide-react"
 
 /** Yönetim menüsü: gruplar, yollar, görünürlük. Rozet sayıları `AdminChrome`'dan gelir (anahtar = `countKey`). */
 export type AdminNavItem = {
@@ -33,7 +33,13 @@ export const ADMIN_NAV: AdminNavGroup[] = [
     ],
   },
   { label: "Topluluk", items: [{ href: "/admin/kullanicilar", label: "Kullanıcılar", icon: Users }] },
-  { label: "Sistem", items: [{ href: "/admin/denetim", label: "Denetim kaydı", icon: FileClock, adminOnly: true }] },
+  {
+    label: "Sistem",
+    items: [
+      { href: "/admin/icerik", label: "Site metinleri", icon: FileText, adminOnly: true },
+      { href: "/admin/denetim", label: "Denetim kaydı", icon: FileClock, adminOnly: true },
+    ],
+  },
 ]
 
 export type AdminNavCounts = { reports: number; photos: number; suggestions?: number }
@@ -49,6 +55,7 @@ const TITLES: Record<string, string> = {
   "/admin/osm": "OSM içe aktarma",
   "/admin/kullanicilar": "Kullanıcılar",
   "/admin/denetim": "Denetim kaydı",
+  "/admin/icerik": "Site metinleri",
 }
 
 /** Yol → ekmek kırıntısı. Alt sayfa (ör. kullanıcı ayrıntısı) üst bölümün altına "Ayrıntı" olarak eklenir. */

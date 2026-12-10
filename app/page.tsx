@@ -15,44 +15,54 @@ import { ProvinceCarousel, ProvinceCarouselSkeleton } from "@/components/landing
 import { Reveal } from "@/components/landing/reveal"
 import { Assurances, CommunityTeaser, Explore, Faq, Prep, SourcesNote, Trail } from "@/components/landing/sections"
 import { buttonVariants } from "@/components/ui/button"
-import { landing } from "@/content/landing"
+import type { LandingContent } from "@/content/landing"
+import { getLandingContent } from "@/lib/services/site-content"
 
-export const metadata: Metadata = {
-  title: { absolute: landing.meta.title },
-  description: landing.meta.description,
-  alternates: { canonical: "/" },
-  openGraph: { type: "website", locale: "tr_TR", siteName: "Campinly", title: landing.meta.ogTitle, description: landing.meta.ogDescription, url: "/" },
-  twitter: { card: "summary", title: landing.meta.ogTitle, description: landing.meta.ogDescription },
+export async function generateMetadata(): Promise<Metadata> {
+  const { meta } = await getLandingContent()
+  return {
+    title: { absolute: meta.title },
+    description: meta.description,
+    alternates: { canonical: "/" },
+    openGraph: { type: "website", locale: "tr_TR", siteName: "Campinly", title: meta.ogTitle, description: meta.ogDescription, url: "/" },
+    twitter: { card: "summary", title: meta.ogTitle, description: meta.ogDescription },
+  }
 }
 
-const faqLd = {
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  inLanguage: "tr",
-  mainEntity: landing.faq.items.map((i) => ({ "@type": "Question", name: i.q, acceptedAnswer: { "@type": "Answer", text: i.a } })),
-}
-
-const jsonLd = {
-  "@context": "https://schema.org",
-  "@type": "WebSite",
-  name: "Campinly",
-  inLanguage: "tr",
-  description: landing.meta.description,
-  potentialAction: {
-    "@type": "SearchAction",
-    target: { "@type": "EntryPoint", urlTemplate: "/kamp-alanlari?q={search_term_string}" },
-    "query-input": "required name=search_term_string",
-  },
+function structuredData(landing: LandingContent) {
+  const site = {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: "Campinly",
+    inLanguage: "tr",
+    description: landing.meta.description,
+    potentialAction: {
+      "@type": "SearchAction",
+      target: { "@type": "EntryPoint", urlTemplate: "/kamp-alanlari?q={search_term_string}" },
+      "query-input": "required name=search_term_string",
+    },
+  }
+  const faq = landing.faq.items.length
+    ? {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        inLanguage: "tr",
+        mainEntity: landing.faq.items.map((i) => ({ "@type": "Question", name: i.q, acceptedAnswer: { "@type": "Answer", text: i.a } })),
+      }
+    : null
+  return [site, faq].filter(Boolean)
 }
 
 /** Hero ve harita bölümü dışındaki içerik sütunu */
 const column = "px-safe mx-auto w-full max-w-6xl"
 
-export default function LandingPage() {
+export default async function LandingPage() {
+  const landing = await getLandingContent()
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd).replace(/</g, "\\u003c") }} />
+      {structuredData(landing).map((ld, i) => (
+        <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, "\\u003c") }} />
+      ))}
       <Suspense fallback={null}>
         <AccountDeletedNotice />
       </Suspense>
@@ -61,13 +71,13 @@ export default function LandingPage() {
       <Assurances items={landing.hero.assurances} />
 
       <Suspense fallback={<MapSectionSkeleton c={landing.mapSection} />}>
-        <MapBlock />
+        <MapBlock landing={landing} />
       </Suspense>
       <Suspense fallback={<ProvinceCarouselSkeleton />}>
-        <Provinces />
+        <Provinces landing={landing} />
       </Suspense>
       <Suspense fallback={<FeaturedSkeleton />}>
-        <Featured />
+        <Featured landing={landing} />
       </Suspense>
 
       <div className={`${column} flex flex-col gap-16 py-14 md:gap-24 md:py-24`}>
@@ -108,17 +118,17 @@ export default function LandingPage() {
   )
 }
 
-async function MapBlock() {
+async function MapBlock({ landing }: { landing: LandingContent }) {
   const data = await getLandingData()
   return <MapSection c={landing.mapSection} hero={landing.hero} figures={landing.figures} data={data} />
 }
 
-async function Provinces() {
+async function Provinces({ landing }: { landing: LandingContent }) {
   const data = await getLandingData()
   return <ProvinceCarousel c={landing.provinces} carousel={landing.carousel} data={data} />
 }
 
-async function Featured() {
+async function Featured({ landing }: { landing: LandingContent }) {
   const camps = await getFeaturedCamps()
   return <FeaturedCamps c={landing.featured} carousel={landing.carousel} camps={camps} />
 }

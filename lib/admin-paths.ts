@@ -1,5 +1,5 @@
 /** Yalnızca admin'in görebildiği yönetim yolları (proxy.ts moderatöre 404 verir). Saf: edge'de de güvenle import edilir. */
-export const ADMIN_ONLY_PATHS = ["/admin/denetim", "/admin/kamplar/mukerrer", "/admin/kamplar/birlestir", "/admin/osm"] as const
+export const ADMIN_ONLY_PATHS = ["/admin/denetim", "/admin/kamplar/mukerrer", "/admin/kamplar/birlestir", "/admin/osm", "/admin/icerik"] as const
 
 /** Yüzde kodlu (`/admin/%64enetim`), çift eğik çizgili ya da büyük harfli biçimler de aynı yola çözülür. */
 function normalize(pathname: string): string {
