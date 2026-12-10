@@ -362,6 +362,8 @@ model Campsite {
   submittedById   String?
   reviewedById    String?
   rejectionReason String?
+  /// Üye önerisinde moderatöre not (≤500); yalnızca yönetimde görünür.
+  suggestionNote  String?
 
   googlePlaceId          String?
   googlePlaceIdCheckedAt DateTime?
@@ -400,6 +402,16 @@ model Campsite {
   @@index([status, ratingAvg])
   @@index([districtId])
   @@index([googlePlaceId])
+}
+
+/// "Farklı yerler": mükerrer aday çiftini kalıcı olarak gizler. (aId < bId) sıralı çift.
+model DuplicateDismissal {
+  aId         String
+  bId         String
+  dismissedBy String?
+  createdAt   DateTime @default(now())
+
+  @@id([aId, bId])
 }
 
 /// Birleştirmede eski slug -> yeni kamp (SEO için 301).

@@ -1,4 +1,4 @@
-import { Camera, FileClock, Flag, LayoutDashboard, Users, type LucideIcon } from "lucide-react"
+import { Camera, Copy, DatabaseZap, FileClock, Flag, Inbox, LayoutDashboard, Tent, Users, type LucideIcon } from "lucide-react"
 
 /** Yönetim menüsü: gruplar, yollar, görünürlük. Rozet sayıları `AdminChrome`'dan gelir (anahtar = `countKey`). */
 export type AdminNavItem = {
@@ -7,7 +7,9 @@ export type AdminNavItem = {
   icon: LucideIcon
   /** Menüde yalnızca yönetici (admin) görür. */
   adminOnly?: boolean
-  countKey?: "reports" | "photos"
+  countKey?: "reports" | "photos" | "suggestions"
+  /** Bu yol önekleri başka bir menü öğesine aittir (ör. /admin/kamplar/mukerrer). */
+  exclude?: string[]
 }
 
 export type AdminNavGroup = { label: string; items: AdminNavItem[] }
@@ -19,18 +21,32 @@ export const ADMIN_NAV: AdminNavGroup[] = [
     items: [
       { href: "/admin/sikayetler", label: "Şikâyetler", icon: Flag, countKey: "reports" },
       { href: "/admin/fotograflar", label: "Fotoğraflar", icon: Camera, countKey: "photos" },
+      { href: "/admin/oneriler", label: "Öneriler", icon: Inbox, countKey: "suggestions" },
+    ],
+  },
+  {
+    label: "Kamp verisi",
+    items: [
+      { href: "/admin/kamplar", label: "Kamp alanları", icon: Tent, exclude: ["/admin/kamplar/mukerrer", "/admin/kamplar/birlestir"] },
+      { href: "/admin/kamplar/mukerrer", label: "Mükerrer adaylar", icon: Copy, adminOnly: true },
+      { href: "/admin/osm", label: "OSM içe aktarma", icon: DatabaseZap, adminOnly: true },
     ],
   },
   { label: "Topluluk", items: [{ href: "/admin/kullanicilar", label: "Kullanıcılar", icon: Users }] },
   { label: "Sistem", items: [{ href: "/admin/denetim", label: "Denetim kaydı", icon: FileClock, adminOnly: true }] },
 ]
 
-export type AdminNavCounts = { reports: number; photos: number }
+export type AdminNavCounts = { reports: number; photos: number; suggestions?: number }
 
 const TITLES: Record<string, string> = {
   "/admin": "Pano",
   "/admin/sikayetler": "Şikâyetler",
   "/admin/fotograflar": "Fotoğraflar",
+  "/admin/oneriler": "Öneriler",
+  "/admin/kamplar/mukerrer": "Mükerrer adaylar",
+  "/admin/kamplar/birlestir": "Birleştir",
+  "/admin/kamplar": "Kamp alanları",
+  "/admin/osm": "OSM içe aktarma",
   "/admin/kullanicilar": "Kullanıcılar",
   "/admin/denetim": "Denetim kaydı",
 }
@@ -46,7 +62,8 @@ export function crumbsFor(pathname: string): { href?: string; label: string }[] 
   return [...out, { href: section, label: TITLES[section] }, { label: "Ayrıntı" }]
 }
 
-export function isActive(pathname: string, href: string): boolean {
+export function isActive(pathname: string, href: string, exclude: string[] = []): boolean {
   const clean = pathname.replace(/\/+$/, "") || "/admin"
+  if (exclude.some((x) => clean === x || clean.startsWith(`${x}/`))) return false
   return href === "/admin" ? clean === "/admin" : clean === href || clean.startsWith(`${href}/`)
 }

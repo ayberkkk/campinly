@@ -7,16 +7,23 @@ import { cn } from "@/lib/utils"
 
 export type FilterField =
   | { kind: "search"; name: string; label: string; value?: string; placeholder?: string }
+  | { kind: "check"; name: string; label: string; value?: boolean }
   | { kind: "select"; name: string; label: string; value?: string; options: { value: string; label: string }[]; allLabel?: string }
 
 const control = CONTROL_CLASS
 
 /** Süzgeç çubuğu: GET formu (sunucuda çözülür, JS gerekmez, adres paylaşılabilir). "Temizle" yalnızca süzgeç varken görünür. */
 export function FilterBar({ fields, action, className }: { fields: FilterField[]; action: string; className?: string }) {
-  const active = fields.some((f) => f.value)
+  const active = fields.some((f) => Boolean(f.value))
   return (
     <form method="get" action={action} role="search" className={cn("mb-4 flex flex-wrap items-end gap-3", className)}>
-      {fields.map((f) => (
+      {fields.map((f) =>
+        f.kind === "check" ? (
+          <label key={f.name} className="inline-flex min-h-11 cursor-pointer items-center gap-2.5 text-[0.9375rem] font-medium">
+            <input type="checkbox" name={f.name} value="1" defaultChecked={f.value} className="size-5 cursor-pointer accent-primary" />
+            {f.label}
+          </label>
+        ) : (
         <div key={f.name} className={cn("flex flex-col gap-1", f.kind === "search" ? "min-w-56 flex-1 sm:max-w-sm" : "min-w-40")}>
           <label htmlFor={`f-${f.name}`} className="text-sm font-medium">
             {f.label}
@@ -37,7 +44,8 @@ export function FilterBar({ fields, action, className }: { fields: FilterField[]
             </select>
           )}
         </div>
-      ))}
+        ),
+      )}
       <Button type="submit">Uygula</Button>
       {active ? (
         <Link href={action} className="inline-flex min-h-11 items-center px-2 text-sm font-medium text-primary underline-offset-4 hover:underline">

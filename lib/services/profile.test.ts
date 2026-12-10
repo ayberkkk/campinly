@@ -19,12 +19,13 @@ beforeAll(async () => {
   hiddenUsername = `${username}h`
   userIds.push((await prisma.user.create({ data: { email: `${tag}-h@test.local`, username: hiddenUsername, displayName: "Askıda", status: "SUSPENDED" } })).id)
   for (const [i, status] of (["PUBLISHED", "HIDDEN"] as const).entries()) {
-    const c = await prisma.campsite.create({ data: { slug: `${tag}-${i}`, name: `${tag}-${i}`, kind: "CAMP_SITE", status, source: "USER", fee: i === 0 ? "FREE" : "PAID" } })
+    const c = await prisma.campsite.create({ data: { slug: `${tag}-${i}`, name: `${tag}-${i}`, kind: "CAMP_SITE", status: i === 0 ? status : "PUBLISHED", source: "USER", fee: i === 0 ? "FREE" : "PAID" } })
     campIds.push(c.id)
     await prisma.$executeRaw`UPDATE "Campsite" SET "location" = ST_SetSRID(ST_MakePoint(30.5, 36.8), 4326)::geography WHERE "id" = ${c.id}`
   }
   await setStayed(u.id, campIds[0], true)
   await setStayed(u.id, campIds[1], true)
+  await prisma.campsite.update({ where: { id: campIds[1] }, data: { status: "HIDDEN" } }) // sonradan gizlendi
   await prisma.review.create({ data: { campsiteId: campIds[0], authorId: u.id, overall: 5, body: "Harika bir yer, çok beğendim. ".repeat(20), visitedOn: new Date("2026-07-01"), stayType: "TENT" } })
   const cat = await prisma.forumCategory.findFirstOrThrow({ select: { id: true } })
   await prisma.forumTopic.create({ data: { categoryId: cat.id, authorId: u.id, title: `${tag} konu`, slug: `${tag}-konu`, postCount: 3 } })

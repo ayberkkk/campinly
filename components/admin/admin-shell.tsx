@@ -25,7 +25,7 @@ function NavList({ role, counts, pathname, onNavigate }: { role: AdminShellUser[
             <p className="px-3 pb-1 text-xs font-semibold text-muted-foreground">{group.label}</p>
             <ul className="flex flex-col gap-0.5">
               {items.map((item) => {
-                const active = isActive(pathname, item.href)
+                const active = isActive(pathname, item.href, item.exclude)
                 const count = item.countKey ? counts?.[item.countKey] : undefined
                 return (
                   <li key={item.href}>

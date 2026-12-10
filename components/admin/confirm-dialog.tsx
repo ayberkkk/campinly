@@ -31,6 +31,8 @@ export type ConfirmDialogProps = {
   irreversible?: boolean
   /** Tetikleyiciyi kilitle (ör. aynı listede başka bir eylem sürüyor). */
   triggerDisabled?: boolean
+  /** Eylem başarılı olunca (diyalog kapanırken) çağrılır. */
+  onSuccess?: (state: ActionState) => void
   /** İşlem sürerken ve bittikten sonra kısa süre true. */
   onBusyChange?: (busy: boolean) => void
   action: ConfirmAction
@@ -53,8 +55,12 @@ function ConfirmForm({ props, close }: { props: ConfirmDialogProps; close: () =>
   const errId = useId()
 
   useEffect(() => {
-    if (state.ok) close()
-  }, [state, close])
+    if (state.ok) {
+      props.onSuccess?.(state)
+      close()
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state])
 
   const reasonName = reason?.name ?? "reason"
   const gate = typeToConfirm ? typed.trim().toLocaleLowerCase("tr") === typeToConfirm.value.toLocaleLowerCase("tr") : true

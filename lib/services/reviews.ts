@@ -1,3 +1,4 @@
+import { lockPublishedCampsite } from "@/lib/services/campsite-lock"
 import "server-only"
 
 import type { Prisma } from "@/lib/generated/prisma/client"
@@ -79,6 +80,7 @@ export async function saveReview(args: { campsiteId: string; userId: string; inp
     stayType: input.stayType,
   }
   const result = await prisma.$transaction(async (tx) => {
+    await lockPublishedCampsite(tx, campsiteId)
     const existing = await tx.review.findUnique({ where: { campsiteId_authorId: { campsiteId, authorId: userId } } })
     let reviewId: string
     let created = false

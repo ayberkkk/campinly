@@ -19,7 +19,7 @@ export function useFocusFirstInvalid(formRef: RefObject<HTMLFormElement | null>,
 }
 
 type TextFieldProps = Omit<ComponentProps<typeof Input>, "id"> & {
-  label: string
+  label: React.ReactNode
   name: string
   errors?: string[]
   hint?: string

@@ -1,4 +1,4 @@
-import { ImageOff, MessageSquareQuote, MessageSquareReply, MessagesSquare, TriangleAlert, type LucideIcon } from "lucide-react"
+import { ImageOff, MapPinCheck, MapPinX, MessageSquareQuote, MessageSquareReply, MessagesSquare, TriangleAlert, type LucideIcon } from "lucide-react"
 
 import { RelativeTime } from "@/components/forum/relative-time"
 import { openNotificationAction } from "@/lib/actions/notifications"
@@ -11,6 +11,8 @@ const ICONS: Record<NotificationItem["type"], LucideIcon> = {
   REVIEW_REPLY: MessageSquareReply,
   MOD_WARNING: TriangleAlert,
   PHOTO_REJECTED: ImageOff,
+  SUGGESTION_APPROVED: MapPinCheck,
+  SUGGESTION_REJECTED: MapPinX,
 }
 
 /** İleti metni; kalın olan yalnızca kim. Silinmiş hedef: "Bu içerik kaldırıldı". */
@@ -26,6 +28,19 @@ function Sentence({ n }: { n: NotificationItem }) {
     return (
       <>
         {n.subject ? <>“{n.subject}” için yüklediğin fotoğraf yayınlanmadı</> : <>Yüklediğin fotoğraf yayınlanmadı</>}
+        {n.message ? <>: {n.message}</> : null}
+      </>
+    )
+  if (n.type === "SUGGESTION_APPROVED")
+    return (
+      <>
+        {n.subject ? <>“{n.subject}” kamp önerin onaylandı ve yayında</> : <>Kamp önerin onaylandı ve yayında</>}
+      </>
+    )
+  if (n.type === "SUGGESTION_REJECTED")
+    return (
+      <>
+        {n.subject ? <>“{n.subject}” kamp önerin yayınlanmadı</> : <>Kamp önerin yayınlanmadı</>}
         {n.message ? <>: {n.message}</> : null}
       </>
     )

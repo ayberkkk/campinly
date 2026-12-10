@@ -349,6 +349,11 @@ function mapCacheKey(f: CampsiteFilters): string | null {
   return serializeCampsiteFilters(rest).toString()
 }
 
+/** Yönetim işlemleri (gizle/yayınla/birleştir/onay) sonrası işlem içi harita noktası önbelleğini boşaltır (kalan örnekler ≤60 sn bayat). */
+export function clearMapPointsCache(): void {
+  globalForMap.mapPointsCache?.clear()
+}
+
 function mapEntry(f: CampsiteFilters): MapEntry {
   const cache = (globalForMap.mapPointsCache ??= new Map())
   const key = mapCacheKey(f)

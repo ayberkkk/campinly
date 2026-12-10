@@ -85,3 +85,79 @@ export const AUDIT_ACTION_LABEL: Record<string, string> = {
 export function auditActionLabel(code: string): string {
   return AUDIT_ACTION_LABEL[code] ?? code
 }
+
+// ---------------------------------------------------------------------------
+// Dilim 2: kamp alanları, öneriler, OSM
+// ---------------------------------------------------------------------------
+
+export const CAMPSITE_STATUSES = ["PUBLISHED", "HIDDEN", "PENDING", "MERGED", "REJECTED"] as const
+export type CampsiteStatusValue = (typeof CAMPSITE_STATUSES)[number]
+export const CAMPSITE_STATUS_LABEL: Record<CampsiteStatusValue, string> = {
+  PUBLISHED: "Yayında",
+  HIDDEN: "Gizli",
+  PENDING: "Onay bekliyor",
+  MERGED: "Birleştirildi",
+  REJECTED: "Reddedildi",
+}
+
+export const CAMPSITE_SOURCES = ["OSM", "OFFICIAL", "USER"] as const
+export type CampsiteSourceValue = (typeof CAMPSITE_SOURCES)[number]
+export const CAMPSITE_SOURCE_LABEL: Record<CampsiteSourceValue, string> = { OSM: "OSM", OFFICIAL: "Resmî", USER: "Üye" }
+
+export const CAMPSITE_KIND_LABEL = { CAMP_SITE: "Kamp alanı", CARAVAN_SITE: "Karavan alanı" } as const
+export const FEE_LABEL = { FREE: "Ücretsiz", PAID: "Ücretli", UNKNOWN: "Bilinmiyor" } as const
+
+/** Üç durumlu olanak alanları (true = Var, false = Yok, null = Bilinmiyor). */
+export const CAMPSITE_TRISTATE_FIELDS = ["hasWater", "hasElectricity", "hasShower", "hasToilet", "petsAllowed", "tentsAllowed", "caravansAllowed", "nearSea", "forested"] as const
+export type CampsiteTristateField = (typeof CAMPSITE_TRISTATE_FIELDS)[number]
+
+/** Düzenlenebilir ve kilitlenebilen alanlar → Türkçe etiket. `lockedFields` içindeki bilinmeyen anahtar olduğu gibi gösterilir. */
+export const CAMPSITE_FIELD_LABEL: Record<string, string> = {
+  name: "Ad",
+  description: "Açıklama",
+  kind: "Tür",
+  hasWater: "Su",
+  hasElectricity: "Elektrik",
+  hasShower: "Duş",
+  hasToilet: "Tuvalet",
+  petsAllowed: "Evcil hayvan",
+  tentsAllowed: "Çadır",
+  caravansAllowed: "Karavan",
+  nearSea: "Denize yakın",
+  forested: "Ormanlık",
+  fee: "Ücret",
+  feeNote: "Ücret notu",
+  website: "Web sitesi",
+  phone: "Telefon",
+  openingHours: "Açılış saatleri",
+  capacity: "Kapasite",
+  address: "Adres",
+  location: "Konum",
+  provinceId: "İl",
+  districtId: "İlçe",
+  coverPhotoId: "Kapak fotoğrafı",
+}
+
+export const SUGGESTION_REJECT_REASONS = ["DUPLICATE", "NOT_CAMPSITE", "WRONG_LOCATION", "INSUFFICIENT", "OTHER"] as const
+export type SuggestionRejectReason = (typeof SUGGESTION_REJECT_REASONS)[number]
+export const SUGGESTION_REJECT_REASON_LABEL: Record<SuggestionRejectReason, string> = {
+  DUPLICATE: "Zaten var",
+  NOT_CAMPSITE: "Kamp alanı değil",
+  WRONG_LOCATION: "Konum yanlış",
+  INSUFFICIENT: "Yetersiz bilgi",
+  OTHER: "Diğer",
+}
+
+export const OSM_IMPORT_COMMAND = "npm run import:osm -- --save"
+
+Object.assign(AUDIT_ACTION_LABEL, {
+  "campsite.edit": "Kamp alanı düzenlendi",
+  "campsite.hide": "Kamp alanı gizlendi",
+  "campsite.publish": "Kamp alanı yayınlandı",
+  "campsite.unlock": "Alan kilidi açıldı",
+  "campsite.cover": "Kapak fotoğrafı değiştirildi",
+  "campsite.merge": "Kamp alanları birleştirildi",
+  "duplicate.dismiss": "Mükerrer aday: farklı yerler",
+  "suggestion.approve": "Kamp önerisi onaylandı",
+  "suggestion.reject": "Kamp önerisi reddedildi",
+})

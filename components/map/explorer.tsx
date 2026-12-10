@@ -468,7 +468,16 @@ export function Explorer({ provinces }: { provinces: ProvinceCount[] }) {
           <MapAttribution />
         </div>
         <div className="pointer-events-none absolute bottom-4 left-4 z-10 hidden w-[22rem] flex-col gap-3 md:flex">
-          {selected ? <SelectedCard point={selected} item={selectedItem} onClose={() => setSelected(null)} /> : <MapLegend className="w-60" />}
+          {selected ? (
+            <SelectedCard point={selected} item={selectedItem} onClose={() => setSelected(null)} />
+          ) : (
+            <>
+              <MapLegend className="w-60" />
+              <Link href="/kamp-oner" className="pointer-events-auto inline-flex min-h-9 w-fit items-center rounded-md bg-background/90 px-2.5 text-sm font-semibold text-primary underline underline-offset-4 ring-1 ring-border/70">
+                Kamp alanı öner
+              </Link>
+            </>
+          )}
         </div>
       </div>
 

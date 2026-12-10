@@ -2,6 +2,8 @@ import "dotenv/config"
 import { readFile } from "node:fs/promises"
 import path from "node:path"
 import { prisma } from "@/lib/db"
+import { lookupAdmin } from "@/lib/geo/admin"
+import { setCampsiteLocation } from "@/lib/geo/campsites"
 import { storeImage } from "@/lib/images"
 import { createTopic, recomputeTopic } from "@/lib/services/forum"
 import { recomputeCampsiteStats } from "@/lib/services/reviews"
@@ -147,6 +149,26 @@ async function main() {
     await prisma.auditLog.create({
       data: { actorId: mod.id, action: "user.warn", targetType: "USER", targetId: spammer.id, metadata: { targetUserId: spammer.id, messageLength: message.length }, createdAt: new Date(Date.now() - 3 * 86_400_000) },
     })
+  }
+
+  // --- Bekleyen kamp önerileri (3; slug sabit, tekrar çalıştırmada çoğalmaz) ---
+  const suggestions = [
+    { slug: "deneme-oneri-cam-alti", name: `Çam Altı Kamp Yeri ${MARK}`, who: newbie1, lat: 36.4206, lng: 30.4733, note: "Yol kenarında, su var." },
+    { slug: "deneme-oneri-gol-kenari", name: `Göl Kenarı Karavan Alanı ${MARK}`, who: newbie2, lat: 37.8667, lng: 30.8683, note: "Karavanlar için düz zemin." },
+    { slug: "deneme-oneri-yayla-duzu", name: `Yayla Düzü ${MARK}`, who: spammer, lat: 40.6064, lng: 31.2831, note: "Yazın serin, ücretsiz." },
+  ]
+  for (const sg of suggestions) {
+    const admin = (await lookupAdmin(prisma, [{ key: "k", lat: sg.lat, lng: sg.lng }])).get("k")
+    const geo = { provinceId: admin?.provinceId ?? null, districtId: admin?.districtId ?? null }
+    const ex = await prisma.campsite.findUnique({ where: { slug: sg.slug }, select: { id: true } })
+    // Var olan öneri güncellenir (eski sürümde il/ilçe atanamıyordu); yoksa oluşturulur. Tekrar çalıştırmada çoğalmaz.
+    const c = ex
+      ? await prisma.campsite.update({ where: { id: ex.id }, data: geo, select: { id: true } })
+      : await prisma.campsite.create({
+          data: { slug: sg.slug, name: sg.name, kind: sg.name.includes("Karavan") ? "CARAVAN_SITE" : "CAMP_SITE", source: "USER", status: "PENDING", submittedById: sg.who.id, suggestionNote: sg.note, fee: "UNKNOWN", tentsAllowed: true, ...geo },
+          select: { id: true },
+        })
+    await setCampsiteLocation(c.id, { lat: sg.lat, lng: sg.lng })
   }
 
   const [open, pending] = await Promise.all([prisma.report.count({ where: { status: "OPEN" } }), prisma.photo.count({ where: { status: "PENDING" } })])

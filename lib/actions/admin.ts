@@ -11,8 +11,22 @@ import { closeReports, InvalidStateError, moderateContent, NoOpenReportsError, T
 import { approvePhotos, rejectPhotos } from "@/lib/services/admin/photos-review"
 import { ConfirmMismatchError, deleteUserAsAdmin, setUserRole, suspendUser, unsuspendUser, UserUnavailableError, warnUser } from "@/lib/services/admin/users"
 import { enforceRateLimit, getClientIp } from "@/lib/rate-limit"
-import { CONTENT_STATE_LABEL, PHOTO_REJECT_REASON_LABEL, ROLE_LABEL, SUSPEND_DURATION_LABEL } from "@/lib/admin-labels"
+import { CAMPSITE_STATUS_LABEL, CONTENT_STATE_LABEL, SUGGESTION_REJECT_REASON_LABEL, PHOTO_REJECT_REASON_LABEL, ROLE_LABEL, SUSPEND_DURATION_LABEL } from "@/lib/admin-labels"
+import { bulkHideMissing, setCampsiteCover, setCampsiteStatus, unlockCampsiteField, updateCampsite } from "@/lib/services/admin/campsites"
+import { dismissDuplicate } from "@/lib/services/admin/duplicates"
+import { CampsiteUnavailableError, MergeError, OutsideTurkeyError, SuggestionStateError } from "@/lib/services/admin/errors"
+import { mergeCampsites } from "@/lib/services/admin/merge"
+import { approveSuggestion, rejectSuggestion } from "@/lib/services/admin/suggestions"
 import {
+  approveSuggestionSchema,
+  bulkHideSchema,
+  campsiteEditSchema,
+  campsiteStatusSchema,
+  coverSchema,
+  dismissDuplicateSchema,
+  mergeSchema,
+  rejectSuggestionSchema,
+  unlockFieldSchema,
   approvePhotosSchema,
   closeReportsSchema,
   deleteUserSchema,
@@ -86,6 +100,13 @@ function mapError(err: unknown, values?: Record<string, string>): ActionState {
     return { ok: false, message: `${msg} Sayfayı yenile.`, values }
   }
   if (err instanceof NoOpenReportsError) return { ok: false, message: "Bu hedef için açık şikâyet kalmadı. Sayfayı yenile.", values }
+  if (err instanceof CampsiteUnavailableError) return { ok: false, message: "Kamp bulunamadı ya da bu işlem artık uygulanamaz. Sayfayı yenile.", values }
+  if (err instanceof OutsideTurkeyError) return { ok: false, fieldErrors: { lat: ["Konum Türkiye sınırları içinde olmalı."] }, values }
+  if (err instanceof SuggestionStateError) return { ok: false, message: "Bu öneri artık bekleyenler arasında değil. Sayfayı yenile.", values }
+  if (err instanceof MergeError) {
+    const m = { same: "Bir kamp kendisiyle birleştirilemez.", merged: "Kamplardan biri zaten birleştirilmiş.", status: "Reddedilmiş ya da onay bekleyen bir kamp birleştirilemez.", missing: "Kamp bulunamadı." }
+    return { ok: false, message: m[err.code], values }
+  }
   if (err instanceof InvalidInputError) return { ok: false, message: "Geçersiz istek.", values }
   if (err instanceof LastAdminError) return { ok: false, message: "Tek aktif yönetici olduğu için bu işlem yapılamaz. Önce başka bir yöneticiyi yetkilendir.", values }
   if (err instanceof UserUnavailableError || err instanceof AccountUnavailableError) return { ok: false, message: "Üye bulunamadı ya da bu işlem artık uygulanamaz.", values }
@@ -293,6 +314,182 @@ export async function deleteUserAction(_prev: ActionState, formData: FormData): 
     const res = await deleteUserAsAdmin(g.actor, { ...parsed.data, ip: await getClientIp() })
     refresh(res.tags)
     return { ok: true, message: "Hesap silindi. Kullanıcıya bilgilendirme e-postası gönderildi." }
+  } catch (err) {
+    return mapError(err, values)
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Dilim 2: kamp alanları, birleştirme, mükerrer, öneriler
+// ---------------------------------------------------------------------------
+
+const EDIT_KEYS = [
+  "name", "description", "kind", "hasWater", "hasElectricity", "hasShower", "hasToilet", "petsAllowed", "tentsAllowed", "caravansAllowed",
+  "nearSea", "forested", "fee", "feeNote", "website", "phone", "openingHours", "capacity", "address", "lat", "lng",
+] as const
+
+/**
+ * Kamp düzenle (moderatör+). Alanlar: id + düzenlenecek alanların HEPSİ ya da bir kısmı (formda OLMAYAN alan dokunulmaz):
+ * name, description, kind, hasWater|hasElectricity|hasShower|hasToilet|petsAllowed|tentsAllowed|caravansAllowed|nearSea|forested
+ * ("true" | "false" | ""), fee, feeNote, website, phone, openingHours, capacity, address, lat+lng (birlikte). Değişen her alan
+ * otomatik kilitlenir; slug değişmez. Başarı iletisi değişen alan sayısını söyler.
+ */
+export async function updateCampsiteAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const g = await gate("campsite.edit")
+  if ("state" in g) return g.state
+  const raw: Record<string, string> = { id: str(formData, "id") }
+  for (const k of EDIT_KEYS) if (formData.has(k)) raw[k] = str(formData, k)
+  const parsed = campsiteEditSchema.safeParse(raw)
+  if (!parsed.success) return invalid(parsed.error, raw)
+  const rl = await limited(g.actor)
+  if (rl) return { ...rl, values: raw }
+  try {
+    const res = await updateCampsite(g.actor, parsed.data, { ip: await getClientIp() })
+    refresh(res.tags)
+    return { ok: true, message: res.changed.length ? `Kaydedildi (${res.changed.length} alan değişti ve kilitlendi).` : "Değişiklik yok." }
+  } catch (err) {
+    return mapError(err, raw)
+  }
+}
+
+/** Gizle / yayınla. Alanlar: id, status ("HIDDEN" | "PUBLISHED"). */
+export async function setCampsiteStatusAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const g = await gate("campsite.edit")
+  if ("state" in g) return g.state
+  const values = { id: str(formData, "id"), status: str(formData, "status") }
+  const parsed = campsiteStatusSchema.safeParse(values)
+  if (!parsed.success) return invalid(parsed.error, values)
+  const rl = await limited(g.actor)
+  if (rl) return { ...rl, values }
+  try {
+    const res = await setCampsiteStatus(g.actor, { ...parsed.data, ip: await getClientIp() })
+    refresh(res.tags)
+    return res.changed ? { ok: true, message: `Kamp ${CAMPSITE_STATUS_LABEL[parsed.data.status].toLowerCase()} yapıldı.` } : { ok: false, message: "Kamp bu duruma uygun değil. Sayfayı yenile." }
+  } catch (err) {
+    return mapError(err, values)
+  }
+}
+
+/** "OSM'de kayıp" kamplarını toplu gizle. Alanlar: ids (çoklu, ≤50). */
+export async function bulkHideMissingAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const g = await gate("campsite.edit")
+  if ("state" in g) return g.state
+  const parsed = bulkHideSchema.safeParse({ ids: strs(formData, "ids") })
+  if (!parsed.success) return invalid(parsed.error)
+  const rl = await limited(g.actor)
+  if (rl) return rl
+  try {
+    const res = await bulkHideMissing(g.actor, parsed.data.ids, { ip: await getClientIp() })
+    refresh(res.tags)
+    return { ok: true, message: `${res.done.length} kamp gizlendi${res.skipped.length ? `, ${res.skipped.length} kamp atlandı` : ""}.` }
+  } catch (err) {
+    return mapError(err)
+  }
+}
+
+/** Alan kilidini aç (bir sonraki OSM içe aktarmada güncellenir). Alanlar: id, field. */
+export async function unlockFieldAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const g = await gate("campsite.edit")
+  if ("state" in g) return g.state
+  const values = { id: str(formData, "id"), field: str(formData, "field") }
+  const parsed = unlockFieldSchema.safeParse(values)
+  if (!parsed.success) return invalid(parsed.error, values)
+  const rl = await limited(g.actor)
+  if (rl) return { ...rl, values }
+  try {
+    const res = await unlockCampsiteField(g.actor, { ...parsed.data, ip: await getClientIp() })
+    refresh(res.tags)
+    return { ok: true, message: "Kilit açıldı." }
+  } catch (err) {
+    return mapError(err, values)
+  }
+}
+
+/** Kapak fotoğrafı. Alanlar: id, photoId (boş = otomatik). */
+export async function setCoverAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const g = await gate("campsite.edit")
+  if ("state" in g) return g.state
+  const values = { id: str(formData, "id"), photoId: str(formData, "photoId") }
+  const parsed = coverSchema.safeParse(values)
+  if (!parsed.success) return invalid(parsed.error, values)
+  const rl = await limited(g.actor)
+  if (rl) return { ...rl, values }
+  try {
+    const res = await setCampsiteCover(g.actor, { ...parsed.data, ip: await getClientIp() })
+    refresh(res.tags)
+    return { ok: true, message: parsed.data.photoId ? "Kapak fotoğrafı değiştirildi." : "Kapak otomatik seçime döndü." }
+  } catch (err) {
+    return mapError(err, values)
+  }
+}
+
+/** Birleştir (yalnızca admin). Alanlar: keepId (kalan), dropId (birleşen), fillEmpty ("true" varsayılan | "false"). */
+export async function mergeCampsitesAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const g = await gate("campsite.merge")
+  if ("state" in g) return g.state
+  const values = { keepId: str(formData, "keepId"), dropId: str(formData, "dropId"), fillEmpty: str(formData, "fillEmpty") }
+  const parsed = mergeSchema.safeParse(values)
+  if (!parsed.success) return invalid(parsed.error, values)
+  const rl = await limited(g.actor)
+  if (rl) return { ...rl, values }
+  try {
+    const res = await mergeCampsites(g.actor, { ...parsed.data, ip: await getClientIp() })
+    refresh(res.tags)
+    const m = res.moved
+    return { ok: true, message: `Birleştirildi: ${m.reviews + m.reviewConflicts} yorum, ${m.photos} fotoğraf, ${m.stays} kamp yaptım ve ${m.favorites} favori taşındı. Eski adres yeni kampa yönlenir.` }
+  } catch (err) {
+    return mapError(err, values)
+  }
+}
+
+/** "Farklı yerler": mükerrer adayı kalıcı gizle (yalnızca admin). Alanlar: aId, bId. */
+export async function dismissDuplicateAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const g = await gate("campsite.merge")
+  if ("state" in g) return g.state
+  const values = { aId: str(formData, "aId"), bId: str(formData, "bId") }
+  const parsed = dismissDuplicateSchema.safeParse(values)
+  if (!parsed.success) return invalid(parsed.error, values)
+  const rl = await limited(g.actor)
+  if (rl) return { ...rl, values }
+  try {
+    await dismissDuplicate(g.actor, { ...parsed.data, ip: await getClientIp() })
+    return { ok: true, message: "Çift farklı yerler olarak işaretlendi; bir daha listelenmeyecek." }
+  } catch (err) {
+    return mapError(err, values)
+  }
+}
+
+/** Öneriyi onayla (yayına al). Alanlar: id. Öneren bildirim alır. */
+export async function approveSuggestionAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const g = await gate("suggestion.review")
+  if ("state" in g) return g.state
+  const values = { id: str(formData, "id") }
+  const parsed = approveSuggestionSchema.safeParse(values)
+  if (!parsed.success) return invalid(parsed.error, values)
+  const rl = await limited(g.actor)
+  if (rl) return { ...rl, values }
+  try {
+    const res = await approveSuggestion(g.actor, { ...parsed.data, ip: await getClientIp() })
+    refresh(res.tags)
+    return { ok: true, message: "Öneri onaylandı ve yayına alındı." }
+  } catch (err) {
+    return mapError(err, values)
+  }
+}
+
+/** Öneriyi reddet. Alanlar: id, reason (DUPLICATE|NOT_CAMPSITE|WRONG_LOCATION|INSUFFICIENT|OTHER), note (≤500, yalnızca denetim kaydı), duplicateOfId (reason=DUPLICATE iken isteğe bağlı). */
+export async function rejectSuggestionAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const g = await gate("suggestion.review")
+  if ("state" in g) return g.state
+  const values = { id: str(formData, "id"), reason: str(formData, "reason"), note: str(formData, "note"), duplicateOfId: str(formData, "duplicateOfId") }
+  const parsed = rejectSuggestionSchema.safeParse(values)
+  if (!parsed.success) return invalid(parsed.error, values)
+  const rl = await limited(g.actor)
+  if (rl) return { ...rl, values }
+  try {
+    const res = await rejectSuggestion(g.actor, { ...parsed.data, ip: await getClientIp() })
+    refresh(res.tags)
+    return { ok: true, message: `Öneri reddedildi (${SUGGESTION_REJECT_REASON_LABEL[parsed.data.reason].toLowerCase()}).` }
   } catch (err) {
     return mapError(err, values)
   }

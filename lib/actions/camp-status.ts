@@ -9,6 +9,7 @@ import { prisma } from "@/lib/db"
 import { enforceRateLimit } from "@/lib/rate-limit"
 import { campsiteTag } from "@/lib/services/campsites"
 import { userTag } from "@/lib/services/profile"
+import { CampsiteGoneError } from "@/lib/services/campsite-lock"
 import { setFavorite, setStayed } from "@/lib/services/camp-status"
 import type { ActionState } from "./types"
 
@@ -32,6 +33,7 @@ async function toggle(formData: FormData, kind: "favorite" | "stay"): Promise<Ac
     }
     return { ok: true }
   } catch (err) {
+    if (err instanceof CampsiteGoneError) return { message: "Bu kamp alanı artık yayında değil; sayfayı yenile." }
     console.error("[camp-status]", err)
     return { message: "Bir şeyler ters gitti. Lütfen daha sonra tekrar dene." }
   }

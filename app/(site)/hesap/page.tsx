@@ -17,6 +17,7 @@ import { prisma } from "@/lib/db"
 import { avatarUrl } from "@/lib/ui/avatar"
 import { BADGES, listUserBadges } from "@/lib/services/badges"
 import { getUserContributionCounts, listStayedWithoutReview } from "@/lib/services/campsites"
+import { countOwnSuggestions } from "@/lib/services/suggest"
 
 export const metadata: Metadata = { title: "Hesabım", robots: { index: false } }
 
@@ -30,7 +31,7 @@ async function AccountInfo() {
   if (!user) return <p className="text-muted-foreground">Oturum bulunamadı. Lütfen tekrar giriş yap.</p>
 
   const name = user.username ?? user.name ?? user.email ?? "Hesabım"
-  const [counts, unreviewed, me, earned] = await Promise.all([
+  const [counts, unreviewed, me, earned, suggestionCount] = await Promise.all([
     user.id ? getUserContributionCounts(user.id) : null,
     user.id ? listStayedWithoutReview(user.id, 50) : [],
     // Kendi profil ve tercih değerleri (kişiye özel, önbelleğe girmez)
@@ -52,6 +53,7 @@ async function AccountInfo() {
         })
       : null,
     user.id ? listUserBadges(user.id) : [],
+    user.id ? countOwnSuggestions(user.id) : 0,
   ])
   const initial = name.trim().charAt(0).toLocaleUpperCase("tr") || "?"
   const photo = avatarUrl(me ?? { image: user.image })
@@ -69,7 +71,7 @@ async function AccountInfo() {
         </div>
       </div>
 
-      {counts ? <Contributions counts={counts} /> : null}
+      {counts ? <Contributions counts={counts} suggestionCount={suggestionCount} /> : null}
       <ReviewNudge camps={unreviewed} />
 
       {me ? (

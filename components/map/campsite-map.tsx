@@ -6,6 +6,7 @@ import { useEffect, useImperativeHandle, useRef, useState } from "react"
 import type { Point } from "geojson"
 import type { Map as MapLibreMap } from "maplibre-gl"
 
+import { baseStyleUrl, loadMapLibre, MAX_BOUNDS, TURKEY_CENTER } from "@/lib/map/maplibre-setup"
 import { drawCairn, drawPin, drawSelectedPin, PIN_TIP_FROM_BOTTOM } from "@/lib/map/map-images"
 import {
   buildMapStyle,
@@ -32,10 +33,6 @@ export type CampsiteMapHandle = {
 
 export type Camera = { lng: number; lat: number; zoom: number }
 
-const DEFAULT_STYLE = "https://tiles.openfreemap.org/styles/liberty"
-const TURKEY_CENTER: [number, number] = [35.2, 39.0]
-/** Türkiye çevresi: harita bunun dışına kaydırılamaz, API bbox'ı da buna kırpılır */
-const MAX_BOUNDS: [[number, number], [number, number]] = [[20, 33], [50, 45]]
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n))
 
 /** Yalnızca açık tema (kullanıcı kararı); koyu palet `colors.ts` içinde hazır duruyor. */
@@ -154,13 +151,11 @@ export function CampsiteMap({
 
     ;(async () => {
       try {
-        const [{ Map: MLMap, setWorkerUrl }, base] = await Promise.all([
-          import("maplibre-gl"),
-          loadBaseStyle(process.env.NEXT_PUBLIC_MAP_STYLE_URL || DEFAULT_STYLE),
-        ])
+        const {
+          maplibre: { Map: MLMap },
+          base,
+        } = await loadMapLibre()
         if (disposed) return
-        // Turbopack worker adresini bozuyor; modül worker'ı (kendi içinde tam) varlık olarak yayımlanır.
-        setWorkerUrl(new URL("../../node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs", import.meta.url).toString())
         const dpr = Math.min(window.devicePixelRatio || 1, 3)
         const style = buildMapStyle(structuredClone(base), latest.current.theme, PIN_TIP_FROM_BOTTOM)
         const map = new MLMap({
@@ -301,7 +296,7 @@ export function CampsiteMap({
     }
     if (appliedTheme.current === theme) return
     appliedTheme.current = theme
-    loadBaseStyle(process.env.NEXT_PUBLIC_MAP_STYLE_URL || DEFAULT_STYLE)
+    loadBaseStyle(baseStyleUrl())
       .then((base) => {
         if (unmounted.current || mapRef.current !== map) return
         map.setStyle(buildMapStyle(structuredClone(base), theme, PIN_TIP_FROM_BOTTOM) as never, { diff: false })

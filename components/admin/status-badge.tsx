@@ -35,6 +35,8 @@ export const CONTENT_STATUS: Record<string, { label: string; tone: StatusTone }>
   OPEN: { label: "Açık", tone: "warn" },
   RESOLVED: { label: "Çözüldü", tone: "ok" },
   DISMISSED: { label: "Reddedildi", tone: "neutral" },
+  MERGED: { label: "Birleştirildi", tone: "neutral" },
+  REJECTED: { label: "Reddedildi", tone: "danger" },
 }
 
 export function ContentStatusBadge({ status }: { status: string }) {

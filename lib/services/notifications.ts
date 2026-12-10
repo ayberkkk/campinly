@@ -4,7 +4,7 @@ import { getEnv } from "@/lib/env"
 import { Prisma } from "@/lib/generated/prisma/client"
 import { notificationMail, sendMailSafe } from "@/lib/mail"
 import { runInBackground } from "@/lib/mail/background"
-import { PHOTO_REJECT_REASON_LABEL, type PhotoRejectReason } from "@/lib/admin-labels"
+import { PHOTO_REJECT_REASON_LABEL, SUGGESTION_REJECT_REASON_LABEL, type PhotoRejectReason, type SuggestionRejectReason } from "@/lib/admin-labels"
 
 /**
  * Bildirimler (aşama e). Kayıt yazımı (`notifyUsers`) forum/yorum servislerinden, işlem tamamlandıktan sonra çağrılır:
@@ -14,7 +14,7 @@ import { PHOTO_REJECT_REASON_LABEL, type PhotoRejectReason } from "@/lib/admin-l
 
 export const NOTIFICATIONS_PAGE_SIZE = 20
 /** Üyeye görünen bildirim türleri (liste, zil, okunmamış sayısı). SUGGESTION_* aşama f dilim 2'de eklenir. */
-export const NOTIFICATION_KINDS = ["TOPIC_REPLY", "QUOTE", "REVIEW_REPLY", "MOD_WARNING", "PHOTO_REJECTED"] as const
+export const NOTIFICATION_KINDS = ["TOPIC_REPLY", "QUOTE", "REVIEW_REPLY", "MOD_WARNING", "PHOTO_REJECTED", "SUGGESTION_APPROVED", "SUGGESTION_REJECTED"] as const
 export type NotificationKind = (typeof NOTIFICATION_KINDS)[number]
 /** `notifyUsers` ile (tercih/kısma kurallarıyla) gönderilen yanıt türleri; moderasyon bildirimleri doğrudan yazılır. */
 export type ReplyNotificationKind = "TOPIC_REPLY" | "QUOTE" | "REVIEW_REPLY"
@@ -29,6 +29,9 @@ export type PhotoRejectedPayload = {
 }
 
 const FORUM_PAGE_SIZE = 20 // lib/services/forum.ts FORUM_PAGE_SIZE ile aynı (döngüsel içe aktarmadan kaçınmak için)
+
+export type SuggestionApprovedPayload = { campsiteSlug: string; campsiteName: string }
+export type SuggestionRejectedPayload = { campsiteName: string; reason: string; duplicateSlug?: string }
 
 export type NotificationItem = {
   id: string
@@ -125,6 +128,15 @@ async function hydrate(rows: Row[]): Promise<NotificationItem[]> {
       const code = pstr(r.payload, "reason") as PhotoRejectReason | null
       const label = code ? (PHOTO_REJECT_REASON_LABEL[code] ?? null) : null
       return { ...base, actor: null, message: label, subject: pstr(r.payload, "campsiteName"), removed: false, href: slug ? `/kamp/${slug}` : null }
+    }
+    if (r.type === "SUGGESTION_APPROVED") {
+      const slug = pstr(r.payload, "campsiteSlug")
+      return { ...base, actor: null, message: null, subject: pstr(r.payload, "campsiteName"), removed: false, href: slug ? `/kamp/${slug}` : null }
+    }
+    if (r.type === "SUGGESTION_REJECTED") {
+      const code = pstr(r.payload, "reason") as SuggestionRejectReason | null
+      const dup = pstr(r.payload, "duplicateSlug")
+      return { ...base, actor: null, message: code ? (SUGGESTION_REJECT_REASON_LABEL[code] ?? null) : null, subject: pstr(r.payload, "campsiteName"), removed: false, href: dup ? `/kamp/${dup}` : null }
     }
     const removed = { ...base, subject: null, removed: true, href: null }
     if (r.type === "REVIEW_REPLY") {

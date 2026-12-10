@@ -12,6 +12,7 @@ import { getEnv } from "@/lib/env"
 import { enforceRateLimit } from "@/lib/rate-limit"
 import { userTag } from "@/lib/services/profile"
 import { campsiteTag } from "@/lib/services/campsites"
+import { CampsiteGoneError } from "@/lib/services/campsite-lock"
 import { deleteReview, saveReview } from "@/lib/services/reviews"
 import { containsLinkStrict as containsLink } from "@/lib/validation/links"
 import { reviewSchema } from "@/lib/validation/review"
@@ -79,6 +80,7 @@ export async function saveReviewAction(_prev: ActionState, formData: FormData): 
     updateTag(campsiteTag(camp.slug))
     updateTag(userTag(user.id))
   } catch (err) {
+    if (err instanceof CampsiteGoneError) return { message: "Bu kamp alanı artık yayında değil; sayfayı yenile.", values }
     console.error("[saveReviewAction]", err)
     return { message: GENERIC_ERROR, values }
   }

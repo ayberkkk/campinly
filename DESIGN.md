@@ -80,3 +80,9 @@ Operate yüzeyi: çalışan bir araç, süs yok. "Patika" yalnızca ton ve işar
 - **Onay diyaloğu** (`confirm-dialog.tsx`): ne olacağını cümleyle söyler, isteğe bağlı gerekçe, yıkıcıda "geri alınamaz" ve kırmızı düğme, gerekirse yazarak onay. Eylem sonucu `sonner` ile duyurulur.
 - **Grafik** (`bar-chart.tsx`): kütüphanesiz SVG sütun, tek ton (ladin yeşili), eksen etiketli, her sütun odaklanır (`<title>` + okuma satırı), gizli tablo eşdeğeri, boş veri durumu.
 - **Boş durum:** kesikli kenar, tek simge, tek cümle; "Kuyruk boş" başarı gibi sakin okunur.
+
+### Dilim 2 eki (kamp verisi, öneriler)
+- **Menü:** "Kamp verisi" grubu (Kamp alanları, Mükerrer adaylar, OSM içe aktarma; son ikisi yalnızca yönetici). Öneriler, Moderasyon grubunda bekleyen sayısı rozetiyle.
+- **Konum seçici** (`components/suggest/location-picker.tsx`; hem herkese açık `/kamp-oner` hem yönetim düzenlemesi): OpenFreeMap haritası (openstreetmap.org döşemesi yok, atıf her zaman altta), dokununca/tıklayınca patika işaretli iğne; enlem/boylam alanları klavye ve ekran okuyucu yolu, Türkiye sınırı denetimi, "Konumumu kullan". Salt okunur önizleme kipi yönetim listesinde.
+- **Üç durumlu olanak:** Var / Yok / Bilinmiyor; varsayılan Bilinmiyor (dürüstlük ilkesi: bilinmeyen "bilinmiyor" yazar).
+- **Kilitli alan:** alan yanında kilit simgesi + metin ("Elle düzeltildi, OSM ezmez") ve "Kilidi aç" düğmesi.

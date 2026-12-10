@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { useTransition } from "react"
-import { Bookmark, CircleUser, LogOut, ShieldCheck, Tent, UserRound } from "lucide-react"
+import { Bookmark, CircleUser, LogOut, MapPinPlus, ShieldCheck, Tent, UserRound } from "lucide-react"
 
 import { signOutAction } from "@/lib/actions/auth"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
@@ -70,6 +70,10 @@ export function UserMenu({ user }: { user: UserMenuUser }) {
         <DropdownMenuItem render={<Link href="/hesap/kamp-yaptiklarim" />} className="min-h-11 gap-2 text-[0.9375rem]">
           <Tent className="size-4" aria-hidden="true" />
           Kamp yaptıklarım
+        </DropdownMenuItem>
+        <DropdownMenuItem render={<Link href="/kamp-oner" />} className="min-h-11 gap-2 text-[0.9375rem]">
+          <MapPinPlus className="size-4" aria-hidden="true" />
+          Kamp alanı öner
         </DropdownMenuItem>
         {user.role === "MODERATOR" || user.role === "ADMIN" ? (
           <DropdownMenuItem render={<Link href="/admin" />} className="min-h-11 gap-2 text-[0.9375rem]">

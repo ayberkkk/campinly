@@ -1,6 +1,6 @@
 import "server-only"
 import { assertCan, type AuthzUser } from "@/lib/authz"
-import { auditActionLabel, PHOTO_REJECT_REASON_LABEL, ROLE_LABEL, SUSPEND_DURATION_LABEL, type PhotoRejectReason, type SuspendDuration } from "@/lib/admin-labels"
+import { auditActionLabel, CAMPSITE_FIELD_LABEL, SUGGESTION_REJECT_REASON_LABEL, type SuggestionRejectReason, PHOTO_REJECT_REASON_LABEL, ROLE_LABEL, SUSPEND_DURATION_LABEL, type PhotoRejectReason, type SuspendDuration } from "@/lib/admin-labels"
 import { prisma } from "@/lib/db"
 import { Prisma } from "@/lib/generated/prisma/client"
 
@@ -80,6 +80,13 @@ export function summarizeAuditMetadata(metadata: unknown): string | null {
   const to = str(m.to)
   if (from && to) parts.push(`Rol: ${ROLE_LABEL[from as keyof typeof ROLE_LABEL] ?? from} → ${ROLE_LABEL[to as keyof typeof ROLE_LABEL] ?? to}`)
   if (typeof m.resolvedReports === "number" && m.resolvedReports > 0) parts.push(`${m.resolvedReports} şikâyet kapandı`)
+  const fields = str(m.fields)
+  if (fields) parts.push(`Alanlar: ${fields.split(",").map((f) => CAMPSITE_FIELD_LABEL[f] ?? f).join(", ")}`)
+  const field = str(m.field)
+  if (field) parts.push(`Alan: ${CAMPSITE_FIELD_LABEL[field] ?? field}`)
+  const rr = str(m.rejectReason)
+  if (rr) parts.push(`Neden: ${SUGGESTION_REJECT_REASON_LABEL[rr as SuggestionRejectReason] ?? rr}`)
+  if (typeof m.mergedReviews === "number") parts.push(`${m.mergedReviews} yorum, ${m.mergedPhotos ?? 0} fotoğraf taşındı`)
   if (m.topicAlsoChanged === true) parts.push("Konu da etkilendi")
   const mode = str(m.contentMode)
   if (mode) parts.push(mode === "delete" ? "İçerikler silindi" : "İçerikler anonimleştirildi")

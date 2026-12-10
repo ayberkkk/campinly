@@ -43,7 +43,8 @@ function Tile({ value, label, href }: { value: number; label: string; href?: str
   )
 }
 
-export function Contributions({ counts }: { counts: UserContributionCounts }) {
+/** `suggestionCount`: yalnızca kendi hesap sayfasında verilir (herkese açık profilde gösterilmez). */
+export function Contributions({ counts, suggestionCount }: { counts: UserContributionCounts; suggestionCount?: number }) {
   return (
     <section aria-labelledby="katki-baslik" className="mt-8">
       <h2 id="katki-baslik" className="text-xl font-semibold">
@@ -60,6 +61,20 @@ export function Contributions({ counts }: { counts: UserContributionCounts }) {
           </div>
         ))}
       </dl>
+      <p className="mt-3 text-sm text-muted-foreground">
+        Haritada olmayan bir kamp alanı mı biliyorsun?{" "}
+        <Link href="/kamp-oner" className="font-semibold text-primary underline underline-offset-4">
+          Kamp alanı öner
+        </Link>
+        {suggestionCount ? (
+          <>
+            {" · "}
+            <Link href="/kamp-oner#onerilerim" className="font-semibold text-primary underline underline-offset-4">
+              {suggestionCount} önerini gör
+            </Link>
+          </>
+        ) : null}
+      </p>
     </section>
   )
 }
