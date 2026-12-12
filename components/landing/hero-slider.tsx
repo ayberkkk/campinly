@@ -21,7 +21,7 @@ type Carousel = LandingContent["hero"]["carousel"]
  * - Duraklar: fare üzerinde, klavye odağı içeride (focus-visible), sekme gizliyken, kullanıcı durdurunca.
  * - prefers-reduced-motion: animasyon tanımlanmaz => otomatik geçiş ve Ken Burns yok, ilk görsel sabit; düğmelerle gezilir.
  * - Erişilebilirlik: aria-roledescription="carousel", otomatik geçerken canlı bölge kapalı, durunca/elle gezince "polite".
- * - Görseller örnektir (belirli bir kamp alanı değil); etiket bunu yazar.
+ * - Görseller genel doğa kareleridir; etiket bir kamp alanını değil, süzgeci anlatır.
  */
 export function HeroSlider({ c, children }: { c: Carousel; children: React.ReactNode }) {
   const slides = c.slides
@@ -143,7 +143,6 @@ export function HeroSlider({ c, children }: { c: Carousel; children: React.React
               {active.tag}
               <ArrowRight aria-hidden="true" className="size-4 text-muted-foreground transition-transform duration-150 group-hover/chip:translate-x-0.5 group-hover/chip:text-primary" />
             </Link>
-            <span className="flex items-center border-l pr-3.5 pl-3 text-[0.8125rem] text-muted-foreground">{c.example}</span>
           </div>
         </div>
       </div>

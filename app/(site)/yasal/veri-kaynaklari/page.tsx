@@ -2,14 +2,17 @@ import type { Metadata } from "next"
 
 import { LegalPage } from "@/components/legal/legal-page"
 
-export const metadata: Metadata = { title: "Veri kaynakları ve atıflar" }
+export const metadata: Metadata = {
+  title: "Veri kaynakları ve atıflar",
+  description: "Campinly kamp alanı verilerinin ve haritasının kaynakları, OpenStreetMap atfı ve lisans bilgisi.",
+  alternates: { canonical: "/yasal/veri-kaynaklari" },
+}
 
 export default function Page() {
   return (
     <LegalPage
       title="Veri Kaynakları ve Atıflar"
       intro="Campinly'deki kamp alanı verileri ve harita açık kaynaklardan gelir. Katkıda bulunanlara teşekkür ederiz."
-      draft={false}
     >
       <h2>OpenStreetMap</h2>
       <p>

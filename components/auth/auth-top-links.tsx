@@ -20,7 +20,8 @@ export function AuthTopLinks() {
           Üye ol
         </Link>
       ) : null}
-      <Link href="/" className={pill}>
+      {/* Çok dar ekranda gizli: logo zaten ana sayfaya gider */}
+      <Link href="/" className={`${pill} max-[359px]:hidden`}>
         Ana sayfa
       </Link>
     </nav>

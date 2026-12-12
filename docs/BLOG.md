@@ -11,14 +11,14 @@ Amaç: "kamp yapılacak yerler", "çadır nereye kurulur" gibi aramalardan ziyar
 - SEO: canonical, Open Graph, BlogPosting + BreadcrumbList JSON-LD, site haritası. Ana sayfa, üst menü ve altbilgiden bağlantı.
 - İlk yazılar `content/blog/*.md`. `npm run db:seed:blog` taslak açar, `-- --yayinla` yayınlar; var olana dokunmaz.
 
+## Yazılanlar (Aralık 2026, yerelde yayında; üretimde taslak olarak yükle)
+mugla-kamp-alanlari, izmir-kamp-alanlari, istanbula-yakin-kamp-alanlari, uyku-tulumu-nasil-secilir, kamp-cadiri-nasil-secilir, cocukla-kamp, kopekle-kamp, kisin-kamp, karavan-nereye-park-edilir, ormana-giris-yasagi-kamp.
+Tarihli bilgiler (valilik yasakları 2025, DKMP 4 kat ceza Mart 2026, İstanbul karavan genelgesi Eylül 2025) her yıl gözden geçirilmeli.
+
 ## Sıradaki yazılar (öneri; arama hacmi ölçülmedi)
-1. Muğla'da kamp: Marmaris, Datça, Fethiye (rotalar, il: mugla)
-2. İzmir çevresinde hafta sonu kampı (rotalar, il: izmir)
-3. İstanbul'a yakın kamp alanları (rotalar, il: istanbul)
-4. Uyku tulumu nasıl seçilir: konfor sıcaklığı ne demek? (ekipman)
-5. Çocukla kamp: ilk gece için plan (ilk-kamp)
-6. Köpekle kamp (özellik: evcil)
-7. Kışın kamp yapılır mı? (ilk-kamp)
-8. Karavanla deniz kıyısı (karavan, özellik: karavan)
+1. Karavanla deniz kıyısı rotası (karavan, karavan)
+2. Milli parklarda kamp: ücretler ve kurallar (kurallar; DKMP tarifesi PDF'ten doğrulanmalı)
+3. Karadeniz yayla kampı (rotalar)
+4. Kamp ocağı ve yemek (ekipman)
 
 Yayına çıkınca Search Console'daki gerçek sorgulara göre bu sırayı değiştir.

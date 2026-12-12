@@ -8,7 +8,7 @@ import { PageHeader } from "@/components/admin/page-header"
 import { StatTile } from "@/components/admin/stat-tile"
 import { can } from "@/lib/authz"
 import { queueCounts } from "@/components/admin/queue-counts"
-import { getActivityCounts, getGoogleUsageToday, getGrowthSeries } from "@/lib/services/admin/stats"
+import { getActivityCounts, getGoogleUsageToday, getGrowthSeries, getSearchSummary, getSignInCounts } from "@/lib/services/admin/stats"
 
 export const metadata: Metadata = { title: "Pano" }
 
@@ -16,7 +16,7 @@ const dayFmt = new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "long",
 const shortFmt = new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "short", timeZone: "UTC" })
 
 const ROWS = [
-  { key: "newUsers", label: "Yeni üye" },
+  { key: "newUsers", label: "Üye" },
   { key: "reviews", label: "Yorum" },
   { key: "topics", label: "Forum konusu" },
   { key: "posts", label: "Forum iletisi" },
@@ -35,11 +35,13 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 async function Content() {
   const viewer = await requireViewer()
   const isAdmin = can(viewer, "stats.view")
-  const [queue, activity, series, google] = await Promise.all([
+  const [queue, activity, series, google, signIn, search] = await Promise.all([
     queueCounts(viewer),
     getActivityCounts(viewer),
     isAdmin ? getGrowthSeries(viewer, 30) : null,
     isAdmin ? getGoogleUsageToday(viewer) : null,
+    isAdmin ? getSignInCounts(viewer) : null,
+    isAdmin ? getSearchSummary(viewer) : null,
   ])
 
   const chart = (key: "newUsers" | "reviews" | "posts"): BarDatum[] =>
@@ -67,12 +69,13 @@ async function Content() {
         </div>
       </Section>
 
-      <Section title="Son günlerde">
-        <DataTable caption="Son 7 ve 30 günün sayıları">
+      <Section title="Site hareketi">
+        <DataTable caption="Son 7 gün, son 30 gün ve toplam sayılar">
           <THead>
             <Th>Ne</Th>
             <Th numeric>Son 7 gün</Th>
             <Th numeric>Son 30 gün</Th>
+            <Th numeric>Toplam</Th>
           </THead>
           <TBody>
             {ROWS.map((r) => (
@@ -80,12 +83,37 @@ async function Content() {
                 <Rh className="font-medium">{r.label}</Rh>
                 <Td numeric>{activity.days7[r.key].toLocaleString("tr-TR")}</Td>
                 <Td numeric>{activity.days30[r.key].toLocaleString("tr-TR")}</Td>
+                <Td numeric>{activity.total[r.key].toLocaleString("tr-TR")}</Td>
               </Tr>
             ))}
           </TBody>
         </DataTable>
         <p className="mt-2 text-sm text-muted-foreground">Forum iletisi: konuya yazılan yanıtlar (açılış iletisi konuda sayılır).</p>
       </Section>
+
+      {signIn ? (
+        <Section title="Üyeler nasıl giriyor">
+          <div className="grid gap-3 sm:grid-cols-3">
+            <StatTile label="Google" value={signIn.google} hint="yalnızca Google ile" />
+            <StatTile label="E-posta" value={signIn.password} hint="e-posta ve şifreyle" />
+            <StatTile label="Google + e-posta" value={signIn.both} hint="ikisini de kullanabilir" />
+          </div>
+        </Section>
+      ) : null}
+
+      {search ? (
+        <Section title="Arama motorları">
+          <div className="grid gap-3 sm:grid-cols-2">
+            <StatTile label="Site haritasındaki sayfa" value={search.sitemapUrls} hint="Google'a bildirilen adresler" />
+            <StatTile
+              label="Yayındaki blog yazısı"
+              value={search.publishedPosts}
+              hint={search.draftPosts > 0 ? `${search.draftPosts} taslak yayın bekliyor` : "Bekleyen taslak yok."}
+              href="/admin/blog"
+            />
+          </div>
+        </Section>
+      ) : null}
 
       {series ? (
         <Section title="Son 30 gün, günlük">

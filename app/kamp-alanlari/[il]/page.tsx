@@ -3,6 +3,7 @@ import Link from "next/link"
 import { notFound } from "next/navigation"
 
 import { parsePlacePage, PLACE_PAGE_SIZE, PlaceView } from "@/components/places/place-page"
+import { SHARE_IMAGE } from "@/lib/seo/share-image"
 import { listTopicsByProvince } from "@/lib/services/forum"
 import { getProvincePage, placeSummarySentence, provinceLocative } from "@/lib/services/places"
 import { formatCount } from "@/lib/ui/campsite-format"
@@ -26,7 +27,7 @@ export async function generateMetadata({ params, searchParams }: PageProps<"/kam
     title,
     description,
     alternates: { canonical },
-    openGraph: { type: "website", locale: "tr_TR", title, description, url: canonical },
+    openGraph: { type: "website", locale: "tr_TR", siteName: "Campinly", title, description, url: canonical, images: [SHARE_IMAGE] },
     robots: data.summary.total >= 1 && page <= pages ? { index: true, follow: true } : { index: false, follow: true },
   }
 }

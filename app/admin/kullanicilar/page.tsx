@@ -7,7 +7,7 @@ import { EmptyState } from "@/components/admin/empty-state"
 import { FilterBar } from "@/components/admin/filter-bar"
 import { AdminPagination } from "@/components/admin/pagination"
 import { PageHeader } from "@/components/admin/page-header"
-import { RoleBadge, UserStatusBadge } from "@/components/admin/user-status"
+import { RoleBadge, signInLabel, UserStatusBadge } from "@/components/admin/user-status"
 import { UserAvatar } from "@/components/admin/user-cell"
 import { oneOf, pageParam, requireViewer, textParam } from "@/components/admin/viewer"
 import { formatDay } from "@/components/forum/format"
@@ -50,6 +50,7 @@ async function Content({ searchParams }: { searchParams: SP }) {
           <THead>
             <Th>Kişi</Th>
             {admin ? <Th>E-posta</Th> : null}
+            {admin ? <Th>Giriş yöntemi</Th> : null}
             <Th>Rol</Th>
             <Th>Durum</Th>
             <Th>Katılım</Th>
@@ -76,6 +77,7 @@ async function Content({ searchParams }: { searchParams: SP }) {
                     <div className="max-w-56 truncate">{u.email ?? ""}</div>
                   </Td>
                 ) : null}
+                {admin ? <Td className="whitespace-nowrap text-sm">{signInLabel(u.signInMethods)}</Td> : null}
                 <Td>
                   <RoleBadge role={u.role} />
                 </Td>

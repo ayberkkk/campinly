@@ -4,18 +4,23 @@ import Link from "next/link"
 import { LegalPage } from "@/components/legal/legal-page"
 import { SUPPORT_EMAIL } from "@/lib/contact"
 
-export const metadata: Metadata = { title: "Kullanım şartları" }
+export const metadata: Metadata = {
+  title: "Kullanım şartları",
+  description: "Campinly haritası, forumu ve üyeliği için kullanım şartları ve topluluk kuralları.",
+  alternates: { canonical: "/yasal/kullanim-sartlari" },
+}
 
 export default function Page() {
   return (
     <LegalPage
       title="Kullanım Şartları"
+      updated="13 Aralık 2026"
       intro="Campinly'yi kullanarak aşağıdaki kuralları kabul etmiş olursun."
     >
       <h2>1. Hizmet</h2>
       <p>
         Campinly, Türkiye&apos;deki kamp ve karavan alanlarını gösteren ve kullanıcıların yorum, puan ve forum
-        gönderileriyle katkıda bulunduğu bir topluluk sitesidir. Ticari amaç gütmeyen kişisel bir projedir ve [AD SOYAD] tarafından sunulur. Üyelik ücretsizdir.
+        gönderileriyle katkıda bulunduğu bir topluluk sitesidir. Ticari amaç gütmeyen kişisel bir projedir. Üyelik ücretsizdir.
       </p>
 
       <h2>2. Üyelik</h2>

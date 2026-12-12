@@ -2,7 +2,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest"
 import { ForbiddenError } from "@/lib/authz"
 import { prisma } from "@/lib/db"
-import { getActivityCounts, getGoogleUsageToday, getGrowthSeries, getQueueCounts } from "./stats"
+import { getActivityCounts, getGoogleUsageToday, getGrowthSeries, getQueueCounts, getSearchSummary, getSignInCounts } from "./stats"
 import { actor, cleanup, mkCamp, mkReport, mkReview, mkUser } from "./test-helpers"
 
 const userIds: string[] = []
@@ -40,6 +40,19 @@ describe("pano istatistikleri", () => {
     expect(w.days7.reviews).toBeGreaterThanOrEqual(1)
     expect(w.days7.photos).toBeGreaterThanOrEqual(1)
     for (const k of ["newUsers", "reviews", "topics", "posts", "photos"] as const) expect(w.days7[k]).toBeGreaterThanOrEqual(0)
+  })
+
+  it("giriş yöntemi dağılımı ve arama özeti yalnızca admin; Google üyesi tek grupta sayılır", async () => {
+    await expect(getSignInCounts(actor(mod))).rejects.toBeInstanceOf(ForbiddenError)
+    await expect(getSearchSummary(actor(mod))).rejects.toBeInstanceOf(ForbiddenError)
+    const g = await mkUser(userIds, "gog")
+    await prisma.user.update({ where: { id: g.id }, data: { passwordHash: null } })
+    const before = await getSignInCounts(actor(admin))
+    await prisma.account.create({ data: { userId: g.id, type: "oidc", provider: "google", providerAccountId: `g-${g.id}` } })
+    expect((await getSignInCounts(actor(admin))).google).toBe(before.google + 1)
+    const s = await getSearchSummary(actor(admin))
+    expect(s.sitemapUrls).toBeGreaterThanOrEqual(8)
+    expect(s.publishedPosts + s.draftPosts).toBe(await prisma.blogPost.count())
   })
 
   it("büyüme serisi yalnızca admin; 30 günlük, eksik gün 0, bugün yeni üyeleri sayar", async () => {

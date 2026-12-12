@@ -3,6 +3,7 @@ import type { Metadata } from "next"
 import { PostMosaic } from "@/components/blog/post-cards"
 import { TopicNav } from "@/components/blog/topic-nav"
 import { JsonLd } from "@/components/seo/json-ld"
+import { SHARE_IMAGE } from "@/lib/seo/share-image"
 import { absoluteUrl, breadcrumbJsonLd, siteBase } from "@/lib/seo/jsonld"
 import { listBlogPosts } from "@/lib/services/blog"
 
@@ -15,7 +16,7 @@ export async function generateMetadata(): Promise<Metadata> {
     title: TITLE,
     description: DESCRIPTION,
     alternates: { canonical: "/blog" },
-    openGraph: { type: "website", locale: "tr_TR", siteName: "Campinly", title: TITLE, description: DESCRIPTION, url: "/blog", images: posts[0] ? [posts[0].coverUrl] : undefined },
+    openGraph: { type: "website", locale: "tr_TR", siteName: "Campinly", title: TITLE, description: DESCRIPTION, url: "/blog", images: [posts[0]?.coverUrl ?? SHARE_IMAGE] },
     robots: posts.length ? undefined : { index: false, follow: true },
   }
 }

@@ -57,6 +57,22 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
               <Logo className="shrink-0 whitespace-nowrap" />
               <AuthTopLinks />
             </div>
+            {/* Mobil tanıtım şeridi: yan panel dar ekranda gizli, özü burada kısaca */}
+            <div className="relative isolate mb-7 overflow-hidden rounded-2xl bg-secondary px-5 py-5 md:hidden">
+              <ContourLines className="absolute inset-0 -z-10 size-full opacity-60" peaks={[{ cx: 330, cy: 160, rings: 9, r0: 16, step: 16, seed: 1.2 }]} />
+              <p className="max-w-[17ch] font-display text-[1.375rem] leading-tight font-bold text-primary">Kampçı topluluğuna katıl.</p>
+              <p className="mt-1.5 max-w-[32ch] text-[0.9375rem] leading-snug text-foreground/80">
+                Haritaya üyeliksiz de bakabilirsin. Ücretsiz üyelik bunları açar:
+              </p>
+              <ul className="mt-3.5 flex flex-wrap gap-1.5" aria-label="Üyelikle yapabildiklerin">
+                {c.items.map((it, i) => (
+                  <li key={i} className="inline-flex h-7 items-center gap-1.5 rounded-full bg-background/85 px-2.5 text-[0.8125rem] font-semibold">
+                    <span aria-hidden="true" className="size-1.5 rounded-full bg-ember" />
+                    {it.title}
+                  </li>
+                ))}
+              </ul>
+            </div>
             {children}
           </div>
         </div>

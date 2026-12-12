@@ -8,7 +8,7 @@ import { DataTable, Rh, TBody, Td, Th, THead, Tr } from "@/components/admin/data
 import { ContentStatusBadge } from "@/components/admin/status-badge"
 import { UserActions } from "@/components/admin/user-actions"
 import { UserAvatar } from "@/components/admin/user-cell"
-import { RoleBadge, UserStatusBadge } from "@/components/admin/user-status"
+import { RoleBadge, signInLabel, UserStatusBadge } from "@/components/admin/user-status"
 import { requireViewer } from "@/components/admin/viewer"
 import { formatDay } from "@/components/forum/format"
 import { RelativeTime } from "@/components/forum/relative-time"
@@ -79,6 +79,7 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
             </div>
           ) : null}
           {[
+            ...(u.signInMethods ? [["Giriş yöntemi", signInLabel(u.signInMethods)]] : []),
             ["Katılım", formatDay(u.createdAt)],
             ["Yorum", String(u.reviewCount)],
             ["İleti", String(u.postCount)],

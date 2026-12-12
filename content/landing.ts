@@ -27,7 +27,6 @@ export type LandingContent = {
       next: string
       pause: string
       play: string
-      example: string
       slides: { src: string; tag: string; href: string; icon: "tent" | "caravan" | "shower" | "nearSea"; position: string; pan: [string, string] }[]
     }
   }
@@ -103,7 +102,7 @@ export const landing: LandingContent = {
     mapCaption: "Her nokta bir kamp alanı. Sarı olanlar ücretsiz.",
     assurances: [
       "Üye olmadan harita ve listeye bakabilirsin; üyelik de ücretsiz.",
-      "Yol tarifi Google, Apple ya da Yandex Haritalar'da açılır.",
+      "Her alan tek dokunuşla Google, Apple ya da Yandex Haritalar'da açılır.",
       "Bilinmeyen bilgi “bilinmiyor” yazar, tahmin yürütülmez.",
     ],
     carousel: {
@@ -113,7 +112,6 @@ export const landing: LandingContent = {
       next: "Sonraki görsel",
       pause: "Otomatik geçişi durdur",
       play: "Otomatik geçişi başlat",
-      example: "Örnek görsel",
       slides: [
         { src: "/foto/hero.jpg", tag: "Deniz kıyısı", href: "/kamp-alanlari?olanak=deniz", icon: "nearSea", position: "28% 50%", pan: ["-1.5%", "-1%"] },
         { src: "/foto/karavan.jpg", tag: "Karavanla", href: "/kamp-alanlari?karavan=1", icon: "caravan", position: "68% 50%", pan: ["-2%", "-1%"] },
@@ -173,7 +171,7 @@ export const landing: LandingContent = {
   },
   explore: {
     heading: "Nasıl bir yer arıyorsun?",
-    lead: "Bir ihtiyaç seç, listeyi o süzgeçle aç. Görseller örnektir, kamp alanı değildir.",
+    lead: "Bir ihtiyaç seç, listeyi o süzgeçle aç.",
     items: [
       { title: "Ücretsiz alanlar", body: "Giriş ücreti olmayan kamp ve karavan alanları.", href: "/kamp-alanlari?ucret=ucretsiz", icon: "free" },
       { title: "Çadırla gidilenler", body: "Çadır kurmaya uygun olarak işaretlenmiş alanlar.", href: "/kamp-alanlari?cadir=1", icon: "tent" },
@@ -246,7 +244,7 @@ export const landing: LandingContent = {
       { q: "Campinly nedir?", a: "Türkiye'deki kamp ve karavan alanlarını harita ve liste halinde gösteren, kampçıların yorum ve fotoğraf paylaştığı topluluk sitesi. Tamamen Türkçe ve Türkiye'ye özel." },
       { q: "Bilgiler nereden geliyor, ne kadar güvenilir?", a: "Konum ve özellikler OpenStreetMap katkıcılarından ve resmî alan listelerinden gelir. Eksik bilgi tahminle doldurulmaz; bilinmeyen alan “bilinmiyor” yazar. Gitmeden önce alanı doğrulamanı öneririz." },
       { q: "Üye olmam gerekiyor mu?", a: "Harita ve liste için gerekmiyor. Yorum, puan, fotoğraf, forum ve favoriler için ücretsiz üyelik gerekiyor." },
-      { q: "Yol tarifini nasıl alırım?", a: "Her alanın sayfasında Google, Apple ve Yandex Haritalar için bağlantılar var. Tarif, seçtiğin uygulamada açılır." },
+      { q: "Yol tarifini nasıl alırım?", a: "Her alanın sayfasında Google, Apple ve Yandex Haritalar için bağlantılar var. Alan, seçtiğin uygulamada iğneyle açılır; oradan tarif alırsın." },
       { q: "Eksik ya da yanlış bir bilgi görürsem ne yapmalıyım?", a: "Veri OpenStreetMap'ten geldiği için kaynağında düzeltebilirsin; düzeltme sonraki güncellemede buraya yansır. Haritada olmayan bir yeri “Kamp alanı öner” sayfasından bize gönderebilirsin; öneriler moderasyondan geçer." },
       { q: "Rezervasyon yapabilir miyim?", a: "Hayır. Campinly rezervasyon ya da ödeme almaz. Yer ayırtmak için alanla doğrudan iletişime geçmen gerekir." },
     ],

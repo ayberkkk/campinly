@@ -3,6 +3,7 @@ import { assertCan, type AuthzUser } from "@/lib/authz"
 import { getEnv } from "@/lib/env"
 import { DRAFT_PHOTO_WHERE } from "@/lib/services/forum-photos"
 import { prisma } from "@/lib/db"
+import { loadSitemapEntries } from "@/lib/services/sitemap-data"
 
 /**
  * Pano sayıları (aşama f, dilim 1). Kuyruk ve 7/30 gün sayıları her moderatör+ için; büyüme serisi ve Google sayacı
@@ -25,7 +26,7 @@ export async function getQueueCounts(viewer: AuthzUser): Promise<QueueCounts> {
 }
 
 export type ActivityCounts = { newUsers: number; reviews: number; topics: number; posts: number; photos: number }
-export type ActivityWindows = { days7: ActivityCounts; days30: ActivityCounts }
+export type ActivityWindows = { days7: ActivityCounts; days30: ActivityCounts; total: ActivityCounts }
 
 async function countsSince(since: Date): Promise<ActivityCounts> {
   const gte = { gte: since }
@@ -40,12 +41,40 @@ async function countsSince(since: Date): Promise<ActivityCounts> {
   return { newUsers, reviews, topics, posts, photos }
 }
 
-/** Son 7 ve 30 günün sayıları (herkes: moderatör+). Silinmiş içerik/üyeler sayılmaz. */
+/** Son 7 ve 30 günün sayıları ile toplam (herkes: moderatör+). Silinmiş içerik/üyeler sayılmaz. */
 export async function getActivityCounts(viewer: AuthzUser, now = new Date()): Promise<ActivityWindows> {
   assertCan(viewer, "admin.access")
   const day = 86_400_000
-  const [days7, days30] = await Promise.all([countsSince(new Date(now.getTime() - 7 * day)), countsSince(new Date(now.getTime() - 30 * day))])
-  return { days7, days30 }
+  const [days7, days30, total] = await Promise.all([countsSince(new Date(now.getTime() - 7 * day)), countsSince(new Date(now.getTime() - 30 * day)), countsSince(new Date(0))])
+  return { days7, days30, total }
+}
+
+export type SignInCounts = { google: number; password: number; both: number }
+
+/** Üyelerin giriş yöntemine göre dağılımı (silinmişler hariç; her üye tek grupta). Yalnızca admin. */
+export async function getSignInCounts(viewer: AuthzUser): Promise<SignInCounts> {
+  assertCan(viewer, "stats.view")
+  const live = { status: { not: "DELETED" } } as const
+  const google = { some: { provider: "google" } }
+  const [onlyGoogle, password, both] = await Promise.all([
+    prisma.user.count({ where: { ...live, passwordHash: null, accounts: google } }),
+    prisma.user.count({ where: { ...live, passwordHash: { not: null }, accounts: { none: { provider: "google" } } } }),
+    prisma.user.count({ where: { ...live, passwordHash: { not: null }, accounts: google } }),
+  ])
+  return { google: onlyGoogle, password, both }
+}
+
+export type SearchSummary = { sitemapUrls: number; publishedPosts: number; draftPosts: number }
+
+/** Arama motorlarına açık içerik: site haritasındaki adres sayısı (canlı hesap) ve blog yazıları. Yalnızca admin. */
+export async function getSearchSummary(viewer: AuthzUser): Promise<SearchSummary> {
+  assertCan(viewer, "stats.view")
+  const [entries, publishedPosts, draftPosts] = await Promise.all([
+    loadSitemapEntries(),
+    prisma.blogPost.count({ where: { status: "PUBLISHED" } }),
+    prisma.blogPost.count({ where: { status: "DRAFT" } }),
+  ])
+  return { sitemapUrls: entries.length, publishedPosts, draftPosts }
 }
 
 export type GrowthPoint = { /** YYYY-MM-DD (Europe/Istanbul) */ date: string; newUsers: number; reviews: number; posts: number }

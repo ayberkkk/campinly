@@ -4,7 +4,11 @@ import Link from "next/link"
 import { LegalPage, type LegalSection } from "@/components/legal/legal-page"
 import { INFO_EMAIL } from "@/lib/contact"
 
-export const metadata: Metadata = { title: "Aydınlatma metni" }
+export const metadata: Metadata = {
+  title: "Aydınlatma metni",
+  description: "Campinly hangi kişisel verileri neden işler, ne kadar saklar ve KVKK kapsamındaki haklarını nasıl kullanırsın?",
+  alternates: { canonical: "/yasal/aydinlatma-metni" },
+}
 
 const CONTACT = INFO_EMAIL
 
@@ -23,10 +27,9 @@ const Mail = () => <a href={`mailto:${CONTACT}`}>{CONTACT}</a>
 export default function Page() {
   return (
     <LegalPage
-      draft={false}
       title="Kişisel Verilerin Korunması Aydınlatma Metni"
       intro="6698 sayılı KVKK'nın 10. maddesi gereği, campinly.com'u kullanırken verilerinin nasıl işlendiğini sade bir dille anlatıyoruz."
-      updated="12 Aralık 2026"
+      updated="13 Aralık 2026"
       sections={SECTIONS}
       summary={[
         "Yalnızca hesabın ve paylaştıkların için gereken veriyi tutarız.",
@@ -37,8 +40,8 @@ export default function Page() {
     >
       <h2 id="sorumlu">1. Veri sorumlusu</h2>
       <p>
-        Campinly, ticari amaç gütmeyen kişisel bir topluluk projesidir. Veri sorumlusu [AD SOYAD], yazışma adresi
-        [ADRES]. Bize <Mail /> adresinden ulaşabilirsin.
+        Campinly, ticari amaç gütmeyen kişisel bir topluluk projesidir. Veri sorumlusu, siteyi kişisel
+        olarak işleten kurucusudur. Kimlik ve yazışma bilgileri dahil her soru için <Mail /> adresine yazabilirsin.
       </p>
 
       <h2 id="veriler">2. Hangi verileri işliyoruz?</h2>
@@ -82,7 +85,7 @@ export default function Page() {
       <h2 id="aktarim">5. Kimlerle paylaşılır?</h2>
       <p>Verin satılmaz. Yalnızca hizmeti sunmak için gereken ölçüde şu sağlayıcılara gider:</p>
       <ul>
-        <li>Barındırma ve yedekleme: [BARINDIRMA SAĞLAYICISI VE ÜLKESİ]</li>
+        <li>Barındırma: VoxNet Bilişim Teknolojileri, Türkiye</li>
         <li>E-posta gönderimi: Resend, ABD</li>
         <li>Google ile giriş (yalnızca bu yolu seçersen): Google LLC, ABD</li>
         <li>Harita karoları: OpenFreeMap. Haritayı açtığında tarayıcın IP adresini bu sağlayıcıya iletir.</li>

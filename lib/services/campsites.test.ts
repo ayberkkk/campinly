@@ -2,6 +2,7 @@
 import { afterAll, describe, expect, it } from "vitest"
 import { prisma } from "@/lib/db"
 import { findDuplicateCandidates, setCampsiteLocation } from "@/lib/geo"
+import { isUnnamed } from "@/lib/ui/display-name"
 import {
   loadCampsiteBySlug,
   getMapPoints,
@@ -143,7 +144,10 @@ describe("searchCampsites: sayfalama ve sıralama", () => {
   })
   it("ad sıralaması Türkçe katlamayla", async () => {
     const r = await searchCampsites({ sort: "name", il: "izmir", pageSize: 60 })
-    const names = r.items.map((i) => i.name.toLocaleLowerCase("tr"))
+    // Adsızlar en sonda; adlılar kendi içinde A-Z
+    const flags = r.items.map((i) => isUnnamed(i.name))
+    expect([...flags].sort((a, b) => Number(a) - Number(b))).toEqual(flags)
+    const names = r.items.filter((i) => !isUnnamed(i.name)).map((i) => i.name.toLocaleLowerCase("tr"))
     expect(names.length).toBeGreaterThan(5)
     // Katlanmış ada göre artan (JS tarafı aynı katlamayı yapar)
     const fold = (s: string) => s.replace(/[çÇ]/g, "c").replace(/[ğĞ]/g, "g").replace(/[ıİI]/g, "i").replace(/[öÖ]/g, "o").replace(/[şŞ]/g, "s").replace(/[üÜ]/g, "u").toLowerCase()

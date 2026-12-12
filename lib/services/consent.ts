@@ -6,8 +6,8 @@ import type { Prisma } from "@/lib/generated/prisma/client"
  * Hukuki metinleri gözden geçirmen gerekir (app/(site)/yasal/* şablon).
  */
 export const CONSENT_VERSIONS = {
-  KVKK_AYDINLATMA: "2026-01",
-  ACIK_RIZA_YURTDISI: "2026-01",
+  KVKK_AYDINLATMA: "2026-12",
+  ACIK_RIZA_YURTDISI: "2026-12",
   PAZARLAMA: "2026-01",
 } as const
 

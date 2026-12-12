@@ -1,7 +1,7 @@
 /**
  * İl görselleri (yapay zekâ ile üretilmiş dekor). Kendi görseli olan iller public/foto/il/<slug>.jpg dosyasını kullanır;
  * olmayanlarda doğası benzeyen bir bölge görseli gösterilir. Yeni görsel için slug'ı PROVINCE_PHOTOS'a ekle, STAND_IN'den sil.
- * Görseller genel doğayı anlatan örneklerdir; hiçbir kamp alanı gibi sunulmaz ("Örnek görsel" etiketi ya da açıklama metni).
+ * Görseller genel doğayı anlatan örneklerdir; hiçbir kamp alanı gibi sunulmaz (bölüm altındaki açıklama satırı).
  */
 export const PROVINCE_PHOTOS: ReadonlySet<string> = new Set([
   "adana", "ankara", "artvin", "aydin", "balikesir", "bitlis", "bolu", "burdur", "denizli", "erzurum", "eskisehir", "gaziantep",

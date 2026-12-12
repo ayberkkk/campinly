@@ -15,6 +15,7 @@ const schema = z.object({
 
   NEXT_PUBLIC_SITE_URL: z.url().default("http://localhost:3100"),
   NEXT_PUBLIC_MAP_STYLE_URL: z.url().default("https://tiles.openfreemap.org/styles/liberty"),
+  NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION: z.string().regex(/^([\w-]{10,100})?$/).optional(),
   TRUST_PROXY_HEADER: z.enum(["none", "x-forwarded-for", "x-real-ip", "cf-connecting-ip"]).default("none"),
 
   DATABASE_URL: z.string().min(1, "DATABASE_URL gerekli"),

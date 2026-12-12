@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import { notFound, permanentRedirect } from "next/navigation"
 import { cache, Suspense } from "react"
-import { Navigation } from "lucide-react"
+import { MapPin, Navigation } from "lucide-react"
 
 import { CampActionBar } from "@/components/campsite/action-bar"
 import { CampCard } from "@/components/campsite/camp-card"
@@ -26,9 +26,10 @@ import { MiniMapLazy } from "@/components/campsite/mini-map-lazy"
 import { CampIcon } from "@/components/icons/camp-icons"
 import { buttonVariants } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
+import { SHARE_IMAGE } from "@/lib/seo/share-image"
 import { breadcrumbJsonLd, campgroundJsonLd } from "@/lib/seo/jsonld"
 import { getCampsiteBySlug } from "@/lib/services/campsites"
-import { directionsLinks } from "@/lib/ui/directions"
+import { directionsLinks, googleMapsUrl } from "@/lib/ui/directions"
 import { campTitle } from "@/lib/ui/display-name"
 import { AMENITY_META, AMENITY_ORDER, FEE_LABEL, formatCoords, formatCoordsDecimal, formatRating, KIND_LABEL, placeLabel } from "@/lib/ui/campsite-format"
 import { cn } from "@/lib/utils"
@@ -55,7 +56,7 @@ export async function generateMetadata({ params }: PageProps<"/kamp/[slug]">): P
     title,
     description: bits.join(" "),
     alternates: { canonical: `/kamp/${c.slug}` },
-    openGraph: { type: "website", locale: "tr_TR", title: `${name} | Campinly`, description: bits.join(" "), url: `/kamp/${c.slug}` },
+    openGraph: { type: "website", locale: "tr_TR", siteName: "Campinly", images: [SHARE_IMAGE], title: `${name} | Campinly`, description: bits.join(" "), url: `/kamp/${c.slug}` },
   }
 }
 
@@ -75,7 +76,8 @@ async function Detail({ params }: { params: Promise<{ slug: string }> }) {
   const c = r.campsite
 
   const free = c.fee === "FREE"
-  const directions = directionsLinks({ lat: c.lat, lng: c.lng, name: campTitle(c).title })
+  const maps = directionsLinks({ lat: c.lat, lng: c.lng, name: campTitle(c).title })
+  const routeHref = googleMapsUrl({ lat: c.lat, lng: c.lng })
   const KindIcon = c.kind === "CARAVAN_SITE" ? "caravan" : "tent"
 
   return (
@@ -121,16 +123,21 @@ async function Detail({ params }: { params: Promise<{ slug: string }> }) {
             </p>
           ) : null}
 
-          {/* Birincil eylem: yol tarifi. Google varsayılan; Apple ve Yandex ikincil bağlantı. */}
+          {/* Birincil eylem: noktayı Google Haritalar'da aç (konum izni gerekmez). Yol tarifi, Apple ve Yandex ikincil; mobilde tarif alt çubukta. */}
           <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1">
-            <a href={directions[0].href} target="_blank" rel="noopener noreferrer" className={buttonVariants({ size: "lg", className: "max-md:hidden" })}>
+            <a href={maps[0].href} target="_blank" rel="noopener noreferrer" className={buttonVariants({ size: "lg" })}>
+              <MapPin aria-hidden="true" data-icon="inline-start" />
+              Google Haritalar&apos;da aç
+              <span className="sr-only"> (yeni sekmede açılır)</span>
+            </a>
+            <a href={routeHref} target="_blank" rel="noopener noreferrer" className={buttonVariants({ size: "lg", variant: "secondary", className: "max-md:hidden" })}>
               <Navigation aria-hidden="true" data-icon="inline-start" />
               Yol tarifi
               <span className="sr-only"> (Google Haritalar, yeni sekmede açılır)</span>
             </a>
             <p className="flex flex-wrap items-center gap-x-1 text-[0.9375rem] text-muted-foreground">
               <span>Diğer haritalar:</span>
-              {directions.slice(1).map((l, i) => (
+              {maps.slice(1).map((l, i) => (
                 <span key={l.id} className="inline-flex items-center gap-1">
                   {i > 0 ? <span aria-hidden="true" className="hidden sm:inline">·</span> : null}
                   <a href={l.href} target="_blank" rel="noopener noreferrer" className="prose-link inline-flex min-h-11 items-center px-1">
@@ -199,7 +206,7 @@ async function Detail({ params }: { params: Promise<{ slug: string }> }) {
           </div>
         </div>
       </div>
-      <CampActionBar id={c.id} slug={c.slug} title={campTitle(c).title} directionsHref={directions[0].href} />
+      <CampActionBar id={c.id} slug={c.slug} title={campTitle(c).title} directionsHref={routeHref} />
     </article>
     </FavoriteProvider>
   )

@@ -12,7 +12,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { buildMapStyle } from "@/lib/map/map-style"
 import { loadMapLibre, MAX_BOUNDS, TURKEY_CENTER } from "@/lib/map/maplibre-setup"
-import { PIN_TIP_FROM_BOTTOM } from "@/lib/map/map-images"
+import { drawPin, PIN_H, PIN_TIP_FROM_BOTTOM, PIN_W } from "@/lib/map/map-images"
 import { SUGGEST_BOUNDS } from "@/lib/validation/suggest"
 import { cn } from "@/lib/utils"
 
@@ -107,11 +107,16 @@ export function LocationPicker({ defaultLat, defaultLng, readOnly, latErrors, ln
       })
       map.touchZoomRotate.disableRotation()
       mapRef.current = map
-      const pin = document.createElement("div")
+      // Ana haritadaki logo iğnesinin aynısı; ucu tam seçilen noktaya gelir
+      const img = drawPin("light", "tent", "paid", Math.max(window.devicePixelRatio || 1, 2))
+      const pin = document.createElement("canvas")
       pin.setAttribute("aria-hidden", "true")
-      pin.className = "relative h-7 w-3 overflow-hidden rounded-[3px] border-2 border-white bg-primary shadow-md"
-      pin.innerHTML = '<span class="absolute inset-x-0 top-1/2 h-[40%] -translate-y-1/2 bg-white"></span>'
-      markerRef.current = new MLMarker({ element: pin, anchor: "bottom" })
+      pin.width = img.width
+      pin.height = img.height
+      pin.style.width = `${PIN_W}px`
+      pin.style.height = `${PIN_H}px`
+      pin.getContext("2d")!.putImageData(new ImageData(new Uint8ClampedArray(img.data), img.width, img.height), 0, 0)
+      markerRef.current = new MLMarker({ element: pin, anchor: "bottom", offset: [0, PIN_TIP_FROM_BOTTOM] })
       if (has) markerRef.current.setLngLat([start.lo!, start.la!]).addTo(map)
       map.on("click", (e) => {
         if (latest.current.readOnly) return

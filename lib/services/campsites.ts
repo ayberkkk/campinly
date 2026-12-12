@@ -130,6 +130,9 @@ const LATIN_CLASS = String.raw`[A-Za-zÀ-ɏ]`
 export const junkFlag = () =>
   Prisma.sql`(c."name" ~* ${JUNK_NAME_SQL_RE} OR length(regexp_replace(c."name", ${"[^" + NONLATIN_CLASS.slice(1)}, '', 'g')) > length(regexp_replace(c."name", ${"[^" + LATIN_CLASS.slice(1)}, '', 'g')))`
 
+/** Kayıtta kaç bilgi dolu: puanlar eşitken (yeni sitede hepsi 0) bilgisi bol alanlar öne gelir, sıra alfabeye düşmez. */
+const infoScore = Prisma.sql`(num_nonnulls(c."hasWater", c."hasElectricity", c."hasShower", c."hasToilet", c."petsAllowed", c."tentsAllowed", c."caravansAllowed", c."website", c."phone", c."openingHours", c."capacity", c."description", c."coverPhotoId") + (c."fee" <> 'UNKNOWN')::int)`
+
 function orderClause(n: Normalized): Prisma.Sql {
   const tail = Prisma.sql`${junkFlag()} ASC, c."name" ASC, c."id" ASC`
   switch (n.sort) {
@@ -137,13 +140,14 @@ function orderClause(n: Normalized): Prisma.Sql {
       // Yarıçapla sınırlı küme küçük: kesin mesafe (KNN `<->` küre yaklaşımı, metre altı sıra farkı verebilir).
       return Prisma.sql`ST_Distance(c."location", ST_SetSRID(ST_MakePoint(${n.near!.lng}, ${n.near!.lat}), 4326)::geography) ASC, ${tail}`
     case "reviews":
-      return Prisma.sql`c."reviewCount" DESC, c."ratingAvg" DESC, ${tail}`
+      return Prisma.sql`c."reviewCount" DESC, c."ratingAvg" DESC, ${junkFlag()} ASC, ${infoScore} DESC, ${tail}`
     case "name":
-      return Prisma.sql`${foldSql('c."name"')} COLLATE "C" ASC, c."id" ASC`
+      // Adsız/çöp adlılar ekranda "Kemer'de kamp alanı" diye görünür; ham adlarıyla araya girmesin, sona gelsin.
+      return Prisma.sql`${junkFlag()} ASC, ${foldSql('c."name"')} COLLATE "C" ASC, c."id" ASC`
     case "relevance":
       return Prisma.sql`(${foldSql('c."name"')} LIKE ${likeEscape(n.qFold!) + "%"}) DESC, similarity(${foldSql('c."name"')}, ${n.qFold}) DESC, c."ratingCount" DESC, ${tail}`
     default:
-      return Prisma.sql`c."ratingAvg" DESC, c."ratingCount" DESC, c."reviewCount" DESC, ${tail}`
+      return Prisma.sql`c."ratingAvg" DESC, c."ratingCount" DESC, c."reviewCount" DESC, ${junkFlag()} ASC, ${infoScore} DESC, ${tail}`
   }
 }
 

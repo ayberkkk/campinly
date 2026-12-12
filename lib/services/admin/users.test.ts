@@ -179,6 +179,22 @@ describe("eşzamanlı yönetici silme / askı", () => {
 })
 
 describe("kullanıcı listesi ve detay", () => {
+  it("giriş yöntemi: Google, e-posta ya da ikisi; yalnızca admin görür ve şifre özeti çıktıda yok", async () => {
+    const g = await mkUser(userIds, "gog")
+    await prisma.user.update({ where: { id: g.id }, data: { passwordHash: null } })
+    await prisma.account.create({ data: { userId: g.id, type: "oidc", provider: "google", providerAccountId: `g-${g.id}` } })
+    const methods = async () => (await listUsers(actor(admin), { q: g.username })).items[0].signInMethods
+    expect(await methods()).toEqual(["GOOGLE"])
+    await prisma.user.update({ where: { id: g.id }, data: { passwordHash: "gizli-ozet" } })
+    expect(await methods()).toEqual(["GOOGLE", "PASSWORD"])
+    const detail = await getUserDetail(actor(admin), g.id)
+    expect(detail!.signInMethods).toEqual(["GOOGLE", "PASSWORD"])
+    expect(JSON.stringify(detail)).not.toContain("gizli-ozet")
+    expect("signInMethods" in (await listUsers(actor(mod), { q: g.username })).items[0]).toBe(false)
+    await prisma.account.deleteMany({ where: { userId: g.id } })
+    expect(await methods()).toEqual(["PASSWORD"])
+  })
+
   it("moderatör çıktısında e-posta anahtarı hiç yok ve e-postayla aranamaz; admin görür ve arar", async () => {
     const camp = await mkCamp(campIds, "ul")
     const r = await mkReview(camp.id, victim.id, 3)

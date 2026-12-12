@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next"
 import { cacheLife, cacheTag } from "next/cache"
+import { connection } from "next/server"
 import { CAMP_SET_TAGS } from "@/lib/seo/tags"
 import { forumTags } from "@/lib/services/forum"
 import { loadSitemapEntries, staticSitemapEntries } from "@/lib/services/sitemap-data"
@@ -21,5 +22,7 @@ async function buildSitemap(): Promise<MetadataRoute.Sitemap> {
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  // Derlemede üretilmesin: imajda veritabanı yok; yeniden başlatmadan sonraki ilk istek 8 adreslik boş haritayı alıyordu.
+  await connection()
   return buildSitemap()
 }

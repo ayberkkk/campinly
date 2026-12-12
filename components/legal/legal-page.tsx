@@ -1,12 +1,9 @@
-import { TriangleAlert } from "lucide-react"
-
 export type LegalSection = { id: string; label: string }
 
-/** Yasal sayfa çerçevesi: başlık, isteğe bağlı özet ve içindekiler, taslak uyarısı, okuma ölçüsünde metin. */
+/** Yasal sayfa çerçevesi: başlık, isteğe bağlı özet ve içindekiler, okuma ölçüsünde metin. */
 export function LegalPage({
   title,
   intro,
-  draft = true,
   updated,
   summary,
   sections,
@@ -14,7 +11,6 @@ export function LegalPage({
 }: {
   title: string
   intro?: string
-  draft?: boolean
   /** Görünen "Son güncelleme" tarihi, ör. "12 Aralık 2026" */
   updated?: string
   /** Metnin başında kısa, sade özet maddeleri */
@@ -30,19 +26,6 @@ export function LegalPage({
         {intro ? <p className="mt-3 max-w-[60ch] text-lg text-muted-foreground">{intro}</p> : null}
         {updated ? <p className="mt-3 text-sm text-muted-foreground">Son güncelleme: {updated}</p> : null}
       </header>
-
-      {draft ? (
-        <div
-          role="note"
-          className="mt-6 flex max-w-3xl items-start gap-3 rounded-lg border border-ember/60 bg-ember/15 px-4 py-3 text-[0.9375rem] leading-snug"
-        >
-          <TriangleAlert className="mt-0.5 size-5 shrink-0" aria-hidden="true" />
-          <p>
-            <strong className="font-semibold">Taslak: hukuki inceleme gerekir.</strong> Bu metin yer tutucudur, bir
-            avukat tarafından gözden geçirilmeden yayına alınmamalıdır. Köşeli parantezli alanlar doldurulmalıdır.
-          </p>
-        </div>
-      ) : null}
 
       <div className={sections?.length ? "mt-8 lg:grid lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-12" : "mt-8"}>
         {sections?.length ? (

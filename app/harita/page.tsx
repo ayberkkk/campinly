@@ -4,14 +4,19 @@ import { Suspense } from "react"
 
 import { Explorer } from "@/components/map/explorer"
 import { ExplorerSkeleton } from "@/components/map/explorer-skeleton"
+import { SHARE_IMAGE } from "@/lib/seo/share-image"
 import { degradeCache } from "@/lib/cache/read-fallback"
 import { listProvincesWithCounts } from "@/lib/services/campsites"
 import type { ProvinceCount } from "@/lib/ui/campsite-types"
 
+const DESCRIPTION = "Türkiye'deki kamp ve karavan alanlarını haritada keşfet. Ücret, olanak ve puana göre süz, yakınındaki alanları bul."
+
 export const metadata: Metadata = {
   title: "Kamp haritası",
-  description:
-    "Türkiye'deki kamp ve karavan alanlarını haritada keşfet. Ücret, olanak ve puana göre süz, yakınındaki alanları bul.",
+  description: DESCRIPTION,
+  // Süzgeçler adreste durur (?il=…); hepsi tek harita sayfası sayılır.
+  alternates: { canonical: "/harita" },
+  openGraph: { type: "website", locale: "tr_TR", siteName: "Campinly", title: "Türkiye kamp haritası", description: DESCRIPTION, url: "/harita", images: [SHARE_IMAGE] },
 }
 
 async function getProvinces(): Promise<ProvinceCount[]> {

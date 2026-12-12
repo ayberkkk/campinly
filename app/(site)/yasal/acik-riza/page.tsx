@@ -4,7 +4,11 @@ import Link from "next/link"
 import { LegalPage } from "@/components/legal/legal-page"
 import { INFO_EMAIL } from "@/lib/contact"
 
-export const metadata: Metadata = { title: "Açık rıza metni" }
+export const metadata: Metadata = {
+  title: "Açık rıza metni",
+  description: "Campinly üyeliğinde hangi kişisel veriler için açık rıza istendiğini ve rızanı nasıl geri alabileceğini anlatan metin.",
+  alternates: { canonical: "/yasal/acik-riza" },
+}
 
 const CONTACT = INFO_EMAIL
 
@@ -12,6 +16,7 @@ export default function Page() {
   return (
     <LegalPage
       title="Açık Rıza Metni"
+      updated="13 Aralık 2026"
       intro="Bu metin, kişisel verilerinin yurt dışındaki hizmet sağlayıcılarına aktarılması ve isteğe bağlı duyuru e-postaları için verdiğin rızayı kapsar."
     >
       <h2>1. Yurt dışına aktarım</h2>
@@ -20,12 +25,12 @@ export default function Page() {
         amaçlarla yurt dışındaki hizmet sağlayıcılarına aktarılmasına ve orada işlenmesine açık rıza veriyorum.
       </p>
       <ul>
-        <li>Aktarılan veriler: e-posta adresi, kullanıcı adı, görünen ad, oturum ve işlem güvenliği bilgileri (IP adresi), yüklediğim içerikler.</li>
+        <li>Aktarılan veriler: e-posta adresi, kullanıcı adı ve bana gönderilen e-postaların içeriği; Google ile girersem giriş işleminin bilgileri (IP adresi dahil).</li>
         <li>
-          Alıcılar ve ülkeler: Google LLC, ABD (yalnızca Google ile giriş yaparsam); [BARINDIRMA SAĞLAYICISI VE
-          ÜLKESİ]; Resend, ABD.
+          Alıcılar ve ülkeler: Google LLC, ABD (yalnızca Google ile giriş yaparsam); Resend, ABD (e-posta
+          gönderimi). Site Türkiye&apos;deki bir sunucuda barındırılır.
         </li>
-        <li>Amaç: giriş yapabilmem, doğrulama ve bildirim e-postalarının iletilmesi, sitenin barındırılması ve yedeklenmesi.</li>
+        <li>Amaç: giriş yapabilmem, doğrulama ve bildirim e-postalarının iletilmesi.</li>
       </ul>
       <p>
         Rızamı dilediğim zaman geri alabileceğimi biliyorum. Geri alırsam yurt dışına aktarım gerektiren hizmetler

@@ -44,7 +44,7 @@ const CARD = "w-[calc(50%-0.25rem)] sm:w-[calc(33.333%-0.5rem)] lg:w-[calc(20%-0
 const ONE_ROW = "lg:-mx-3 lg:w-[calc(16.6%+1.5rem)]"
 const BOARD = "mt-8 flex flex-wrap items-start justify-center gap-x-2 gap-y-4 pb-8 lg:gap-x-0 lg:gap-y-2 lg:pb-12"
 
-/** Öne çıkan alanlar: masaya saçılmış fotoğraflar. Kampın fotoğrafı yoksa doğa görseli konur ve "Örnek görsel" yazar. */
+/** Öne çıkan alanlar: masaya saçılmış fotoğraflar. Kampın fotoğrafı yoksa doğa görseli konur; bunu kart başına etiket değil, alttaki tek satır söyler. */
 export function FeaturedCamps({ c, camps }: { c: LandingContent["featured"]; camps: FeaturedCamp[] }) {
   if (camps.length === 0) return null
   const samples = samplePhotos(camps.map((k) => ({ provinceSlug: k.provinceSlug, nearSea: k.amenities.nearSea === true, hasCover: k.coverPhotoUrl !== null })))
@@ -86,7 +86,6 @@ export function FeaturedCamps({ c, camps }: { c: LandingContent["featured"]; cam
                     >
                       {FEE_LABEL[k.fee]}
                     </span>
-                    {sample ? <span className="absolute bottom-2 left-2 rounded-full bg-black/60 px-2 py-0.5 text-xs text-white">Örnek görsel</span> : null}
                   </div>
                   <div className="absolute right-3.5 -mt-9 rounded-full bg-card p-1">
                     <RatingStamp avg={k.ratingAvg} count={k.ratingCount} size="sm" />
@@ -102,6 +101,7 @@ export function FeaturedCamps({ c, camps }: { c: LandingContent["featured"]; cam
             )
           })}
         </ScatterBoard>
+        {samples.some(Boolean) ? <p className="text-center text-sm text-muted-foreground">Henüz fotoğrafı olmayan alanlarda genel doğa kareleri gösterilir.</p> : null}
       </div>
     </Reveal>
   )

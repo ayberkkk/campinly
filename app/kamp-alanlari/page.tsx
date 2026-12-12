@@ -10,6 +10,7 @@ import { ListFilterButton, ListNearButton } from "@/components/campsite/list-con
 import { ListPagination } from "@/components/campsite/list-pagination"
 import { ListSkeleton } from "@/components/campsite/list-skeleton"
 import { buttonVariants } from "@/components/ui/button"
+import { SHARE_IMAGE } from "@/lib/seo/share-image"
 import { degradeCache } from "@/lib/cache/read-fallback"
 import { listProvincesWithCounts, parseCampsiteFilters, searchCampsites, serializeCampsiteFilters, type CampsiteFilters } from "@/lib/services/campsites"
 import { DISTRICT_INDEX_MIN, getDistrictPage, getProvincePage } from "@/lib/services/places"
@@ -63,12 +64,15 @@ export async function generateMetadata({ searchParams }: PageProps<"/kamp-alanla
   } else if (f.il) {
     known = Boolean(il)
   }
+  const title = il ? `${il} kamp alanları ve karavan parkları` : "Türkiye kamp alanları ve karavan parkları"
+  const description = il
+    ? `${il} ilindeki kamp ve karavan alanları: ücret, olanaklar ve kampçı puanlarıyla.`
+    : "Türkiye'deki kamp ve karavan alanları: ücret, olanak ve puana göre süz, haritada gör."
   return {
-    title: il ? `${il} kamp alanları ve karavan parkları` : "Kamp alanları",
-    description: il
-      ? `${il} ilindeki kamp ve karavan alanları: ücret, olanaklar ve kampçı puanlarıyla.`
-      : "Türkiye'deki kamp ve karavan alanları: ücret, olanak ve puana göre süz, haritada gör.",
+    title,
+    description,
     alternates: { canonical },
+    openGraph: { type: "website", locale: "tr_TR", siteName: "Campinly", title, description, url: canonical, images: [SHARE_IMAGE] },
     // Süzülmüş/sayfalanmış görünümler dizine girmez; il sayfası ve ana liste girer
     robots: known && (plain || onlyIl || onlyIlIlce) ? { index: true, follow: true } : { index: false, follow: true },
   }

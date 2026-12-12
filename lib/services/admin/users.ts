@@ -35,6 +35,8 @@ const nameTag = (username: string) => `user:name:${username.toLowerCase()}`
 // Okuma
 // ---------------------------------------------------------------------------
 
+export type SignInMethod = "GOOGLE" | "PASSWORD"
+
 export type AdminUserRow = {
   id: string
   username: string
@@ -54,6 +56,8 @@ export type AdminUserRow = {
   openReportCount: number
   /** YALNIZCA admin çıktısında bulunur (moderatörde anahtar yok). Silinmiş üyede yok. */
   email?: string
+  /** Hesaba hangi yollarla girilebildiği; e-posta gibi YALNIZCA admin çıktısında. Google ile üye olup şifre belirlemeyende yalnızca Google. */
+  signInMethods?: SignInMethod[]
 }
 
 export type UserListFilter = { q?: string; role?: Role; status?: "ACTIVE" | "SUSPENDED" | "DELETED"; page?: number }
@@ -79,10 +83,17 @@ const LIST_SELECT = {
   status: true,
   suspendedUntil: true,
   createdAt: true,
+  passwordHash: true,
+  accounts: { where: { provider: "google" }, select: { id: true }, take: 1 },
   _count: { select: { reviews: { where: { status: { not: "DELETED" } } }, forumPosts: { where: { status: "PUBLISHED" } } } },
 } satisfies Prisma.UserSelect
 
 type ListRow = Prisma.UserGetPayload<{ select: typeof LIST_SELECT }>
+
+/** Şifre özeti dışarı çıkmaz; yalnızca varlığı kullanılır. */
+function signInMethods(u: ListRow): SignInMethod[] {
+  return [...(u.accounts.length > 0 ? (["GOOGLE"] as const) : []), ...(u.passwordHash ? (["PASSWORD"] as const) : [])]
+}
 
 function toRow(viewer: AuthzUser, u: ListRow, open: number): AdminUserRow {
   const gone = u.status === "DELETED"
@@ -99,8 +110,8 @@ function toRow(viewer: AuthzUser, u: ListRow, open: number): AdminUserRow {
     reviewCount: u._count.reviews,
     postCount: u._count.forumPosts,
     openReportCount: open,
-    // E-posta anahtarı moderatör çıktısında HİÇ bulunmaz.
-    ...(isAdmin(viewer) && !gone ? { email: u.email } : {}),
+    // E-posta ve giriş yöntemi anahtarları moderatör çıktısında HİÇ bulunmaz.
+    ...(isAdmin(viewer) && !gone ? { email: u.email, signInMethods: signInMethods(u) } : {}),
   }
 }
 
