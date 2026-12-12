@@ -4,13 +4,16 @@ import { notFound } from "next/navigation"
 import { Suspense } from "react"
 import { ArrowLeft, Database, ExternalLink } from "lucide-react"
 
+import { GoogleMatchPanel } from "@/components/admin/google-match-panel"
 import { CampsiteEditForm } from "@/components/admin/campsite-edit-form"
 import { CoverPicker, LockedFields, StatusActions } from "@/components/admin/campsite-side-panels"
 import { ContentStatusBadge, StatusBadge } from "@/components/admin/status-badge"
 import { requireViewer } from "@/components/admin/viewer"
 import { formatDay, formatDayTime } from "@/components/forum/format"
 import { CAMPSITE_SOURCE_LABEL, SUGGESTION_REJECT_REASON_LABEL, type SuggestionRejectReason } from "@/lib/admin-labels"
+import { can } from "@/lib/authz"
 import { getCampsiteDetail } from "@/lib/services/admin/campsites"
+import { getGoogleMatchInfo } from "@/lib/services/admin/google-match"
 
 export const metadata: Metadata = { title: "Kamp alanı düzenle" }
 
@@ -30,6 +33,7 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
   const c = await getCampsiteDetail(viewer, id)
   if (!c) notFound()
   const editable = c.status !== "MERGED"
+  const google = editable && can(viewer, "google.match") ? await getGoogleMatchInfo(viewer, c.id) : null
 
   return (
     <>
@@ -92,6 +96,11 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
           {editable ? (
             <Panel title="Kapak fotoğrafı">
               {c.photos.length === 0 ? <p className="text-sm text-muted-foreground">Yayında fotoğraf yok; kapak otomatik.</p> : <CoverPicker id={c.id} current={c.coverPhotoId} photos={c.photos} />}
+            </Panel>
+          ) : null}
+          {google ? (
+            <Panel title="Google eşleşmesi">
+              <GoogleMatchPanel id={c.id} enabled={google.enabled} placeId={google.placeId} checkedAt={google.checkedAt} />
             </Panel>
           ) : null}
           <Panel title="Kaynak ve sayılar">

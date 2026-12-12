@@ -3,6 +3,7 @@ import { createHash } from "node:crypto"
 import { cacheLife, cacheTag } from "next/cache"
 import type { FeatureCollection, Point } from "geojson"
 import { Prisma, prisma } from "@/lib/db"
+import { DELETED_AUTHOR } from "@/lib/services/forum"
 import { publicUrl } from "@/lib/storage/url"
 import { avatarUrl } from "@/lib/ui/avatar"
 import { campTitle } from "@/lib/ui/display-name"
@@ -509,7 +510,7 @@ type AuthorRow = { username: string; displayName: string; image: string | null; 
 const AUTHOR_SELECT = { username: true, displayName: true, image: true, avatarKey: true, status: true } as const
 
 function authorOf(a: AuthorRow): { username: string; displayName: string; image: string | null } {
-  if (a.status === "DELETED") return { username: "silinmis-uye", displayName: "Silinmiş üye", image: null }
+  if (a.status === "DELETED") return { ...DELETED_AUTHOR }
   return { username: a.username, displayName: a.displayName, image: avatarUrl(a) }
 }
 

@@ -6,6 +6,7 @@ import { Navigation } from "lucide-react"
 import { CampActionBar } from "@/components/campsite/action-bar"
 import { CampCard } from "@/components/campsite/camp-card"
 import { CampStatus } from "@/components/campsite/camp-status"
+import { GoogleBox } from "@/components/campsite/google-box"
 import { FavoriteProvider } from "@/components/campsite/camp-status-buttons"
 import { CopyCoords } from "@/components/campsite/copy-coords"
 import {
@@ -182,6 +183,9 @@ async function Detail({ params }: { params: Promise<{ slug: string }> }) {
             <AmenitiesSection c={c} />
             <PhotoInvite c={c} />
             <ReviewsSection c={c} />
+            <Suspense fallback={null}>
+              <GoogleBox id={c.id} />
+            </Suspense>
             <TopicsSection c={c} />
             {c.nearby.length > 0 ? (
               <section aria-labelledby="yakin-baslik">

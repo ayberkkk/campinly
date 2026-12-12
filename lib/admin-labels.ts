@@ -156,6 +156,8 @@ Object.assign(AUDIT_ACTION_LABEL, {
   "campsite.hide": "Kamp alanı gizlendi",
   "campsite.publish": "Kamp alanı yayınlandı",
   "campsite.unlock": "Alan kilidi açıldı",
+  "campsite.google_match": "Google yeri eşleştirildi",
+  "campsite.google_unmatch": "Google eşleşmesi kaldırıldı",
   "campsite.cover": "Kapak fotoğrafı değiştirildi",
   "campsite.merge": "Kamp alanları birleştirildi",
   "duplicate.dismiss": "Mükerrer aday: farklı yerler",

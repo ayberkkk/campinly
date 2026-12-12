@@ -13,6 +13,8 @@ import { ConfirmMismatchError, deleteUserAsAdmin, setUserRole, suspendUser, unsu
 import { enforceRateLimit, getClientIp } from "@/lib/rate-limit"
 import { CAMPSITE_STATUS_LABEL, CONTENT_STATE_LABEL, SUGGESTION_REJECT_REASON_LABEL, PHOTO_REJECT_REASON_LABEL, ROLE_LABEL, SUSPEND_DURATION_LABEL } from "@/lib/admin-labels"
 import { bulkHideMissing, setCampsiteCover, setCampsiteStatus, unlockCampsiteField, updateCampsite } from "@/lib/services/admin/campsites"
+import { findGoogleCandidates, setGooglePlaceId, type GoogleCandidateRow } from "@/lib/services/admin/google-match"
+import { GoogleDisabledError, GoogleLimitError } from "@/lib/services/google-places"
 import { dismissDuplicate } from "@/lib/services/admin/duplicates"
 import { CampsiteUnavailableError, MergeError, OutsideTurkeyError, SuggestionStateError } from "@/lib/services/admin/errors"
 import { mergeCampsites } from "@/lib/services/admin/merge"
@@ -25,6 +27,7 @@ import {
   campsiteEditSchema,
   campsiteStatusSchema,
   coverSchema,
+  googleMatchSchema,
   dismissDuplicateSchema,
   mergeSchema,
   rejectSuggestionSchema,
@@ -555,5 +558,48 @@ export async function saveLandingContentAction(_prev: SaveLandingState, formData
       return { ok: false, conflict: true, message: "Sen düzenlerken başka bir yönetici metinleri kaydetti. Değişikliklerini kopyalayıp sayfayı yenile." }
     }
     return mapError(err)
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Google eşleştirme (aşama g, yalnızca admin)
+// ---------------------------------------------------------------------------
+
+export type GoogleCandidatesResult = { ok: true; candidates: GoogleCandidateRow[] } | { ok: false; message: string }
+
+/** Text Search adayları. Argüman: kamp `id`. Her çağrı günlük Google limitinden düşer. */
+export async function searchGoogleCandidatesAction(id: string): Promise<GoogleCandidatesResult> {
+  const g = await gate("google.match")
+  if ("state" in g) return { ok: false, message: g.state.message ?? FORBIDDEN }
+  const parsed = googleMatchSchema.safeParse({ id, placeId: "" })
+  if (!parsed.success) return { ok: false, message: "Geçersiz istek." }
+  const rl = await limited(g.actor)
+  if (rl) return { ok: false, message: rl.message ?? GENERIC_ERROR }
+  try {
+    return { ok: true, candidates: await findGoogleCandidates(g.actor, parsed.data.id) }
+  } catch (err) {
+    if (err instanceof GoogleDisabledError) return { ok: false, message: "Google kutusu kapalı. GOOGLE_PLACES_ENABLED ve API anahtarını ayarla." }
+    if (err instanceof GoogleLimitError) return { ok: false, message: "Günlük Google çağrı limiti doldu." }
+    if (err instanceof CampsiteUnavailableError) return { ok: false, message: "Kamp bulunamadı ya da konumu yok." }
+    console.error("[admin google candidates]", err instanceof Error ? err.message : err)
+    return { ok: false, message: "Google şu an yanıt vermiyor. Biraz sonra tekrar dene." }
+  }
+}
+
+/** Eşleştir ya da kaldır. Alanlar: id, placeId (boş = eşleşmeyi kaldır). */
+export async function setGooglePlaceAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const g = await gate("google.match")
+  if ("state" in g) return g.state
+  const values = { id: str(formData, "id"), placeId: str(formData, "placeId") }
+  const parsed = googleMatchSchema.safeParse(values)
+  if (!parsed.success) return invalid(parsed.error, values)
+  const rl = await limited(g.actor)
+  if (rl) return { ...rl, values }
+  try {
+    const res = await setGooglePlaceId(g.actor, { ...parsed.data, ip: await getClientIp() })
+    refresh(res.tags)
+    return { ok: true, message: parsed.data.placeId ? "Google yeri eşleştirildi." : "Google eşleşmesi kaldırıldı." }
+  } catch (err) {
+    return mapError(err, values)
   }
 }

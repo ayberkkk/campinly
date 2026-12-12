@@ -13,6 +13,7 @@
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
     "db:seed": "tsx scripts/seed.ts",
+    "refresh:google-place-ids": "tsx --conditions=react-server scripts/refresh-google-place-ids.ts",
     "db:badges": "tsx --conditions=react-server scripts/backfill-badges.ts",
     "db:seed:moderation": "tsx --conditions=react-server scripts/seed-moderation.ts",
     "db:studio": "prisma studio",

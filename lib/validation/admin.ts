@@ -117,6 +117,7 @@ export const campsiteStatusSchema = z.object({ id, status: z.enum(["PUBLISHED", 
 export const bulkHideSchema = z.object({
   ids: z.array(id, { error: "Kamp seç." }).min(1, "En az bir kamp seç.").max(BULK_MAX, `Tek seferde en çok ${BULK_MAX} kamp işlenebilir.`).transform((a) => [...new Set(a)]),
 })
+export const googleMatchSchema = z.object({ id, placeId: z.union([z.string().trim().regex(/^[A-Za-z0-9_-]{10,200}$/, "Geçersiz yer kimliği."), z.literal("")]).transform((v) => v || null) })
 export const unlockFieldSchema = z.object({ id, field: z.string({ error: "Alan gerekli." }).trim().min(1).max(40).regex(/^[A-Za-z]+$/, "Geçersiz alan.") })
 /** `photoId` boş = otomatik kapak. */
 export const coverSchema = z.object({ id, photoId: z.union([id, z.literal("")]).transform((v) => v || null) })
