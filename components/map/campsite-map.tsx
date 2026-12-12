@@ -3,21 +3,29 @@
 import "maplibre-gl/dist/maplibre-gl.css"
 
 import { useEffect, useImperativeHandle, useRef, useState } from "react"
-import type { Point } from "geojson"
+import type { Feature, MultiPolygon, Point } from "geojson"
 import type { Map as MapLibreMap } from "maplibre-gl"
 
 import { baseStyleUrl, loadMapLibre, MAX_BOUNDS, TURKEY_CENTER } from "@/lib/map/maplibre-setup"
 import { drawCairn, drawPin, drawSelectedPin, PIN_TIP_FROM_BOTTOM } from "@/lib/map/map-images"
 import {
   buildMapStyle,
+  EMPTY_FC,
   LYR_CLUSTERS,
   LYR_PINS,
+  LYR_REGIONS,
   LYR_SELECTED,
   loadBaseStyle,
+  SRC_AREA,
+  SRC_AREA_MASK,
   SRC_CAMPS,
   SRC_ME,
+  SRC_REGION_LABELS,
+  SRC_REGIONS,
 } from "@/lib/map/map-style"
+import { areaMask } from "@/lib/map/area-mask"
 import type { MapTheme } from "@/lib/map/colors"
+import type { AreaProps, AreasFC } from "@/lib/services/map-areas"
 import type { Bbox, MapPointProps, PointsFC } from "@/lib/ui/campsite-types"
 import { cn } from "@/lib/utils"
 
@@ -40,6 +48,8 @@ function useSystemTheme(): MapTheme {
   return "light"
 }
 
+type Area = Feature<MultiPolygon, AreaProps>
+
 type Props = {
   ref?: React.Ref<CampsiteMapHandle>
   data: PointsFC | null
@@ -51,6 +61,11 @@ type Props = {
   initialZoom?: number
   /** Açılışta bu alanı üst/alt katmanların arasına sığdır (kalıcı iç boşluk değil); yalnızca tarayıcıda, kurulumda bir kez çağrılır */
   initialFit?: () => { bbox: Bbox; maxZoom: number; padding: { top: number; bottom: number; left: number; right: number } } | null
+  /** Dokunulabilir bölge sınırları (uzak görünüm) */
+  regions?: AreasFC | null
+  /** Çizilecek seçili alan (bölge/il/ilçe): dışı soluklaşır, değişince harita ona sığar */
+  area?: Area | null
+  onSelectRegion?: (slug: string) => void
   label: string
   className?: string
   onSelect?: (props: MapPointProps | null, lngLat?: [number, number]) => void
@@ -73,6 +88,9 @@ export function CampsiteMap({
   initialCenter = TURKEY_CENTER,
   initialZoom = 5.4,
   initialFit,
+  regions = null,
+  area = null,
+  onSelectRegion,
   label,
   className,
   onSelect,
@@ -87,9 +105,9 @@ export function CampsiteMap({
   const [failed, setFailed] = useState(false)
 
   // Her zaman güncel değerler (olay işleyicileri kapanışta eskimesin)
-  const latest = useRef({ data, selectedId, user, onSelect, onViewport, onUserMove, onReady, theme })
+  const latest = useRef({ data, selectedId, user, regions, area, onSelectRegion, onSelect, onViewport, onUserMove, onReady, theme })
   useEffect(() => {
-    latest.current = { data, selectedId, user, onSelect, onViewport, onUserMove, onReady, theme }
+    latest.current = { data, selectedId, user, regions, area, onSelectRegion, onSelect, onViewport, onUserMove, onReady, theme }
   })
   const unmounted = useRef(false)
   useEffect(() => {
@@ -265,8 +283,25 @@ export function CampsiteMap({
           map.on("click", LYR_SELECTED, pick)
           map.on("click", (e) => {
             const hit = map.queryRenderedFeatures(e.point, { layers: [LYR_PINS, LYR_CLUSTERS, LYR_SELECTED] })
-            if (!hit.length) latest.current.onSelect?.(null)
+            if (hit.length) return
+            const hadSelection = latest.current.selectedId !== null
+            latest.current.onSelect?.(null)
+            // Boşluğa dokunmak önce açık kartı kapatır; kart yoksa dokunulan bölge seçilir
+            const region = hadSelection ? undefined : map.queryRenderedFeatures(e.point, { layers: [LYR_REGIONS] })[0]
+            if (region) latest.current.onSelectRegion?.(String(region.properties.slug))
           })
+          // Dokunmatikte sahte "üzerinde" durumu kalmasın
+          if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+            let hovered: string | number | undefined
+            const hover = (id: string | number | undefined) => {
+              if (id === hovered) return
+              if (hovered !== undefined) map.setFeatureState({ source: SRC_REGIONS, id: hovered }, { hover: false })
+              if (id !== undefined) map.setFeatureState({ source: SRC_REGIONS, id }, { hover: true })
+              hovered = id
+            }
+            map.on("mousemove", LYR_REGIONS, (e) => hover(e.features?.[0]?.id))
+            map.on("mouseleave", LYR_REGIONS, () => hover(undefined))
+          }
           for (const l of [LYR_PINS, LYR_CLUSTERS, LYR_SELECTED]) {
             map.on("mouseenter", l, () => (map.getCanvas().style.cursor = "pointer"))
             map.on("mouseleave", l, () => (map.getCanvas().style.cursor = ""))
@@ -310,7 +345,10 @@ export function CampsiteMap({
       .then((base) => {
         if (unmounted.current || mapRef.current !== map) return
         map.setStyle(buildMapStyle(structuredClone(base), theme, PIN_TIP_FROM_BOTTOM) as never, { diff: false })
-        map.once("style.load", () => pushState(map, latest.current))
+        map.once("style.load", () => {
+          pushState(map, latest.current)
+          pushAreas(map, latest.current)
+        })
       })
       .catch((err) => console.warn("[harita] tema stili yüklenemedi", err))
   }, [theme, ready])
@@ -321,6 +359,26 @@ export function CampsiteMap({
     if (!map || !ready) return
     pushState(map, { data, selectedId, user })
   }, [data, selectedId, user, ready])
+
+  useEffect(() => {
+    const map = mapRef.current
+    if (!map || !ready) return
+    pushAreas(map, { regions, area })
+  }, [regions, area, ready])
+
+  // Seçili alan değişince ona sığ (harita hazır değilse hazır olunca)
+  useEffect(() => {
+    const map = mapRef.current
+    if (!map || !ready || !area) return
+    const [w, s, e, n] = area.properties.bbox
+    const wide = window.matchMedia("(min-width: 64rem)").matches
+    map.fitBounds([[w, s], [e, n]], {
+      padding: wide ? { top: 130, bottom: 48, left: 48, right: 72 } : { top: 124, bottom: 136, left: 16, right: 16 },
+      maxZoom: 12,
+      duration: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 900,
+      essential: true,
+    })
+  }, [area, ready])
 
   // Seçimde pinin "oturması": 180ms ölçek (hareket tercihine saygılı)
   useEffect(() => {
@@ -360,6 +418,20 @@ export function CampsiteMap({
       ) : null}
     </div>
   )
+}
+
+function pushAreas(map: MapLibreMap, s: { regions: AreasFC | null; area: Area | null }) {
+  const set = (id: string, data: unknown) => (map.getSource(id) as unknown as { setData: (d: unknown) => void } | undefined)?.setData(data ?? EMPTY_FC)
+  set(SRC_REGIONS, s.regions)
+  set(
+    SRC_REGION_LABELS,
+    s.regions && {
+      type: "FeatureCollection",
+      features: s.regions.features.map((f) => ({ type: "Feature", properties: { name: f.properties.name }, geometry: { type: "Point", coordinates: f.properties.label } })),
+    }
+  )
+  set(SRC_AREA, s.area)
+  set(SRC_AREA_MASK, s.area && areaMask(s.area.geometry))
 }
 
 function pushState(

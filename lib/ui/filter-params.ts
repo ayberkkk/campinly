@@ -1,3 +1,4 @@
+import type { RegionSlug } from "@/lib/geo/regions"
 import { parseCampsiteFilters, serializeCampsiteFilters, type Amenity, type CampsiteFilters, type SortKey } from "@/lib/services/campsite-filters"
 
 /**
@@ -5,6 +6,8 @@ import { parseCampsiteFilters, serializeCampsiteFilters, type Amenity, type Camp
  * Bu modül yalnızca ince bir dönüştürücüdür (amenities her zaman dizi; bbox/near/sayfa UI durumuna girmez).
  */
 export type FilterState = {
+  /** Coğrafi bölge; il seçilince kalkar (il zaten bölgenin içinde) */
+  region?: RegionSlug
   il?: string
   ilce?: string
   fee?: "free" | "paid"
@@ -22,6 +25,7 @@ type Source = Parameters<typeof parseCampsiteFilters>[0]
 
 export function toServerFilters(f: FilterState): CampsiteFilters {
   const out: CampsiteFilters = {}
+  if (f.region && !f.il) out.region = f.region
   if (f.il) out.il = f.il
   if (f.il && f.ilce) out.ilce = f.ilce
   if (f.fee) out.fee = f.fee
@@ -36,6 +40,7 @@ export function toServerFilters(f: FilterState): CampsiteFilters {
 
 export function fromServerFilters(s: CampsiteFilters): FilterState {
   return {
+    region: s.il ? undefined : s.region,
     il: s.il,
     ilce: s.il ? s.ilce : undefined,
     fee: s.fee,
@@ -61,7 +66,7 @@ export function filtersToParams(f: FilterState, opts: { includeSort?: boolean } 
 /** Kaç farklı filtre etkin (sıralama sayılmaz). */
 export function activeFilterCount(f: FilterState): number {
   return (
-    (f.il ? 1 : 0) + (f.fee ? 1 : 0) + (f.tents ? 1 : 0) + (f.caravans ? 1 : 0) + f.amenities.length + (f.minRating ? 1 : 0) + (f.q ? 1 : 0)
+    (f.il || f.region ? 1 : 0) + (f.fee ? 1 : 0) + (f.tents ? 1 : 0) + (f.caravans ? 1 : 0) + f.amenities.length + (f.minRating ? 1 : 0) + (f.q ? 1 : 0)
   )
 }
 

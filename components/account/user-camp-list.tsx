@@ -1,4 +1,3 @@
-import Image from "next/image"
 import Link from "next/link"
 import { connection } from "next/server"
 import { Suspense } from "react"
@@ -8,19 +7,22 @@ import { auth } from "@/auth"
 import { AccountTabs } from "@/components/account/account-tabs"
 import { CampCard, CampCardSkeleton } from "@/components/campsite/camp-card"
 import { buttonVariants } from "@/components/ui/button"
+import { EmptyNote } from "@/components/ui/empty-note"
 import { listUserCampsites, USER_LIST_LIMIT, type UserCampsiteList } from "@/lib/services/campsites"
 
 export const USER_LIST_COPY = {
   favorite: {
     title: "Favorilerim",
     lead: "Kaydettiğin kamp alanları. Kamp sayfasındaki “Favoriye ekle” ile listene eklersin.",
-    empty: "Henüz favorin yok. Beğendiğin bir kamp alanını sayfasından favoriye ekle, burada dursun.",
+    emptyTitle: "Henüz favorin yok",
+    empty: "Beğendiğin bir kamp alanını sayfasından favoriye ekle, burada dursun.",
     Icon: Bookmark,
   },
   stayed: {
     title: "Kamp yaptıklarım",
     lead: "“Burada kamp yaptım” dediğin yerler. Gittiğin yerlerin kaydını burada tutarsın.",
-    empty: "Henüz işaretlediğin bir yer yok. Kamp yaptığın alanın sayfasında “Burada kamp yaptım”a dokun.",
+    emptyTitle: "Henüz işaretlediğin bir yer yok",
+    empty: "Kamp yaptığın alanın sayfasında “Burada kamp yaptım”a dokun.",
     Icon: Tent,
   },
 } as const
@@ -36,21 +38,16 @@ export async function UserCampList({ list }: { list: UserCampsiteList }) {
 
   if (items.length === 0) {
     return (
-      <div className="flex flex-col items-start gap-4 rounded-lg border border-dashed p-6 sm:p-8">
-        {/* Çizim 1:1 karenin ortasında küçük kalıyor; boş kenarları kırp */}
-        <div aria-hidden="true" className="relative aspect-[8/3] w-full max-w-72 overflow-hidden">
-          <Image src="/cizim/bos-favori.png" alt="" fill sizes="288px" className="object-cover object-[50%_67%] mix-blend-multiply" />
-        </div>
-        <p className="max-w-prose text-muted-foreground">{copy.empty}</p>
-        <div className="flex flex-wrap gap-3">
+      <EmptyNote
+        title={copy.emptyTitle}
+        action={
           <Link href="/harita" className={buttonVariants({ size: "lg" })}>
             Haritada keşfet
           </Link>
-          <Link href="/kamp-alanlari" className={buttonVariants({ variant: "outline", size: "lg" })}>
-            Kamp alanları listesi
-          </Link>
-        </div>
-      </div>
+        }
+      >
+        {copy.empty}
+      </EmptyNote>
     )
   }
 

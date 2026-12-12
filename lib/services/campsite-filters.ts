@@ -1,11 +1,13 @@
 import { z } from "zod"
 
+import { regionBySlug, type RegionSlug } from "@/lib/geo/regions"
+
 /**
  * Kamp alanı filtreleri: tipler + URL <-> filtre dönüşümü. SAF modül (server-only DEĞİL):
  * istemci bileşenleri de import edebilir. `lib/services/campsites.ts` bunu yeniden dışa aktarır.
  *
  * URL parametreleri (Türkçe, paylaşılabilir):
- *   il, ilce, ucret=ucretsiz|ucretli, cadir=1, karavan=1, olanak=su,elektrik,dus,wc,evcil,deniz,orman,
+ *   bolge (7 coğrafi bölge), il, ilce, ucret=ucretsiz|ucretli, cadir=1, karavan=1, olanak=su,elektrik,dus,wc,evcil,deniz,orman,
  *   puan=1..5, q, bbox=lng,lat,lng,lat, yakin=lat,lng, yaricap=km, sirala=puan|mesafe|yorum|ad,
  *   sayfa, boyut (sayfa boyutu; sözleşme dışı ek)
  */
@@ -16,6 +18,7 @@ export type Amenity = (typeof AMENITIES)[number]
 export type SortKey = "rating" | "distance" | "reviews" | "name"
 
 export type CampsiteFilters = {
+  region?: RegionSlug
   il?: string
   ilce?: string
   fee?: "free" | "paid"
@@ -70,6 +73,8 @@ const lng = numStr.pipe(z.number().min(-180).max(180))
 export function parseCampsiteFilters(sp: SearchParamsInput): CampsiteFilters {
   const f: CampsiteFilters = {}
 
+  const bolge = regionBySlug(first(sp, "bolge"))
+  if (bolge) f.region = bolge.slug
   const il = slugSchema.safeParse(first(sp, "il"))
   if (il.success) f.il = il.data
   const ilce = slugSchema.safeParse(first(sp, "ilce"))
@@ -142,6 +147,7 @@ const trimNum = (n: number) => String(Math.round(n * 1e6) / 1e6)
 /** Kanonik URL sorgusu: sabit sıra; varsayılan sayfa (1) yazılmaz. */
 export function serializeCampsiteFilters(f: CampsiteFilters): URLSearchParams {
   const sp = new URLSearchParams()
+  if (f.region) sp.set("bolge", f.region)
   if (f.il) sp.set("il", f.il)
   if (f.ilce) sp.set("ilce", f.ilce)
   if (f.fee) sp.set("ucret", f.fee === "free" ? "ucretsiz" : "ucretli")

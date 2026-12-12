@@ -1,5 +1,5 @@
 import type { Metadata } from "next"
-import Image from "next/image"
+import Link from "next/link"
 import { redirect } from "next/navigation"
 import { Suspense } from "react"
 import { connection } from "next/server"
@@ -8,6 +8,8 @@ import { CheckCheck } from "lucide-react"
 import { auth } from "@/auth"
 import { ForumPagination } from "@/components/forum/pagination"
 import { NotificationList } from "@/components/notifications/notification-list"
+import { buttonVariants } from "@/components/ui/button"
+import { EmptyNote } from "@/components/ui/empty-note"
 import { SubmitButton } from "@/components/auth/form-parts"
 import { markAllReadAction } from "@/lib/actions/notifications"
 import { listNotifications } from "@/lib/services/notifications"
@@ -45,13 +47,16 @@ async function Content({ searchParams }: { searchParams: Promise<{ [k: string]: 
 
       <div className="mt-4">
         {result.items.length === 0 ? (
-          <div className="rounded-2xl border border-dashed bg-card px-6 py-10 text-center">
-            <Image src="/cizim/bos-forum.png" alt="" width={160} height={160} className="mx-auto mb-3 size-32 sm:size-40" />
-            <p className="font-display text-xl font-semibold">Henüz bildirimin yok</p>
-            <p className="mx-auto mt-2 max-w-[48ch] text-muted-foreground">
-              Takip ettiğin bir konuya, alıntıladığın iletiye ya da yorumuna yanıt yazıldığında burada görürsün.
-            </p>
-          </div>
+          <EmptyNote
+            title="Henüz bildirimin yok"
+            action={
+              <Link href="/forum" className={buttonVariants({ size: "lg" })}>
+                Foruma göz at
+              </Link>
+            }
+          >
+            Takip ettiğin bir konuya, iletine ya da yorumuna yanıt yazıldığında burada görürsün.
+          </EmptyNote>
         ) : (
           <NotificationList items={result.items} />
         )}

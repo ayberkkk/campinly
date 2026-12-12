@@ -13,6 +13,13 @@ export type StyleJSON = { version: 8; sources: Record<string, Json>; layers: L[]
 
 export const SRC_CAMPS = "camps"
 export const SRC_ME = "me"
+export const SRC_REGIONS = "regions"
+export const SRC_REGION_LABELS = "region-labels"
+export const SRC_AREA = "area"
+export const SRC_AREA_MASK = "area-mask"
+export const LYR_REGIONS = "regions-fill"
+/** Bölge görünümünün bittiği yakınlık: yakından bakarken sınırlar ve bölge dokunuşu yolu kesmesin */
+const REGIONS_MAX_ZOOM = 7.5
 export const LYR_CLUSTERS = "camp-clusters"
 export const LYR_PINS = "camp-pins"
 export const LYR_SELECTED = "camp-selected"
@@ -133,7 +140,28 @@ export function buildMapStyle(base: StyleJSON, theme: MapTheme, pinTipOffset: nu
   const t = theme === "dark" ? "d" : "l"
   const layers = recolor(base.layers, theme)
 
+  const round = { "line-join": "round", "line-cap": "round" }
   const ours: L[] = [
+    {
+      id: LYR_REGIONS,
+      type: "fill",
+      source: SRC_REGIONS,
+      maxzoom: REGIONS_MAX_ZOOM,
+      paint: { "fill-color": p.primary, "fill-opacity": ["case", ["boolean", ["feature-state", "hover"], false], 0.14, 0.02] },
+    },
+    { id: "regions-line", type: "line", source: SRC_REGIONS, maxzoom: REGIONS_MAX_ZOOM, layout: round, paint: { "line-color": p.primary, "line-width": 1.4, "line-opacity": 0.5 } },
+    // Seçili alanın dışı soluklaşır, sınırı çizilir
+    { id: "area-mask", type: "fill", source: SRC_AREA_MASK, paint: { "fill-color": p.paper, "fill-opacity": 0.62, "fill-antialias": false } },
+    { id: "area-halo", type: "line", source: SRC_AREA, layout: round, paint: { "line-color": p.halo, "line-width": 6 } },
+    { id: "area-line", type: "line", source: SRC_AREA, layout: round, paint: { "line-color": p.primary, "line-width": 2.5 } },
+    {
+      id: "region-labels",
+      type: "symbol",
+      source: SRC_REGION_LABELS,
+      maxzoom: REGIONS_MAX_ZOOM,
+      layout: { "text-field": ["get", "name"], "text-font": FONT_BOLD, "text-size": 13, "text-max-width": 7, "text-variable-anchor": ["center", "top", "bottom", "left", "right"], "text-radial-offset": 1.6, "text-justify": "auto" },
+      paint: { "text-color": p.primary, "text-halo-color": p.halo, "text-halo-width": 2 },
+    },
     {
       id: "me-halo",
       type: "circle",
@@ -154,7 +182,6 @@ export function buildMapStyle(base: StyleJSON, theme: MapTheme, pinTipOffset: nu
       layout: {
         "icon-image": ["concat", `cairn-${t}-`, ["get", "point_count_abbreviated"]],
         "icon-allow-overlap": true,
-        "icon-ignore-placement": true,
         "icon-anchor": "bottom",
         "icon-offset": [0, pinTipOffset],
       },
@@ -200,6 +227,10 @@ export function buildMapStyle(base: StyleJSON, theme: MapTheme, pinTipOffset: nu
     sources: {
       ...base.sources,
       [SRC_CAMPS]: { type: "geojson", data: EMPTY_FC, cluster: true, clusterRadius: 52, clusterMaxZoom: 12 },
+      [SRC_REGIONS]: { type: "geojson", data: EMPTY_FC, promoteId: "slug", tolerance: 0.2 },
+      [SRC_REGION_LABELS]: { type: "geojson", data: EMPTY_FC },
+      [SRC_AREA]: { type: "geojson", data: EMPTY_FC, tolerance: 0.2 },
+      [SRC_AREA_MASK]: { type: "geojson", data: EMPTY_FC, tolerance: 0.2 },
       [SRC_ME]: { type: "geojson", data: EMPTY_FC },
     },
     layers: [...layers, ...ours],

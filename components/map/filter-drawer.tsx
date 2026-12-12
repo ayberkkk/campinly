@@ -7,6 +7,7 @@ import { X } from "lucide-react"
 import { AMENITY_ICON, CampIcon } from "@/components/icons/camp-icons"
 import { apiParams, fetchCampsites } from "@/components/map/campsite-api"
 import { Button } from "@/components/ui/button"
+import { REGIONS, regionBySlug, regionOfProvince } from "@/lib/geo/regions"
 import { AMENITY_META, AMENITY_ORDER, formatCount } from "@/lib/ui/campsite-format"
 import type { Amenity, Bbox, ProvinceCount } from "@/lib/ui/campsite-types"
 import { activeFilterCount, EMPTY_FILTERS, type FilterState } from "@/lib/ui/filter-params"
@@ -178,6 +179,7 @@ function FilterForm({ value, onApply, provinces, bbox }: { value: FilterState; o
       amenities: d.amenities.includes(a) ? d.amenities.filter((x) => x !== a) : AMENITY_ORDER.filter((x) => x === a || d.amenities.includes(x)),
     }))
   const n = activeFilterCount(draft)
+  const region = regionBySlug(draft.region) ?? regionOfProvince(draft.il)
 
   return (
     <form
@@ -286,18 +288,34 @@ function FilterForm({ value, onApply, provinces, bbox }: { value: FilterState; o
           ) : null}
         </Section>
 
-        <Section legend="İl">
+        <Section legend="Bölge ve il">
+          <label htmlFor={`${id}-bolge`} className="sr-only">
+            Bölge
+          </label>
+          <select
+            id={`${id}-bolge`}
+            value={region?.slug ?? ""}
+            onChange={(e) => set({ region: regionBySlug(e.target.value)?.slug, il: undefined, ilce: undefined })}
+            className="mb-2 h-12 w-full rounded-xl border border-input bg-card px-3 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+          >
+            <option value="">Tüm bölgeler</option>
+            {REGIONS.map((r) => (
+              <option key={r.slug} value={r.slug}>
+                {r.name}
+              </option>
+            ))}
+          </select>
           <label htmlFor={`${id}-il`} className="sr-only">
             İl
           </label>
           <select
             id={`${id}-il`}
             value={draft.il ?? ""}
-            onChange={(e) => set({ il: e.target.value || undefined, ilce: undefined })}
+            onChange={(e) => set({ il: e.target.value || undefined, ilce: undefined, region: e.target.value ? undefined : region?.slug })}
             className="h-12 w-full rounded-xl border border-input bg-card px-3 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
           >
-            <option value="">Tüm Türkiye</option>
-            {provinces.map((p) => (
+            <option value="">{region ? `Tüm ${region.name}` : "Tüm iller"}</option>
+            {provinces.filter((p) => !region || (region.provinces as readonly string[]).includes(p.slug)).map((p) => (
               <option key={p.slug} value={p.slug}>
                 {p.name} ({p.count})
               </option>

@@ -1,4 +1,5 @@
 import "server-only"
+import { regionBySlug } from "@/lib/geo/regions"
 import { createHash } from "node:crypto"
 import { cacheLife, cacheTag } from "next/cache"
 import type { FeatureCollection, Point } from "geojson"
@@ -52,6 +53,7 @@ function likeEscape(s: string): string {
 }
 
 type Normalized = {
+  regionProvinces?: string[]
   il?: string
   ilce?: string
   fee?: "free" | "paid"
@@ -77,7 +79,9 @@ function normalize(f: CampsiteFilters): Normalized {
   if (f.sort === "distance" && !near) sort = qFold ? "relevance" : "rating"
   else if (f.sort) sort = f.sort
   else sort = qFold ? "relevance" : near ? "distance" : "rating"
+  const region = regionBySlug(f.region)
   return {
+    regionProvinces: region ? [...region.provinces] : undefined,
     il: f.il,
     ilce: f.ilce,
     fee: f.fee,
@@ -97,6 +101,7 @@ function normalize(f: CampsiteFilters): Normalized {
 function whereClause(n: Normalized, excludeId?: string): Prisma.Sql {
   const w: Prisma.Sql[] = [Prisma.sql`c."status" = 'PUBLISHED'`, Prisma.sql`c."location" IS NOT NULL`]
   if (excludeId) w.push(Prisma.sql`c."id" <> ${excludeId}`)
+  if (n.regionProvinces) w.push(Prisma.sql`p."slug" = ANY(${n.regionProvinces})`)
   if (n.il) w.push(Prisma.sql`p."slug" = ${n.il}`)
   if (n.ilce) w.push(Prisma.sql`d."slug" = ${n.ilce}`)
   if (n.fee) w.push(Prisma.sql`c."fee" = ${n.fee === "free" ? "FREE" : "PAID"}::"FeeType"`)

@@ -3,13 +3,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import Link from "next/link"
 import { useSearchParams } from "next/navigation"
-import { Info, LocateFixed, Loader2, Minus, Plus, SlidersHorizontal, Undo2, X } from "lucide-react"
+import { ChevronDown, Info, LocateFixed, Loader2, MapPinned, Minus, Plus, SlidersHorizontal, Undo2, X } from "lucide-react"
 
 import { CampCard, CampCardSkeleton } from "@/components/campsite/camp-card"
 import { CampIcon } from "@/components/icons/camp-icons"
 import { BottomSheet, type Snap } from "@/components/map/bottom-sheet"
 import {
   apiParams,
+  fetchAreas,
   fetchCampsites,
   fetchFilteredPoints,
   fetchMapPoints,
@@ -21,6 +22,8 @@ import { FilterDrawer } from "@/components/map/filter-drawer"
 import { MapAttribution, MapLegend } from "@/components/map/map-bits"
 import { SelectedCard, type SelectedPoint } from "@/components/map/selected-card"
 import { Button } from "@/components/ui/button"
+import { REGIONS, regionBySlug, regionOfProvince } from "@/lib/geo/regions"
+import type { AreasFC } from "@/lib/services/map-areas"
 import { formatCount, SORT_LABEL } from "@/lib/ui/campsite-format"
 import type { Bbox, CampsiteListItem, MapPointProps, PointsFC, ProvinceCount, SortKey } from "@/lib/ui/campsite-types"
 import { activeFilterCount, filtersFromSearch, filtersToParams, type FilterState } from "@/lib/ui/filter-params"
@@ -83,7 +86,9 @@ export function Explorer({ provinces }: { provinces: ProvinceCount[] }) {
     fetchFilteredPoints(filters, ctl.signal)
       .then((fc) => {
         setFiltered({ key: filtersKey, fc })
-        if (fitNext.current && fc.features.length) {
+        // Bölge/il seçiliyse harita sınıra sığar (CampsiteMap `area`), noktalara değil
+        if (filters.il || filters.region) fitNext.current = false
+        else if (fitNext.current && fc.features.length) {
           fitNext.current = false
           const lngs = fc.features.map((f) => f.geometry.coordinates[0])
           const lats = fc.features.map((f) => f.geometry.coordinates[1])
@@ -97,6 +102,34 @@ export function Explorer({ provinces }: { provinces: ProvinceCount[] }) {
     // filters nesnesi yerine anahtarı izleriz
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filtersKey, mapRetry])
+
+  // --- Sınırlar: bölgeler (seçim yokken) ve seçili bölge/il/ilçe ---
+  const [regionAreas, setRegionAreas] = useState<AreasFC | null>(null)
+  const [placeArea, setPlaceArea] = useState<{ key: string; fc: AreasFC } | null>(null)
+  const placeKey = filters.il ? new URLSearchParams({ il: filters.il, ...(filters.ilce ? { ilce: filters.ilce } : {}) }).toString() : ""
+  // Sınır alınamazsa harita ve liste aynen çalışır; yalnızca çizgi görünmez
+  useEffect(() => {
+    fetchAreas().then(setRegionAreas, () => undefined)
+  }, [])
+  useEffect(() => {
+    if (!placeKey) return
+    let stale = false
+    fetchAreas(placeKey).then(
+      (fc) => {
+        if (!stale) setPlaceArea({ key: placeKey, fc })
+      },
+      () => undefined
+    )
+    return () => {
+      stale = true
+    }
+  }, [placeKey])
+  const region = regionBySlug(filters.region) ?? regionOfProvince(filters.il)
+  const area = placeKey
+    ? placeArea?.key === placeKey
+      ? (placeArea.fc.features[0] ?? null)
+      : null
+    : (regionAreas?.features.find((f) => f.properties.slug === filters.region) ?? null)
 
   const mapError = ptsError ?? (filterError?.key === filtersKey && nFilters > 0 ? filterError.msg : null)
   const mapData = nFilters === 0 ? allPts : (filtered?.fc ?? null)
@@ -236,6 +269,15 @@ export function Explorer({ provinces }: { provinces: ProvinceCount[] }) {
     setSelected(null)
   }, [])
 
+  const pickRegion = (slug: string) => {
+    setSnap("peek")
+    applyFilters({ ...filters, region: regionBySlug(slug)?.slug, il: undefined, ilce: undefined })
+  }
+  const pickProvince = (slug: string) => {
+    setSnap("peek")
+    applyFilters({ ...filters, il: slug, ilce: undefined, region: undefined })
+  }
+
   const toggleQuick = (patch: (f: FilterState) => FilterState) => applyFilters(patch(filters))
 
   // --- Yakınımdaki kamplar (konum yalnızca butona basınca istenir) ---
@@ -310,6 +352,13 @@ export function Explorer({ provinces }: { provinces: ProvinceCount[] }) {
   const hasMore = list.total !== null && list.items.length < list.total
   const countText = list.total === null ? "…" : formatCount(list.total)
 
+  // Seçim yokken en çok alanı olan iller; bölge seçiliyken o bölgenin illeri
+  const shownProvinces = region
+    ? provinces.filter((p) => p.count > 0 && (region.provinces as readonly string[]).includes(p.slug))
+    : nFilters === 0
+      ? provinces.slice(0, 16)
+      : []
+
   const sheetHeader = (
     <div className="flex items-baseline gap-2 px-4 pb-2.5 lg:pt-4">
       <h2 className="font-display text-base leading-none font-semibold" aria-live="polite" aria-busy={loading}>
@@ -344,6 +393,9 @@ export function Explorer({ provinces }: { provinces: ProvinceCount[] }) {
           user={user}
           label="Kamp alanları haritası. Aynı alanların listesi haritanın yanında ve altında."
           initialFit={initialFit}
+          regions={region ? null : regionAreas}
+          area={area}
+          onSelectRegion={pickRegion}
           onSelect={(p, ll) => {
             triggerRef.current = null
             if (p && ll) select(p, ll)
@@ -361,7 +413,7 @@ export function Explorer({ provinces }: { provinces: ProvinceCount[] }) {
               provinces={provinces}
               defaultValue={filters.q ?? ""}
               onPickCamp={selectItem}
-              onPickProvince={(p) => applyFilters({ ...filters, il: p.slug, q: undefined })}
+              onPickProvince={(p) => applyFilters({ ...filters, il: p.slug, ilce: undefined, region: undefined, q: undefined })}
               onSubmit={(q) => applyFilters({ ...filters, q })}
             />
             <button
@@ -402,6 +454,23 @@ export function Explorer({ provinces }: { provinces: ProvinceCount[] }) {
               {nearOn ? <X aria-hidden="true" className="size-3.5" /> : null}
               {nearOn ? <span className="sr-only"> (kapatmak için bas)</span> : null}
             </button>
+            <span className={cn(chip(!!region), "px-0 focus-within:ring-3 focus-within:ring-ring/50")}>
+              <MapPinned aria-hidden="true" className="pointer-events-none absolute left-3.5 size-4" />
+              <select
+                aria-label="Bölge seç"
+                value={region?.slug ?? ""}
+                onChange={(e) => pickRegion(e.target.value)}
+                className="h-full cursor-pointer appearance-none rounded-full bg-transparent pr-9 pl-9.5 outline-none [&>option]:bg-card [&>option]:text-foreground"
+              >
+                <option value="">Tüm bölgeler</option>
+                {REGIONS.map((r) => (
+                  <option key={r.slug} value={r.slug}>
+                    {r.name}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown aria-hidden="true" className="pointer-events-none absolute right-3 size-4" />
+            </span>
             <button
               type="button"
               onClick={() => setLegendOpen((o) => !o)}
@@ -528,17 +597,24 @@ export function Explorer({ provinces }: { provinces: ProvinceCount[] }) {
         }
       >
         <div className="pb-6">
-          {nFilters === 0 && !near && provinces.length > 0 ? (
+          {!near && shownProvinces.length > 0 ? (
             <section aria-labelledby="il-baslik" className="border-b pb-3">
               <h3 id="il-baslik" className="px-4 pt-1 pb-2 text-[0.9375rem] font-semibold text-muted-foreground">
-                İle göre göz at
+                {region ? `${region.name} illeri` : "İle göre göz at"}
               </h3>
               <ul data-sheet-x className="flex touch-pan-x gap-2 overflow-x-auto px-4 pr-10 pb-1 [mask-image:linear-gradient(to_right,#000_calc(100%-2rem),transparent)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-                {provinces.slice(0, 16).map((p) => (
+                {shownProvinces.map((p) => (
                   <li key={p.slug} className="shrink-0">
                     <Link
                       href={`/kamp-alanlari/${p.slug}`}
-                      className="relative inline-flex h-10 items-center gap-2 rounded-full border bg-card pr-3 pl-3.5 text-[0.9375rem] font-medium outline-none after:absolute after:-inset-y-0.5 after:inset-x-0 after:content-[''] hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50 transition-[background-color,transform,translate,scale] duration-150 ease-out-strong active:scale-[0.97]"
+                      aria-current={filters.il === p.slug ? "true" : undefined}
+                      onClick={(e) => {
+                        // Haritadayken il haritada açılır; yeni sekmede açmak il sayfasına gider
+                        if (e.metaKey || e.ctrlKey || e.shiftKey) return
+                        e.preventDefault()
+                        pickProvince(p.slug)
+                      }}
+                      className="relative inline-flex h-10 items-center gap-2 rounded-full border bg-card pr-3 pl-3.5 text-[0.9375rem] font-medium aria-[current]:border-primary aria-[current]:bg-accent outline-none after:absolute after:-inset-y-0.5 after:inset-x-0 after:content-[''] hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50 transition-[background-color,transform,translate,scale] duration-150 ease-out-strong active:scale-[0.97]"
                     >
                       {p.name}
                       <span className="rounded-full bg-secondary px-1.5 py-0.5 font-mono text-[0.6875rem] tabular-nums">{p.count}</span>

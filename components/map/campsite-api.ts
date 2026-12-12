@@ -1,5 +1,6 @@
 import type { Bbox, CampsiteSearchResult, PointsFC } from "@/lib/ui/campsite-types"
 import { filtersToParams, type FilterState } from "@/lib/ui/filter-params"
+import type { AreasFC } from "@/lib/services/map-areas"
 import type { SortKey } from "@/lib/ui/campsite-types"
 
 /** İstemci tarafı /api/campsites ve /api/map/points erişimi (docs/STAGE-B-CONTRACT.md). */
@@ -29,6 +30,20 @@ export async function fetchCampsites(params: URLSearchParams, signal?: AbortSign
   if (res.status === 429) throw new Error("Çok fazla istek. Birkaç saniye sonra tekrar dene.")
   if (!res.ok) throw new Error("Kamp alanları alınamadı.")
   return (await res.json()) as CampsiteSearchResult
+}
+
+const areaCache = new Map<string, Promise<AreasFC>>()
+/** Sınırlar: boş sorgu 7 bölgeyi, `il` / `il&ilce` tek alanı getirir. Aynı alan oturumda bir kez indirilir. */
+export function fetchAreas(query = ""): Promise<AreasFC> {
+  const hit = areaCache.get(query)
+  if (hit) return hit
+  const p = fetch(`/api/map/areas${query ? `?${query}` : ""}`, { headers: { accept: "application/json" } }).then((r) => {
+    if (!r.ok) throw new Error("Harita sınırları alınamadı.")
+    return r.json() as Promise<AreasFC>
+  })
+  areaCache.set(query, p)
+  p.catch(() => areaCache.delete(query))
+  return p
 }
 
 let pointsPromise: Promise<PointsFC> | null = null

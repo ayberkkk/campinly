@@ -16,6 +16,7 @@ import { listProvincesWithCounts, parseCampsiteFilters, searchCampsites, seriali
 import { DISTRICT_INDEX_MIN, getDistrictPage, getProvincePage } from "@/lib/services/places"
 import { AMENITY_META, formatCount, SORT_LABEL } from "@/lib/ui/campsite-format"
 import type { ProvinceCount, SortKey } from "@/lib/ui/campsite-types"
+import { regionBySlug } from "@/lib/geo/regions"
 import { activeFilterCount, filtersFromSearch, filtersToParams } from "@/lib/ui/filter-params"
 import { cn } from "@/lib/utils"
 
@@ -102,6 +103,8 @@ async function ListContent({ searchParams }: { searchParams: Promise<SP> }) {
 
   const chips: { label: string; drop: (f: CampsiteFilters) => CampsiteFilters }[] = []
   if (ui.il) chips.push({ label: province?.name ?? ui.il, drop: (f) => ({ ...f, il: undefined, ilce: undefined }) })
+  const region = regionBySlug(ui.region)
+  if (region) chips.push({ label: region.name, drop: (f) => ({ ...f, region: undefined }) })
   if (ui.tents) chips.push({ label: "Çadır", drop: (f) => ({ ...f, tents: undefined }) })
   if (ui.caravans) chips.push({ label: "Karavan", drop: (f) => ({ ...f, caravans: undefined }) })
   if (ui.fee) chips.push({ label: ui.fee === "free" ? "Ücretsiz" : "Ücretli", drop: (f) => ({ ...f, fee: undefined }) })
@@ -116,7 +119,7 @@ async function ListContent({ searchParams }: { searchParams: Promise<SP> }) {
     <div className="px-safe mx-auto w-full max-w-6xl py-6 md:py-10">
       <header className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <div>
-          <h1 className="text-title font-bold text-primary">{province ? `${province.name} kamp alanları` : "Kamp alanları"}</h1>
+          <h1 className="text-title font-bold text-primary">{province || region ? `${(province ?? region)!.name} kamp alanları` : "Kamp alanları"}</h1>
           <p className="mt-1.5 text-muted-foreground" aria-live="polite">
             <span className="font-semibold text-foreground tabular-nums">{formatCount(total)}</span> alan
             {near && sort === "distance" ? " · sana yakın olandan başlayarak" : ""}
