@@ -13,7 +13,7 @@ export type RefreshOutcome = "same" | "changed" | "removed" | "error"
 export type RefreshDeps = {
   refresh: (placeId: string) => Promise<string | null>
   /** `apply` kapalıyken çağrılmaz. `outcome`: sonuç; `fresh`: yeni kimlik (changed) ya da null. */
-  persist: (row: RefreshRow, outcome: RefreshOutcome, fresh: string | null) => Promise<void>
+  persist: (row: RefreshRow, outcome: RefreshOutcome, fresh: string | null, log?: (msg: string) => void) => Promise<void>
   apply: boolean
   log?: (msg: string) => void
 }
@@ -52,7 +52,7 @@ export async function runRefresh(rows: RefreshRow[], deps: RefreshDeps): Promise
     else if (outcome === "removed") sum.removed++
     else sum.errors++
     // Hatalı satırlar da kontrol edildi sayılır (sıranın başını tıkamasın).
-    if (deps.apply) await deps.persist(r, outcome, fresh)
+    if (deps.apply) await deps.persist(r, outcome, fresh, deps.log)
     if (consecutive >= MAX_CONSECUTIVE_ERRORS) {
       sum.stopped = `Art arda ${MAX_CONSECUTIVE_ERRORS} yukarı akış hatası; durduruldu.`
       break

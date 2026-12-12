@@ -1,6 +1,6 @@
 import "server-only"
 import { assertCan, type AuthzUser } from "@/lib/authz"
-import { prisma } from "@/lib/db"
+import { prisma, Prisma } from "@/lib/db"
 import { getCampsiteCoords } from "@/lib/geo/campsites"
 import { campsiteTag } from "@/lib/services/campsites"
 import { GoogleDisabledError, isGoogleConfigured, isValidPlaceId, searchPlaceCandidates, type GoogleCandidate } from "@/lib/services/google-places"
@@ -57,25 +57,32 @@ export class GooglePlaceAlreadyLinkedError extends Error {
 export async function setGooglePlaceId(actor: AuthzUser, input: { id: string; placeId: string | null; ip?: string | null }): Promise<{ tags: string[] }> {
   assertCan(actor, "google.match")
   if (input.placeId !== null && !isValidPlaceId(input.placeId)) throw new InvalidInputError()
-  const slug = await prisma.$transaction(async (tx) => {
-    await assertFreshCan(tx, actor, "google.match")
-    await tx.$queryRaw`SELECT "id" FROM "Campsite" WHERE "id" = ${input.id} FOR UPDATE`
-    const c = await tx.campsite.findUnique({ where: { id: input.id }, select: { slug: true, status: true, googlePlaceId: true } })
-    if (!c || c.status === "MERGED") throw new CampsiteUnavailableError()
-    if (input.placeId) {
-      const other = await tx.campsite.findFirst({ where: { googlePlaceId: input.placeId, id: { not: input.id } }, select: { id: true } })
-      if (other) throw new GooglePlaceAlreadyLinkedError()
-    }
-    await tx.campsite.update({ where: { id: input.id }, data: { googlePlaceId: input.placeId, googlePlaceIdCheckedAt: input.placeId ? new Date() : null } })
-    await writeAudit(tx, {
-      actorId: actor.id,
-      action: input.placeId ? "campsite.google_match" : "campsite.google_unmatch",
-      targetType: "CAMPSITE",
-      targetId: input.id,
-      metadata: { placeId: input.placeId ?? c.googlePlaceId },
-      ip: input.ip,
+  let slug: string
+  try {
+    slug = await prisma.$transaction(async (tx) => {
+      await assertFreshCan(tx, actor, "google.match")
+      await tx.$queryRaw`SELECT "id" FROM "Campsite" WHERE "id" = ${input.id} FOR UPDATE`
+      const c = await tx.campsite.findUnique({ where: { id: input.id }, select: { slug: true, status: true, googlePlaceId: true } })
+      if (!c || c.status === "MERGED") throw new CampsiteUnavailableError()
+      if (input.placeId) {
+        const other = await tx.campsite.findFirst({ where: { googlePlaceId: input.placeId, id: { not: input.id } }, select: { id: true } })
+        if (other) throw new GooglePlaceAlreadyLinkedError()
+      }
+      await tx.campsite.update({ where: { id: input.id }, data: { googlePlaceId: input.placeId, googlePlaceIdCheckedAt: input.placeId ? new Date() : null } })
+      await writeAudit(tx, {
+        actorId: actor.id,
+        action: input.placeId ? "campsite.google_match" : "campsite.google_unmatch",
+        targetType: "CAMPSITE",
+        targetId: input.id,
+        metadata: { placeId: input.placeId ?? c.googlePlaceId },
+        ip: input.ip,
+      })
+      return c.slug
     })
-    return c.slug
-  })
+  } catch (err) {
+    // Eşzamanlı iki eşleştirme: DB benzersizliği (P2002) aynı kullanıcı hatasına çevrilir.
+    if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002") throw new GooglePlaceAlreadyLinkedError()
+    throw err
+  }
   return { tags: [campsiteTag(slug)] }
 }

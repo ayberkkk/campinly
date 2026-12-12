@@ -63,7 +63,7 @@ ImageFX prompt'ları: `docs/IMAGEFX-PROMPTS.md` (kullanıcı üretip `public/fot
 1. **Gerçek telefonda** kısa bir bakış (Playwright daraltması yapıldı; gerçek cihaz ve dokunma hissi denenmedi).
 2. **Google kutusu anahtarla:** `.env`'de `GOOGLE_PLACES_ENABLED=true` + anahtar → admin'de eşleştirme araması, detayda kutu; Google Maps Platform şartlarını (logo, önbellek) yayından önce gözden geçir.
 3. **Yayına alma:** Docker build ARG `NEXT_PUBLIC_SITE_URL` gerçek https adresi; üretim env'i (`lib/env.ts` güvensiz değerleri reddeder); yedekleme cron'ları (README).
-4. Küçükler: `googlePlaceId` için DB unique kısıtı yok (eşzamanlı iki admin eşleştirmesi teorik yarış); görünen ad `silinmis-` önekini engellemiyor (yalnızca kullanıcı adı); kayıt kartında "Giriş yap / Ana sayfa" hapları mobilde alt alta; `/hesap/onay` başlığı masaüstünde iki satır; build günlüğündeki `NEXT_PRERENDER_INTERRUPTED` satırları (API rotaları, zararsız); `official-sites.json` boş; `mardin.jpg` savan gibi; satır sonları karışık (CRLF/LF); yerel veride test kayıtları (Ayşe'nin "Bildirim testi" konusu, Mehmet'in yanıtları, Ayşe'nin avatarı/bio'su).
+4. Küçükler: build günlüğündeki `NEXT_PRERENDER_INTERRUPTED` satırları (API rotaları, zararsız); `official-sites.json` boş; `mardin.jpg` savan gibi (kullanıcı yeniden üretebilir). (2026-12-12'de kapatıldı: `googlePlaceId` unique + migration `20261212120000_google_place_id_unique`, görünen ad `silinmis…` reddi, giriş/kayıt hapları tek satır + 44px, `/hesap/onay` başlığı, yerel test verisi temizlendi; satır sonları zaten `.gitattributes` ile LF.)
 
 ## Kullanıcı kararları (tekrar sorma)
 - **Fotoğraf:** üye fotoğrafları + kamp alanının kendi (resmî/admin) kapak fotoğrafı. Wikimedia Commons yok, scraping yok.

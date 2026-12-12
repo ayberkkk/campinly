@@ -14,7 +14,7 @@ async function Body({ searchParams }: { searchParams: PageProps<"/hesap/onay">["
 
 export default function ConsentPage({ searchParams }: PageProps<"/hesap/onay">) {
   return (
-    <div className="px-safe mx-auto flex w-full max-w-md flex-1 flex-col py-8 sm:justify-center sm:py-14">
+    <div className="px-safe mx-auto flex w-full max-w-lg flex-1 flex-col py-8 sm:justify-center sm:py-14">
       <AuthShell
         title="Devam etmeden önce"
         description="Hesabını kullanabilmen için aşağıdaki metinleri onaylaman gerekiyor."

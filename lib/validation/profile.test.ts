@@ -36,6 +36,15 @@ describe("ayrılmış görünen adlar", () => {
   it("tam kelime: benzer ama farklı adlar serbest", () => {
     for (const n of ["Administrator Ali", "Destekçi", "Campinlyci", "Ayşe"]) expect(isReservedDisplayName(n)).toBe(false)
   })
+  it.each(["silinmis-x", "Silinmis_abc123", "SİLİNMİŞ-uye", "silinmiş üye 2", "silinmis"])("silinmiş üye işareti reddedilir: %s", (n) => {
+    expect(isReservedDisplayName(n)).toBe(true)
+    const r = profileSchema.safeParse({ ...ok, displayName: n })
+    expect(r.success).toBe(false)
+    expect(r.error?.issues[0].message).toBe("Bu görünen ad kullanılamaz.")
+  })
+  it("silinmis ile başlayan ama farklı kelime serbest", () => {
+    expect(isReservedDisplayName("Silinmisoglu")).toBe(false)
+  })
   it("şemada reddedilir", () => {
     const r = profileSchema.safeParse({ ...ok, displayName: "CAMPİNLY Destek" })
     expect(r.success).toBe(false)

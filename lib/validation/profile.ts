@@ -34,7 +34,10 @@ const RESERVED_FOLDED = RESERVED_NAMES.map(fold)
 
 /** Ad, ayrılmış bir adın kendisi ya da onu tam kelime olarak içeriyorsa (büyük/küçük harf ve Türkçe karakter duyarsız) true. */
 export function isReservedDisplayName(name: string): boolean {
-  const padded = ` ${fold(name)} `
+  const folded = fold(name)
+  // Silinmiş üye işareti: "silinmis-x", "silinmis_x", "Silinmiş üye" (fold ayraçları boşluğa çevirir)
+  if (folded === "silinmis" || folded.startsWith("silinmis ")) return true
+  const padded = ` ${folded} `
   return RESERVED_FOLDED.some((r) => padded.includes(` ${r} `))
 }
 

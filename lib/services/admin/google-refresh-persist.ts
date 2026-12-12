@@ -1,5 +1,5 @@
 import "server-only"
-import { prisma } from "@/lib/db"
+import { prisma, Prisma } from "@/lib/db"
 import { writeAudit } from "./audit"
 import type { RefreshOutcome, RefreshRow } from "./google-refresh"
 
@@ -7,7 +7,20 @@ import type { RefreshOutcome, RefreshRow } from "./google-refresh"
  * `--apply` yazma yolu (betik `scripts/refresh-google-place-ids.ts` kullanır). Yalnızca satır hâlâ aynı kimliğe sahipse yazar
  * (yarış: admin arada değiştirdiyse dokunmaz). Değişiklikler AuditLog'a sistem aktörüyle (actorId null) yazılır.
  */
-export async function persistRefresh(r: RefreshRow, outcome: RefreshOutcome, fresh: string | null): Promise<void> {
+export async function persistRefresh(r: RefreshRow, outcome: RefreshOutcome, fresh: string | null, log?: (msg: string) => void): Promise<void> {
+  try {
+    await persistInner(r, outcome, fresh)
+  } catch (err) {
+    // Yeni yer kimliği başka bir kampa bağlıysa (benzersizlik) atla ve raporla; satır olduğu gibi kalır.
+    if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002") {
+      log?.(`Atlandı (${r.id}): yeni Google yeri başka bir kampa zaten bağlı.`)
+      return
+    }
+    throw err
+  }
+}
+
+async function persistInner(r: RefreshRow, outcome: RefreshOutcome, fresh: string | null): Promise<void> {
   await prisma.$transaction(async (tx) => {
     const now = new Date()
     if (outcome === "same" || outcome === "error") {

@@ -35,7 +35,7 @@ describe("runRefresh", () => {
     const s = await runRefresh(rows, { refresh, persist, apply: true })
     expect(refresh).toHaveBeenCalledTimes(3)
     expect(persist).toHaveBeenCalledTimes(3)
-    expect(persist).toHaveBeenCalledWith(rows[0], "error", null)
+    expect(persist).toHaveBeenCalledWith(rows[0], "error", null, undefined)
     expect(s.stopped).toMatch(/Art arda 3/)
 
     const r2 = vi.fn().mockRejectedValueOnce(new GoogleUpstreamError("a", 500)).mockRejectedValueOnce(new GoogleUpstreamError("b", 500)).mockResolvedValueOnce("ChIJplace2abcdef").mockRejectedValue(new GoogleUpstreamError("c", 500))

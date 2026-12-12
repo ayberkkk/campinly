@@ -365,7 +365,7 @@ model Campsite {
   /// Üye önerisinde moderatöre not (≤500); yalnızca yönetimde görünür.
   suggestionNote  String?
 
-  googlePlaceId          String?
+  googlePlaceId          String?   @unique
   googlePlaceIdCheckedAt DateTime?
 
   ratingAvg     Float   @default(0)
@@ -401,7 +401,6 @@ model Campsite {
   @@index([status, provinceId])
   @@index([status, ratingAvg])
   @@index([districtId])
-  @@index([googlePlaceId])
 }
 
 /// "Farklı yerler": mükerrer aday çiftini kalıcı olarak gizler. (aId < bId) sıralı çift.

@@ -29,7 +29,11 @@ const fetchMock = vi.fn(async (url: string | URL | Request) => {
 beforeAll(async () => {
   savedUsage = await prisma.googlePlacesUsage.findUnique({ where: { date: today } })
 })
-beforeEach(() => __setFetcher(fetchMock as unknown as typeof fetch))
+beforeEach(async () => {
+  __setFetcher(fetchMock as unknown as typeof fetch)
+  // googlePlaceId artık benzersiz: önceki testlerin kimlikleri sonrakilerle çakışmasın
+  await prisma.campsite.updateMany({ where: { id: { in: campIds } }, data: { googlePlaceId: null } })
+})
 afterAll(async () => {
   __setFetcher(null)
   await prisma.googlePlacesUsage.deleteMany({ where: { date: today } })
@@ -98,6 +102,18 @@ describe("runRefresh + persistRefresh (DB)", () => {
     await prisma.campsite.update({ where: { id: r.id }, data: { googlePlaceId: P("manual") } })
     await persistRefresh(r, "removed", null)
     expect((await get(r.id)).googlePlaceId).toBe(P("manual"))
+    expect(await prisma.auditLog.count({ where: { targetId: r.id } })).toBe(0)
+  })
+
+  it("yeni kimlik başka kampa bağlıysa (P2002) persist atlar ve raporlar", async () => {
+    const { rows } = await setup()
+    const r = rows[1]!
+    const other = await mkCamp(campIds, `rfdup${++seq}`)
+    await prisma.campsite.update({ where: { id: other.id }, data: { googlePlaceId: P("dup") } })
+    const log = vi.fn()
+    await expect(persistRefresh(r, "changed", P("dup"), log)).resolves.toBeUndefined()
+    expect((await get(r.id)).googlePlaceId).toBe(r.googlePlaceId)
+    expect(log).toHaveBeenCalledOnce()
     expect(await prisma.auditLog.count({ where: { targetId: r.id } })).toBe(0)
   })
 })

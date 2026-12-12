@@ -55,6 +55,26 @@ describe("setGooglePlaceId", () => {
     await setGooglePlaceId(actor(admin), { id: c1.id, placeId: pid("b") })
   })
 
+  it("eşzamanlı iki eşleştirme: biri başarır, diğeri GooglePlaceAlreadyLinkedError; DB'de tek kayıt", async () => {
+    const c1 = await mkCamp(campIds, "g6")
+    const c2 = await mkCamp(campIds, "g7")
+    const res = await Promise.allSettled([
+      setGooglePlaceId(actor(admin), { id: c1.id, placeId: pid("e") }),
+      setGooglePlaceId(actor(admin), { id: c2.id, placeId: pid("e") }),
+    ])
+    expect(res.filter((r) => r.status === "fulfilled")).toHaveLength(1)
+    const bad = res.find((r) => r.status === "rejected") as PromiseRejectedResult
+    expect(bad.reason).toBeInstanceOf(GooglePlaceAlreadyLinkedError)
+    expect(await prisma.campsite.count({ where: { googlePlaceId: pid("e") } })).toBe(1)
+  })
+
+  it("DB benzersizliği: aynı googlePlaceId iki kampa doğrudan yazılamaz", async () => {
+    const c1 = await mkCamp(campIds, "g8")
+    const c2 = await mkCamp(campIds, "g9")
+    await prisma.campsite.update({ where: { id: c1.id }, data: { googlePlaceId: pid("f") } })
+    await expect(prisma.campsite.update({ where: { id: c2.id }, data: { googlePlaceId: pid("f") } })).rejects.toMatchObject({ code: "P2002" })
+  })
+
   it("moderatör reddedilir; geçersiz kimlik reddedilir", async () => {
     const c = await mkCamp(campIds, "g4")
     await expect(setGooglePlaceId(actor(mod), { id: c.id, placeId: pid("c") })).rejects.toBeInstanceOf(ForbiddenError)
