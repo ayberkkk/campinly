@@ -1,5 +1,6 @@
 "use server"
 
+import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
 
 import { auth } from "@/auth"
@@ -37,5 +38,8 @@ export async function markAllReadAction(): Promise<void> {
     await markAllRead(user.id)
   } catch (err) {
     console.error("[markAllReadAction]", err)
+    return
   }
+  // İstek zamanında çözülen sayfa/zil, eylem sonrası kendiliğinden tazelenmez
+  revalidatePath("/bildirimler")
 }

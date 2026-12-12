@@ -15,7 +15,7 @@ Bu dosya başka bir bilgisayarda / yeni bir Claude oturumunda devam edebilmek i�
 7. `npm run dev` → http://localhost:3100 · Mailpit http://localhost:8035
    Test hesapları: `admin@ / moderator@ / ayse@ / mehmet@ / zeynep@campinly.local`, şifre `Campinly-Dev-2026!` (yalnızca yerel).
 
-## Durum (2026-12-09 sonu)
+## Durum (2026-12-12)
 Plan aşamaları: a altyapı · b OSM/harita · c yorum/foto/kamp yaptım · d forum · **e profil/bildirim/rozet/KVKK** · f admin/moderasyon · g Google kutusu · h SEO/README.
 - **Bitti ve push'landı:** a, b, c (dilim 1-5), d, arayüz yükseltmesi (impeccable critique P1-P3), kullanıcının görselleri + yeni logo (`ec0fbb7`, kullanıcının kendi commit'i), e dilim 1, e dilim 2, ana sayfa yeniden tasarımı. **f dilim 1, 2 ve 3 yapıldı (2026-12-10); aşama f bitti. Aşama h (SEO + README) yapıldı (2026-12-10).** Ayrıntılar aşağıdaki bölümlerde.
 - Son doğrulama (2026-12-10, aşama h sonu): typecheck, lint, 503 test temiz; aşama f sonunda: `next build` başarılı; yerel prod duman testi (`SKIP_ENV_VALIDATION=1 npx next start -p 3101`; bu bayrak olmadan `lib/env.ts` yerel geliştirme parolalarıyla üretim başlatmayı bilerek reddeder) ana sayfa, harita, liste, forum, giriş/kayıt, yasal, öneri sayfaları 200; /admin girişe yönlendiriyor. `/sitemap.xml` henüz yok (aşama h).
@@ -59,10 +59,11 @@ Kullanıcı kararı: "Patika" korunur ve yükseltilir (yeni dünya değil); kaps
 ImageFX prompt'ları: `docs/IMAGEFX-PROMPTS.md` (kullanıcı üretip `public/foto`, `public/foto/il`, `public/cizim`, `public/og.jpg` yollarına koyacak). Filtre çip satırı kesilmesi düzeltildi (masaüstünde sarıyor, mobilde kenar soluklaşması).
 
 ## Sıradaki adımlar (bir sonraki oturum buradan başlar)
-1. **Gerçek telefonda 390px kontrolü** (hiç yapılmadı; tarayıcı aracı pencereyi daraltamıyor): yeni ana sayfa (hero altı, carousel'ler), harita alt paneli + "İşaretler", kamp detay mobil eylem çubuğu, hesap sekmeleri, giriş/kayıt.
-2. **Tarayıcıda elle denenmemiş akışlar:** başka üyenin yanıtıyla zil sayısı + Mailpit e-postası; profil/tercih formu kaydetme; avatar yükleme; şifre değiştirme; hesap silme (yalnızca deneme hesabıyla); ana sayfa slider'ın fare/klavye ile durması, carousel sürükleme; kamp detayında iki favori düğmesinin eşlenmesi.
-3. Aşama (g) tarayıcı/anahtar denemesi: `.env`'de `GOOGLE_PLACES_ENABLED=true` + anahtar, admin'de bir kampı eşleştir, detayda kutuyu aç; `next build`; cd incelemesi.
-4. Küçükler: yalın `/kamp-alanlari` dev günlüğünde "crypto.getRandomValues() while prerendering" uyarısı (derleme temiz); build günlüğündeki `NEXT_PRERENDER_INTERRUPTED` satırları; `official-sites.json` boş; `/hesap/onay` eski kart düzeninde; `mardin.jpg` savan gibi görünüyor (kullanıcı yeniden üretebilir); satır sonları karışık (CRLF/LF) — `.gitattributes` eklemek düşünülebilir.
+**Plan aşamaları a–h tamam (2026-12-12).** Bu oturumda tarayıcıda denendi ve geçti: bildirim zili + Mailpit e-postası, "Tümünü okundu say" (düzeltildi: `revalidatePath`), profil/tercih kaydetme, avatar, deneme hesabıyla şifre değiştirme + veri indirme + hesap silme, slider/carousel, favori eşlemesi (390px), Google kutusu kapalıyken (kutu yok, API 404, admin panelinde "kapalı" notu). 390px (Playwright daraltması): ana sayfa, harita alt paneli, kamp detayı (yatay taşma düzeltildi), hesap sekmeleri, giriş/kayıt (logo kırılması düzeltildi). Kayıt/onay formu sunucu hatasında onay kutularını korur. `/kamp-alanlari` prerender uyarısı `connection()` ile giderildi. Yerel MinIO görselleri için `images.dangerouslyAllowLocalIP` yalnızca geliştirmede. Google kota/eşleştirme/yenileme DB testleriyle doğrulandı. Son doğrulama: typecheck, lint, 537 test, `next build` (gerçek DB ve DB'siz) temiz.
+1. **Gerçek telefonda** kısa bir bakış (Playwright daraltması yapıldı; gerçek cihaz ve dokunma hissi denenmedi).
+2. **Google kutusu anahtarla:** `.env`'de `GOOGLE_PLACES_ENABLED=true` + anahtar → admin'de eşleştirme araması, detayda kutu; Google Maps Platform şartlarını (logo, önbellek) yayından önce gözden geçir.
+3. **Yayına alma:** Docker build ARG `NEXT_PUBLIC_SITE_URL` gerçek https adresi; üretim env'i (`lib/env.ts` güvensiz değerleri reddeder); yedekleme cron'ları (README).
+4. Küçükler: `googlePlaceId` için DB unique kısıtı yok (eşzamanlı iki admin eşleştirmesi teorik yarış); görünen ad `silinmis-` önekini engellemiyor (yalnızca kullanıcı adı); kayıt kartında "Giriş yap / Ana sayfa" hapları mobilde alt alta; `/hesap/onay` başlığı masaüstünde iki satır; build günlüğündeki `NEXT_PRERENDER_INTERRUPTED` satırları (API rotaları, zararsız); `official-sites.json` boş; `mardin.jpg` savan gibi; satır sonları karışık (CRLF/LF); yerel veride test kayıtları (Ayşe'nin "Bildirim testi" konusu, Mehmet'in yanıtları, Ayşe'nin avatarı/bio'su).
 
 ## Kullanıcı kararları (tekrar sorma)
 - **Fotoğraf:** üye fotoğrafları + kamp alanının kendi (resmî/admin) kapak fotoğrafı. Wikimedia Commons yok, scraping yok.

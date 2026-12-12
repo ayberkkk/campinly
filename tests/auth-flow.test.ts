@@ -107,7 +107,7 @@ describe("kayıt -> doğrulama -> giriş", () => {
     expect(res.fieldErrors?.passwordConfirm?.[0]).toBe("Şifreler eşleşmiyor.")
     expect(res.fieldErrors?.kvkkAccepted?.[0]).toBeTruthy()
     expect(res.fieldErrors?.abroadConsent?.[0]).toBeTruthy()
-    expect(res.values).toEqual({ email: "gecersiz", username: "A" })
+    expect(res.values).toEqual({ email: "gecersiz", username: "A", kvkkAccepted: "", abroadConsent: "", marketingConsent: "" })
     expect(JSON.stringify(res)).not.toContain("kisa")
   })
 

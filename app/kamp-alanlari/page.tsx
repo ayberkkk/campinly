@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import { cacheLife } from "next/cache"
 import Link from "next/link"
+import { connection } from "next/server"
 import { Suspense } from "react"
 import { Map as MapIcon, Rows3, X } from "lucide-react"
 
@@ -82,6 +83,8 @@ export default function CampsiteListPage({ searchParams }: PageProps<"/kamp-alan
 }
 
 async function ListContent({ searchParams }: { searchParams: Promise<SP> }) {
+  // Liste her istekte canlı sorgulanır; prerender sırasında DB sürücüsü (SCRAM) rastgele değer okumasın
+  await connection()
   const sp = await searchParams
   const ui = filtersFromSearch(sp)
   const server = parseCampsiteFilters(sp)

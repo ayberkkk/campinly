@@ -133,7 +133,7 @@ async function Detail({ params }: { params: Promise<{ slug: string }> }) {
               <span>Diğer haritalar:</span>
               {directions.slice(1).map((l, i) => (
                 <span key={l.id} className="inline-flex items-center gap-1">
-                  {i > 0 ? <span aria-hidden="true">·</span> : null}
+                  {i > 0 ? <span aria-hidden="true" className="hidden sm:inline">·</span> : null}
                   <a href={l.href} target="_blank" rel="noopener noreferrer" className="prose-link inline-flex min-h-11 items-center px-1">
                     {l.label}
                     <span className="sr-only"> (yeni sekmede açılır)</span>
@@ -190,7 +190,7 @@ async function Detail({ params }: { params: Promise<{ slug: string }> }) {
             {c.nearby.length > 0 ? (
               <section aria-labelledby="yakin-baslik">
                 <SectionHeading id="yakin-baslik">Yakındaki alanlar</SectionHeading>
-                <ul className="grid gap-3 sm:grid-cols-2">
+                <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   {c.nearby.map((n) => (
                     <li key={n.id} className="flex">
                       <CampCard item={n} compact className="w-full" />

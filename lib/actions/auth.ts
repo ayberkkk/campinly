@@ -54,7 +54,7 @@ function safeValues(fd: FormData, keys: string[]): Record<string, string> {
 // ---------------------------------------------------------------------------
 
 export async function registerAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
-  const values = safeValues(formData, ["email", "username"])
+  const values = safeValues(formData, ["email", "username", "kvkkAccepted", "abroadConsent", "marketingConsent"])
   const parsed = registerSchema.safeParse({
     email: str(formData, "email"),
     username: str(formData, "username"),
@@ -208,8 +208,9 @@ export async function acceptConsentsAction(_prev: ActionState, formData: FormDat
     abroadConsent: str(formData, "abroadConsent"),
     marketingConsent: str(formData, "marketingConsent"),
   })
+  const values = safeValues(formData, ["kvkkAccepted", "abroadConsent", "marketingConsent"])
   if (!parsed.success) {
-    return { ok: false, message: "Lütfen formdaki hataları düzelt.", fieldErrors: fieldErrorsOf(parsed.error) }
+    return { ok: false, message: "Lütfen formdaki hataları düzelt.", fieldErrors: fieldErrorsOf(parsed.error), values }
   }
   const session = await auth()
   if (!session?.user?.id) redirect("/giris")
@@ -222,7 +223,7 @@ export async function acceptConsentsAction(_prev: ActionState, formData: FormDat
     await unstable_update({})
   } catch (err) {
     console.error("[acceptConsentsAction]", err)
-    return { ok: false, message: GENERIC_ERROR }
+    return { ok: false, message: GENERIC_ERROR, values }
   }
   redirect(safeCallbackUrl(str(formData, "callbackUrl"), "/"))
 }

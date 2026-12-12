@@ -54,7 +54,7 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
 
           <div className="p-5 sm:p-8 md:p-10">
             <div className="mb-8 flex items-center justify-between gap-3">
-              <Logo />
+              <Logo className="shrink-0 whitespace-nowrap" />
               <AuthTopLinks />
             </div>
             {children}

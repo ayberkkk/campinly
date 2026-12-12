@@ -92,7 +92,8 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   // Yerel (native) modüller paketlenmez; çalışma zamanında node_modules'ten yüklenir.
   serverExternalPackages: ["@node-rs/argon2", "sharp", "pg", "@prisma/adapter-pg"],
-  images: { remotePatterns },
+  // Yerel MinIO (localhost) Next 16'da özel IP sayılıp 400 verir; izin yalnızca geliştirmede.
+  images: { remotePatterns, dangerouslyAllowLocalIP: !isProd },
   turbopack: {
     // Üst dizinlerdeki başka lockfile’lar yanlış kök seçtirmesin.
     root: process.cwd(),
