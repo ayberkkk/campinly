@@ -16,7 +16,8 @@ services:
     volumes:
       - campinly_pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-campinly} -d ${POSTGRES_DB:-campinly}"]
+      # -h: ilk kurulumdaki geçici sunucu yalnızca soket dinler; o sırada "hazır" sayılmasın.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U ${POSTGRES_USER:-campinly} -d ${POSTGRES_DB:-campinly}"]
       interval: 5s
       timeout: 5s
       retries: 20
@@ -79,6 +80,8 @@ services:
         condition: service_healthy
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER:-campinly}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD gerekli}@db:5432/${POSTGRES_DB:-campinly}
+      # Örnek hesap açan seed burada çalışmasın (bkz. scripts/seed.ts).
+      NODE_ENV: production
     command: ["npx", "prisma", "migrate", "deploy"]
     restart: "no"
 
@@ -90,6 +93,7 @@ services:
       args:
         NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-http://localhost:3100}
         NEXT_PUBLIC_MAP_STYLE_URL: ${NEXT_PUBLIC_MAP_STYLE_URL:-https://tiles.openfreemap.org/styles/liberty}
+        S3_PUBLIC_URL: ${S3_PUBLIC_URL:?S3_PUBLIC_URL gerekli}
     restart: unless-stopped
     depends_on:
       migrate:

@@ -98,11 +98,16 @@ npm run import:official
 
 Genel adımlar (alan adı, sır ve sunucu ayrıntıları bu depoda tutulmaz):
 
-1. `.env` dosyasını üretim değerleriyle oluştur. Yukarıdaki tabloda şu değişkenler üretimde zorunlu ve varsayılan dışı olmalıdır: `NEXT_PUBLIC_SITE_URL` (`https://`), `AUTH_SECRET` (>= 32 karakter), `POSTGRES_PASSWORD` / `DATABASE_URL` parolası, `S3_ACCESS_KEY`, `S3_SECRET_KEY`, gerçek `SMTP_URL` ve `MAIL_FROM`. Ters vekil arkasındaysan `TRUST_PROXY_HEADER`'ı vekilin yazdığı başlığa ayarla.
+1. `.env` dosyasını üretim değerleriyle oluştur (`bash scripts/env-uret.sh https://alanadi.com` parolaları üretir, anahtarları sorar). Yukarıdaki tabloda şu değişkenler üretimde zorunlu ve varsayılan dışı olmalıdır: `NEXT_PUBLIC_SITE_URL` (`https://`), `AUTH_SECRET` (>= 32 karakter), `POSTGRES_PASSWORD` / `DATABASE_URL` parolası, `S3_ACCESS_KEY`, `S3_SECRET_KEY`, gerçek `SMTP_URL` ve `MAIL_FROM`. Ters vekil arkasındaysan `TRUST_PROXY_HEADER`'ı vekilin yazdığı başlığa ayarla.
 2. Veritabanı şemasını uygula: `npm run db:deploy` (Docker profilinde `migrate` servisi bunu yapar).
 3. Derle ve çalıştır: `npm run build` ardından `npm run start`, ya da `docker compose --profile app up -d --build`.
-4. İlk kurulumda sınırları ve kamp verisini içe aktar (yukarıdaki sıra). Seed'i üretimde çalıştırma.
-5. Ters vekil (TLS sonlandırma, `X-Real-IP`) ve yedekleme zamanlamasını kur.
+4. İlk kurulumda temel veriyi ve kampları yükle. `db:seed` üretimde çalıştırılmaz (örnek hesap açar); yerine `db:seed:base`:
+   ```bash
+   R="docker compose --profile app run --rm migrate npm run"
+   $R db:seed:base && $R import:boundaries && $R import:osm && $R import:official && $R db:seed:blog
+   ```
+5. Yönetici hesabı: `$R admin:create -- eposta@ornek.com` (şifreyi bir kez yazdırır).
+6. Ters vekil (örnek: `deploy/nginx-campinly.conf`, ardından certbot) ve yedekleme zamanlamasını kur.
 
 Güvenlik denetimi: `lib/env.ts` içindeki `productionProblems` üretimde zayıf/varsayılan `AUTH_SECRET`, S3 anahtarları, veritabanı parolası ve `https://` olmayan `NEXT_PUBLIC_SITE_URL` değerlerini reddeder; uygulama bu durumda açılmaz. `SKIP_ENV_VALIDATION=1` bu denetimi gevşetir: yalnızca Docker derlemesi ve yerel duman testi içindir, canlı çalışan süreçte tanımlama.
 
@@ -222,7 +227,7 @@ IPv6 adresleri /64 önekine indirgenir.
   ```
 - **Auth.js:** `AUTH_URL` (Docker'da otomatik `NEXT_PUBLIC_SITE_URL`) ve `AUTH_SECRET` zorunlu; Google için geri dönüş: `{SITE_URL}/api/auth/callback/google`.
 - Güvenlik başlıkları `next.config.ts` içinde (nosniff, DENY, `frame-ancestors 'none'`, HSTS yalnızca üretimde, jetonlu sayfalarda `no-referrer`). Tam nonce'lu CSP harita ile gelecek.
-- Parolalar argon2id; e-posta jetonları yalnızca sha256 özetiyle saklanır (doğrulama 24 sa, sıfırlama 1 sa, tek kullanım).
+- Parolalar argon2id; e-posta jetonları yalnızca sha256 özetiyle saklanır (sıfırlama 1 sa, tek kullanım); e-posta doğrulama 6 haneli kodla, 5 dk, AUTH_SECRET anahtarlı özet.
 - Hata kodları: `lib/auth/error-codes.ts` (`/giris?error=` değerleri).
 
 ## Veri içe aktarma ve kamp alanı API'si (aşama b)

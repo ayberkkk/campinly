@@ -10,7 +10,8 @@ import { SEED_BADGES, SEED_FORUM_CATEGORIES, SEED_FORUM_TOPICS } from "@/data/se
 
 /**
  * Geliştirme seed'i. Idempotent: tekrar çalıştırmak kayıt çoğaltmaz, mevcut şifre/içeriği ezmez.
- * Üretimde çalışmaz (bilinen parolalı admin hesabı oluşturur) — bilerek istenirse SEED_ALLOW_PRODUCTION=1.
+ * `--temel` (npm run db:seed:base): yalnızca iller, forum kategorileri ve rozetler; hesap/örnek içerik açmaz, üretimde güvenlidir.
+ * Diğer hali üretimde çalışmaz (bilinen parolalı admin hesabı oluşturur) — bilerek istenirse SEED_ALLOW_PRODUCTION=1.
  */
 
 function dbHost(): string {
@@ -180,7 +181,7 @@ async function seedReviewsAndStays(users: Record<UserKey, string>, campsites: Ma
   console.log(`  yorumlar: ${SEED_REVIEWS.length}`)
 }
 
-async function seedForum(users: Record<UserKey, string>, campsites: Map<string, string>) {
+async function seedForumCategories(): Promise<Map<string, string>> {
   const categoryIds = new Map<string, string>()
   for (const c of SEED_FORUM_CATEGORIES) {
     const row = await prisma.forumCategory.upsert({
@@ -190,7 +191,11 @@ async function seedForum(users: Record<UserKey, string>, campsites: Map<string, 
     })
     categoryIds.set(c.slug, row.id)
   }
+  return categoryIds
+}
 
+async function seedForum(users: Record<UserKey, string>, campsites: Map<string, string>) {
+  const categoryIds = await seedForumCategories()
   let created = 0
   for (const t of SEED_FORUM_TOPICS) {
     const categoryId = categoryIds.get(t.categorySlug)!
@@ -238,6 +243,12 @@ async function seedBadges() {
 }
 
 async function main() {
+  if (process.argv.includes("--temel")) {
+    await seedProvinces()
+    console.log(`  forum kategorileri: ${(await seedForumCategories()).size}`)
+    await seedBadges()
+    return console.log("Temel veri tamam (hesap açılmadı).")
+  }
   if ((process.env.NODE_ENV === "production" || !isLocalDb) && process.env.SEED_ALLOW_PRODUCTION !== "1") {
     throw new Error(`Seed yalnızca yerel veritabanında çalışır (DATABASE_URL host: "${dbHost() || "?"}"). Admin/üye hesapları oluşturur; bilerek istiyorsan SEED_ALLOW_PRODUCTION=1 ver.`)
   }

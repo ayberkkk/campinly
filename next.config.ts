@@ -80,9 +80,9 @@ const nextConfig: NextConfig = {
     return [
       { source: "/:path*", headers: baseHeaders },
       // Jetonlu bağlantı sayfaları: Referer ile jeton sızmasın.
-      { source: "/:path(sifre-sifirla|e-posta-dogrula)", headers: [{ key: "Referrer-Policy", value: "no-referrer" }] },
+      { source: "/:path(sifre-sifirla)", headers: [{ key: "Referrer-Policy", value: "no-referrer" }] },
       {
-        source: "/((?!sifre-sifirla|e-posta-dogrula).*)",
+        source: "/((?!sifre-sifirla).*)",
         headers: [{ key: "Referrer-Policy", value: "strict-origin-when-cross-origin" }],
       },
     ]

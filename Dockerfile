@@ -12,8 +12,11 @@ COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 ARG NEXT_PUBLIC_SITE_URL=http://localhost:3100
 ARG NEXT_PUBLIC_MAP_STYLE_URL=https://tiles.openfreemap.org/styles/liberty
+# Görsel izinleri (CSP, next/image) derlemede sabitlenir: fotoğrafların herkese açık adresi burada bilinmeli.
+ARG S3_PUBLIC_URL=
 ENV NEXT_PUBLIC_SITE_URL=$NEXT_PUBLIC_SITE_URL \
     NEXT_PUBLIC_MAP_STYLE_URL=$NEXT_PUBLIC_MAP_STYLE_URL \
+    S3_PUBLIC_URL=$S3_PUBLIC_URL \
     NEXT_TELEMETRY_DISABLED=1 \
     SKIP_ENV_VALIDATION=1
 # prisma.config.ts DATABASE_URL ister; generate için gerçek bağlantı gerekmez.
