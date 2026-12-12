@@ -46,6 +46,13 @@ export async function findGoogleCandidates(actor: AuthzUser, id: string): Promis
     .sort((a, b) => a.distanceM - b.distanceM)
 }
 
+export class GooglePlaceAlreadyLinkedError extends Error {
+  constructor() {
+    super("Bu Google yeri başka bir kampa zaten eşleşmiş. Önce o eşleşmeyi kaldır.")
+    this.name = "GooglePlaceAlreadyLinkedError"
+  }
+}
+
 /** Eşleştir (`placeId`) ya da kaldır (`null`). */
 export async function setGooglePlaceId(actor: AuthzUser, input: { id: string; placeId: string | null; ip?: string | null }): Promise<{ tags: string[] }> {
   assertCan(actor, "google.match")
@@ -55,6 +62,10 @@ export async function setGooglePlaceId(actor: AuthzUser, input: { id: string; pl
     await tx.$queryRaw`SELECT "id" FROM "Campsite" WHERE "id" = ${input.id} FOR UPDATE`
     const c = await tx.campsite.findUnique({ where: { id: input.id }, select: { slug: true, status: true, googlePlaceId: true } })
     if (!c || c.status === "MERGED") throw new CampsiteUnavailableError()
+    if (input.placeId) {
+      const other = await tx.campsite.findFirst({ where: { googlePlaceId: input.placeId, id: { not: input.id } }, select: { id: true } })
+      if (other) throw new GooglePlaceAlreadyLinkedError()
+    }
     await tx.campsite.update({ where: { id: input.id }, data: { googlePlaceId: input.placeId, googlePlaceIdCheckedAt: input.placeId ? new Date() : null } })
     await writeAudit(tx, {
       actorId: actor.id,

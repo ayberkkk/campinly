@@ -53,7 +53,7 @@ Değerler `.env` dosyasında tutulur; depoya girmez. Şema ve doğrulama: `lib/e
 | `MINIO_PORT`, `MINIO_CONSOLE_PORT` | Yerel MinIO portları |
 | `NEW_USER_LINK_THRESHOLD` | Bu kadar onaylı gönderisi olmayan üyeler bağlantı paylaşamaz |
 | `OVERPASS_URL` | OSM içe aktarma için Overpass adresi |
-| `GOOGLE_PLACES_ENABLED`, `GOOGLE_PLACES_API_KEY`, `GOOGLE_PLACES_DAILY_LIMIT` | Google kutusu (varsayılan kapalı; aşağıda "Google kutusu") |
+| `GOOGLE_PLACES_ENABLED`, `GOOGLE_PLACES_API_KEY`, `GOOGLE_PLACES_DAILY_LIMIT`, `GOOGLE_PLACES_ADMIN_RESERVE` | Google kutusu (varsayılan kapalı; aşağıda "Google kutusu") |
 | `APP_PORT`, `APP_SMTP_URL`, `APP_S3_ENDPOINT` | Docker `app` servisi (profil: `app`) |
 | `SKIP_ENV_VALIDATION` | Yalnızca derleme / yerel duman testi; üretim çalışma zamanında KULLANMA |
 
@@ -75,7 +75,7 @@ Değerler `.env` dosyasında tutulur; depoya girmez. Şema ve doğrulama: `lib/e
 | `npm run db:studio` | Prisma Studio |
 | `npm run import:boundaries` | OSM il/ilçe sınırları -> `Province.geom` / `District` |
 | `npm run import:osm` | OSM kamp alanları (`tourism=camp_site/caravan_site`) -> `Campsite` |
-| `npm run refresh:google-place-ids` | Eşleşmiş Google yer kimliklerini yenile (yalnızca `id` alanı, günlük limite sayılır; `-- --max=200 --older-than-days=30`) |
+| `npm run refresh:google-place-ids` | Eşleşmiş Google yer kimliklerini yenile (yalnızca `id` alanı, günlük limite sayılır; varsayılan KURU ÇALIŞTIRMA, yazmak için `-- --apply`; `--max=200 --older-than-days=30`) |
 | `npm run import:official` | `data/official-sites.json` -> `Campsite` (`source=OFFICIAL`) |
 
 İçe aktarma sırası önemlidir: seed, sonra sınırlar, sonra kamp alanları. Ayrıntılar ve bayraklar aşağıda "Veri içe aktarma" bölümünde.
@@ -167,11 +167,11 @@ Yedek dizinini ayrıca farklı bir makineye/depolamaya kopyala (yalnızca aynı 
 
 Kamp detayında, kullanıcı **tıklayınca** Google Places (New) üzerinden puan + en çok 5 yorum gösterilir. Varsayılan kapalıdır.
 
-- Açmak için: `GOOGLE_PLACES_ENABLED=true`, `GOOGLE_PLACES_API_KEY` (yalnızca sunucuda; IP kısıtlı, yalnızca Places API (New) yetkili), `GOOGLE_PLACES_DAILY_LIMIT` (varsayılan 500; Details + Text Search toplamı).
+- Açmak için: `GOOGLE_PLACES_ENABLED=true`, `GOOGLE_PLACES_API_KEY` (yalnızca sunucuda; IP kısıtlı, yalnızca Places API (New) yetkili), `GOOGLE_PLACES_DAILY_LIMIT` (varsayılan 500; Details + Text Search toplamı). `GOOGLE_PLACES_ADMIN_RESERVE` (isteğe bağlı; boşsa limitin %10'u): limitin yönetim/betik için ayrılan kısmı; kullanıcı Details çağrıları yalnızca (limit − yedek) kadarını kullanabilir. Kullanıcı ucu IP başına saatte 10 istekle sınırlıdır.
 - Akış: `GET /api/google-places/[campsiteId]` → bayrak kapalı/yayında olmayan kamp 404 → `googlePlaceId` yoksa 204 → IP başına saatte 30 → günlük limit (atomik sayaç, `GooglePlacesUsage`) → Place Details, sabit alan maskesi `id,rating,userRatingCount,reviews,googleMapsUri`. İstemci hata/limitte "Şu an gösterilemiyor" der.
 - **Saklama:** Google içeriği (puan, yorum metni) veritabanına yazılmaz; yalnızca `googlePlaceId`, kontrol tarihi ve çağrı sayaçları tutulur. Sunucuda yalnızca 60 sn'lik işlem içi önbellek var (aynı kampa art arda tıklamada çağrı harcamamak için); tarayıcı/CDN önbelleği kapalı (`no-store`).
 - Gösterim: yazar adı + Google profil bağlantısı, göreli zaman, metin değiştirilmeden (uzunsa "Devamını oku"), "Kaynak: Google Haritalar" ve "Google'da tüm yorumları gör". Campinly puanına dahil edilmez.
-- Eşleştirme (yalnızca admin): `/admin/kamplar/[id]` → "Google eşleşmesi" → "Adayları getir" (Text Search, her arama limitten düşer) → seçilen adayın yer kimliği kaydedilir; denetim kaydına yazılır. Yer kimlikleri zamanla değişebilir: `npm run refresh:google-place-ids` periyodik çalıştırılır (ör. haftalık cron).
+- Eşleştirme (yalnızca admin): `/admin/kamplar/[id]` → "Google eşleşmesi" → "Adayları getir" (Text Search, her arama limitten düşer) → seçilen adayın yer kimliği kaydedilir; denetim kaydına yazılır. Yer kimlikleri zamanla değişebilir: `npm run refresh:google-place-ids -- --apply` periyodik çalıştırılır (önce `--apply` olmadan kuru çalıştırma) (ör. haftalık cron).
 - Üretime almadan önce Google Maps Platform şartlarını ve ilgili SKU fiyatlarını güncel haliyle kontrol et; yurt dışı aktarımı gizlilik metnine yansıt.
 
 ## Atıflar ve lisanslar

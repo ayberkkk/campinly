@@ -13,7 +13,7 @@ import { ConfirmMismatchError, deleteUserAsAdmin, setUserRole, suspendUser, unsu
 import { enforceRateLimit, getClientIp } from "@/lib/rate-limit"
 import { CAMPSITE_STATUS_LABEL, CONTENT_STATE_LABEL, SUGGESTION_REJECT_REASON_LABEL, PHOTO_REJECT_REASON_LABEL, ROLE_LABEL, SUSPEND_DURATION_LABEL } from "@/lib/admin-labels"
 import { bulkHideMissing, setCampsiteCover, setCampsiteStatus, unlockCampsiteField, updateCampsite } from "@/lib/services/admin/campsites"
-import { findGoogleCandidates, setGooglePlaceId, type GoogleCandidateRow } from "@/lib/services/admin/google-match"
+import { findGoogleCandidates, GooglePlaceAlreadyLinkedError, setGooglePlaceId, type GoogleCandidateRow } from "@/lib/services/admin/google-match"
 import { GoogleDisabledError, GoogleLimitError } from "@/lib/services/google-places"
 import { dismissDuplicate } from "@/lib/services/admin/duplicates"
 import { CampsiteUnavailableError, MergeError, OutsideTurkeyError, SuggestionStateError } from "@/lib/services/admin/errors"
@@ -600,6 +600,7 @@ export async function setGooglePlaceAction(_prev: ActionState, formData: FormDat
     refresh(res.tags)
     return { ok: true, message: parsed.data.placeId ? "Google yeri eşleştirildi." : "Google eşleşmesi kaldırıldı." }
   } catch (err) {
+    if (err instanceof GooglePlaceAlreadyLinkedError) return { ok: false, message: err.message, values }
     return mapError(err, values)
   }
 }

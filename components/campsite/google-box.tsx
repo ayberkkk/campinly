@@ -12,7 +12,7 @@ import { isGoogleConfigured } from "@/lib/services/google-places"
 export async function GoogleBox({ id }: { id: string }) {
   if (!isGoogleConfigured()) return null
   await connection()
-  const row = await prisma.campsite.findUnique({ where: { id }, select: { googlePlaceId: true } })
+  const row = await prisma.campsite.findFirst({ where: { id, status: "PUBLISHED" }, select: { googlePlaceId: true } })
   if (!row?.googlePlaceId) return null
   return (
     <section aria-labelledby="google-baslik">

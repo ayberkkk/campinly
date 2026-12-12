@@ -6,6 +6,7 @@ import { prisma } from "@/lib/db"
 import { Prisma } from "@/lib/generated/prisma/client"
 import { evaluateBadges } from "@/lib/services/badges"
 import { notifyUsers } from "@/lib/services/notifications"
+import { DELETED_AUTHOR, isDeletedAuthorUsername } from "@/lib/content/deleted-author"
 import { slugify } from "@/lib/slug"
 import type { TopicFlag } from "@/lib/validation/forum"
 
@@ -18,9 +19,7 @@ import type { TopicFlag } from "@/lib/validation/forum"
 
 export const FORUM_PAGE_SIZE = 20
 const EXCERPT_LEN = 200
-export const DELETED_AUTHOR = { username: "silinmis-uye", displayName: "Silinmiş üye", image: null }
-/** Silinmiş üye kullanıcı adları ("silinmis-uye" ve hesap silmede üretilen "silinmis-<kimlik>"). */
-export const isDeletedAuthorUsername = (username: string) => username.startsWith("silinmis-")
+export { DELETED_AUTHOR, isDeletedAuthorUsername }
 
 export const forumTags = {
   index: "forum:index",

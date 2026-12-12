@@ -6,7 +6,7 @@ vi.mock("@/lib/db", () => ({ prisma: { $queryRaw: (...a: unknown[]) => queryRaw(
 const env = { GOOGLE_PLACES_ENABLED: true, GOOGLE_PLACES_API_KEY: "test-key", GOOGLE_PLACES_DAILY_LIMIT: 5 }
 vi.mock("@/lib/env", () => ({ getEnv: () => env }))
 
-import { __clearMemCache, __setFetcher, fetchPlaceDetails, GoogleDisabledError, GoogleLimitError, GoogleUpstreamError, isValidPlaceId, parseCandidates, parseDetails, refreshPlaceId, searchPlaceCandidates } from "./google-places"
+import { __clearMemCache, __setFetcher, callCap, fetchPlaceDetails, GoogleDisabledError, GoogleLimitError, GoogleUpstreamError, isValidPlaceId, parseCandidates, parseDetails, refreshPlaceId, reserveCall, searchPlaceCandidates } from "./google-places"
 
 const PID = "ChIJN1t_tDeuEmsRUsoyG83frY4"
 const ok = (body: unknown) => new Response(JSON.stringify(body), { status: 200 })
@@ -89,7 +89,7 @@ describe("fetchPlaceDetails", () => {
     expect(f).toHaveBeenCalledTimes(1)
     expect(queryRaw).toHaveBeenCalledTimes(1)
     const [url, init] = f.mock.calls[0] as unknown as [string, RequestInit]
-    expect(url).toBe(`https://places.googleapis.com/v1/places/${PID}`)
+    expect(url).toBe(`https://places.googleapis.com/v1/places/${PID}?languageCode=tr`)
     expect((init.headers as Record<string, string>)["X-Goog-FieldMask"]).toBe("id,rating,userRatingCount,reviews,googleMapsUri")
     expect((init.headers as Record<string, string>)["X-Goog-Api-Key"]).toBe("test-key")
     // TTL dolunca yeniden çağırır.
@@ -137,5 +137,50 @@ describe("searchPlaceCandidates / refreshPlaceId", () => {
     expect(((f.mock.calls[0] as unknown as [string, RequestInit])[1].headers as Record<string, string>)["X-Goog-FieldMask"]).toBe("id")
     __setFetcher((async () => new Response("", { status: 404 })) as typeof fetch)
     expect(await refreshPlaceId(PID)).toBeNull()
+  })
+})
+
+describe("callCap / reserveCall tür tavanı", () => {
+  it("kullanıcı Details çağrıları yönetim yedeğini kullanamaz; yönetim tam limite kadar", () => {
+    expect(callCap("details", 500)).toBe(450) // varsayılan %10
+    expect(callCap("details", 500, 50)).toBe(450)
+    expect(callCap("details", 500, 0)).toBe(500)
+    expect(callCap("details", 5, 99)).toBe(0)
+    expect(callCap("textSearch", 500, 50)).toBe(500)
+    expect(callCap("adminDetails", 500, 50)).toBe(500)
+    expect(callCap("details", 0)).toBe(0)
+  })
+  it("SQL'e tür tavanı parametre olarak gider", async () => {
+    env.GOOGLE_PLACES_DAILY_LIMIT = 100
+    ;(env as Record<string, unknown>).GOOGLE_PLACES_ADMIN_RESERVE = 30
+    await reserveCall("details")
+    await reserveCall("textSearch")
+    await reserveCall("adminDetails")
+    const caps = queryRaw.mock.calls.map((c) => (c as unknown[]).slice(1).filter((v) => typeof v === "number"))
+    expect(caps[0]).toEqual([70, 70])
+    expect(caps[1]).toEqual([100, 100])
+    expect(caps[2]).toEqual([100, 100])
+    delete (env as Record<string, unknown>).GOOGLE_PLACES_ADMIN_RESERVE
+  })
+})
+
+describe("eşzamanlı önbellek kaçakları", () => {
+  it("aynı yer için tek rezerv ve tek dış çağrı paylaşılır; Details isteği languageCode=tr taşır", async () => {
+    const f = vi.fn(async () => ok({ rating: 4, userRatingCount: 1, reviews: [] }))
+    __setFetcher(f as unknown as typeof fetch)
+    const [a, b, c] = await Promise.all([fetchPlaceDetails(PID, 1), fetchPlaceDetails(PID, 1), fetchPlaceDetails(PID, 1)])
+    expect(b).toBe(a)
+    expect(c).toBe(a)
+    expect(f).toHaveBeenCalledTimes(1)
+    expect(queryRaw).toHaveBeenCalledTimes(1)
+    expect((f.mock.calls[0] as unknown as [string])[0]).toBe(`https://places.googleapis.com/v1/places/${PID}?languageCode=tr`)
+  })
+  it("hata sonrası bekleyen kayıt temizlenir (sonraki çağrı yeniden dener)", async () => {
+    __setFetcher((async () => new Response("", { status: 500 })) as typeof fetch)
+    await expect(fetchPlaceDetails(PID, 1)).rejects.toBeInstanceOf(GoogleUpstreamError)
+    const f = vi.fn(async () => ok({ reviews: [] }))
+    __setFetcher(f as unknown as typeof fetch)
+    await fetchPlaceDetails(PID, 2)
+    expect(f).toHaveBeenCalledTimes(1)
   })
 })

@@ -43,6 +43,8 @@ const schema = z.object({
   GOOGLE_PLACES_ENABLED: bool,
   GOOGLE_PLACES_API_KEY: optionalString,
   GOOGLE_PLACES_DAILY_LIMIT: z.coerce.number().int().min(0).default(500),
+  /** Günlük limitin yönetim/betik için ayrılan kısmı (kullanıcı Details çağrıları bunu kullanamaz). Boşsa limitin %10'u. */
+  GOOGLE_PLACES_ADMIN_RESERVE: z.preprocess((v) => (v === "" ? undefined : v), z.coerce.number().int().min(0).optional()),
 })
 
 export type Env = z.infer<typeof schema>

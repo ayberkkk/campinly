@@ -71,26 +71,40 @@ export const isGoogleConfigured = (): boolean => {
 
 const dayDate = (now = new Date()) => new Date(`${now.toISOString().slice(0, 10)}T00:00:00.000Z`)
 
+export type CallKind = "details" | "adminDetails" | "textSearch"
+
 /**
- * Bir dış çağrıyı rezerve eder: bugünkü toplam < limit ise ilgili sayacı tek SQL ifadesiyle artırır (yarış yok).
- * Limit doluysa `blockedByLimit` artar ve `GoogleLimitError` fırlatır.
+ * Tür başına günlük tavan: kullanıcıya dönük Details çağrıları (`details`) toplam limitin yalnızca (limit − yedek) kısmına
+ * kadar rezerve edebilir; yönetim (`textSearch`, `adminDetails` = yenileme betiği) tam limite kadar. Böylece anonim trafik
+ * yönetim/bakım çağrılarını aç bırakamaz.
  */
-export async function reserveCall(kind: "details" | "textSearch", now = new Date()): Promise<void> {
-  const limit = getEnv().GOOGLE_PLACES_DAILY_LIMIT
+export function callCap(kind: CallKind, limit: number, reserveEnv?: number): number {
+  if (kind !== "details") return Math.max(0, limit)
+  const reserve = Math.min(Math.max(0, reserveEnv ?? Math.max(1, Math.floor(limit * 0.1))), limit)
+  return Math.max(0, limit - reserve)
+}
+
+/**
+ * Bir dış çağrıyı rezerve eder: bugünkü toplam < tür tavanı ise ilgili sayacı tek SQL ifadesiyle artırır (yarış yok).
+ * Tavan doluysa `blockedByLimit` artar ve `GoogleLimitError` fırlatır.
+ */
+export async function reserveCall(kind: CallKind, now = new Date()): Promise<void> {
+  const env = getEnv()
+  const cap = callCap(kind, env.GOOGLE_PLACES_DAILY_LIMIT, env.GOOGLE_PLACES_ADMIN_RESERVE)
   const date = dayDate(now)
   const rows =
-    kind === "details"
+    kind !== "textSearch"
       ? await prisma.$queryRaw<{ date: Date }[]>`
           INSERT INTO "GooglePlacesUsage" ("date", "detailsCalls", "textSearchCalls", "blockedByLimit")
-          SELECT ${date}::date, 1, 0, 0 WHERE ${limit}::int > 0
+          SELECT ${date}::date, 1, 0, 0 WHERE ${cap}::int > 0
           ON CONFLICT ("date") DO UPDATE SET "detailsCalls" = "GooglePlacesUsage"."detailsCalls" + 1
-          WHERE "GooglePlacesUsage"."detailsCalls" + "GooglePlacesUsage"."textSearchCalls" < ${limit}::int
+          WHERE "GooglePlacesUsage"."detailsCalls" + "GooglePlacesUsage"."textSearchCalls" < ${cap}::int
           RETURNING "date"`
       : await prisma.$queryRaw<{ date: Date }[]>`
           INSERT INTO "GooglePlacesUsage" ("date", "detailsCalls", "textSearchCalls", "blockedByLimit")
-          SELECT ${date}::date, 0, 1, 0 WHERE ${limit}::int > 0
+          SELECT ${date}::date, 0, 1, 0 WHERE ${cap}::int > 0
           ON CONFLICT ("date") DO UPDATE SET "textSearchCalls" = "GooglePlacesUsage"."textSearchCalls" + 1
-          WHERE "GooglePlacesUsage"."detailsCalls" + "GooglePlacesUsage"."textSearchCalls" < ${limit}::int
+          WHERE "GooglePlacesUsage"."detailsCalls" + "GooglePlacesUsage"."textSearchCalls" < ${cap}::int
           RETURNING "date"`
   if (rows.length > 0) return
   await prisma.googlePlacesUsage.upsert({
@@ -189,7 +203,12 @@ export function parseCandidates(json: unknown): GoogleCandidate[] {
 }
 
 const mem = new Map<string, { at: number; value: GooglePlaceDetails }>()
-export const __clearMemCache = () => mem.clear()
+/** Aynı yer için eşzamanlı önbellek kaçaklarında tek rezerv + tek dış çağrı. */
+const inflight = new Map<string, Promise<GooglePlaceDetails>>()
+export const __clearMemCache = () => {
+  mem.clear()
+  inflight.clear()
+}
 
 /** Place Details (New). Sıra: bayrak → önbellek → limit rezervi → çağrı. Sonuç DB'ye yazılmaz. */
 export async function fetchPlaceDetails(placeId: string, now = Date.now()): Promise<GooglePlaceDetails> {
@@ -197,11 +216,17 @@ export async function fetchPlaceDetails(placeId: string, now = Date.now()): Prom
   if (!isValidPlaceId(placeId)) throw new GoogleUpstreamError("Geçersiz yer kimliği")
   const hit = mem.get(placeId)
   if (hit && now - hit.at < MEM_TTL_MS) return hit.value
-  await reserveCall("details", new Date(now))
-  const value = parseDetails(await call(`/places/${encodeURIComponent(placeId)}`, { method: "GET", mask: DETAILS_FIELD_MASK }))
-  if (mem.size >= MEM_MAX) mem.delete(mem.keys().next().value as string)
-  mem.set(placeId, { at: now, value })
-  return value
+  const pending = inflight.get(placeId)
+  if (pending) return pending
+  const p = (async () => {
+    await reserveCall("details", new Date(now))
+    const value = parseDetails(await call(`/places/${encodeURIComponent(placeId)}?languageCode=tr`, { method: "GET", mask: DETAILS_FIELD_MASK }))
+    if (mem.size >= MEM_MAX) mem.delete(mem.keys().next().value as string)
+    mem.set(placeId, { at: now, value })
+    return value
+  })().finally(() => inflight.delete(placeId))
+  inflight.set(placeId, p)
+  return p
 }
 
 /** Text Search: yönetimde aday listesi için (kamp adı + konum yanlılığı). */
@@ -226,7 +251,7 @@ export async function searchPlaceCandidates(query: string, lat: number, lng: num
 export async function refreshPlaceId(placeId: string): Promise<string | null> {
   if (!isGoogleConfigured()) throw new GoogleDisabledError()
   if (!isValidPlaceId(placeId)) return null
-  await reserveCall("details")
+  await reserveCall("adminDetails")
   try {
     const j = await call(`/places/${encodeURIComponent(placeId)}`, { method: "GET", mask: ID_ONLY_FIELD_MASK })
     const id = isRec(j) ? str(j.id) : null

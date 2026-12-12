@@ -58,7 +58,7 @@ export const RATE_LIMITS = {
   /** Yönetim eylemleri (moderasyon, kullanıcı yönetimi; aktör anahtarlı). Kaza/otomasyon freni, toplu işlem tek nokta sayılır. */
   "admin:action": { points: 300, durationSec: 60 * 60 },
   "campsite:suggest": { points: 5, durationSec: 24 * 60 * 60 },
-  "google-places:ip": { points: 30, durationSec: 60 * 60 },
+  "google-places:ip": { points: 10, durationSec: 60 * 60 },
   // Herkese açık okuma API'leri (harita noktaları, kamp listesi). Cömert; IP bilinmiyorsa genel kova.
   "api:read:ip": { points: 300, durationSec: 60 },
   "api:read:global": { points: 6000, durationSec: 60 },
