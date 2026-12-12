@@ -65,6 +65,12 @@ export const loginSchema = z.object({
 
 export const emailOnlySchema = z.object({ email: emailSchema })
 
+/** "123 456" gibi yapıştırılan kod da kabul edilir. */
+export const verifyCodeSchema = z
+  .string()
+  .transform((v) => v.replace(/\D/g, ""))
+  .pipe(z.string().length(6, "E-postandaki 6 haneli kodu gir."))
+
 export const tokenSchema = z.object({
   token: z
     .string({ error: "Bağlantı geçersiz." })

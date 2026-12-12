@@ -29,7 +29,12 @@ export const RATE_LIMITS = {
   /** Yalnızca BAŞARISIZ girişlerde tüketilir (IP+e-posta). */
   "auth:login:fail": { points: 6, durationSec: 15 * 60, blockSec: 15 * 60 },
   "auth:resend:ip": { points: 10, durationSec: 60 * 60 },
-  "auth:resend:email": { points: 3, durationSec: 60 * 60 },
+  /** Kayıt denemesi başına yeni kod isteği. */
+  "auth:resend:id": { points: 3, durationSec: 60 * 60 },
+  /** Tek kod için deneme; yeni kod istenince sıfırlanır. */
+  "auth:code:try": { points: 5, durationSec: 10 * 60 },
+  /** Aynı hesap için günlük yanlış kod. */
+  "auth:code:user": { points: 50, durationSec: 24 * 60 * 60 },
   "auth:reset:ip": { points: 10, durationSec: 60 * 60 },
   "auth:reset:email": { points: 3, durationSec: 60 * 60 },
   "auth:verify:ip": { points: 30, durationSec: 60 * 60 },

@@ -3,6 +3,7 @@ import { SquarePen } from "lucide-react"
 
 import { LogoMark } from "@/components/brand/logo"
 import { buttonVariants } from "@/components/ui/button"
+import { SUPPORT_EMAIL } from "@/lib/contact"
 import { listCategories } from "@/lib/services/forum"
 
 const SITE = [
@@ -16,6 +17,7 @@ const LEGAL = [
   { href: "/yasal/aydinlatma-metni", label: "Aydınlatma metni" },
   { href: "/yasal/acik-riza", label: "Açık rıza metni" },
   { href: "/yasal/veri-kaynaklari", label: "Veri kaynakları" },
+  { href: `mailto:${SUPPORT_EMAIL}`, label: "Destek: " + SUPPORT_EMAIL },
 ]
 
 function Column({ id, title, links }: { id: string; title: string; links: { href: string; label: string }[] }) {

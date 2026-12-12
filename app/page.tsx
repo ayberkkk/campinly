@@ -15,6 +15,7 @@ import { MembershipActions, MembershipActionsView, MembershipSection } from "@/c
 import { ProvincesSection, ProvincesSkeleton } from "@/components/landing/provinces"
 import { Assurances, CommunityTeaser, Explore, Faq, Prep, SourcesNote, Trail } from "@/components/landing/sections"
 import type { LandingContent } from "@/content/landing"
+import { INFO_EMAIL, SUPPORT_EMAIL } from "@/lib/contact"
 import { absoluteUrl, siteBase } from "@/lib/seo/jsonld"
 import { getLandingContent } from "@/lib/services/site-content"
 
@@ -52,6 +53,8 @@ function structuredData(landing: LandingContent) {
     name: "Campinly",
     url: siteBase(),
     logo: absoluteUrl("/icon.svg"),
+    email: INFO_EMAIL,
+    contactPoint: { "@type": "ContactPoint", contactType: "customer support", email: SUPPORT_EMAIL, availableLanguage: "tr" },
   }
   const faq = landing.faq.items.length
     ? {

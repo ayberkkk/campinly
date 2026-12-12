@@ -62,9 +62,9 @@ export async function getGrowthSeries(viewer: AuthzUser, days = 30, now = new Da
   const since = new Date(now.getTime() - (n + 1) * 86_400_000)
   type Row = { d: string; c: number }
   const [users, reviews, posts] = await Promise.all([
-    prisma.$queryRaw<Row[]>`SELECT to_char(("createdAt" AT TIME ZONE 'Europe/Istanbul')::date, 'YYYY-MM-DD') AS d, count(*)::int AS c FROM "User" WHERE "createdAt" >= ${since} AND "status" <> 'DELETED' GROUP BY 1`,
-    prisma.$queryRaw<Row[]>`SELECT to_char(("createdAt" AT TIME ZONE 'Europe/Istanbul')::date, 'YYYY-MM-DD') AS d, count(*)::int AS c FROM "Review" WHERE "createdAt" >= ${since} AND "status" <> 'DELETED' GROUP BY 1`,
-    prisma.$queryRaw<Row[]>`SELECT to_char(("createdAt" AT TIME ZONE 'Europe/Istanbul')::date, 'YYYY-MM-DD') AS d, count(*)::int AS c FROM "ForumPost" WHERE "createdAt" >= ${since} AND "status" <> 'DELETED' GROUP BY 1`,
+    prisma.$queryRaw<Row[]>`SELECT to_char(("createdAt" AT TIME ZONE 'UTC' AT TIME ZONE 'Europe/Istanbul')::date, 'YYYY-MM-DD') AS d, count(*)::int AS c FROM "User" WHERE "createdAt" >= ${since} AND "status" <> 'DELETED' GROUP BY 1`,
+    prisma.$queryRaw<Row[]>`SELECT to_char(("createdAt" AT TIME ZONE 'UTC' AT TIME ZONE 'Europe/Istanbul')::date, 'YYYY-MM-DD') AS d, count(*)::int AS c FROM "Review" WHERE "createdAt" >= ${since} AND "status" <> 'DELETED' GROUP BY 1`,
+    prisma.$queryRaw<Row[]>`SELECT to_char(("createdAt" AT TIME ZONE 'UTC' AT TIME ZONE 'Europe/Istanbul')::date, 'YYYY-MM-DD') AS d, count(*)::int AS c FROM "ForumPost" WHERE "createdAt" >= ${since} AND "status" <> 'DELETED' GROUP BY 1`,
   ])
   const m = (rows: Row[]) => new Map(rows.map((r) => [r.d, r.c]))
   const [u, r, p] = [m(users), m(reviews), m(posts)]

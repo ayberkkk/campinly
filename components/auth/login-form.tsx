@@ -55,7 +55,7 @@ export function LoginForm({
               onClick={() => savePendingEmail(state.values?.email ?? "")}
               className="prose-link"
             >
-              Doğrulama bağlantısını yeniden gönder
+              Kodu gir
             </Link>
           </p>
         ) : null}

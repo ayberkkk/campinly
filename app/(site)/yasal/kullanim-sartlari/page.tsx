@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import Link from "next/link"
 
 import { LegalPage } from "@/components/legal/legal-page"
+import { SUPPORT_EMAIL } from "@/lib/contact"
 
 export const metadata: Metadata = { title: "Kullanım şartları" }
 
@@ -54,7 +55,7 @@ export default function Page() {
 
       <h2>7. Değişiklikler ve iletişim</h2>
       <p>
-        Bu şartlar güncellenebilir. Önemli değişiklikleri sitede duyururuz. Sorular ve hak ihlali bildirimleri için: <a href="mailto:iletisim@campinly.com">iletisim@campinly.com</a>.
+        Bu şartlar güncellenebilir. Önemli değişiklikleri sitede duyururuz. Sorular ve hak ihlali bildirimleri için: <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>.
       </p>
     </LegalPage>
   )

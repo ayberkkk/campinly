@@ -6,7 +6,15 @@ import { alreadyRegisteredMail, resetPasswordMail, sendMailSafe, verifyEmailMail
 import { runInBackground } from "@/lib/mail/background"
 import { enforceRateLimit, peekRateLimit, resetRateLimit } from "@/lib/rate-limit"
 import { recordConsents } from "@/lib/services/consent"
-import { consumeEmailToken, createEmailToken } from "@/lib/services/email-tokens"
+import {
+  consumeResetToken,
+  consumeVerifyCode,
+  createResetToken,
+  createVerifyCode,
+  newVerifyId,
+  pendingVerifications,
+  renewVerifyCode,
+} from "@/lib/services/email-tokens"
 
 /**
  * Kimlik doğrulama iş mantığı (Next/Auth.js'ten bağımsız; server action'lar ve testler kullanır).
@@ -14,9 +22,9 @@ import { consumeEmailToken, createEmailToken } from "@/lib/services/email-tokens
  */
 
 export const GENERIC_REGISTER_MESSAGE =
-  "Kayıt işlemin alındı. E-posta adresine bir doğrulama bağlantısı gönderdik. Gelen kutunu ve istenmeyen klasörünü kontrol et; bağlantı 24 saat geçerlidir."
+  "Kayıt işlemin alındı. E-posta adresine 6 haneli bir doğrulama kodu gönderdik. Kod 5 dakika geçerlidir."
 export const GENERIC_RESEND_MESSAGE =
-  "Bu e-posta adresiyle doğrulanmamış bir hesap varsa yeni bir doğrulama bağlantısı gönderdik. Gelen kutunu ve istenmeyen klasörünü kontrol et."
+  "Yeni bir kod gönderdik; önceki kod artık geçersiz. Gelen kutunu ve istenmeyen klasörünü kontrol et."
 export const GENERIC_RESET_MESSAGE =
   "Bu e-posta adresiyle kayıtlı bir hesap varsa şifre sıfırlama bağlantısı gönderdik. Bağlantı 1 saat geçerlidir."
 
@@ -24,15 +32,12 @@ function siteUrl(path: string): string {
   return `${getEnv().NEXT_PUBLIC_SITE_URL.replace(/\/+$/, "")}${path}`
 }
 
-export function verifyUrl(token: string): string {
-  return siteUrl(`/e-posta-dogrula?token=${encodeURIComponent(token)}`)
-}
 export function resetUrl(token: string): string {
   return siteUrl(`/sifre-sifirla?token=${encodeURIComponent(token)}`)
 }
 
-function queueVerifyMail(email: string, username: string, token: string) {
-  runInBackground("verify-mail", () => sendMailSafe(email, verifyEmailMail({ username, url: verifyUrl(token) }), "verify-email"))
+function queueVerifyMail(email: string, username: string, code: string) {
+  runInBackground("verify-mail", () => sendMailSafe(email, verifyEmailMail({ username, code }), "verify-email"))
 }
 
 // ---------------------------------------------------------------------------
@@ -48,7 +53,8 @@ export type RegisterInput = {
 }
 
 export type RegisterResult =
-  | { ok: true; message: string }
+  /** verifyId: kodu bu tarayıcıya bağlayan çerez değeri. Adres zaten kayıtlıysa sahte bir kimlik döner; yanıt aynı görünür. */
+  | { ok: true; message: string; verifyId: string }
   | { ok: false; message?: string; fieldErrors?: Record<string, string[]> }
 
 export async function registerUser(input: RegisterInput): Promise<RegisterResult> {
@@ -65,11 +71,11 @@ export async function registerUser(input: RegisterInput): Promise<RegisterResult
     // Genel yanıt: hesap varlığı sızdırılmaz.
     if (existing.status === "ACTIVE" && !existing.emailVerified) {
       // Öncü kayıt (pre-registration) saldırısı önlemi: doğrulanmamış hesabın şifresi ASLA kayıt
-      // denemesinde yazılmaz; yeni şifre özeti yalnızca bu jetonda "bekler" ve e-posta sahibi
-      // bağlantıyı tıklayınca uygulanır. Eski jetonlar (en fazla 3) kendi şifreleriyle geçerli kalır:
-      // kurbanın kendi bağlantısı, saldırganın sonraki denemesiyle geçersizleşmez.
-      const token = await createEmailToken(existing.id, "VERIFY_EMAIL", prisma, { pendingPasswordHash: passwordHash })
-      queueVerifyMail(existing.email, existing.username, token)
+      // denemesinde yazılmaz; yeni şifre özeti yalnızca bu denemede "bekler" ve e-postaya giden
+      // kod, denemeyi yapan tarayıcıda girilince uygulanır. Diğer denemeler kendi şifreleriyle geçerli kalır.
+      const { id, code } = await createVerifyCode(existing.id, passwordHash)
+      queueVerifyMail(existing.email, existing.username, code)
+      return { ok: true, message: GENERIC_REGISTER_MESSAGE, verifyId: id }
     } else if (existing.status !== "DELETED") {
       runInBackground("already-registered-mail", () =>
         sendMailSafe(
@@ -79,7 +85,7 @@ export async function registerUser(input: RegisterInput): Promise<RegisterResult
         ),
       )
     }
-    return { ok: true, message: GENERIC_REGISTER_MESSAGE }
+    return { ok: true, message: GENERIC_REGISTER_MESSAGE, verifyId: newVerifyId() }
   }
 
   const usernameTaken = await prisma.user.findUnique({ where: { username: input.username }, select: { id: true } })
@@ -87,7 +93,7 @@ export async function registerUser(input: RegisterInput): Promise<RegisterResult
     return { ok: false, fieldErrors: { username: ["Bu kullanıcı adı alınmış. Lütfen başka bir ad dene."] } }
   }
 
-  let created: { id: string; email: string; username: string; token: string }
+  let created: { email: string; username: string; verifyId: string; code: string }
   try {
     created = await prisma.$transaction(async (tx) => {
       const user = await tx.user.create({
@@ -99,8 +105,8 @@ export async function registerUser(input: RegisterInput): Promise<RegisterResult
         },
       })
       await recordConsents(tx, user.id, input.consents, input.ip)
-      const token = await createEmailToken(user.id, "VERIFY_EMAIL", tx, { pendingPasswordHash: passwordHash })
-      return { id: user.id, email: user.email, username: user.username, token }
+      const { id: verifyId, code } = await createVerifyCode(user.id, passwordHash, tx)
+      return { email: user.email, username: user.username, verifyId, code }
     })
   } catch (err) {
     if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002") {
@@ -109,25 +115,35 @@ export async function registerUser(input: RegisterInput): Promise<RegisterResult
         return { ok: false, fieldErrors: { username: ["Bu kullanıcı adı alınmış. Lütfen başka bir ad dene."] } }
       }
       // E-posta yarışı: genel yanıt
-      return { ok: true, message: GENERIC_REGISTER_MESSAGE }
+      return { ok: true, message: GENERIC_REGISTER_MESSAGE, verifyId: newVerifyId() }
     }
     throw err
   }
 
-  queueVerifyMail(created.email, created.username, created.token)
-  return { ok: true, message: GENERIC_REGISTER_MESSAGE }
+  queueVerifyMail(created.email, created.username, created.code)
+  return { ok: true, message: GENERIC_REGISTER_MESSAGE, verifyId: created.verifyId }
 }
 
 // ---------------------------------------------------------------------------
 // E-posta doğrulama
 // ---------------------------------------------------------------------------
 
-export async function verifyEmail(rawToken: string, ip: string): Promise<{ ok: boolean; message: string }> {
-  const limit = await enforceRateLimit("auth:verify:ip", ip)
-  if (!limit.ok) return { ok: false, message: limit.message }
-  const result = await prisma.$transaction(async (tx) => {
-    const consumed = await consumeEmailToken(rawToken, "VERIFY_EMAIL", tx)
-    if (!consumed) return null
+const BAD_CODE = "Kod hatalı ya da süresi dolmuş. Kontrol edip tekrar dene veya yeni kod iste."
+
+/** `verifyId` tarayıcının çerezinden gelir (bkz. email-tokens.ts). Kod başına 5 deneme. */
+export async function verifyEmailCode(verifyId: string, code: string, ip: string): Promise<{ ok: boolean; message: string }> {
+  const ipLimit = await enforceRateLimit("auth:verify:ip", ip)
+  if (!ipLimit.ok) return { ok: false, message: ipLimit.message }
+  const tries = await enforceRateLimit("auth:code:try", verifyId)
+  if (!tries.ok) return { ok: false, message: "Bu kodla çok fazla deneme yaptın. Yeni bir kod iste." }
+
+  // Hesap başına günlük üst sınır: çok sayıda kayıt denemesi açıp kod tahmin etmeyi durdurur. Yanıt bilerek geneldir.
+  const owner = await prisma.emailToken.findUnique({ where: { id: verifyId }, select: { userId: true } })
+  if (owner && !(await peekRateLimit("auth:code:user", owner.userId)).ok) return { ok: false, message: BAD_CODE }
+
+  const done = await prisma.$transaction(async (tx) => {
+    const consumed = await consumeVerifyCode(verifyId, code, tx)
+    if (!consumed) return false
     const now = new Date()
     await tx.user.updateMany({
       where: { id: consumed.userId, emailVerified: null },
@@ -138,29 +154,46 @@ export async function verifyEmail(rawToken: string, ip: string): Promise<{ ok: b
       },
     })
     await tx.emailToken.deleteMany({ where: { userId: consumed.userId, type: "VERIFY_EMAIL" } })
-    return consumed
+    return true
   })
-  if (!result) {
-    return {
-      ok: false,
-      message: "Doğrulama bağlantısı geçersiz, süresi dolmuş veya daha önce kullanılmış. Yeni bir bağlantı isteyebilirsin.",
-    }
+  if (!done) {
+    if (owner) await enforceRateLimit("auth:code:user", owner.userId)
+    return { ok: false, message: BAD_CODE }
   }
   return { ok: true, message: "E-posta adresin doğrulandı. Şimdi giriş yapabilirsin." }
 }
 
-export async function resendVerification(email: string, ip: string): Promise<{ ok: boolean; message: string }> {
+export async function resendVerifyCode(verifyId: string, ip: string): Promise<{ ok: boolean; message: string }> {
   const ipLimit = await enforceRateLimit("auth:resend:ip", ip)
   if (!ipLimit.ok) return { ok: false, message: ipLimit.message }
-  const emailLimit = await enforceRateLimit("auth:resend:email", email)
-  if (!emailLimit.ok) return { ok: false, message: emailLimit.message }
+  const idLimit = await enforceRateLimit("auth:resend:id", verifyId)
+  if (!idLimit.ok) return { ok: false, message: idLimit.message }
 
-  const user = await prisma.user.findUnique({ where: { email } })
-  if (user && user.status === "ACTIVE" && !user.emailVerified) {
-    const token = await createEmailToken(user.id, "VERIFY_EMAIL", prisma, { inheritPending: true })
-    queueVerifyMail(user.email, user.username, token)
-  }
+  const fresh = await renewVerifyCode(verifyId)
+  const user = fresh && (await prisma.user.findUnique({ where: { id: fresh.userId } }))
+  if (fresh && user && user.status === "ACTIVE" && !user.emailVerified) queueVerifyMail(user.email, user.username, fresh.code)
+  await resetRateLimit("auth:code:try", verifyId)
   return { ok: true, message: GENERIC_RESEND_MESSAGE }
+}
+
+/**
+ * Şifresi doğru ama e-postası doğrulanmamış üye (başka cihaz ya da silinmiş çerez): girdiği şifreyle eşleşen kayıt
+ * denemesini bulur, kodun süresi dolmuşsa yenisini gönderir. Yalnızca attemptLogin "unverified" dönünce çağrılır.
+ */
+export async function resumeVerification(email: string, password: string, ip: string): Promise<string | null> {
+  const user = await prisma.user.findUnique({ where: { email } })
+  if (!user || user.emailVerified || user.status !== "ACTIVE") return null
+  for (const p of await pendingVerifications(user.id)) {
+    if (!p.pendingPasswordHash || !(await verifyPassword(p.pendingPasswordHash, password))) continue
+    if (p.expiresAt <= new Date()) await resendVerifyCode(p.id, ip)
+    return p.id
+  }
+  if (!user.passwordHash || !(await verifyPassword(user.passwordHash, password))) return null
+  if (!(await enforceRateLimit("auth:resend:ip", ip)).ok) return null
+  // Özet aynen taşınır: sonraki girişlerde bu deneme yukarıda bulunur, her girişte yeni e-posta gitmez.
+  const { id, code } = await createVerifyCode(user.id, user.passwordHash)
+  queueVerifyMail(user.email, user.username, code)
+  return id
 }
 
 // ---------------------------------------------------------------------------
@@ -175,7 +208,7 @@ export async function requestPasswordReset(email: string, ip: string): Promise<{
 
   const user = await prisma.user.findUnique({ where: { email } })
   if (user && user.status !== "DELETED") {
-    const token = await createEmailToken(user.id, "RESET_PASSWORD")
+    const token = await createResetToken(user.id)
     runInBackground("reset-mail", () =>
       sendMailSafe(user.email, resetPasswordMail({ username: user.username, url: resetUrl(token) }), "reset-password"),
     )
@@ -193,7 +226,7 @@ export async function resetPassword(
 
   const passwordHash = await hashPassword(newPassword)
   const done = await prisma.$transaction(async (tx) => {
-    const consumed = await consumeEmailToken(rawToken, "RESET_PASSWORD", tx)
+    const consumed = await consumeResetToken(rawToken, tx)
     if (!consumed) return false
     const user = await tx.user.findUnique({ where: { id: consumed.userId } })
     if (!user || user.status === "DELETED") return false
@@ -257,10 +290,7 @@ export async function attemptLogin(email: string, password: string, ip: string):
   const candidates: string[] = []
   if (user?.passwordHash) candidates.push(user.passwordHash)
   if (user && !user.emailVerified) {
-    const pending = await prisma.emailToken.findMany({
-      where: { userId: user.id, type: "VERIFY_EMAIL", usedAt: null, expiresAt: { gt: new Date() }, pendingPasswordHash: { not: null } },
-      select: { pendingPasswordHash: true },
-    })
+    const pending = await pendingVerifications(user.id)
     for (const p of pending) if (p.pendingPasswordHash) candidates.push(p.pendingPasswordHash)
   }
   if (!user || candidates.length === 0) {
@@ -280,7 +310,7 @@ export async function attemptLogin(email: string, password: string, ip: string):
     return {
       ok: false,
       reason: "unverified",
-      message: "Giriş yapmak için önce e-posta adresini doğrulaman gerekiyor. Doğrulama e-postasını tekrar gönderebiliriz.",
+      message: "Giriş yapmak için önce e-posta adresini doğrulaman gerekiyor.",
     }
   }
 

@@ -10,13 +10,15 @@ import { auth } from "@/auth"
 import { recordConsents } from "@/lib/services/consent"
 import { googleEnabled } from "@/lib/auth/providers"
 import { safeCallbackUrl } from "@/lib/auth/safe-url"
+import { clearVerifyCookie, readVerifyCookie, setVerifyCookie } from "@/lib/auth/verify-cookie"
 import { getClientIp } from "@/lib/rate-limit"
 import {
   registerUser,
   requestPasswordReset,
-  resendVerification,
+  resendVerifyCode,
   resetPassword,
-  verifyEmail,
+  resumeVerification,
+  verifyEmailCode,
 } from "@/lib/services/auth"
 import {
   consentSchema,
@@ -24,7 +26,7 @@ import {
   loginSchema,
   registerSchema,
   resetPasswordSchema,
-  tokenSchema,
+  verifyCodeSchema,
 } from "@/lib/validation/auth"
 import type { ActionState } from "./types"
 
@@ -76,7 +78,10 @@ export async function registerAction(_prev: ActionState, formData: FormData): Pr
       consents: { kvkk: true, abroad: true, marketing: d.marketingConsent === "on" },
       ip: await getClientIp(),
     })
-    if (res.ok) return { ok: true, message: res.message }
+    if (res.ok) {
+      await setVerifyCookie(res.verifyId)
+      return { ok: true, message: res.message }
+    }
     return { ok: false, message: res.message ?? "Lütfen formdaki hataları düzelt.", fieldErrors: res.fieldErrors, values }
   } catch (err) {
     console.error("[registerAction]", err)
@@ -103,23 +108,30 @@ export async function loginAction(_prev: ActionState, formData: FormData): Promi
   try {
     resultUrl = await signIn("credentials", { email, password, redirect: false })
   } catch (err) {
-    if (err instanceof AuthError) return mapLoginCode(err.type === "CredentialsSignin" ? (err as { code?: string }).code : undefined, email, values)
+    if (err instanceof AuthError) return mapLoginCode(err.type === "CredentialsSignin" ? (err as { code?: string }).code : undefined, email, password, values)
     console.error("[loginAction]", err)
     return { ok: false, message: GENERIC_ERROR, values }
   }
   const q = new URL(resultUrl, "http://localhost").searchParams
-  if (q.get("error")) return mapLoginCode(q.get("code") ?? undefined, email, values)
+  if (q.get("error")) return mapLoginCode(q.get("code") ?? undefined, email, password, values)
   redirect(target)
 }
 
-async function mapLoginCode(code: string | undefined, email: string, values: Record<string, string>): Promise<ActionState> {
+async function mapLoginCode(code: string | undefined, email: string, password: string, values: Record<string, string>): Promise<ActionState> {
   switch (code) {
-    case "unverified":
+    case "unverified": {
+      try {
+        const id = await resumeVerification(email, password, await getClientIp())
+        if (id) await setVerifyCookie(id)
+      } catch (err) {
+        console.error("[loginAction] doğrulama sürdürülemedi", err)
+      }
       return {
         ok: false,
-        message: "Giriş yapmak için önce e-posta adresini doğrulaman gerekiyor. Doğrulama e-postasını tekrar gönderebiliriz.",
+        message: "Giriş yapmak için önce e-posta adresini doğrulaman gerekiyor. Sana gönderdiğimiz 6 haneli kodu gir.",
         values: { ...values, unverified: "1" },
       }
+    }
     case "suspended": {
       // Şifre doğrulandıktan sonra olduğu için askı bilgisi açıklanabilir.
       const u = await prisma.user.findUnique({ where: { email }, select: { suspendedUntil: true } })
@@ -132,24 +144,27 @@ async function mapLoginCode(code: string | undefined, email: string, values: Rec
   }
 }
 
-export async function resendVerificationAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
-  const values = safeValues(formData, ["email"])
-  const parsed = emailOnlySchema.safeParse({ email: str(formData, "email") })
-  if (!parsed.success) return { ok: false, message: "Lütfen formdaki hataları düzelt.", fieldErrors: fieldErrorsOf(parsed.error), values }
+const NO_PENDING = "Bu tarayıcıda bekleyen bir kayıt bulamadık. E-posta ve şifrenle giriş yapmayı dene; kodu oradan yeniden göndeririz."
+
+export async function resendVerificationAction(): Promise<ActionState> {
   try {
-    const res = await resendVerification(parsed.data.email, await getClientIp())
-    return { ok: res.ok, message: res.message, values }
+    const id = await readVerifyCookie()
+    if (!id) return { ok: false, message: NO_PENDING }
+    return await resendVerifyCode(id, await getClientIp())
   } catch (err) {
     console.error("[resendVerificationAction]", err)
-    return { ok: false, message: GENERIC_ERROR, values }
+    return { ok: false, message: GENERIC_ERROR }
   }
 }
 
 export async function verifyEmailAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
-  const parsed = tokenSchema.safeParse({ token: str(formData, "token") })
-  if (!parsed.success) return { ok: false, message: "Doğrulama bağlantısı geçersiz veya eksik." }
+  const parsed = verifyCodeSchema.safeParse(str(formData, "code"))
+  if (!parsed.success) return { ok: false, fieldErrors: { code: parsed.error.issues.map((i) => i.message) } }
   try {
-    const res = await verifyEmail(parsed.data.token, await getClientIp())
+    const id = await readVerifyCookie()
+    if (!id) return { ok: false, message: NO_PENDING }
+    const res = await verifyEmailCode(id, parsed.data, await getClientIp())
+    if (res.ok) await clearVerifyCookie()
     return { ok: res.ok, message: res.message }
   } catch (err) {
     console.error("[verifyEmailAction]", err)

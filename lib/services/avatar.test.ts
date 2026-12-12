@@ -75,7 +75,7 @@ describe("setAvatar / removeAvatar", () => {
     const key = (await prisma.user.findUniqueOrThrow({ where: { id: userId } })).avatarKey!
     expect(await removeAvatar(userId)).toBe(true)
     expect(await exists(key)).toBe(false)
-    expect((await prisma.user.findUniqueOrThrow({ where: { id: userId } })).avatarKey).toBeNull()
+    expect(await prisma.user.findUniqueOrThrow({ where: { id: userId } })).toMatchObject({ avatarKey: null, image: null })
     expect(await removeAvatar(userId)).toBe(false)
   })
   it("silinmiş üyeye avatar yazılmaz ve yüklenen dosya temizlenir", async () => {

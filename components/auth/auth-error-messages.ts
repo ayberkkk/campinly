@@ -1,4 +1,5 @@
 import type { AuthErrorCode } from "@/lib/auth/error-codes"
+import { SUPPORT_EMAIL } from "@/lib/contact"
 
 export type AuthErrorMessage = {
   text: string
@@ -14,10 +15,10 @@ const MESSAGES = {
     text: "Google hesabındaki e-posta adresi doğrulanmamış. Doğrulanmış bir Google hesabıyla dene ya da e-postanla giriş yap.",
   },
   account_unavailable: { text: "Bu hesap şu anda kullanılamıyor." },
-  suspended: { text: "Hesabın askıya alındı. Giriş yapamazsın. Bir hata olduğunu düşünüyorsan bize ulaş." },
+  suspended: { text: `Hesabın askıya alındı. Giriş yapamazsın. Bir hata olduğunu düşünüyorsan ${SUPPORT_EMAIL} adresine yaz.` },
   email_unverified: {
     text: "E-postanı henüz doğrulamadın.",
-    action: { href: "/dogrulama-bekleniyor", label: "Doğrulama bağlantısını yeniden gönder" },
+    action: { href: "/dogrulama-bekleniyor", label: "Doğrulama kodunu gir" },
   },
   google_disabled: { text: "Google ile giriş şu anda kapalı. E-postanla giriş yap." },
   Configuration: { text: "Giriş sırasında bir sorun oluştu. Biraz sonra tekrar dene." },

@@ -20,7 +20,6 @@ export default function robots(): MetadataRoute.Robots {
         "/kayit",
         "/sifremi-unuttum",
         "/sifre-sifirla",
-        "/e-posta-dogrula",
         "/dogrulama-bekleniyor",
         "/kamp-oner",
         "/kamp/*/yorum",

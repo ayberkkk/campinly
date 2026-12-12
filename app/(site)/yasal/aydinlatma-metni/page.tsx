@@ -2,10 +2,11 @@ import type { Metadata } from "next"
 import Link from "next/link"
 
 import { LegalPage, type LegalSection } from "@/components/legal/legal-page"
+import { INFO_EMAIL } from "@/lib/contact"
 
 export const metadata: Metadata = { title: "Aydınlatma metni" }
 
-const CONTACT = "iletisim@campinly.com"
+const CONTACT = INFO_EMAIL
 
 const SECTIONS: LegalSection[] = [
   { id: "sorumlu", label: "Veri sorumlusu" },

@@ -84,12 +84,12 @@ export async function setAvatar(userId: string, input: Buffer): Promise<AvatarRe
   return { avatarKey: key, url: avatarUrl({ avatarKey: key }) as string }
 }
 
-/** Yüklenmiş avatarı kaldırır (Google görseli varsa görüntüde o kullanılır). Değişiklik olduysa true. */
+/** Profil fotoğrafını kaldırır: yüklenen dosya da Google'dan gelen görsel de gider, baş harf kalır. Değişiklik olduysa true. */
 export async function removeAvatar(userId: string): Promise<boolean> {
   const rows = await prisma.$queryRaw<{ old: string | null }[]>`
-    UPDATE "User" u SET "avatarKey" = NULL, "updatedAt" = now()
-    FROM (SELECT "id", "avatarKey" AS old FROM "User" WHERE "id" = ${userId} FOR UPDATE) p
-    WHERE u."id" = p."id" AND p.old IS NOT NULL
+    UPDATE "User" u SET "avatarKey" = NULL, "image" = NULL, "updatedAt" = now()
+    FROM (SELECT "id", "avatarKey" AS old, "image" AS img FROM "User" WHERE "id" = ${userId} FOR UPDATE) p
+    WHERE u."id" = p."id" AND (p.old IS NOT NULL OR p.img IS NOT NULL)
     RETURNING p.old AS old`
   if (rows.length === 0) return false
   await deleteQuietly(userId, rows[0].old)

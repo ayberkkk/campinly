@@ -10,7 +10,7 @@ import { accountDeletedMail, passwordChangedMail, sendMailSafe, setPasswordMail 
 import { runInBackground } from "@/lib/mail/background"
 import { enforceRateLimit } from "@/lib/rate-limit"
 import { campsiteTag } from "@/lib/services/campsites"
-import { createEmailToken } from "@/lib/services/email-tokens"
+import { createResetToken } from "@/lib/services/email-tokens"
 import { recomputeTopic, forumTags } from "@/lib/services/forum"
 import { userTag } from "@/lib/services/profile"
 import { recomputeCampsiteStats } from "@/lib/services/reviews"
@@ -87,7 +87,7 @@ export async function requestSetPassword(userId: string): Promise<SetPasswordReq
   if (!user || user.status === "DELETED") return { ok: false, reason: "unavailable", message: "Hesap bulunamadı." }
   if (user.passwordHash) return { ok: false, reason: "has_password", message: "Hesabında zaten bir şifre var. Değiştirmek için mevcut şifreni gir." }
   if (!user.emailVerified) return { ok: false, reason: "unverified", message: "Önce e-posta adresini doğrulamalısın." }
-  const token = await createEmailToken(user.id, "RESET_PASSWORD")
+  const token = await createResetToken(user.id)
   const url = siteUrl(`/sifre-sifirla?token=${encodeURIComponent(token)}`)
   runInBackground("set-password-mail", () => sendMailSafe(user.email, setPasswordMail({ username: user.username, url }), "set-password"))
   return { ok: true, message: "Şifre belirleme bağlantısını e-posta adresine gönderdik. Bağlantı 1 saat geçerlidir." }

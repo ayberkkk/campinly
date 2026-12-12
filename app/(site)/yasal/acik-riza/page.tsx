@@ -2,10 +2,11 @@ import type { Metadata } from "next"
 import Link from "next/link"
 
 import { LegalPage } from "@/components/legal/legal-page"
+import { INFO_EMAIL } from "@/lib/contact"
 
 export const metadata: Metadata = { title: "Açık rıza metni" }
 
-const CONTACT = "iletisim@campinly.com"
+const CONTACT = INFO_EMAIL
 
 export default function Page() {
   return (
@@ -22,7 +23,7 @@ export default function Page() {
         <li>Aktarılan veriler: e-posta adresi, kullanıcı adı, görünen ad, oturum ve işlem güvenliği bilgileri (IP adresi), yüklediğim içerikler.</li>
         <li>
           Alıcılar ve ülkeler: Google LLC, ABD (yalnızca Google ile giriş yaparsam); [BARINDIRMA SAĞLAYICISI VE
-          ÜLKESİ]; [E-POSTA SAĞLAYICISI VE ÜLKESİ].
+          ÜLKESİ]; Resend, ABD.
         </li>
         <li>Amaç: giriş yapabilmem, doğrulama ve bildirim e-postalarının iletilmesi, sitenin barındırılması ve yedeklenmesi.</li>
       </ul>

@@ -21,6 +21,17 @@ vi.mock("@/auth", async () => {
   }
 })
 
+/** Sahte tarayıcı çerezleri: her test "tarayıcı" değiştirebilir. */
+const jar = vi.hoisted(() => ({ current: new Map<string, string>() }))
+vi.mock("next/headers", () => ({
+  headers: async () => new Headers(),
+  cookies: async () => ({
+    get: (n: string) => (jar.current.has(n) ? { name: n, value: jar.current.get(n)! } : undefined),
+    set: (n: string, v: string) => void jar.current.set(n, v),
+    delete: (n: string) => void jar.current.delete(n),
+  }),
+}))
+
 import { auth, signIn, unstable_update } from "@/auth"
 import { prisma } from "@/lib/db"
 import {
@@ -35,6 +46,7 @@ import { acceptConsentsAction } from "@/lib/actions/auth"
 import { initialActionState, type ActionState } from "@/lib/actions/types"
 import { CONSENT_VERSIONS } from "@/lib/services/consent"
 import { hashToken } from "@/lib/services/email-tokens"
+import { LOGO_CID } from "@/lib/mail/logo"
 
 const MAILPIT = process.env.MAILPIT_API ?? `http://localhost:${process.env.MAILPIT_UI_PORT ?? "8035"}`
 const run = Date.now().toString(36)
@@ -82,6 +94,15 @@ function tokenFrom(text: string, path: string): string {
   return m[1]
 }
 
+function codeFrom(mail: { subject: string; text: string }): string {
+  const m = mail.text.match(/^(\d{6})$/m)
+  if (!m || !mail.subject.startsWith(m[1])) throw new Error(`Kod bulunamadı: ${mail.subject}`)
+  return m[1]
+}
+const enter = (code: string) => verifyEmailAction(initialActionState, fd({ code }))
+const wrong = (code: string) => (code === "000000" ? "000001" : "000000")
+const expireCodes = (address: string) => prisma.emailToken.updateMany({ where: { user: { email: address }, type: "VERIFY_EMAIL" }, data: { expiresAt: new Date(Date.now() - 1000) } })
+
 beforeAll(async () => {
   await prisma.$executeRaw`DELETE FROM rate_limit WHERE key LIKE 'auth:%'`
 })
@@ -93,7 +114,7 @@ afterAll(async () => {
 })
 
 describe("kayıt -> doğrulama -> giriş", () => {
-  let verifyToken = ""
+  let code = ""
 
   it("geçersiz formda Türkçe alan hataları döner", async () => {
     const res = await registerAction(
@@ -129,16 +150,18 @@ describe("kayıt -> doğrulama -> giriş", () => {
     expect(consents.every((c) => c.version === CONSENT_VERSIONS[c.type])).toBe(true)
   })
 
-  it("doğrulama e-postası Mailpit'e düşer; jeton DB'de yalnızca özet olarak durur", async () => {
-    const mail = await mailTo(email, "doğrula")
-    expect(mail.html).toContain("E-postamı doğrula")
-    verifyToken = tokenFrom(mail.text, "/e-posta-dogrula")
+  it("6 haneli kod e-postayla gelir, 5 dakika geçerlidir, DB'de düz ya da tuzsuz durmaz; logo gömülüdür", async () => {
+    const mail = await mailTo(email, "doğrulama kodun")
+    code = codeFrom(mail)
+    expect(mail.html).toContain(code)
+    expect(mail.html).toContain(`cid:${LOGO_CID}`)
     const row = await prisma.emailToken.findFirstOrThrow({ where: { type: "VERIFY_EMAIL", user: { email } } })
-    expect(row.tokenHash).toBe(hashToken(verifyToken))
-    expect(row.tokenHash).not.toBe(verifyToken)
+    expect(row.tokenHash).not.toContain(code)
+    expect(row.tokenHash).not.toBe(hashToken(code))
     const ttl = row.expiresAt.getTime() - Date.now()
-    expect(ttl).toBeGreaterThan(23.9 * 3600_000)
-    expect(ttl).toBeLessThanOrEqual(24 * 3600_000)
+    expect(ttl).toBeGreaterThan(4 * 60_000)
+    expect(ttl).toBeLessThanOrEqual(5 * 60_000)
+    expect([...jar.current.values()]).toEqual([row.id])
   })
 
   it("aynı e-postayla tekrar kayıt: genel yanıt, ikinci kullanıcı yok", async () => {
@@ -149,9 +172,7 @@ describe("kayıt -> doğrulama -> giriş", () => {
     expect(res.ok).toBe(true)
     expect(await prisma.user.count({ where: { email } })).toBe(1)
     expect(await prisma.user.count({ where: { username: "baska_ad" } })).toBe(0)
-    // (doğrulanmamış hesap için yeni jeton üretildi; eskisi geçersiz)
-    const mails = await mailTo(email, "doğrula", 2)
-    verifyToken = tokenFrom(mails.text, "/e-posta-dogrula")
+    code = codeFrom(await mailTo(email, "doğrulama kodun", 2))
   })
 
   it("doğrulanmamış hesap giriş yapamaz (unverified işareti)", async () => {
@@ -162,38 +183,58 @@ describe("kayıt -> doğrulama -> giriş", () => {
     expect(res.message).toContain("doğrulaman")
   })
 
-  it("yeniden gönderme: hesap olsa da olmasa da aynı mesaj", async () => {
-    const a = await resendVerificationAction(initialActionState, fd({ email }))
-    const b = await resendVerificationAction(initialActionState, fd({ email: `yok-${run}@test.campinly.local` }))
-    expect(a.message).toBe(b.message)
-    const mail = await mailTo(email, "doğrula", 3)
-    verifyToken = tokenFrom(mail.text, "/e-posta-dogrula")
+  it("çerez yoksa kod kabul edilmez; giriş denemesi denemeyi bu tarayıcıya yeniden bağlar", async () => {
+    jar.current = new Map()
+    expect((await enter(code)).ok).toBe(false)
+    expect((await resendVerificationAction()).ok).toBe(false)
+    const res = await loginAction(initialActionState, fd({ email, password: PASSWORD }))
+    expect(res.values?.unverified).toBe("1")
+    expect(jar.current.size).toBe(1)
   })
 
-  it("geçersiz jeton reddedilir", async () => {
-    const res = await verifyEmailAction(initialActionState, fd({ token: "x".repeat(43) }))
-    expect(res.ok).toBe(false)
-    expect(res.message).toContain("geçersiz")
+  it("süresi dolmuş kod reddedilir; yeni kod istenince eskisi geçmez", async () => {
+    await expireCodes(email)
+    expect((await enter(code)).ok).toBe(false)
+    expect((await resendVerificationAction()).ok).toBe(true)
+    const fresh = codeFrom(await mailTo(email, "doğrulama kodun", 3))
+    if (fresh !== code) expect((await enter(code)).ok).toBe(false)
+    code = fresh
   })
 
-  it("doğrulama başarılı, tek kullanımlık", async () => {
-    // yeniden gönderilen son e-postadaki jeton geçerli olmalı (eskiler silindi)
-    const ok = await verifyEmailAction(initialActionState, fd({ token: verifyToken }))
+  it("eksik kod alan hatası verir; 5 denemeden sonra doğru kod da kabul edilmez, yeni kod açar", async () => {
+    expect((await enter("12")).fieldErrors?.code?.[0]).toContain("6 haneli")
+    let last: ActionState = {}
+    for (let i = 0; i < 6; i++) last = await enter(wrong(code))
+    expect(last.message).toContain("çok fazla deneme")
+    expect((await enter(code)).ok).toBe(false)
+    expect((await resendVerificationAction()).ok).toBe(true)
+    code = codeFrom(await mailTo(email, "doğrulama kodun", 4))
+  })
+
+  it("doğrulama başarılı (boşluklu yapıştırma dahil), tek kullanımlık", async () => {
+    const before = new Map(jar.current)
+    const ok = await enter(`${code.slice(0, 3)} ${code.slice(3)}`)
     expect(ok.ok).toBe(true)
     const user = await prisma.user.findUniqueOrThrow({ where: { email } })
     expect(user.emailVerified).not.toBeNull()
     expect(user.passwordHash).toMatch(/^\$argon2id\$/)
-    const again = await verifyEmailAction(initialActionState, fd({ token: verifyToken }))
-    expect(again.ok).toBe(false)
+    expect(jar.current.size).toBe(0)
+    jar.current = before
+    expect((await enter(code)).ok).toBe(false)
   })
 
-  it("süresi dolmuş doğrulama jetonu reddedilir", async () => {
-    const user = await prisma.user.findUniqueOrThrow({ where: { email } })
-    const { createEmailToken } = await import("@/lib/services/email-tokens")
-    const raw = await createEmailToken(user.id, "VERIFY_EMAIL")
-    await prisma.emailToken.updateMany({ where: { tokenHash: hashToken(raw) }, data: { expiresAt: new Date(Date.now() - 1000) } })
-    const res = await verifyEmailAction(initialActionState, fd({ token: raw }))
-    expect(res.ok).toBe(false)
+  it("doğrulanmış adresle kayıt: yanıt ve çerez aynı görünür, kod gitmez", async () => {
+    await prisma.$executeRaw`DELETE FROM rate_limit WHERE key LIKE 'auth:%'`
+    jar.current = new Map()
+    const res = await registerAction(
+      initialActionState,
+      fd({ email, username: `yn_${run}`.slice(0, 20), password: PASSWORD, passwordConfirm: PASSWORD, kvkkAccepted: "on", abroadConsent: "on" }),
+    )
+    expect(res.ok).toBe(true)
+    expect([...jar.current.values()][0]).toMatch(/^[\w-]{32}$/)
+    expect((await resendVerificationAction()).ok).toBe(true)
+    expect((await enter("123456")).ok).toBe(false)
+    expect(await prisma.emailToken.count({ where: { user: { email }, type: "VERIFY_EMAIL" } })).toBe(0)
   })
 
   it("yanlış şifre genel hata verir; doğru şifre yönlendirir", async () => {
@@ -269,8 +310,8 @@ describe("şifre sıfırlama", () => {
 
   it("süresi dolmuş sıfırlama jetonu reddedilir", async () => {
     const user = await prisma.user.findUniqueOrThrow({ where: { email } })
-    const { createEmailToken } = await import("@/lib/services/email-tokens")
-    const raw = await createEmailToken(user.id, "RESET_PASSWORD")
+    const { createResetToken } = await import("@/lib/services/email-tokens")
+    const raw = await createResetToken(user.id)
     await prisma.emailToken.updateMany({ where: { tokenHash: hashToken(raw) }, data: { expiresAt: new Date(Date.now() - 1000) } })
     const res = await resetPasswordAction(initialActionState, fd({ token: raw, password: "Baska-Parola-2026!", passwordConfirm: "Baska-Parola-2026!" }))
     expect(res.ok).toBe(false)
@@ -327,38 +368,43 @@ describe("KVKK rıza kapısı", () => {
 })
 
 describe("öncü kayıt (pre-registration) saldırısı", () => {
-  it("saldırgan kaydeder, kurban yeniden kaydolur ve kurbanın bağlantısıyla doğrular: yalnızca kurbanın şifresi çalışır", async () => {
+  it("kod yalnızca kaydı yapan tarayıcıda geçer: saldırganın şifresi kurbanın eliyle onaylanamaz", async () => {
     const victim = `pre-${run}@test.campinly.local`
     const mk = (pw: string, u: string) => fd({ email: victim, username: u, password: pw, passwordConfirm: pw, kvkkAccepted: "on", abroadConsent: "on" })
+    const attacker = new Map<string, string>()
+    const owner = new Map<string, string>()
     await prisma.$executeRaw`DELETE FROM rate_limit WHERE key LIKE 'auth:%'`
-    expect((await registerAction(initialActionState, mk("Saldirgan-Parola-1!", `pa_${run}`.slice(0, 20)))).ok).toBe(true)
-    const attackerMail = await mailTo(victim, "doğrula", 1)
-    const attackerToken = tokenFrom(attackerMail.text, "/e-posta-dogrula")
 
-    // Doğrulanmamış hesapta şifre yazılı değil
+    jar.current = attacker
+    expect((await registerAction(initialActionState, mk("Saldirgan-Parola-1!", `pa_${run}`.slice(0, 20)))).ok).toBe(true)
+    codeFrom(await mailTo(victim, "doğrulama kodun", 1))
     expect((await prisma.user.findUniqueOrThrow({ where: { email: victim } })).passwordHash).toBeNull()
-    // Saldırgan kendi şifresiyle "doğrulanmamış" yanıtını alır (kendi kaydı) ama giriş yapamaz
     const early = await loginAction(initialActionState, fd({ email: victim, password: "Saldirgan-Parola-1!" }))
     expect(early.ok).toBe(false)
     expect(early.values?.unverified).toBe("1")
 
+    jar.current = owner
     expect((await registerAction(initialActionState, mk("Kurban-Parola-2026!", `pv_${run}`.slice(0, 20)))).ok).toBe(true)
-    const victimMail = await mailTo(victim, "doğrula", 2)
-    const victimToken = tokenFrom(victimMail.text, "/e-posta-dogrula")
-    expect(victimToken).not.toBe(attackerToken)
+    const ownerCode = codeFrom(await mailTo(victim, "doğrulama kodun", 2))
 
-    // Kurbanın bağlantısı sonradan gelen saldırgan denemesiyle geçersizleşmemeli
+    // Saldırgan sonradan yeniden dener: en yeni e-posta artık onun kodu
+    jar.current = attacker
     expect((await registerAction(initialActionState, mk("Saldirgan-Parola-3!", `pb_${run}`.slice(0, 20)))).ok).toBe(true)
-    expect(await prisma.emailToken.count({ where: { user: { email: victim }, type: "VERIFY_EMAIL", usedAt: null } })).toBe(3)
+    const attackerCode = codeFrom(await mailTo(victim, "doğrulama kodun", 3))
 
-    // Kurbanın bağlantısı yalnızca kurbanın şifresini uygular; kardeş jetonlar (saldırganınki) silinir
-    expect((await verifyEmailAction(initialActionState, fd({ token: victimToken }))).ok).toBe(true)
-    expect((await verifyEmailAction(initialActionState, fd({ token: attackerToken }))).ok).toBe(false)
-    const bad = await loginAction(initialActionState, fd({ email: victim, password: "Saldirgan-Parola-1!" }))
-    expect(bad.ok).toBe(false)
+    // Kurban kendi tarayıcısında saldırganın kodunu girse bile saldırganın şifresi onaylanmaz
+    jar.current = owner
+    if (attackerCode !== ownerCode) {
+      expect((await enter(attackerCode)).ok).toBe(false)
+      expect((await prisma.user.findUniqueOrThrow({ where: { email: victim } })).emailVerified).toBeNull()
+    }
+    expect((await enter(ownerCode)).ok).toBe(true)
+    jar.current = attacker
+    expect((await enter(attackerCode)).ok).toBe(false)
+
+    const bad = await loginAction(initialActionState, fd({ email: victim, password: "Saldirgan-Parola-3!" }))
     expect(bad.message).toBe("E-posta veya şifre hatalı.")
     expect(await expectRedirect(loginAction(initialActionState, fd({ email: victim, password: "Kurban-Parola-2026!" })))).toBe("/")
-    const u = await prisma.user.findUniqueOrThrow({ where: { email: victim } })
-    expect(u.sessionsValidAfter).not.toBeNull()
+    expect((await prisma.user.findUniqueOrThrow({ where: { email: victim } })).sessionsValidAfter).not.toBeNull()
   })
 })

@@ -88,7 +88,7 @@ async function AccountInfo() {
             <h2 id="foto-baslik" className="mb-4 font-display text-[1.5rem] leading-tight font-semibold">
               Profil fotoğrafın
             </h2>
-            <AvatarEditor src={photo} initial={initial} canRemove={Boolean(me.avatarKey)} />
+            <AvatarEditor src={photo} initial={initial} canRemove={Boolean(photo)} />
           </section>
 
           <section aria-labelledby="profil-duzenle-baslik" className="mt-10">

@@ -3,6 +3,8 @@ import { fileURLToPath } from "node:url"
 import { config as loadEnv } from "dotenv"
 
 loadEnv({ quiet: true })
+// .env gerçek bir sağlayıcıyı (Resend) gösterse bile testler yalnızca yerel Mailpit'e gönderir.
+process.env.SMTP_URL = `smtp://localhost:${process.env.MAILPIT_SMTP_PORT || "1035"}`
 
 export default defineConfig({
   resolve: {

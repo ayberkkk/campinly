@@ -5,6 +5,7 @@ import { ChevronDown } from "lucide-react"
 import { Logo } from "@/components/brand/logo"
 import { FooterRidge } from "@/components/layout/footer-ridge"
 import { degradeCache } from "@/lib/cache/read-fallback"
+import { INFO_EMAIL, SUPPORT_EMAIL } from "@/lib/contact"
 import { PLACES_TAG } from "@/lib/seo/tags"
 import { listProvincesWithCounts } from "@/lib/services/campsites"
 import { listCategories } from "@/lib/services/forum"
@@ -132,6 +133,21 @@ export async function SiteFooter() {
             <p className="mt-3 text-pretty text-foreground/85">
               Campinly, Türkiye&apos;deki kamp ve karavan alanlarını tek haritada toplar. Ücreti, olanakları ve kampçı yorumlarını yola çıkmadan gör.
             </p>
+            <dl className="mt-5 flex flex-col">
+              {[
+                { label: "Destek", mail: SUPPORT_EMAIL },
+                { label: "Genel", mail: INFO_EMAIL },
+              ].map((c) => (
+                <div key={c.mail} className="flex items-center gap-3">
+                  <dt className="w-16 text-muted-foreground">{c.label}</dt>
+                  <dd>
+                    <a href={`mailto:${c.mail}`} className={cn(line, "font-semibold text-primary")}>
+                      {c.mail}
+                    </a>
+                  </dd>
+                </div>
+              ))}
+            </dl>
           </div>
           <Column id="alt-bul" title="Kamp yeri bul" links={FIND} />
           <Column id="alt-forum" title="Kamp forumu" links={[{ href: "/forum", label: "Son konuşulanlar" }, ...categories.map((k) => ({ href: `/forum/${k.slug}`, label: k.name }))]} />

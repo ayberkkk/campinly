@@ -1,3 +1,6 @@
+import { SUPPORT_EMAIL } from "@/lib/contact"
+import { LOGO_CID, LOGO_HEIGHT, LOGO_WIDTH } from "./logo"
+
 /** Sade, tek sütunlu Türkçe e-posta şablonları (HTML + düz metin). */
 
 export type MailContent = { subject: string; html: string; text: string }
@@ -6,47 +9,57 @@ function esc(s: string): string {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;")
 }
 
-function layout(opts: { preheader: string; title: string; paragraphs: string[]; cta?: { label: string; url: string }; footer: string }): string {
-  const { preheader, title, paragraphs, cta, footer } = opts
-  const body = paragraphs.map((p) => `<p style="margin:0 0 16px;font-size:16px;line-height:1.6;color:#27342b">${p}</p>`).join("")
+/**
+ * Tek düzen: yeşil başlık alanı, beyaz gövde, hap düğme (renkler app/globals.css ile aynı, e-posta istemcileri için hex).
+ * Tablo + satır içi stil: Gmail ve Outlook'ta aynı görünsün. Tek görsel, e-postaya gömülü logo (bkz. ./index.ts); gösterilmezse "Campinly" yazar.
+ */
+const C = { green: "#0f5530", ember: "#f2bf2c", mist: "#f2f6f3", ink: "#16211b", soft: "#56645c" }
+const FONT = "font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif"
+
+function layout(opts: { preheader: string; title: string; paragraphs: string[]; code?: string; cta?: { label: string; url: string }; footer: string }): string {
+  const { preheader, title, paragraphs, code, cta, footer } = opts
+  const body = paragraphs.map((p) => `<p style="margin:0 0 16px;font-size:17px;line-height:1.6;color:${C.ink}">${p}</p>`).join("")
+  const codeBox = code
+    ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:26px 0 8px"><tr><td align="center" bgcolor="${C.mist}" style="background:${C.mist};border-radius:18px;padding:26px 8px 26px 18px;font-size:40px;line-height:1;font-weight:700;letter-spacing:10px;color:${C.green};white-space:nowrap">${esc(code)}</td></tr></table>`
+    : ""
   const button = cta
-    ? `<p style="margin:24px 0"><a href="${esc(cta.url)}" style="display:inline-block;background:#2f6b3f;color:#ffffff;text-decoration:none;font-weight:600;padding:12px 24px;border-radius:8px">${esc(cta.label)}</a></p>
-       <p style="margin:0 0 16px;font-size:13px;line-height:1.5;color:#5b6b60">Düğme çalışmazsa bu adresi tarayıcına yapıştır:<br><a href="${esc(cta.url)}" style="color:#2f6b3f;word-break:break-all">${esc(cta.url)}</a></p>`
+    ? `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:28px 0"><tr><td bgcolor="${C.ember}" style="border-radius:999px"><a href="${esc(cta.url)}" style="display:inline-block;padding:16px 32px;border-radius:999px;font-size:17px;font-weight:700;color:${C.ink};text-decoration:none">${esc(cta.label)}</a></td></tr></table>
+<p style="margin:0;font-size:14px;line-height:1.5;color:${C.soft}">Düğme çalışmazsa bu adresi tarayıcına yapıştır:<br><a href="${esc(cta.url)}" style="color:${C.green};word-break:break-all">${esc(cta.url)}</a></p>`
     : ""
   return `<!doctype html>
-<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title></head>
-<body style="margin:0;padding:0;background:#f4f1ea;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif">
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light"><title>${esc(title)}</title></head>
+<body style="margin:0;padding:0;background:${C.mist};${FONT}">
 <span style="display:none;max-height:0;overflow:hidden;opacity:0">${esc(preheader)}</span>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f1ea"><tr><td align="center" style="padding:24px 12px">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;border-radius:12px;padding:32px">
-<tr><td>
-<p style="margin:0 0 24px;font-size:20px;font-weight:700;color:#2f6b3f">Campinly</p>
-<h1 style="margin:0 0 16px;font-size:22px;line-height:1.3;color:#1b251f">${esc(title)}</h1>
-${body}${button}
-<hr style="border:none;border-top:1px solid #e5e0d4;margin:24px 0">
-<p style="margin:0;font-size:12px;line-height:1.5;color:#7a857d">${footer}</p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="${C.mist}" style="background:${C.mist}"><tr><td align="center" style="padding:28px 12px;${FONT}">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px">
+<tr><td bgcolor="${C.green}" style="background:${C.green};border-radius:24px 24px 0 0;padding:30px 32px 34px">
+<img src="cid:${LOGO_CID}" width="${LOGO_WIDTH}" height="${LOGO_HEIGHT}" alt="Campinly" style="display:block;margin:0 0 30px;border:0;font-size:21px;font-weight:700;color:#ffffff">
+<h1 style="margin:0;font-size:30px;line-height:1.15;font-weight:700;letter-spacing:-0.02em;color:#ffffff">${esc(title)}</h1>
+</td></tr>
+<tr><td bgcolor="#ffffff" style="background:#ffffff;border-radius:0 0 24px 24px;padding:30px 32px 32px">
+${body}${codeBox}${button}
+</td></tr>
+<tr><td style="padding:22px 32px 0">
+<p style="margin:0;font-size:13px;line-height:1.55;color:${C.soft}">${footer}</p>
 </td></tr></table></td></tr></table></body></html>`
 }
 
-export function verifyEmailMail(p: { username: string; url: string }): MailContent {
-  const subject = "Campinly e-posta adresini doğrula"
+export function verifyEmailMail(p: { username: string; code: string }): MailContent {
+  const subject = `${p.code} Campinly doğrulama kodun`
   const html = layout({
-    preheader: "Hesabını etkinleştirmek için e-postanı doğrula.",
+    preheader: "Kodu 5 dakika içinde gir, hesabın açılsın.",
     title: "E-postanı doğrula",
-    paragraphs: [
-      `Merhaba ${esc(p.username)},`,
-      "Campinly'e hoş geldin! Hesabını etkinleştirmek için e-posta adresini doğrulaman gerekiyor. Bağlantı 24 saat geçerlidir.",
-    ],
-    cta: { label: "E-postamı doğrula", url: p.url },
-    footer: "Bu hesabı sen oluşturmadıysan bu e-postayı yok sayabilirsin; hesap doğrulanmazsa etkinleşmez.",
+    paragraphs: [`Merhaba ${esc(p.username)},`, "Campinly'e hoş geldin! Hesabını açmak için bu kodu doğrulama sayfasına yaz. Kod 5 dakika geçerlidir."],
+    code: p.code,
+    footer: "Bu hesabı sen oluşturmadıysan bu e-postayı yok say. Kodu kimseyle paylaşma; Campinly ekibi senden kod istemez.",
   })
   const text = `Merhaba ${p.username},
 
-Campinly'e hoş geldin! Hesabını etkinleştirmek için e-posta adresini doğrula (bağlantı 24 saat geçerli):
+Campinly'e hoş geldin! Doğrulama kodun (5 dakika geçerli):
 
-${p.url}
+${p.code}
 
-Bu hesabı sen oluşturmadıysan bu e-postayı yok sayabilirsin.
+Bu hesabı sen oluşturmadıysan bu e-postayı yok say. Kodu kimseyle paylaşma.
 
 Campinly`
   return { subject, html, text }
@@ -87,7 +100,7 @@ export function alreadyRegisteredMail(p: { username: string; loginUrl: string; r
       "Bu e-posta adresiyle Campinly'de yeniden kayıt olunmaya çalışıldı, ancak adresle zaten bir hesap var. Giriş yapabilir veya şifreni unuttuysan sıfırlayabilirsin.",
     ],
     cta: { label: "Giriş yap", url: p.loginUrl },
-    footer: `Şifreni unuttuysan: <a href="${esc(p.resetUrl)}" style="color:#2f6b3f">şifremi sıfırla</a>. Bu işlemi sen yapmadıysan hiçbir şey yapman gerekmez.`,
+    footer: `Şifreni unuttuysan: <a href="${esc(p.resetUrl)}" style="color:${C.green}">şifremi sıfırla</a>. Bu işlemi sen yapmadıysan hiçbir şey yapman gerekmez.`,
   })
   const text = `Merhaba ${p.username},
 
@@ -116,9 +129,9 @@ export function notificationMail(p: { kind: NotificationMailKind; actor: string;
   const html = layout({
     preheader: p.excerpt || headline,
     title: headline,
-    paragraphs: p.excerpt ? [`<em style="color:#3b4a40">“${esc(p.excerpt)}”</em>`] : [],
+    paragraphs: p.excerpt ? [`<em style="color:${C.soft}">“${esc(p.excerpt)}”</em>`] : [],
     cta: { label: p.kind === "REVIEW_REPLY" ? "Yanıtı gör" : "İletiyi gör", url: p.url },
-    footer: `Bu e-postayı bildirim tercihlerin nedeniyle aldın. <a href="${esc(p.prefsUrl)}" style="color:#2f6b3f">Bildirim tercihlerini değiştir</a>`,
+    footer: `Bu e-postayı bildirim tercihlerin nedeniyle aldın. <a href="${esc(p.prefsUrl)}" style="color:${C.green}">Bildirim tercihlerini değiştir</a>`,
   })
   const text = `${headline}
 
@@ -195,7 +208,7 @@ export function accountDeletedMail(p: { username: string; contentDeleted: boolea
       `Campinly hesabın ve kişisel verilerin (e-posta, şifre, profil bilgileri, fotoğraflar, favoriler) silindi. ${esc(content)}`,
       "Bu e-posta adresine bir daha ileti göndermeyeceğiz.",
     ],
-    footer: "Bu işlemi sen yapmadıysan lütfen bizimle iletişime geç.",
+    footer: `Bu işlemi sen yapmadıysan <a href="mailto:${SUPPORT_EMAIL}" style="color:${C.green}">${SUPPORT_EMAIL}</a> adresine yaz.`,
   })
   const text = `Merhaba ${p.username},
 
@@ -203,7 +216,7 @@ Campinly hesabın ve kişisel verilerin (e-posta, şifre, profil bilgileri, foto
 
 Bu e-posta adresine bir daha ileti göndermeyeceğiz.
 
-Bu işlemi sen yapmadıysan lütfen bizimle iletişime geç.
+Bu işlemi sen yapmadıysan ${SUPPORT_EMAIL} adresine yaz.
 
 Campinly`
   return { subject, html, text }
@@ -218,7 +231,7 @@ export function modWarningMail(p: { username: string; message: string; guideline
     paragraphs: [
       `Merhaba ${esc(p.username)},`,
       "Campinly moderatörleri hesabınla ilgili şu uyarıyı gönderdi:",
-      `<em style="color:#3b4a40;white-space:pre-line">“${esc(p.message)}”</em>`,
+      `<em style="color:${C.soft};white-space:pre-line">“${esc(p.message)}”</em>`,
       "Topluluğumuzu herkes için güvenli ve yararlı tutmak istiyoruz. Tekrarlanan ihlallerde hesabın askıya alınabilir.",
     ],
     cta: { label: "Topluluk kuralları", url: p.guidelinesUrl },
@@ -250,7 +263,7 @@ export function accountSuspendedMail(p: { username: string; until: Date | null; 
     paragraphs: [
       `Merhaba ${esc(p.username)},`,
       `Campinly hesabın askıya alındı. ${esc(when)}`,
-      `<em style="color:#3b4a40;white-space:pre-line">Gerekçe: ${esc(p.reason)}</em>`,
+      `<em style="color:${C.soft};white-space:pre-line">Gerekçe: ${esc(p.reason)}</em>`,
       "Askı süresince siteyi okuyabilir ve hesap ayarlarına girebilirsin; yorum, forum iletisi ve fotoğraf ekleyemezsin.",
     ],
     footer: "Bu karara itirazın varsa bu e-postayı yanıtlayarak bize ulaşabilirsin.",

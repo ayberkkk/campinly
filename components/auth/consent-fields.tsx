@@ -46,6 +46,10 @@ export function ConsentFields({ state }: { state: ActionState }) {
         Yeni özellikler ve duyurular için e-posta almak istiyorum.{" "}
         <span className="text-muted-foreground">(İsteğe bağlı)</span>
       </CheckField>
+      <p className="px-1 text-sm text-muted-foreground">
+        Üye olarak <NewTabLink href="/yasal/kullanim-sartlari">kullanım şartlarını</NewTabLink> kabul edersin. Yalnızca sana ait ya da paylaşma hakkın olan
+        fotoğrafları yükle.
+      </p>
     </fieldset>
   )
 }
