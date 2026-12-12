@@ -21,12 +21,8 @@ export type ReplyNotificationKind = "TOPIC_REPLY" | "QUOTE" | "REVIEW_REPLY"
 
 /** Notification.payload şemaları (yönetim servisleri yazar; yalnızca bu alanlar). */
 export type ModWarningPayload = { message: string }
-export type PhotoRejectedPayload = {
-  campsiteSlug: string
-  campsiteName: string
-  /** PhotoRejectReason kodu (lib/admin-labels.ts). */
-  reason: string
-}
+/** `reason`: PhotoRejectReason kodu (lib/admin-labels.ts). Kamp fotoğrafı ya da forum iletisi fotoğrafı. */
+export type PhotoRejectedPayload = { reason: string } & ({ campsiteSlug: string; campsiteName: string } | { topicPath: string; topicTitle: string })
 
 const FORUM_PAGE_SIZE = 20 // lib/services/forum.ts FORUM_PAGE_SIZE ile aynı (döngüsel içe aktarmadan kaçınmak için)
 
@@ -127,7 +123,7 @@ async function hydrate(rows: Row[]): Promise<NotificationItem[]> {
       const slug = pstr(r.payload, "campsiteSlug")
       const code = pstr(r.payload, "reason") as PhotoRejectReason | null
       const label = code ? (PHOTO_REJECT_REASON_LABEL[code] ?? null) : null
-      return { ...base, actor: null, message: label, subject: pstr(r.payload, "campsiteName"), removed: false, href: slug ? `/kamp/${slug}` : null }
+      return { ...base, actor: null, message: label, subject: pstr(r.payload, "campsiteName") ?? pstr(r.payload, "topicTitle"), removed: false, href: slug ? `/kamp/${slug}` : pstr(r.payload, "topicPath") }
     }
     if (r.type === "SUGGESTION_APPROVED") {
       const slug = pstr(r.payload, "campsiteSlug")

@@ -48,12 +48,14 @@ export const ACTIONS = [
   "content.delete",
   "topic.lock",
   "topic.pin",
+  "topic.move",
   "user.warn",
   "user.suspend",
   "suggestion.review",
   "campsite.edit",
   "report.handle",
   // Yalnızca admin
+  "forum.category.manage",
   "campsite.merge",
   "osm.import",
   "google.match",
@@ -116,6 +118,7 @@ const MODERATOR_ACTIONS = new Set<Action>([
   "content.delete",
   "topic.lock",
   "topic.pin",
+  "topic.move",
   "user.warn",
   "user.suspend",
   "suggestion.review",
@@ -124,6 +127,7 @@ const MODERATOR_ACTIONS = new Set<Action>([
 ])
 
 const ADMIN_ACTIONS = new Set<Action>([
+  "forum.category.manage",
   "campsite.merge",
   "osm.import",
   "google.match",

@@ -8,6 +8,7 @@ const userIds: string[] = []
 const campIds: string[] = []
 let provId = ""
 let catId = ""
+let emptyCatId = ""
 const prov = `sm${run}p`
 const dist3 = `sm${run}a`
 const dist2 = `sm${run}b`
@@ -35,14 +36,16 @@ beforeAll(async () => {
   await camp(`${urls.hid}-x`, "PUBLISHED", d2.id)
   const cat = await prisma.forumCategory.create({ data: { slug: `smc-${run}`, name: "Sınama" } })
   catId = cat.id
-  await prisma.forumTopic.create({ data: { categoryId: catId, authorId: u.id, title: "Yayında", slug: `smt-${run}-pub`, status: "PUBLISHED" } })
+  emptyCatId = (await prisma.forumCategory.create({ data: { slug: `sme-${run}`, name: "Boş" } })).id
+  await prisma.forumTopic.create({ data: { categoryId: emptyCatId, authorId: u.id, title: "Gizli tek", slug: `sme-${run}-t`, status: "HIDDEN" } })
+  await prisma.forumTopic.create({ data: { categoryId: catId, authorId: u.id, lastPostAt: new Date("2024-05-05T00:00:00Z"), title: "Yayında", slug: `smt-${run}-pub`, status: "PUBLISHED" } })
   await prisma.forumTopic.create({ data: { categoryId: catId, authorId: u.id, title: "Gizli", slug: `smt-${run}-hid`, status: "HIDDEN" } })
   await prisma.forumTopic.create({ data: { categoryId: catId, authorId: u.id, title: "Silinmiş", slug: `smt-${run}-del`, status: "DELETED" } })
 })
 
 afterAll(async () => {
-  await prisma.forumTopic.deleteMany({ where: { categoryId: catId } })
-  await prisma.forumCategory.deleteMany({ where: { id: catId } })
+  await prisma.forumTopic.deleteMany({ where: { categoryId: { in: [catId, emptyCatId] } } })
+  await prisma.forumCategory.deleteMany({ where: { id: { in: [catId, emptyCatId] } } })
   await prisma.campsite.deleteMany({ where: { id: { in: campIds } } })
   await prisma.district.deleteMany({ where: { provinceId: provId } })
   await prisma.province.deleteMany({ where: { id: provId } })
@@ -58,6 +61,13 @@ describe("site haritası verisi", () => {
     expect(list.some((u) => u.endsWith(`/forum/smc-${run}/smt-${run}-pub`))).toBe(true)
     expect(list.some((u) => u.endsWith(`smt-${run}-hid`) || u.endsWith(`smt-${run}-del`))).toBe(false)
     expect(list.some((u) => u.includes("/u/"))).toBe(false)
+  })
+
+  it("kategori: yayında konusu yoksa girmez; lastModified = son konu etkinliği", async () => {
+    const entries = await loadSitemapEntries()
+    expect(entries.some((e) => e.url.endsWith(`/forum/sme-${run}`))).toBe(false)
+    const cat = entries.find((e) => e.url.endsWith(`/forum/smc-${run}`))
+    expect(cat?.lastModified?.toISOString()).toBe("2024-05-05T00:00:00.000Z")
   })
 
   it("indeks eşikleri: il >=1, ilçe >=3 (gizli kamplar sayılmaz)", async () => {

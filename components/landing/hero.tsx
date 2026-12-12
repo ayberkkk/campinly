@@ -37,7 +37,7 @@ export function Hero({ c }: { c: LandingContent["hero"] }) {
           className={buttonVariants({
             size: "lg",
             variant: "outline",
-            className: "w-full border-white/70 bg-transparent text-white hover:bg-white hover:text-foreground sm:w-auto sm:px-6",
+            className: "w-full border-transparent bg-white/20 text-white backdrop-blur-sm hover:bg-white hover:text-foreground sm:w-auto sm:px-6",
           })}
         >
           <LocateFixed aria-hidden="true" data-icon="inline-start" />

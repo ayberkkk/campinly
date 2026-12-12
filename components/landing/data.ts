@@ -3,7 +3,6 @@ import "server-only"
 import { cacheLife } from "next/cache"
 
 import { degradeCache } from "@/lib/cache/read-fallback"
-import { PROVINCE_PHOTOS } from "@/components/landing/province-photos"
 import { prisma } from "@/lib/db"
 import { getMapPoints, listProvincesWithCounts, searchCampsites } from "@/lib/services/campsites"
 import { campTitle, isUnnamed } from "@/lib/ui/display-name"
@@ -29,12 +28,12 @@ export type LandingData = {
   freePath: string
   /** İl sınırları (sadeleştirilmiş, izdüşürülmüş tek path); sınır verisi yoksa boş */
   outline: string
-  topProvinces: { name: string; slug: string; count: number; map: ProvinceMap | null }[]
+  topProvinces: { name: string; slug: string; count: number }[]
   featured: { slug: string; title: string; place: string; x: number; y: number; kind: "CAMP_SITE" | "CARAVAN_SITE"; fee: "FREE" | "PAID" | "UNKNOWN" }[]
 }
 
 const BANDS = 10
-/** İl kaydırıcısındaki il sayısı */
+/** "İle göre göz at" bölümündeki il sayısı */
 const TOP_PROVINCES = 18
 
 type Ring = number[][]
@@ -144,8 +143,6 @@ async function loadLandingData(): Promise<LandingData> {
   }
   const withCamps = provinces.filter((p) => p.count > 0)
   const topProv = [...withCamps].sort((a, b) => b.count - a.count).slice(0, TOP_PROVINCES)
-  // Fotoğrafı olan illerin nokta haritasına gerek yok
-  const maps = await loadProvinceMaps(topProv.filter((p) => !PROVINCE_PHOTOS.has(p.slug)).map((p) => p.slug))
   return {
     total: fc.features.length,
     provinceCount: withCamps.length,
@@ -154,7 +151,7 @@ async function loadLandingData(): Promise<LandingData> {
     bands: bands.map((b) => b.join("")),
     freePath: freeD.join(""),
     outline,
-    topProvinces: topProv.map((p) => ({ name: p.name, slug: p.slug, count: p.count, map: maps[p.slug] ?? null })),
+    topProvinces: topProv.map((p) => ({ name: p.name, slug: p.slug, count: p.count })),
     featured,
   }
 }

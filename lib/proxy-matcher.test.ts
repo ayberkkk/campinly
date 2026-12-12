@@ -15,7 +15,7 @@ function compiledMatcher(): RegExp {
 describe("proxy matcher", () => {
   const re = compiledMatcher()
 
-  it.each(["/", "/hesap", "/hesap/onay", "/admin", "/admin/kullanicilar", "/giris", "/kayit", "/kamp/kabak-koyu", "/forum", "/forum/genel", "/forum/genel/bir-konu", "/forum/yeni"])(
+  it.each(["/", "/hesap", "/hesap/onay", "/admin", "/admin/kullanicilar", "/giris", "/kayit", "/kamp/kabak-koyu", "/forum", "/forum/genel", "/forum/genel/bir-konu", "/forum/yeni", "/forum/ara"])(
     "%s proxy'den geçer",
     (path) => expect(re.test(path)).toBe(true),
   )

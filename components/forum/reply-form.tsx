@@ -5,6 +5,7 @@ import { Quote, X } from "lucide-react"
 
 import { FormMessage, SubmitButton, fieldErrorsOf, useFocusFirstInvalid } from "@/components/auth/form-parts"
 import { BodyField } from "@/components/forum/body-field"
+import { PhotoField, type PhotoFieldHandle } from "@/components/forum/photo-field"
 import { useReplyQuote } from "@/components/forum/reply-context"
 import { createPostAction } from "@/lib/actions/forum"
 import { initialActionState, type ActionState } from "@/lib/actions/types"
@@ -15,6 +16,7 @@ export function ReplyForm({ topicId, totalPosts }: { topicId: string; totalPosts
   const { quote, setQuote } = useReplyQuote()
   const areaRef = useRef<HTMLTextAreaElement>(null)
   const formRef = useRef<HTMLFormElement>(null)
+  const photosRef = useRef<PhotoFieldHandle>(null)
   // Başarıda eylem yazılan iletiye yönlendirir (redirect), bu yüzden istemciye dönüş olmaz: sayfa yeni
   // ileti sayısıyla yeniden çizilince (totalPosts değişir) ve gönderim bizdense formu ve alıntıyı sıfırla.
   const submitted = useRef(false)
@@ -29,6 +31,7 @@ export function ReplyForm({ topicId, totalPosts }: { topicId: string; totalPosts
     if (!submitted.current) return
     submitted.current = false
     formRef.current?.reset()
+    photosRef.current?.clear()
     setQuote(null)
   }, [totalPosts, setQuote])
 
@@ -43,7 +46,7 @@ export function ReplyForm({ topicId, totalPosts }: { topicId: string; totalPosts
   useFocusFirstInvalid(formRef, state)
 
   return (
-    <form ref={formRef} action={formAction} aria-labelledby="yanit-baslik" className="flex scroll-mt-20 flex-col gap-4 rounded-xl border bg-card p-4">
+    <form ref={formRef} action={formAction} aria-labelledby="yanit-baslik" className="flex scroll-mt-20 flex-col gap-4 rounded-2xl bg-card p-5 sm:p-6">
       <h2 id="yanit-baslik" className="font-display text-[1.375rem] leading-tight font-semibold">
         Yanıt yaz
       </h2>
@@ -51,7 +54,7 @@ export function ReplyForm({ topicId, totalPosts }: { topicId: string; totalPosts
       {quote ? <input type="hidden" name="quotedPostId" value={quote.id} /> : null}
       <FormMessage state={state} />
       {quote ? (
-        <div className="flex items-start gap-2 rounded-lg border bg-secondary/50 p-3">
+        <div className="flex items-start gap-2 rounded-xl bg-accent/60 p-3">
           <Quote className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
           <p className="min-w-0 flex-1 text-sm">
             <span className="font-semibold">{quote.authorName}</span> adlı üyenin iletisini alıntılıyorsun
@@ -78,6 +81,7 @@ export function ReplyForm({ topicId, totalPosts }: { topicId: string; totalPosts
         rows={5}
         placeholder="Nazik ve somut ol; bildiğin yeri, tarihi, deneyimi yaz."
       />
+      <PhotoField ref={photosRef} errors={fieldErrorsOf(state, "photoIds")} />
       <SubmitButton pendingLabel="Gönderiliyor…" className="sm:w-auto">
         Yanıtı gönder
       </SubmitButton>

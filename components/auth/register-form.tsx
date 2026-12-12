@@ -83,7 +83,7 @@ export function RegisterForm({ googleEnabled }: { googleEnabled: boolean }) {
         <ConsentFields state={state} />
 
         <SubmitButton pendingLabel="Hesap oluşturuluyor…" className="mt-1">
-          Üye ol
+          Ücretsiz üye ol
         </SubmitButton>
       </form>
 

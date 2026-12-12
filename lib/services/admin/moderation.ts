@@ -6,6 +6,7 @@ import { Prisma } from "@/lib/generated/prisma/client"
 import { campsiteTag } from "@/lib/services/campsites"
 import { evaluateBadges } from "@/lib/services/badges"
 import { plainExcerpt, recomputeTopic, topicWriteTags } from "@/lib/services/forum"
+import { markPostPhotosDeleted } from "@/lib/services/forum-photos"
 import { userTag } from "@/lib/services/profile"
 import { recomputeCampsiteStats } from "@/lib/services/reviews"
 import { deleteObject } from "@/lib/storage/s3"
@@ -383,19 +384,21 @@ async function applyForum(tx: Tx, type: "FORUM_TOPIC" | "FORUM_POST", id: string
     await recomputeTopic(tx, topic.id)
     const reportTargets: Change["reportTargets"] = [{ targetType: "FORUM_TOPIC", targetId: topic.id }]
     if (first) reportTargets.push({ targetType: "FORUM_POST", targetId: first.id })
-    return { from, to, authorId: topic.authorId, tags, reportTargets, extra: { topicId: topic.id, topicAlsoChanged: true } }
+    const storageKeys = to === "DELETED" ? await markPostPhotosDeleted(tx, { topicId: topic.id }) : undefined
+    return { from, to, authorId: topic.authorId, tags, reportTargets, extra: { topicId: topic.id, topicAlsoChanged: true }, storageKeys }
   }
   const from = post!.status
   const to = nextStatus(from, op)
   await tx.forumPost.update({ where: { id: post!.id }, data: { status: to } })
   await recomputeTopic(tx, topic.id)
   tags.push(userTag(post!.authorId)) // ileti yazarının profili (son iletiler/sayaç)
-  return { from, to, authorId: post!.authorId, tags, reportTargets: [{ targetType: "FORUM_POST", targetId: post!.id }], extra: { topicId: topic.id } }
+  const storageKeys = to === "DELETED" ? await markPostPhotosDeleted(tx, { id: post!.id }) : undefined
+  return { from, to, authorId: post!.authorId, tags, reportTargets: [{ targetType: "FORUM_POST", targetId: post!.id }], extra: { topicId: topic.id }, storageKeys }
 }
 
 async function applyPhoto(tx: Tx, id: string, op: ModOp): Promise<Change> {
   await tx.$queryRaw`SELECT "id" FROM "Photo" WHERE "id" = ${id} FOR UPDATE`
-  const p = await tx.photo.findUnique({ where: { id }, select: { status: true, uploaderId: true, campsiteId: true, storageKey: true, variants: true, campsite: { select: { slug: true, coverPhotoId: true } } } })
+  const p = await tx.photo.findUnique({ where: { id }, select: { status: true, uploaderId: true, campsiteId: true, storageKey: true, variants: true, campsite: { select: { slug: true, coverPhotoId: true } }, forumPost: { select: { topic: { select: { id: true, category: { select: { slug: true } } } } } } } })
   if (!p) throw new TargetNotFoundError()
   const to = nextStatus(p.status, op)
   if (p.campsiteId) await tx.$queryRaw`SELECT "id" FROM "Campsite" WHERE "id" = ${p.campsiteId} FOR UPDATE`
@@ -414,6 +417,7 @@ async function applyPhoto(tx: Tx, id: string, op: ModOp): Promise<Change> {
   const approvedAdjusted = await adjustApproved(tx, p.uploaderId, p.status, to, counted, last)
   const tags = p.uploaderId ? [userTag(p.uploaderId)] : []
   if (p.campsite) tags.push(campsiteTag(p.campsite.slug))
+  if (p.forumPost) tags.push(...topicWriteTags({ id: p.forumPost.topic.id, categorySlug: p.forumPost.topic.category.slug }))
   return {
     from: p.status,
     to,

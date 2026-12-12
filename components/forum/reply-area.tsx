@@ -11,12 +11,12 @@ export async function ReplyArea({ topicId, locked, base, totalPosts }: { topicId
   const viewer = await getForumViewer()
   if (!viewer) {
     return (
-      <div className="rounded-xl border border-dashed p-5">
+      <div className="rounded-2xl bg-card p-5 sm:p-6">
         <p className="font-display text-lg font-semibold">Sohbete katıl</p>
         <p className="mt-1 text-muted-foreground">Yanıt yazmak için giriş yapman gerekiyor.</p>
         <Link
           href={`/giris?callbackUrl=${encodeURIComponent(base)}`}
-          className={buttonVariants({ size: "lg", className: "mt-3" })}
+          className={buttonVariants({ size: "lg", className: "mt-3 rounded-full" })}
         >
           Giriş yap
         </Link>

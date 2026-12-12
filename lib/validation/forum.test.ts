@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { createPostSchema, createTopicSchema, editPostSchema, parsePage, topicFlagSchema } from "./forum"
+import { createPostSchema, createTopicSchema, editPostSchema, parseForumQuery, parsePage, topicFlagSchema } from "./forum"
 
 const id = "cmabcdefghij1234567890xyz"
 
@@ -24,7 +24,7 @@ describe("createTopicSchema", () => {
 
 describe("createPostSchema", () => {
   it("2-10000 karakter, alıntı kimliği isteğe bağlı", () => {
-    expect(createPostSchema.parse({ topicId: id, body: " ok ", quotedPostId: "" })).toEqual({ topicId: id, body: "ok", quotedPostId: undefined })
+    expect(createPostSchema.parse({ topicId: id, body: " ok ", quotedPostId: "" })).toEqual({ topicId: id, body: "ok", quotedPostId: undefined, photoIds: [] })
     expect(createPostSchema.safeParse({ topicId: id, body: "a" }).success).toBe(false)
     expect(createPostSchema.safeParse({ topicId: id, body: "a".repeat(10_001) }).success).toBe(false)
     expect(createPostSchema.safeParse({ topicId: id, body: "tamam", quotedPostId: "x'; --" }).success).toBe(false)
@@ -50,4 +50,20 @@ describe("editPostSchema / topicFlagSchema / parsePage", () => {
     expect(parsePage(["4", "5"])).toBe(4)
     expect(parsePage("999999")).toBe(500)
   })
+})
+
+describe("parseForumQuery", () => {
+  it("kırpar, boşlukları tek boşluğa indirir", () => expect(parseForumQuery("  kabak \n  koyu\t ")).toBe("kabak koyu"))
+  it("2 karakterden kısa => boş", () => {
+    expect(parseForumQuery("a")).toBe("")
+    expect(parseForumQuery("  a  ")).toBe("")
+    expect(parseForumQuery("ab")).toBe("ab")
+  })
+  it("en çok 80 karakter", () => expect(parseForumQuery("a".repeat(200))).toHaveLength(80))
+  it("dize olmayan değer => boş; dizide ilk eleman", () => {
+    expect(parseForumQuery(undefined)).toBe("")
+    expect(parseForumQuery(5)).toBe("")
+    expect(parseForumQuery(["çadır", "x"])).toBe("çadır")
+  })
+  it("kontrol karakterlerini boşluğa çevirir", () => expect(parseForumQuery("ab\u0000cd")).toBe("ab cd"))
 })

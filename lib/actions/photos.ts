@@ -18,8 +18,10 @@ export async function deletePhotoAction(_prev: ActionState, formData: FormData):
   const user = toAuthzUser((await auth())?.user)
   if (!user) return { message: "Giriş yapmalısın." }
   try {
-    const p = await prisma.photo.findUnique({ where: { id }, select: { uploaderId: true, campsite: { select: { slug: true } } } })
+    const p = await prisma.photo.findUnique({ where: { id }, select: { uploaderId: true, forumPostId: true, campsite: { select: { slug: true } } } })
     if (!p) return { message: "Fotoğraf bulunamadı." }
+    // Forum iletisi fotoğrafı ileti düzenlenerek çıkarılır (konu önbelleği orada tazelenir).
+    if (p.forumPostId) return { message: "Bu fotoğrafı iletini düzenleyerek kaldırabilirsin." }
     if (!can(user, "photo.delete", { ownerId: p.uploaderId ?? undefined })) return { message: "Bu işlem için yetkin yok." }
     const rl = await enforceRateLimit("review:edit", user.id)
     if (!rl.ok) return { message: rl.message }

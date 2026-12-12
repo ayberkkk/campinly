@@ -79,7 +79,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           {children}
         </main>
         <SiteFooter />
-        <Suspense fallback={<div aria-hidden="true" className="fixed inset-x-0 bottom-0 z-40 h-[calc(var(--tabbar-height)+env(safe-area-inset-bottom,0px))] border-t bg-background md:hidden" />}>
+        <Suspense fallback={<div aria-hidden="true" className="glass fixed inset-x-3 bottom-(--tabbar-inset) z-40 mx-auto h-(--tabbar-height) max-w-md rounded-full md:hidden" />}>
           <MainNav variant="tabs" />
         </Suspense>
         <Toaster position="top-center" />

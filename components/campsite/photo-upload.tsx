@@ -9,6 +9,7 @@ import { deletePhotoAction } from "@/lib/actions/photos"
 import { initialActionState } from "@/lib/actions/types"
 import type { OwnPhoto } from "@/lib/services/photos"
 import { CAPTION_MAX } from "@/lib/services/photo-limits"
+import { shrinkImage } from "@/lib/ui/shrink-image"
 import { cn } from "@/lib/utils"
 
 type Item = {
@@ -18,29 +19,6 @@ type Item = {
   caption: string
   state: "ready" | "uploading" | "done" | "pending" | "error"
   message?: string
-}
-
-const MAX_SIDE = 2000
-
-/** Telefon fotoğraflarını yüklemeden önce küçült (zayıf bağlantıda hızlı); başarısız olursa orijinali gönder. */
-async function shrink(file: File): Promise<File> {
-  try {
-    const bmp = await createImageBitmap(file)
-    const scale = Math.min(1, MAX_SIDE / Math.max(bmp.width, bmp.height))
-    if (scale === 1 && file.size < 4 * 1024 * 1024 && file.type === "image/jpeg") {
-      bmp.close()
-      return file
-    }
-    const canvas = document.createElement("canvas")
-    canvas.width = Math.round(bmp.width * scale)
-    canvas.height = Math.round(bmp.height * scale)
-    canvas.getContext("2d")!.drawImage(bmp, 0, 0, canvas.width, canvas.height)
-    bmp.close()
-    const blob = await new Promise<Blob | null>((res) => canvas.toBlob(res, "image/jpeg", 0.86))
-    return blob ? new File([blob], file.name.replace(/\.\w+$/, "") + ".jpg", { type: "image/jpeg" }) : file
-  } catch {
-    return file
-  }
 }
 
 export function PhotoUploader({ slug }: { slug: string }) {
@@ -71,7 +49,7 @@ export function PhotoUploader({ slug }: { slug: string }) {
     for (const it of itemsRef.current.filter((i) => i.state === "ready" || i.state === "error")) {
       patch(it.key, { state: "uploading", message: undefined })
       try {
-        const small = await shrink(it.file)
+        const small = await shrinkImage(it.file)
         const fd = new FormData()
         fd.set("file", small)
         fd.set("caption", it.caption)

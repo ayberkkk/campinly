@@ -1,6 +1,7 @@
 import { z } from "zod"
 import { ADMIN_REPORT_TARGETS, PHOTO_REJECT_REASONS, SUGGESTION_REJECT_REASONS, SUSPEND_DURATIONS } from "@/lib/admin-labels"
 import { ADDRESS_MAX, capacityField, descriptionField, FEES, FEE_NOTE_MAX, HOURS_MAX, KINDS, latField, lngField, nameField, NOTE_MAX, phoneField, triState, websiteField } from "@/lib/validation/suggest"
+import { CATEGORY_DESCRIPTION_MAX, CATEGORY_NAME_MAX } from "@/lib/forum-limits"
 import { CONTENT_MODES } from "@/lib/validation/account"
 
 /** Yönetim eylemleri için Zod şemaları (docs/STAGE-F-CONTRACT.md). */
@@ -26,6 +27,16 @@ export const moderateContentSchema = z.object({
   op: z.enum(["hide", "restore", "delete"], { error: "Geçersiz işlem." }),
   reason: optionalReason,
 })
+
+/** Forum konusu taşıma ve kategori formları. */
+export const moveTopicSchema = z.object({ topicId: id, categorySlug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Kategori seç.").max(200) })
+export const categorySchema = z.object({
+  id: z.preprocess((v) => (v === "" ? undefined : v), id.optional()),
+  name: z.string().transform((s) => s.replace(/\s+/g, " ").trim()).pipe(z.string().min(3, "Ad en az 3 karakter olmalı.").max(CATEGORY_NAME_MAX, `Ad en çok ${CATEGORY_NAME_MAX} karakter olabilir.`)),
+  description: z.string().transform((s) => s.replace(/\s+/g, " ").trim()).pipe(z.string().min(10, "Açıklama en az 10 karakter olmalı.").max(CATEGORY_DESCRIPTION_MAX, `Açıklama en çok ${CATEGORY_DESCRIPTION_MAX} karakter olabilir.`)),
+  order: z.string().trim().regex(/^\d{1,3}$/, "Sıra 0 ile 999 arasında bir sayı olmalı.").transform(Number),
+})
+export const categoryIdSchema = z.object({ id })
 
 /** Şikâyetleri reddet (içerik dokunulmaz) ya da çözüldü olarak kapat. */
 export const closeReportsSchema = z.object({ ...target, reason: optionalReason })

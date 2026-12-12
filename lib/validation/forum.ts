@@ -1,5 +1,7 @@
 import { z } from "zod"
 
+import { MAX_PHOTOS_PER_POST } from "@/lib/services/photo-limits"
+
 export const TOPIC_TITLE_MIN = 8
 export const TOPIC_TITLE_MAX = 120
 export const POST_BODY_MIN = 2
@@ -38,7 +40,11 @@ export function bodySchema(min: number, label = "İleti") {
 /** Boş dize → undefined. */
 const optional = <T extends z.ZodType>(schema: T) => z.preprocess((v) => (v === "" || v === null ? undefined : v), schema.optional())
 
+/** İletiye bağlanacak fotoğraf kimlikleri (önceden yüklenmiş taslaklar). */
+const photoIds = z.array(id("Fotoğraf bulunamadı.")).max(MAX_PHOTOS_PER_POST, `Bir iletiye en çok ${MAX_PHOTOS_PER_POST} fotoğraf ekleyebilirsin.`).default([])
+
 export const createTopicSchema = z.object({
+  photoIds,
   categorySlug: slug,
   title,
   body: bodySchema(FIRST_POST_BODY_MIN, "İlk ileti"),
@@ -47,6 +53,7 @@ export const createTopicSchema = z.object({
 export type CreateTopicInput = z.infer<typeof createTopicSchema>
 
 export const createPostSchema = z.object({
+  photoIds,
   topicId: id("Konu bulunamadı."),
   body: bodySchema(POST_BODY_MIN),
   quotedPostId: optional(id("Alıntılanan ileti bulunamadı.")),
@@ -55,6 +62,8 @@ export type CreatePostInput = z.infer<typeof createPostSchema>
 
 /** Düzenlemede asgari uzunluk ilk gönderi olup olmadığına bağlı (eylem katmanı `bodySchema` ile ayrıca denetler). */
 export const editPostSchema = z.object({
+  /** Tanımsız: formda fotoğraf alanı yok, fotoğraflara dokunulmaz. */
+  photoIds: photoIds.removeDefault().optional(),
   postId: id("İleti bulunamadı."),
   body: bodySchema(POST_BODY_MIN),
   title: optional(title),
@@ -73,6 +82,16 @@ export const topicFlagSchema = z.object({
   flag: z.enum(TOPIC_FLAGS),
   on: onSchema,
 })
+
+/** Forum arama sorgusu (?q=): boşluklar tek boşluğa iner, en çok 80 karakter; 2 karakterden kısaysa "" (arama yapılmaz). */
+export const FORUM_QUERY_MIN = 2
+export const FORUM_QUERY_MAX = 80
+export function parseForumQuery(value: unknown): string {
+  const raw = Array.isArray(value) ? value[0] : value
+  if (typeof raw !== "string") return ""
+  const q = raw.replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, FORUM_QUERY_MAX).trim()
+  return q.length >= FORUM_QUERY_MIN ? q : ""
+}
 
 /** Sayfa numarası (?sayfa=): geçersizse 1. */
 export const MAX_PAGE = 500

@@ -9,7 +9,7 @@ export function StatTile({ label, value, hint, href, className }: { label: strin
   const body = (
     <>
       <div className="flex items-center gap-2.5">
-        <Waymark className="h-5" />
+        <Waymark className="size-5" />
         <p className="text-sm font-medium text-muted-foreground">{label}</p>
       </div>
       <p className="mt-2 font-display text-3xl font-bold tabular-nums">{typeof value === "number" ? value.toLocaleString("tr-TR") : value}</p>

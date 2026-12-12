@@ -27,7 +27,7 @@ export function ShareButton({ title, className }: { title: string; className?: s
       type="button"
       onClick={share}
       className={cn(
-        "flex h-12 min-w-16 shrink-0 flex-col items-center justify-center gap-1 rounded-lg px-1 text-xs leading-none font-medium text-muted-foreground outline-none transition-[background-color,transform,translate,scale] duration-150 ease-out-strong focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-95 active:bg-muted",
+        "flex h-12 min-w-16 shrink-0 flex-col items-center justify-center gap-1 rounded-lg px-1 text-xs leading-none font-medium text-foreground outline-none transition-[background-color,transform,translate,scale] duration-150 ease-out-strong focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-95 active:bg-muted",
         className
       )}
     >

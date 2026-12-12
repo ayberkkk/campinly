@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest"
 import type { CampsiteDetail } from "@/lib/services/campsites"
-import { absoluteUrl, breadcrumbJsonLd, campgroundJsonLd, forumTopicJsonLd, itemListJsonLd } from "./jsonld"
+import { absoluteUrl, breadcrumbJsonLd, campgroundJsonLd, forumPlainText, forumTopicJsonLd, itemListJsonLd } from "./jsonld"
 
 const ORIGINAL = process.env.NEXT_PUBLIC_SITE_URL
 beforeEach(() => {
@@ -122,19 +122,60 @@ describe("breadcrumb / itemList / forum", () => {
     ])
   })
 
-  it("forum konusu: silinmiş üye URL'siz", () => {
-    const j = forumTopicJsonLd({
-      title: "Soru",
-      path: "/forum/genel/soru",
-      author: { name: "Silinmiş üye", path: null },
-      publishedAt: "2026-01-01T00:00:00.000Z",
-      replyCount: 4,
-    }) as J
-    expect(j["@type"]).toBe("DiscussionForumPosting")
-    expect(j.author).toEqual({ "@type": "Person", name: "Silinmiş üye" })
-    expect((j.interactionStatistic as J).userInteractionCount).toBe(4)
-    expect(forumTopicJsonLd({ title: "x", path: "/f", author: { name: "A", path: "/u/a" }, publishedAt: "", replyCount: 0 })).toMatchObject({
-      author: { url: "https://ornek.test/u/a" },
+  describe("forumTopicJsonLd", () => {
+    const topic = (over: Partial<Parameters<typeof forumTopicJsonLd>[0]> = {}) =>
+      forumTopicJsonLd({
+        title: "Soru",
+        path: "/forum/genel/soru",
+        categoryName: "Genel",
+        author: { name: "Silinmiş üye", path: null },
+        text: "Gövde metni",
+        publishedAt: "2026-01-01T00:00:00.000Z",
+        modifiedAt: null,
+        replyCount: 4,
+        likeCount: 2,
+        comments: [],
+        ...over,
+      }) as J
+
+    it("zorunlu alanlar; silinmiş üye URL'siz; sayaçlar", () => {
+      const j = topic()
+      expect(j["@type"]).toBe("DiscussionForumPosting")
+      expect(j.author).toEqual({ "@type": "Person", name: "Silinmiş üye" })
+      expect(j.datePublished).toBe("2026-01-01T00:00:00.000Z")
+      expect(j.text).toBe("Gövde metni")
+      expect(j.commentCount).toBe(4)
+      expect(j.url).toBe("https://ornek.test/forum/genel/soru")
+      expect(j.dateModified).toBeUndefined()
+      expect(j.isPartOf).toEqual({ "@type": "WebPage", name: "Genel", url: "https://ornek.test/forum/genel" })
+      expect(j.interactionStatistic).toEqual([
+        { "@type": "InteractionCounter", interactionType: "https://schema.org/CommentAction", userInteractionCount: 4 },
+        { "@type": "InteractionCounter", interactionType: "https://schema.org/LikeAction", userInteractionCount: 2 },
+      ])
+      expect(topic({ author: { name: "A", path: "/u/a" } }).author).toMatchObject({ url: "https://ornek.test/u/a" })
     })
+
+    it("düzenlenmişse dateModified; metin boşsa text yazılmaz", () => {
+      const j = topic({ modifiedAt: "2026-02-01T00:00:00.000Z", text: "" })
+      expect(j.dateModified).toBe("2026-02-01T00:00:00.000Z")
+      expect("text" in j).toBe(false)
+    })
+
+    it("yorumlar: url = <yol>#g-<id>, yazar/tarih/metin/beğeni", () => {
+      const j = topic({ comments: [{ id: "c1", text: "Yanıt", author: { name: "B", path: "/u/b" }, publishedAt: "2026-01-02T00:00:00.000Z", likeCount: 1 }] })
+      const [c] = j.comment as J[]
+      expect(c["@type"]).toBe("Comment")
+      expect(c.url).toBe("https://ornek.test/forum/genel/soru#g-c1")
+      expect(c.text).toBe("Yanıt")
+      expect(c.author).toEqual({ "@type": "Person", name: "B", url: "https://ornek.test/u/b" })
+      expect(c.datePublished).toBe("2026-01-02T00:00:00.000Z")
+    })
+
+    it("yorum yoksa comment alanı yok", () => expect("comment" in topic()).toBe(false))
+  })
+
+  it("forumPlainText: markdown temizler ve keser", () => {
+    expect(forumPlainText("# Başlık\n\n**kalın** [bağ](http://x) <b>html</b>")).toBe("Başlık kalın bağ html")
+    expect(forumPlainText("a".repeat(50), 10)).toBe(`${"a".repeat(10)}…`)
   })
 })

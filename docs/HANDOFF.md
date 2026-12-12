@@ -21,6 +21,18 @@ Plan aşamaları: a altyapı · b OSM/harita · c yorum/foto/kamp yaptım · d f
 - Son doğrulama (2026-12-10, aşama h sonu): typecheck, lint, 503 test temiz; aşama f sonunda: `next build` başarılı; yerel prod duman testi (`SKIP_ENV_VALIDATION=1 npx next start -p 3101`; bu bayrak olmadan `lib/env.ts` yerel geliştirme parolalarıyla üretim başlatmayı bilerek reddeder) ana sayfa, harita, liste, forum, giriş/kayıt, yasal, öneri sayfaları 200; /admin girişe yönlendiriyor. `/sitemap.xml` henüz yok (aşama h).
 - Yeni bilgisayar notu: `package-lock.json` eşzamansız olabilir (`npm ci` hata verirse `npm install`); PostGIS imajı arm64 değil → `DOCKER_DEFAULT_PLATFORM=linux/amd64 docker compose up -d`; `npx next typegen` gerekir; migration'lar `npm run db:deploy`, örnek üyelerin rozetleri `npm run db:badges`.
 
+## Blog (yapıldı, commit edilmedi, 2026-12-12)
+
+Ayrıntı ve sıradaki yazılar: `docs/BLOG.md`. Göç: `20261212200000_blog_post`. Üretimde yazılar taslak yüklenmeli, kullanıcı okuyup yayınlamalı.
+
+## Forum ayrı kimlik + ana sayfa iki bölüm (yapıldı, commit edilmedi, 2026-12-12)
+Kullanıcı isteği: foruma giren farklı bir yere girdiğini anlasın; kendi başlık/alt bilgisi; SEO ve altyapı. Ana sitenin tümden yeniden tasarımından vazgeçildi. Görsel kurallar `DESIGN.md` §9 ve §11.
+- **Forum:** `app/forum/layout.tsx` kabuğu, yeni `/forum/ara` (başlık + ileti araması, noindex, robots kapalı, IP başına 30/dk; IP bilinmiyorsa genel 300/dk), numaralı sayfalama, yanıt bekleyenler, konu altında aynı kategoriden konular, konu → kamp ve il bağlantısı, il sayfasında "Forumda bu il".
+- **SEO:** `lib/seo/forum-metadata.ts` (başlık, açıklama, canonical, paylaşım kartı; görsel `public/foto/forum-og.jpg`), `DiscussionForumPosting` metin + yorumlarla, forumda `BreadcrumbList`, boş kategori noindex ve site haritası dışı, site haritası `forum:index` etiketiyle tazelenir.
+- **Ana sayfa:** iki bölüm Vengeance UI (Image Scatter, Image Collage, Image Reveal List) ve Animate UI (Highlight) davranışlarından uyarlandı; paket eklenmedi.
+- **Düzeltilen eski hata:** giriş/yönetim/harita sayfasından istemci gezintisiyle çıkınca site başlığı gizli kalıyordu (`:has()` + Activity).
+- **Kalan:** gerçek telefonda denenmedi; `ForumPost.body` aramasında indeks yok (forum büyüyünce trigram indeksi); Rich Results Test canlı adres ister; başka sayfadaki iletiye giden alıntı bağlantısı yalnızca aynı sayfada çalışır (eskiden beri).
+
 ## Aşama (d) — Forum (yapıldı, 2026-12-09)
 Sözleşme: `docs/STAGE-D-CONTRACT.md` (+ "bc notları"). `/forum`, `/forum/[kategori]`, `/forum/[kategori]/[konu]`, `/forum/yeni?kategori=&kamp=`. Markdown (`react-markdown` + `remark-gfm`, ham HTML/görsel kapalı, güvenli bağlantılar), alıntı, beğeni, takip, düzenle/sil (yumuşak), moderatör sabitle/kilitle (AuditLog), şikâyet (FORUM_TOPIC/FORUM_POST), bildirim kayıtları (TOPIC_REPLY, QUOTE; commit sonrası, yalnızca aktif üyeler). Proxy'de forum 404 kapısı (`lib/forum-gate.ts`). Yeni üye bağlantı kuralı artık markdown AST ile (`lib/validation/links.ts`, yorumlar dahil). Hız sınırları: forum:topic/post/like/mod. Kalan: düzenle/sil/moderatör akışları tarayıcıda denenmedi; bildirim arayüzü aşama (e).
 
@@ -101,3 +113,10 @@ Kapsam yalnızca arayüz kalitesi/UX (yeni özellik yok). emil-design-eng + web-
 - Fotoğraf onayı (admin kuyruğu): onaylayınca `evaluateBadges(uploaderId)` + `updateTag(userTag(uploaderId))` çağır (PHOTOGRAPHER rozeti, profil sayacı).
 - Üye askıya alma / silme / geri alma: `updateTag(userTag(id))`, `forgetProfileGate(username)` (`lib/profile-gate.ts`) ve `updateTag("user:name:<username>")` çağır; yoksa profil 404/200 durumu önbellek süresi kadar gecikir.
 - Görünen ad değişimi: forum/yorum önbelleklerindeki yazar adları hemen güncellenmez (kabul edilen bayatlık, dakikalar); yalnızca profil (`user:<id>`) anında tazelenir.
+
+## Forum fotoğrafları, forum yönetimi, ana sayfa (2026-12-12, commit yok)
+
+- **Forum fotoğrafı:** ileti başına en çok 6. Seçilince `/api/forum/photos` ile taslak yüklenir, ileti kaydedilince bağlanır; 24 saat bağlanmayan taslak sonraki yüklemelerde temizlenir. Yeni üyenin fotoğrafı `/admin/fotograflar` onayına düşer. Servis: `lib/services/forum-photos.ts`. Migration yok.
+- **Yönetim:** `/admin/forum` (moderatör), `/admin/forum/[id]` (sabitle, kilitle, taşı, gizle, sil), `/admin/forum/kategoriler` (yalnız yönetici). Taşınan konunun eski adresi 308 ile yönlenir; kayıt `AuditLog` içindedir, bu yüzden taşıma kayıtları silinmemeli.
+- **Ana sayfa:** bkz. `DESIGN.md` §12. Eski çubuk işareti yerine favicon.
+- **Bilinen:** taşıma araması `AuditLog` JSON alanında indekssizdir (kayıt çok büyürse ayrı tablo); geçit önbelleği süreç içidir (çok sunucuda 60 sn gecikme).

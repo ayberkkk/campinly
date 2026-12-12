@@ -15,17 +15,22 @@ import {
   loadLatestTopics,
   loadTopicPage,
   loadTopics,
+  loadSearchTopics,
+  loadTopicsByProvince,
+  loadUnansweredTopics,
   plainExcerpt,
   SelfLikeError,
   setLike,
   setSubscription,
   setTopicFlag,
   TopicLockedError,
+  FORUM_PAGE_SIZE,
 } from "./forum"
 
 const tag = `fttest-${Date.now()}`
 let category = { id: "", slug: "" }
 let campsiteId = ""
+let baseProvId = ""
 const userIds: string[] = []
 const topicIds: string[] = []
 const [A, B, C] = [0, 1, 2]
@@ -33,7 +38,8 @@ const [A, B, C] = [0, 1, 2]
 beforeAll(async () => {
   const cat = await prisma.forumCategory.findFirstOrThrow({ orderBy: { order: "asc" }, select: { id: true, slug: true } })
   category = cat
-  campsiteId = (await prisma.campsite.create({ data: { slug: tag, name: tag, kind: "CAMP_SITE", status: "PUBLISHED", source: "USER", fee: "UNKNOWN" } })).id
+  baseProvId = (await prisma.province.create({ data: { name: "Ana Sınama İli", slug: `${tag}-il`, plateCode: 8000 + Math.floor(Math.random() * 900) } })).id
+  campsiteId = (await prisma.campsite.create({ data: { slug: tag, name: tag, kind: "CAMP_SITE", status: "PUBLISHED", source: "USER", fee: "UNKNOWN", provinceId: baseProvId } })).id
   for (const n of ["a", "b", "c"]) {
     const u = await prisma.user.create({ data: { email: `${tag}-${n}@test.local`, username: `ft${Date.now().toString(36)}${n}`, displayName: `Test ${n}`, emailVerified: new Date() } })
     userIds.push(u.id)
@@ -45,6 +51,7 @@ afterAll(async () => {
   await prisma.auditLog.deleteMany({ where: { actorId: { in: userIds } } })
   await prisma.forumTopic.deleteMany({ where: { authorId: { in: userIds } } })
   await prisma.campsite.deleteMany({ where: { id: campsiteId } })
+  await prisma.province.deleteMany({ where: { id: baseProvId } })
   await prisma.user.deleteMany({ where: { id: { in: userIds } } })
   await prisma.$disconnect()
 })
@@ -271,5 +278,101 @@ describe("plainExcerpt", () => {
     const long = plainExcerpt("a".repeat(500))
     expect(long.length).toBe(201)
     expect(long.endsWith("…")).toBe(true)
+  })
+})
+
+describe("liste özeti, ilk ileti, yanıtsız, il, arama", () => {
+  const provSlug = `ftp-${Date.now().toString(36)}`
+  let provId = ""
+  let provCampId = ""
+
+  beforeAll(async () => {
+    provId = (await prisma.province.create({ data: { name: "Sınama İli", slug: provSlug, plateCode: 9000 + Math.floor(Math.random() * 900) } })).id
+    provCampId = (await prisma.campsite.create({ data: { slug: `${tag}-pc`, name: `${tag} pc`, kind: "CAMP_SITE", status: "PUBLISHED", source: "USER", fee: "UNKNOWN", provinceId: provId } })).id
+  })
+  afterAll(async () => {
+    await prisma.forumTopic.deleteMany({ where: { campsiteId: provCampId } })
+    await prisma.campsite.deleteMany({ where: { id: provCampId } })
+    await prisma.province.deleteMany({ where: { id: provId } })
+  })
+
+  it("excerpt ilk iletiden (~150 karakter) gelir; campsite il bilgisi taşır; topic page firstPost verir", async () => {
+    const t = await createTopic(userIds[A], { category, title: `Özet testi ${tag}`, body: `**Kalın** ${"uzun ".repeat(80)}`, campsiteId: provCampId })
+    topicIds.push(t.topicId)
+    const { items } = await loadTopics(category.slug, 1)
+    const it = items.find((i) => i.id === t.topicId)!
+    expect(it.excerpt.startsWith("Kalın uzun")).toBe(true)
+    expect(it.excerpt.length).toBeLessThanOrEqual(151)
+    expect(it.campsite).toEqual({ slug: `${tag}-pc`, name: `${tag} pc`, province: { slug: provSlug, name: "Sınama İli" } })
+    const p1 = await loadTopicPage(category.slug, t.slug, 1)
+    expect(p1?.firstPost).toMatchObject({ id: t.postId, likeCount: 0, editedAt: null })
+    expect(p1?.topic.excerpt).toBe(it.excerpt)
+    // Sonraki sayfada da firstPost gelir.
+    for (let n = 0; n < FORUM_PAGE_SIZE; n++) await prisma.forumPost.create({ data: { topicId: t.topicId, authorId: userIds[B], body: `y${n}` } })
+    await prisma.forumTopic.update({ where: { id: t.topicId }, data: { postCount: FORUM_PAGE_SIZE + 1 } })
+    const p2 = await loadTopicPage(category.slug, t.slug, 2)
+    expect(p2?.page).toBe(2)
+    expect(p2?.firstPost?.id).toBe(t.postId)
+    // Düzenleme sonrası editedAt dolar.
+    await editPost((await findPublishedPost(t.postId))!, { body: "Düzenlenmiş gövde metni yeterince uzun." })
+    expect((await loadTopicPage(category.slug, t.slug, 1))?.firstPost?.editedAt).not.toBeNull()
+  })
+
+  it("loadUnansweredTopics: yanıtsız, kilitsiz, sabitsiz, yayında; yanıt gelince düşer", async () => {
+    const open = await newTopic(`Yanıtsız ${tag}`)
+    const replied = await newTopic(`Yanıtlı ${tag}`)
+    const locked = await newTopic(`Kilitli ${tag}`)
+    const pinned = await newTopic(`Sabit ${tag}`)
+    await createPost(userIds[B], { topicId: replied.topicId, body: "yanıt" })
+    await prisma.forumTopic.update({ where: { id: locked.topicId }, data: { locked: true } })
+    await prisma.forumTopic.update({ where: { id: pinned.topicId }, data: { pinned: true } })
+    const ids = (await loadUnansweredTopics(50)).map((t) => t.id)
+    expect(ids).toContain(open.topicId)
+    for (const x of [replied, locked, pinned]) expect(ids).not.toContain(x.topicId)
+    // en yeni önce
+    const own = (await loadUnansweredTopics(50)).filter((t) => t.title.endsWith(tag))
+    expect(own.map((t) => t.createdAt)).toEqual([...own.map((t) => t.createdAt)].sort().reverse())
+  })
+
+  it("loadTopicsByProvince: yalnızca yayındaki kampa bağlı konular", async () => {
+    const withCamp = await createTopic(userIds[A], { category, title: `İl konusu ${tag}`, body, campsiteId: provCampId })
+    topicIds.push(withCamp.topicId)
+    const noCamp = await newTopic(`İlsiz konu ${tag}`)
+    const hidden = await createTopic(userIds[A], { category, title: `Gizli il konusu ${tag}`, body, campsiteId: provCampId })
+    topicIds.push(hidden.topicId)
+    await prisma.forumTopic.update({ where: { id: hidden.topicId }, data: { status: "HIDDEN" } })
+    const ids = (await loadTopicsByProvince(provSlug)).map((t) => t.id)
+    expect(ids).toContain(withCamp.topicId)
+    expect(ids).not.toContain(noCamp.topicId)
+    expect(ids).not.toContain(hidden.topicId)
+    await prisma.campsite.update({ where: { id: provCampId }, data: { status: "HIDDEN" } })
+    expect(await loadTopicsByProvince(provSlug)).toEqual([])
+    await prisma.campsite.update({ where: { id: provCampId }, data: { status: "PUBLISHED" } })
+    expect(await loadTopicsByProvince("yok-boyle-il")).toEqual([])
+  })
+
+  it("loadSearchTopics: Türkçe katlama, başlık+gövde, yalnızca yayında, joker kaçışı", async () => {
+    const key = `zq${Date.now().toString(36)}`
+    const byTitle = await createTopic(userIds[A], { category, title: `Çıralı Şelalesi ${key}`, body })
+    const byBody = await createTopic(userIds[A], { category, title: `Başka başlık ${tag} b`, body: `Gövdede ÇADIR ve ${key} geçiyor, yeterince uzun metin.` })
+    const hidden = await createTopic(userIds[A], { category, title: `Gizli ${key} konu`, body })
+    topicIds.push(byTitle.topicId, byBody.topicId, hidden.topicId)
+    await prisma.forumTopic.update({ where: { id: hidden.topicId }, data: { status: "DELETED" } })
+    const r = await loadSearchTopics(`CIRALI selalesi ${key}`, 1)
+    expect(r.items.map((i) => i.id)).toEqual([byTitle.topicId])
+    const r2 = await loadSearchTopics(`çadır ${key}`, 1)
+    expect(r2.items.map((i) => i.id)).toEqual([byBody.topicId])
+    const r3 = await loadSearchTopics(key, 1)
+    expect(r3.total).toBe(2)
+    expect(r3.items[0].id).toBe(byTitle.topicId) // başlık eşleşmesi önce
+    expect(r3.items.map((i) => i.id)).not.toContain(hidden.topicId)
+    // joker kaçışı: "%" her şeyi eşlemez, "_" tek karakter joker değildir
+    expect((await loadSearchTopics("%%", 1)).total).toBe(0)
+    expect((await loadSearchTopics(`${key.slice(0, 3)}_${key.slice(4)}`, 1)).total).toBe(0)
+    // SQL enjeksiyonu denemesi yalnızca düz metindir
+    expect((await loadSearchTopics("'; DROP TABLE \"ForumTopic\"; --", 1)).total).toBe(0)
+    expect(await loadSearchTopics("", 1)).toMatchObject({ items: [], total: 0 })
+    // sayfa sınırı: aralık dışı sayfa son sayfaya iner
+    expect((await loadSearchTopics(key, 99)).page).toBe(1)
   })
 })

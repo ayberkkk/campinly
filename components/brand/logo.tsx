@@ -61,7 +61,7 @@ export function Logo({
       <LogoMark className={size === "lg" ? "size-10" : "size-7"} />
       <span
         className={cn(
-          "font-display font-bold tracking-tight",
+          "font-display font-bold tracking-tight whitespace-nowrap",
           size === "lg" ? "text-3xl" : "text-[1.375rem] leading-none"
         )}
       >

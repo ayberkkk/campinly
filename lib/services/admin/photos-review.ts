@@ -6,6 +6,8 @@ import type { Prisma } from "@/lib/generated/prisma/client"
 import { campsiteTag } from "@/lib/services/campsites"
 import { evaluateBadges } from "@/lib/services/badges"
 import type { PhotoRejectedPayload } from "@/lib/services/notifications"
+import { topicWriteTags } from "@/lib/services/forum"
+import { DRAFT_PHOTO_WHERE } from "@/lib/services/forum-photos"
 import { userTag } from "@/lib/services/profile"
 import { deleteObject } from "@/lib/storage/s3"
 import { publicUrl } from "@/lib/storage/url"
@@ -34,6 +36,8 @@ export type PendingPhoto = {
   caption: string | null
   createdAt: string
   campsite: { id: string; slug: string; name: string; province: string | null } | null
+  /** Forum iletisine eklenen fotoğraf: konu başlığı ve adresi. */
+  topic: { title: string; href: string } | null
   uploader: { id: string; username: string; displayName: string } | null
 }
 
@@ -42,7 +46,8 @@ export type PendingPhotoPage = { items: PendingPhoto[]; total: number; page: num
 /** En eski önce. Yükleyen silinmişse "Silinmiş üye". */
 export async function listPendingPhotos(viewer: AuthzUser, page = 1): Promise<PendingPhotoPage> {
   assertCan(viewer, "content.hide")
-  const where = { status: "PENDING", source: "USER" } as const
+  // Gönderilmemiş forum taslakları kuyruğa girmez.
+  const where = { status: "PENDING" as const, source: "USER" as const, NOT: DRAFT_PHOTO_WHERE }
   const total = await prisma.photo.count({ where })
   const pageCount = Math.max(Math.ceil(total / PENDING_PHOTO_PAGE_SIZE), 1)
   const p = Math.min(Math.max(Math.trunc(page) || 1, 1), pageCount)
@@ -60,6 +65,7 @@ export async function listPendingPhotos(viewer: AuthzUser, page = 1): Promise<Pe
       storageKey: true,
       variants: true,
       campsite: { select: { id: true, slug: true, ...CAMP_NAME_SELECT } },
+      forumPost: { select: { id: true, topic: { select: { id: true, title: true, slug: true, category: { select: { slug: true } } } } } },
       uploader: { select: { id: true, username: true, displayName: true, status: true } },
     },
   })
@@ -74,6 +80,7 @@ export async function listPendingPhotos(viewer: AuthzUser, page = 1): Promise<Pe
       caption: r.caption,
       createdAt: r.createdAt.toISOString(),
       campsite: r.campsite ? { id: r.campsite.id, slug: r.campsite.slug, name: campDisplayName(r.campsite), province: r.campsite.province?.name ?? null } : null,
+      topic: r.forumPost ? { title: r.forumPost.topic.title, href: `/admin/forum/${r.forumPost.topic.id}` } : null,
       uploader: r.uploader ? { id: r.uploader.id, username: r.uploader.username, displayName: r.uploader.status === "DELETED" ? "Silinmiş üye" : r.uploader.displayName } : null,
     }
   })
@@ -97,15 +104,16 @@ export async function approvePhotos(actor: AuthzUser, ids: string[], opts: { ip?
     const res = await prisma.$transaction(async (tx) => {
       await assertFreshCan(tx, actor, "content.hide")
       await tx.$queryRaw`SELECT "id" FROM "Photo" WHERE "id" = ${id} FOR UPDATE`
-      const p = await tx.photo.findUnique({ where: { id }, select: { status: true, uploaderId: true, campsiteId: true, campsite: { select: { slug: true } } } })
-      if (!p) return "not_found" as const
+      const p = await tx.photo.findUnique({ where: { id }, select: { status: true, uploaderId: true, campsiteId: true, campsite: { select: { slug: true } }, forumPost: { select: { topic: { select: { id: true, title: true, slug: true, category: { select: { slug: true } } } } } } } })
+      // Gönderilmemiş forum taslağı kuyrukta yoktur; kimliğiyle de işlenemez.
+      if (!p || (await tx.photo.count({ where: { AND: [DRAFT_PHOTO_WHERE, { id }] } })) > 0) return "not_found" as const
       if (p.status !== "PENDING") return "not_pending" as const
       if (p.campsiteId) await tx.$queryRaw`SELECT "id" FROM "Campsite" WHERE "id" = ${p.campsiteId} FOR UPDATE`
       await tx.photo.update({ where: { id }, data: { status: "PUBLISHED" } })
       if (p.campsiteId) await recountPhotos(tx, p.campsiteId)
       if (p.uploaderId) await tx.user.updateMany({ where: { id: p.uploaderId, status: { not: "DELETED" } }, data: { approvedPostCount: { increment: 1 } } })
       await writeAudit(tx, { actorId: actor.id, action: "photo.approve", targetType: "PHOTO", targetId: id, metadata: { targetUserId: p.uploaderId, campsiteId: p.campsiteId }, ip: opts.ip })
-      return { uploaderId: p.uploaderId, slug: p.campsite?.slug ?? null }
+      return { uploaderId: p.uploaderId, slug: p.campsite?.slug ?? null, topic: p.forumPost?.topic ?? null }
     })
     if (typeof res === "string") {
       out.skipped.push({ id, reason: res })
@@ -113,6 +121,7 @@ export async function approvePhotos(actor: AuthzUser, ids: string[], opts: { ip?
     }
     out.done.push(id)
     if (res.slug) tags.add(campsiteTag(res.slug))
+    if (res.topic) for (const t of topicWriteTags({ id: res.topic.id, categorySlug: res.topic.category.slug })) tags.add(t)
     if (res.uploaderId) {
       uploaders.add(res.uploaderId)
       tags.add(userTag(res.uploaderId))
@@ -136,18 +145,24 @@ export async function rejectPhotos(actor: AuthzUser, ids: string[], reason: Phot
       await tx.$queryRaw`SELECT "id" FROM "Photo" WHERE "id" = ${id} FOR UPDATE`
       const p = await tx.photo.findUnique({
         where: { id },
-        select: { status: true, uploaderId: true, campsiteId: true, storageKey: true, variants: true, campsite: { select: { slug: true, ...CAMP_NAME_SELECT } }, uploader: { select: { status: true } } },
+        select: { status: true, uploaderId: true, campsiteId: true, storageKey: true, variants: true, campsite: { select: { slug: true, ...CAMP_NAME_SELECT } }, uploader: { select: { status: true } }, forumPost: { select: { topic: { select: { id: true, title: true, slug: true, category: { select: { slug: true } } } } } } },
       })
-      if (!p) return "not_found" as const
+      // Gönderilmemiş forum taslağı kuyrukta yoktur; kimliğiyle de işlenemez.
+      if (!p || (await tx.photo.count({ where: { AND: [DRAFT_PHOTO_WHERE, { id }] } })) > 0) return "not_found" as const
       if (p.status !== "PENDING") return "not_pending" as const
       await tx.photo.update({ where: { id }, data: { status: "DELETED" } })
       if (p.campsiteId) await tx.campsite.updateMany({ where: { id: p.campsiteId, coverPhotoId: id }, data: { coverPhotoId: null } })
-      if (p.uploaderId && p.campsite && p.uploader && p.uploader.status !== "DELETED") {
-        const payload: PhotoRejectedPayload = { campsiteSlug: p.campsite.slug, campsiteName: campDisplayName(p.campsite), reason }
+      const topic = p.forumPost?.topic ?? null
+      const payload: PhotoRejectedPayload | null = p.campsite
+        ? { campsiteSlug: p.campsite.slug, campsiteName: campDisplayName(p.campsite), reason }
+        : topic
+          ? { topicPath: `/forum/${topic.category.slug}/${topic.slug}`, topicTitle: topic.title, reason }
+          : null
+      if (p.uploaderId && payload && p.uploader && p.uploader.status !== "DELETED") {
         await tx.notification.create({ data: { userId: p.uploaderId, type: "PHOTO_REJECTED", payload: payload as unknown as Prisma.InputJsonObject } })
       }
       await writeAudit(tx, { actorId: actor.id, action: "photo.reject", targetType: "PHOTO", targetId: id, metadata: { targetUserId: p.uploaderId, campsiteId: p.campsiteId, photoReason: reason }, ip: opts.ip })
-      return { uploaderId: p.uploaderId, slug: p.campsite?.slug ?? null, storage: photoStorageKeys(p) }
+      return { uploaderId: p.uploaderId, slug: p.campsite?.slug ?? null, topic, storage: photoStorageKeys(p) }
     })
     if (typeof res === "string") {
       out.skipped.push({ id, reason: res })
@@ -156,6 +171,7 @@ export async function rejectPhotos(actor: AuthzUser, ids: string[], reason: Phot
     out.done.push(id)
     keys.push(...res.storage)
     if (res.slug) tags.add(campsiteTag(res.slug))
+    if (res.topic) for (const t of topicWriteTags({ id: res.topic.id, categorySlug: res.topic.category.slug })) tags.add(t)
     if (res.uploaderId) tags.add(userTag(res.uploaderId))
   }
   if (keys.length) {

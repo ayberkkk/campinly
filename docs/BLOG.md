@@ -1,0 +1,24 @@
+# Blog
+
+Amaç: "kamp yapılacak yerler", "çadır nereye kurulur" gibi aramalardan ziyaretçi almak ve onu haritaya, il sayfalarına taşımak.
+
+## Nasıl çalışır
+- Yazılar `BlogPost` tablosunda; yönetim: `/admin/blog` (yalnızca admin). Markdown yazılır, önizlenir, taslak ya da yayında olur.
+- Adresler: `/blog`, `/blog/konu/<konu>`, `/blog/<yazı>`. Konular `lib/content/blog.ts`. Yazısı olmayan konu 404; boş blog `noindex`.
+- Yayın koşulu: özet en az 50 karakter, en az 150 kelime, kapak açıklaması. Yayınlanmış yazının adresi değişmez.
+- Her yazıda isteğe bağlı il ve özellik: altta o süzgece uyan gerçek kamp kartları çıkar.
+- Olmayan ya da taslak adres gerçek 404: `lib/page-gate.ts` (proxy). Aynı kapı il/ilçe sayfalarında da var.
+- SEO: canonical, Open Graph, BlogPosting + BreadcrumbList JSON-LD, site haritası. Ana sayfa, üst menü ve altbilgiden bağlantı.
+- İlk yazılar `content/blog/*.md`. `npm run db:seed:blog` taslak açar, `-- --yayinla` yayınlar; var olana dokunmaz.
+
+## Sıradaki yazılar (öneri; arama hacmi ölçülmedi)
+1. Muğla'da kamp: Marmaris, Datça, Fethiye (rotalar, il: mugla)
+2. İzmir çevresinde hafta sonu kampı (rotalar, il: izmir)
+3. İstanbul'a yakın kamp alanları (rotalar, il: istanbul)
+4. Uyku tulumu nasıl seçilir: konfor sıcaklığı ne demek? (ekipman)
+5. Çocukla kamp: ilk gece için plan (ilk-kamp)
+6. Köpekle kamp (özellik: evcil)
+7. Kışın kamp yapılır mı? (ilk-kamp)
+8. Karavanla deniz kıyısı (karavan, özellik: karavan)
+
+Yayına çıkınca Search Console'daki gerçek sorgulara göre bu sırayı değiştir.

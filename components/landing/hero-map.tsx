@@ -1,15 +1,8 @@
 import Link from "next/link"
 
-import { ContourLines } from "@/components/brand/contour"
 import type { LandingData } from "@/components/landing/data"
 import { ICON_PATHS } from "@/lib/ui/icon-paths"
 import { cn } from "@/lib/utils"
-
-const PEAKS = [
-  { cx: 250, cy: 210, rings: 10, r0: 14, step: 15, seed: 1.1 },
-  { cx: 120, cy: 120, rings: 6, r0: 10, step: 14, seed: 3.3 },
-  { cx: 330, cy: 280, rings: 8, r0: 12, step: 13, seed: 0.4 },
-]
 
 function Plaque({ kind, fee }: { kind: "CAMP_SITE" | "CARAVAN_SITE"; fee: "FREE" | "PAID" | "UNKNOWN" }) {
   const body = fee === "FREE" ? "var(--ember)" : fee === "PAID" ? "var(--primary)" : "var(--card)"
@@ -83,10 +76,9 @@ export function HeroMap({ data, ariaLabel, caption, className }: { data: Landing
       {/* Telefonda işaretler yüksek konumdaki noktalarda harita kutusunun üstüne taşar; başlığa binmesin diye üst pay */}
       <div className="pt-9 sm:pt-0">
       <div className="relative isolate aspect-[1000/430] w-full">
-        <ContourLines peaks={PEAKS} className="absolute inset-0 -z-10 size-full opacity-80" />
         <svg viewBox="0 0 1000 430" role="img" aria-label={ariaLabel} className="absolute inset-0 size-full">
           {data.outline ? (
-            <path d={data.outline} fill="var(--accent)" fillOpacity="0.55" stroke="var(--contour)" strokeWidth="1.1" strokeLinejoin="round" className="land-fade" />
+            <path d={data.outline} fill="oklch(0.9 0.045 155)" stroke="var(--background)" strokeWidth="1.4" strokeLinejoin="round" className="land-fade" />
           ) : null}
           <g fill="none" stroke="var(--primary)" strokeWidth="5.6" strokeLinecap="round" opacity="0.9">
             {data.bands.map((d, i) => (

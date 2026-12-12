@@ -5,36 +5,44 @@ import { LegalPage } from "@/components/legal/legal-page"
 
 export const metadata: Metadata = { title: "Açık rıza metni" }
 
+const CONTACT = "iletisim@campinly.com"
+
 export default function Page() {
   return (
     <LegalPage
       title="Açık Rıza Metni"
-      intro="Bu metin, kişisel verilerinin yurt dışına aktarılması ve isteğe bağlı iletişim tercihlerin için rızanı kapsar."
+      intro="Bu metin, kişisel verilerinin yurt dışındaki hizmet sağlayıcılarına aktarılması ve isteğe bağlı duyuru e-postaları için verdiğin rızayı kapsar."
     >
-      <h2>1. Yurt dışına aktarım (zorunlu)</h2>
+      <h2>1. Yurt dışına aktarım</h2>
       <p>
-        <Link href="/yasal/aydinlatma-metni">Aydınlatma metnini</Link> okudum. E-posta adresim, kullanıcı adım ve
-        oturum bilgilerimin; Google ile giriş, e-posta gönderimi ve barındırma hizmetleri için kullanılan, yurt
-        dışında bulunan sunuculara aktarılmasına ve oralarda işlenmesine açık rıza veriyorum.
+        <Link href="/yasal/aydinlatma-metni">Aydınlatma metnini</Link> okudum. Aşağıdaki verilerimin, belirtilen
+        amaçlarla yurt dışındaki hizmet sağlayıcılarına aktarılmasına ve orada işlenmesine açık rıza veriyorum.
       </p>
       <ul>
-        <li>Aktarılan veri: [VERİ KATEGORİLERİ]</li>
-        <li>Alıcılar ve ülkeler: [HİZMET SAĞLAYICI VE ÜLKE LİSTESİ]</li>
-        <li>Amaç: giriş yapılabilmesi, doğrulama ve bilgilendirme e-postalarının iletilmesi, hizmetin sunulması.</li>
+        <li>Aktarılan veriler: e-posta adresi, kullanıcı adı, görünen ad, oturum ve işlem güvenliği bilgileri (IP adresi), yüklediğim içerikler.</li>
+        <li>
+          Alıcılar ve ülkeler: Google LLC, ABD (yalnızca Google ile giriş yaparsam); [BARINDIRMA SAĞLAYICISI VE
+          ÜLKESİ]; [E-POSTA SAĞLAYICISI VE ÜLKESİ].
+        </li>
+        <li>Amaç: giriş yapabilmem, doğrulama ve bildirim e-postalarının iletilmesi, sitenin barındırılması ve yedeklenmesi.</li>
       </ul>
       <p>
-        Rızamı dilediğim zaman geri alabileceğimi, bu durumda yurt dışı aktarım gerektiren hizmetlerin (ör. Google
-        ile giriş) kullanılamayabileceğini biliyorum.
+        Rızamı dilediğim zaman geri alabileceğimi biliyorum. Geri alırsam yurt dışına aktarım gerektiren hizmetler
+        (ör. Google ile giriş) kullanılamayabilir.
       </p>
 
       <h2>2. Duyuru e-postaları (isteğe bağlı)</h2>
       <p>
-        Yeni özellikler ve duyurular hakkında e-posta almayı kabul edersem, bu tercihimi hesap ayarlarımdan veya
-        her e-postadaki bağlantıdan istediğim zaman geri alabilirim. Bu rıza, üyeliğin ön koşulu değildir.
+        Yeni özellikler ve duyurular hakkında e-posta almayı kabul edebilirim. Bu rıza üyeliğin ön koşulu değildir
+        ve istediğim zaman geri alabilirim. Şu anda duyuru e-postası gönderilmiyor; gönderilmeye başlanırsa her
+        e-postada aboneliği bırakma bağlantısı bulunur.
       </p>
 
       <h2>3. Rızanın geri alınması</h2>
-      <p>Rızanı geri almak için [KVKK İLETİŞİM E-POSTASI] adresine yazabilirsin.</p>
+      <p>
+        Rızanı <a href={`mailto:${CONTACT}`}>{CONTACT}</a> adresine kayıtlı e-posta adresinden yazarak geri
+        alabilirsin. Geri alma, o zamana kadar yapılmış işlemleri etkilemez.
+      </p>
     </LegalPage>
   )
 }

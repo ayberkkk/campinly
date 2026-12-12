@@ -11,8 +11,7 @@ import type { CampsiteListItem } from "@/lib/ui/campsite-types"
 import { cn } from "@/lib/utils"
 
 /**
- * "Kamp kartı": ruhsat/izin kartı gibi. Üstte tür + ad + yer, ortada kesik perforasyon çizgisi
- * (iki yanda çentik), altta olanak ikonları ve ücret. Sağda puan damgası.
+ * "Kamp kartı": üstte tür + ad + yer, altta olanak ikonları ve ücret; çizgi yok, bölümleri boşluk ayırır. Sağda puan damgası.
  * `onShowOnMap` verilirse haritada göster düğmesi çıkar (harita paneli).
  */
 export function CampCard({
@@ -38,9 +37,9 @@ export function CampCard({
       data-selected={selected || undefined}
       onClick={onShowOnMap ? () => onShowOnMap(item) : undefined}
       className={cn(
-        "group/card relative flex flex-col rounded-xl border bg-card text-card-foreground transition-[border-color,box-shadow,transform,translate,scale] duration-150 ease-out-strong",
-        "[@media(hover:hover)]:has-[a:hover]:border-primary/50 has-[a:focus-visible]:border-ring has-[a:focus-visible]:ring-3 has-[a:focus-visible]:ring-ring/50",
-        "data-[selected]:border-ember data-[selected]:ring-2 data-[selected]:ring-ember/40",
+        "group/card relative flex flex-col rounded-2xl bg-card text-card-foreground shadow-[0_0_0_1px_oklch(0.2_0.03_160/0.05),0_8px_24px_-12px_oklch(0.2_0.03_160/0.22)] transition-[box-shadow,transform,translate,scale] duration-150 ease-out-strong",
+        "[@media(hover:hover)]:has-[a:hover]:shadow-[0_0_0_1px_oklch(0.2_0.03_160/0.07),0_14px_32px_-12px_oklch(0.2_0.03_160/0.34)] has-[a:focus-visible]:ring-3 has-[a:focus-visible]:ring-ring/50",
+        "data-[selected]:ring-2 data-[selected]:ring-ember",
         // Basılı: büyük yüzeyde hafif (0.99); harita panelinde kartın kendisi de basılabilir
         onShowOnMap ? "cursor-pointer active:scale-[0.99]" : "has-[a:active]:scale-[0.99]",
         className
@@ -55,7 +54,7 @@ export function CampCard({
           height={360}
           sizes="(min-width: 1024px) 24rem, (min-width: 640px) 45vw, 92vw"
           priority={priority}
-          className="aspect-video w-full rounded-t-xl border-b object-cover"
+          className="aspect-video w-full rounded-t-2xl object-cover"
         />
       ) : null}
       <div className={cn("flex items-start gap-3", compact ? "p-3 pb-2.5" : "p-4 pb-3")}>
@@ -66,7 +65,7 @@ export function CampCard({
             width={72}
             height={72}
             sizes="72px"
-            className="size-[4.5rem] shrink-0 rounded-lg object-cover ring-1 ring-border"
+            className="size-[4.5rem] shrink-0 rounded-lg object-cover"
           />
         ) : null}
         <div className="min-w-0 flex-1">
@@ -91,14 +90,7 @@ export function CampCard({
         <RatingStamp avg={item.ratingAvg} count={item.ratingCount} size={compact ? "sm" : "md"} />
       </div>
 
-      {/* Perforasyon: iki yanda çentik, ortada kesik çizgi */}
-      <div aria-hidden="true" className="relative mx-0 h-px border-inherit">
-        <span className="absolute inset-x-3 top-0 border-t border-dashed border-border" />
-        <span className="absolute top-1/2 -left-[0.4375rem] size-3.5 -translate-y-1/2 rounded-full border border-inherit bg-background" style={{ clipPath: "inset(0 0 0 50%)" }} />
-        <span className="absolute top-1/2 -right-[0.4375rem] size-3.5 -translate-y-1/2 rounded-full border border-inherit bg-background" style={{ clipPath: "inset(0 50% 0 0)" }} />
-      </div>
-
-      <div className={cn("flex items-center gap-2", compact ? "p-3 pt-2.5" : "p-4 pt-3")}>
+      <div className={cn("flex items-center gap-2", compact ? "mt-auto p-3 pt-0" : "mt-auto p-4 pt-0")}>
         {/* En çok 2 etiketli olanak + "+n": dar kartta "+n" tek başına alt satıra düşmez */}
         <AmenityRow item={item} max={5} className="min-w-0 flex-1" />
         {item.distanceKm !== undefined ? (
@@ -133,7 +125,7 @@ export function CampCard({
 /** Kartla aynı iskelet: yer değiştirmesin diye aynı iç boşluk ve yükseklik. */
 export function CampCardSkeleton({ compact = false }: { compact?: boolean }) {
   return (
-    <div aria-hidden="true" className="animate-pulse rounded-xl border bg-card">
+    <div aria-hidden="true" className="animate-pulse rounded-2xl bg-card shadow-[0_0_0_1px_oklch(0.2_0.03_160/0.05),0_8px_24px_-12px_oklch(0.2_0.03_160/0.22)]">
       <div className={cn("flex items-start gap-3", compact ? "p-3 pb-2.5" : "p-4 pb-3")}>
         <div className="min-w-0 flex-1">
           <div className="h-4 w-2/5 rounded bg-muted" />
@@ -142,8 +134,7 @@ export function CampCardSkeleton({ compact = false }: { compact?: boolean }) {
         </div>
         <div className={cn("shrink-0 rounded-full bg-muted", compact ? "size-11" : "size-14")} />
       </div>
-      <div className="mx-3 border-t border-dashed border-border" />
-      <div className={cn("flex items-center gap-2", compact ? "p-3 pt-2.5" : "p-4 pt-3")}>
+      <div className={cn("flex items-center gap-2", compact ? "mt-auto p-3 pt-0" : "mt-auto p-4 pt-0")}>
         <div className="h-7 flex-1 rounded-md bg-muted" />
         <div className="h-7 w-20 rounded-full bg-muted" />
       </div>

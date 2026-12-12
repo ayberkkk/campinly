@@ -79,3 +79,9 @@ Kamp listesi için fr mevcut `searchCampsites({ il, ilce, sort: "rating", page, 
 
 ## bc notu (teslim)
 İmzalar aynen duruyor (`CampsiteDetail` gerçek tip adı). Ek dışa aktarımlar: `lib/services/places.ts` → `PLACES_TAG`, `PROVINCE_INDEX_MIN` (1), `DISTRICT_INDEX_MIN` (3), `listIndexablePlaces()`, `numberPossessive`, `formatCount`; `lib/seo/jsonld.ts` → `siteBase()`. Sayılar kamp listesiyle aynı koşul: PUBLISHED + konumu olan. `caravan` = `caravansAllowed = true`, `rated` = `ratingCount > 0`.
+
+## bc notu (forum yeniden tasarımı: SEO katmanı)
+- `forumTopicJsonLd` imzası genişledi: `{ title, path, categoryName, author, text, publishedAt, modifiedAt, replyCount, likeCount, comments[] }`. Google "Discussion forum" belgesine göre (2026-09 sürümü): zorunlu `author.name`, `datePublished`, `text|image|video` (yorumda da aynı); önerilen `author.url`, `comment`, `commentCount`, `dateModified`, `headline`, `url`, `interactionStatistic` (Comment/Like/View...), `isPartOf`. Çok sayfalı konuda `url` = 1. sayfa adresi; `text` yalnızca bu sayfada tam metin varsa. Yorum `url` = `<path>#g-<id>`. `forumPlainText(markdown, max)` ham metni üretir.
+- Sitemap: yayında konusu olmayan forum kategorisi girmez; kategori `lastModified` = son konu etkinliği. Sitemap önbelleği `forum:index` etiketini de taşır (konu açma/silme/yanıt/düzenleme tazeler, beğeni tazelemez; yeniden üretim tembel).
+- robots: `/forum/ara` (arama sonuçları) `/forum/yeni` gibi kapalı; sayfa ayrıca `noindex` olmalı. `/forum/ara` ve `/forum/yeni` proxy 404 kapısından muaf (`RESERVED_FORUM_SLUGS`); bu sluglarla kategori açılamaz.
+- İl sayfası: `listTopicsByProvince(il, 5)` varsa "Forumda bu il" bölümü (tarama için düz bağlantılar).

@@ -14,5 +14,13 @@ export class MergeError extends Error {
 }
 /** Konum Türkiye il sınırları içinde değil (il bulunamadı). */
 export class OutsideTurkeyError extends Error {}
+/** Konusu olan forum kategorisi silinemez. */
+export class CategoryInUseError extends Error {
+  constructor(public topics: number) {
+    super("Kategoride konu var")
+  }
+}
+/** Forum kategorisi adı kullanılamaz; `message` üyeye gösterilebilir. */
+export class CategoryNameError extends Error {}
 /** Öneri artık PENDING değil ya da bulunamadı. */
 export class SuggestionStateError extends Error {}

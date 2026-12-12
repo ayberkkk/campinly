@@ -2,125 +2,122 @@ import Image from "next/image"
 import Link from "next/link"
 import { ArrowRight } from "lucide-react"
 
-import { ContourLines } from "@/components/brand/contour"
-import { AmenityRow } from "@/components/campsite/amenity-row"
 import { RatingStamp } from "@/components/campsite/rating-stamp"
-import { CampIcon } from "@/components/icons/camp-icons"
-import { Carousel } from "@/components/landing/carousel"
 import type { FeaturedCamp } from "@/components/landing/featured"
+import { samplePhotos } from "@/components/landing/province-photos"
 import { Reveal } from "@/components/landing/reveal"
+import { ScatterBoard } from "@/components/landing/scatter-board"
 import type { LandingContent } from "@/content/landing"
-import { FEE_LABEL, KIND_LABEL } from "@/lib/ui/campsite-format"
+import { FEE_LABEL } from "@/lib/ui/campsite-format"
 import { cn } from "@/lib/utils"
 
-/**
- * Fotoğrafı olmayan alan için arazi şeridi: kot çizgileri, ücrete göre ton (ücretsiz sarı, ücretli yeşil, bilinmiyor nötr),
- * solda patika işareti ve tür simgesi. Dekoratiftir; fotoğraf gelince yerini ona bırakır.
- */
-function TerrainBand({ kind, fee }: { kind: FeaturedCamp["kind"]; fee: FeaturedCamp["fee"] }) {
-  return (
-    <div
-      aria-hidden="true"
-      className={cn(
-        "relative isolate h-full w-full overflow-hidden",
-        fee === "FREE" ? "bg-ember/30" : fee === "PAID" ? "bg-accent" : "bg-secondary"
-      )}
-    >
-      <ContourLines animate={false} className="absolute inset-0 -z-10 size-full opacity-90" />
-      <span className="absolute top-4 bottom-12 left-4 w-3.5 overflow-hidden rounded-[5px] bg-primary">
-        <span className="absolute inset-x-0 top-1/2 h-1/3 -translate-y-1/2 bg-background" />
-      </span>
-      <span className="absolute bottom-3.5 left-4 flex size-11 items-center justify-center rounded-full bg-background text-primary ring-1 ring-border">
-        <CampIcon name={kind === "CARAVAN_SITE" ? "caravan" : "tent"} className="size-6" />
-      </span>
-    </div>
-  )
-}
+/** Dağınıklık sabittir (sunucu ve istemci aynı çizer): eğim (derece), masaüstünde ve mobilde aşağı kayma (rem) */
+const SCATTER = [
+  { r: -5, y: 1.5, my: 0 },
+  { r: 3, y: 0, my: 1.5 },
+  { r: -2, y: 3, my: 0.5 },
+  { r: 5, y: 0.75, my: 2 },
+  { r: -4, y: 2.25, my: 0 },
+  { r: 4, y: 0.5, my: 1.25 },
+  { r: -3, y: 2.75, my: 0.5 },
+  { r: 2, y: 0, my: 2 },
+  { r: -6, y: 2, my: 0 },
+  { r: 4, y: 1, my: 1.5 },
+]
 
-export function FeaturedCamps({ c, carousel, camps }: { c: LandingContent["featured"]; carousel: LandingContent["carousel"]; camps: FeaturedCamp[] }) {
+/** Giriş: kart en yakın kenardan dönerek gelir (Vengeance UI "Image Scatter" deseni; rastgelelik yerine sabit değer). */
+const ENTER = [
+  { x: "-22rem", y: "-3rem", r: -42 },
+  { x: "-6rem", y: "-24rem", r: 28 },
+  { x: "2rem", y: "-26rem", r: -24 },
+  { x: "8rem", y: "-24rem", r: 34 },
+  { x: "22rem", y: "-2rem", r: 46 },
+  { x: "-22rem", y: "5rem", r: 38 },
+  { x: "-6rem", y: "24rem", r: -30 },
+  { x: "1rem", y: "26rem", r: 26 },
+  { x: "7rem", y: "24rem", r: -36 },
+  { x: "22rem", y: "6rem", r: -44 },
+]
+
+const CARD = "w-[calc(50%-0.25rem)] sm:w-[calc(33.333%-0.5rem)] lg:w-[calc(20%-0.125rem)]"
+/** Altı ve daha az kartta masaüstünde tek sıra: kartlar hafif üst üste biner, alt satırda tek kart kalmaz */
+const ONE_ROW = "lg:-mx-3 lg:w-[calc(16.6%+1.5rem)]"
+const BOARD = "mt-8 flex flex-wrap items-start justify-center gap-x-2 gap-y-4 pb-8 lg:gap-x-0 lg:gap-y-2 lg:pb-12"
+
+/** Öne çıkan alanlar: masaya saçılmış fotoğraflar. Kampın fotoğrafı yoksa doğa görseli konur ve "Örnek görsel" yazar. */
+export function FeaturedCamps({ c, camps }: { c: LandingContent["featured"]; camps: FeaturedCamp[] }) {
   if (camps.length === 0) return null
+  const samples = samplePhotos(camps.map((k) => ({ provinceSlug: k.provinceSlug, nearSea: k.amenities.nearSea === true, hasCover: k.coverPhotoUrl !== null })))
   return (
-    <Reveal as="section" kind="stagger" aria-labelledby="oneciklan-baslik" className="border-y bg-secondary/70 py-12 md:py-20">
-      <Carousel
-        label={c.carouselLabel}
-        prevLabel={carousel.prev}
-        nextLabel={carousel.next}
-        header={
+    <Reveal as="section" kind="stagger" aria-labelledby="oneciklan-baslik" className="overflow-hidden bg-secondary/70 py-12 md:py-20">
+      <div className="px-safe mx-auto max-w-6xl">
+        <div className="flex flex-col items-start gap-x-8 gap-y-2 md:flex-row md:items-end md:justify-between">
           <div>
             <h2 id="oneciklan-baslik" className="text-title font-semibold">
               {c.heading}
             </h2>
             <p className="mt-1.5 max-w-[56ch] text-pretty text-muted-foreground">{c.lead}</p>
-            <Link href={c.allLink.href} className="mt-2 inline-flex h-11 items-center gap-1.5 font-semibold text-primary underline decoration-primary/40 underline-offset-4 hover:decoration-primary">
-              {c.allLink.label}
-              <ArrowRight aria-hidden="true" className="size-4" />
-            </Link>
           </div>
-        }
-      >
-        {camps.map((k, i) => (
-          <li key={k.slug} style={{ "--i": Math.min(i, 5) } as React.CSSProperties} className="rv w-[17.5rem] shrink-0 snap-start sm:w-[19.5rem]">
-            <article className="group/camp relative flex h-full flex-col rounded-2xl border bg-card transition-[border-color,transform,translate,scale] duration-150 ease-out-strong has-[a:hover]:border-primary/60 has-[a:active]:scale-[0.99] has-[a:focus-visible]:ring-3 has-[a:focus-visible]:ring-ring/50">
-              <div className="relative h-36 overflow-hidden rounded-t-2xl border-b">
-                {k.coverPhotoUrl ? (
-                  <Image
-                    src={k.coverPhotoUrl}
-                    alt=""
-                    fill
-                    sizes="312px"
-                    draggable={false}
-                    className="object-cover transition-transform duration-700 ease-out-strong group-hover/camp:scale-105"
-                  />
-                ) : (
-                  <TerrainBand kind={k.kind} fee={k.fee} />
-                )}
-              </div>
-              <div className="absolute top-[6.5rem] right-4 rounded-full bg-card p-1">
-                <RatingStamp avg={k.ratingAvg} count={k.ratingCount} size="md" />
-              </div>
-              <div className="flex flex-1 flex-col p-4 pt-3.5">
-                <p className="text-[0.8125rem] text-muted-foreground">{KIND_LABEL[k.kind]}</p>
-                <h3 className="mt-0.5 pr-14 font-display text-xl leading-tight font-semibold text-balance">
-                  <Link
-                    href={`/kamp/${k.slug}`}
-                    draggable={false}
-                    className="rounded-sm outline-none after:absolute after:inset-0 after:content-[''] hover:underline"
-                  >
-                    {k.title}
-                  </Link>
-                </h3>
-                {k.place ? <p className="mt-1 text-[0.9375rem] leading-tight text-muted-foreground">{k.place}</p> : null}
-                <div className="mt-auto flex flex-col items-start gap-3 pt-4">
-                  <AmenityRow item={k} max={5} className="min-w-0" />
-                  <span
-                    className={cn(
-                      "inline-flex h-7 shrink-0 items-center rounded-full px-2.5 text-[0.8125rem] font-semibold",
-                      k.fee === "FREE" ? "bg-ember text-ember-foreground" : "bg-secondary text-secondary-foreground"
-                    )}
-                  >
-                    {FEE_LABEL[k.fee]}
-                  </span>
-                </div>
-              </div>
-            </article>
-          </li>
-        ))}
-      </Carousel>
+          <Link href={c.allLink.href} className="inline-flex h-11 shrink-0 items-center gap-1.5 font-semibold text-primary underline decoration-primary/40 underline-offset-4 hover:decoration-primary">
+            {c.allLink.label}
+            <ArrowRight aria-hidden="true" className="size-4" />
+          </Link>
+        </div>
+
+        <ScatterBoard label={c.heading} className={BOARD}>
+          {camps.map((k, i) => {
+            const s = SCATTER[i % SCATTER.length]
+            const sample = samples[i]
+            return (
+              <li
+                key={k.slug}
+                data-card=""
+                style={{ "--i": Math.min(i, 6), "--r": `${s.r}deg`, "--y": `${s.y}rem`, "--my": `${s.my}rem`, "--fx": ENTER[i % ENTER.length].x, "--fy": ENTER[i % ENTER.length].y, "--fr": `${ENTER[i % ENTER.length].r}deg` } as React.CSSProperties}
+                className={cn("rv scatter-card group/kart relative [--dy:var(--my)] hover:z-40! has-[a:focus-visible]:z-40! lg:[--dy:var(--y)]", CARD, camps.length <= 6 && ONE_ROW, i >= 6 && "max-lg:hidden")}
+              >
+                <article className="relative translate-y-(--dy) rotate-(--r) rounded-xl bg-card p-2 pb-3.5 shadow-[0_1px_2px_rgb(16_38_28/0.12),0_10px_24px_-8px_rgb(16_38_28/0.28)] transition-[translate,rotate,scale] duration-200 ease-out-strong group-hover/kart:rotate-0 group-hover/kart:scale-[1.03] has-[a:active]:scale-[0.98] has-[a:focus-visible]:ring-3 has-[a:focus-visible]:ring-ring/50 group-data-[dragging]/kart:scale-[1.05]! motion-reduce:transition-none [@media(pointer:fine)]:cursor-grab group-data-[dragging]/kart:cursor-grabbing sm:p-2.5 sm:pb-4">
+                  <div className="relative aspect-[4/5] overflow-hidden rounded-lg bg-secondary">
+                    <Image src={k.coverPhotoUrl ?? sample ?? ""} alt="" fill sizes="(min-width: 1024px) 230px, (min-width: 640px) 33vw, 50vw" draggable={false} className="object-cover" />
+                    <span
+                      className={cn(
+                        "absolute top-2 left-2 inline-flex h-7 items-center rounded-full px-2.5 text-[0.8125rem] font-semibold",
+                        k.fee === "FREE" ? "bg-ember text-ember-foreground" : "bg-background text-foreground"
+                      )}
+                    >
+                      {FEE_LABEL[k.fee]}
+                    </span>
+                    {sample ? <span className="absolute bottom-2 left-2 rounded-full bg-black/60 px-2 py-0.5 text-xs text-white">Örnek görsel</span> : null}
+                  </div>
+                  <div className="absolute right-3.5 -mt-9 rounded-full bg-card p-1">
+                    <RatingStamp avg={k.ratingAvg} count={k.ratingCount} size="sm" />
+                  </div>
+                  <h3 className="mt-3 pr-3 pl-1 font-display text-base leading-tight font-semibold text-pretty hyphens-auto sm:text-[1.0625rem]">
+                    <Link href={`/kamp/${k.slug}`} draggable={false} className="outline-none after:absolute after:inset-0 after:content-['']">
+                      {k.title}
+                    </Link>
+                  </h3>
+                  {k.place ? <p className="mt-1 px-1 text-sm leading-tight text-muted-foreground">{k.place}</p> : null}
+                </article>
+              </li>
+            )
+          })}
+        </ScatterBoard>
+      </div>
     </Reveal>
   )
 }
 
 export function FeaturedSkeleton() {
   return (
-    <div aria-hidden="true" className="border-y bg-secondary/70 py-12 md:py-20">
+    <div aria-hidden="true" className="overflow-hidden bg-secondary/70 py-12 md:py-20">
       <div className="px-safe mx-auto max-w-6xl">
         <div className="h-9 w-64 rounded bg-secondary" />
         <div className="mt-3 h-5 w-96 max-w-full rounded bg-secondary" />
-      </div>
-      <div className="bleed-track mt-6 flex gap-4 overflow-hidden pb-2">
-        {Array.from({ length: 4 }, (_, i) => (
-          <div key={i} className="h-[19rem] w-[17.5rem] shrink-0 rounded-2xl bg-card sm:w-[19.5rem]" />
-        ))}
+        <div className={BOARD}>
+          {Array.from({ length: 6 }, (_, i) => (
+            <div key={i} className={cn("aspect-[2/3] rounded-xl bg-card", CARD, ONE_ROW)} />
+          ))}
+        </div>
       </div>
     </div>
   )

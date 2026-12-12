@@ -16,7 +16,9 @@ import { bulkHideMissing, setCampsiteCover, setCampsiteStatus, unlockCampsiteFie
 import { findGoogleCandidates, GooglePlaceAlreadyLinkedError, setGooglePlaceId, type GoogleCandidateRow } from "@/lib/services/admin/google-match"
 import { GoogleDisabledError, GoogleLimitError } from "@/lib/services/google-places"
 import { dismissDuplicate } from "@/lib/services/admin/duplicates"
-import { CampsiteUnavailableError, MergeError, OutsideTurkeyError, SuggestionStateError } from "@/lib/services/admin/errors"
+import { deleteCategory, moveTopic, saveCategory } from "@/lib/services/admin/forum"
+import { clearForumGateCache, forgetForumGate } from "@/lib/forum-gate"
+import { CampsiteUnavailableError, CategoryInUseError, CategoryNameError, MergeError, OutsideTurkeyError, SuggestionStateError } from "@/lib/services/admin/errors"
 import { mergeCampsites } from "@/lib/services/admin/merge"
 import { approveSuggestion, rejectSuggestion } from "@/lib/services/admin/suggestions"
 import {
@@ -24,6 +26,9 @@ import {
   landingPayloadSchema,
   approveSuggestionSchema,
   bulkHideSchema,
+  categoryIdSchema,
+  categorySchema,
+  moveTopicSchema,
   campsiteEditSchema,
   campsiteStatusSchema,
   coverSchema,
@@ -107,6 +112,8 @@ function mapError(err: unknown, values?: Record<string, string>): ActionState {
     const msg = err.state === "DELETED" ? "İçerik zaten silinmiş." : err.state === "HIDDEN" ? "İçerik zaten gizli." : err.state === "PENDING" ? "İçerik onay bekliyor." : "İçerik şu anda bu işleme uygun değil."
     return { ok: false, message: `${msg} Sayfayı yenile.`, values }
   }
+  if (err instanceof CategoryInUseError) return { ok: false, message: "Bu kategoride konu kaydı var (gizli ya da silinmiş olabilir); silinemez. Konuları önce başka kategoriye taşı.", values }
+  if (err instanceof CategoryNameError) return { ok: false, fieldErrors: { name: [err.message] }, values }
   if (err instanceof NoOpenReportsError) return { ok: false, message: "Bu hedef için açık şikâyet kalmadı. Sayfayı yenile.", values }
   if (err instanceof CampsiteUnavailableError) return { ok: false, message: "Kamp bulunamadı ya da bu işlem artık uygulanamaz. Sayfayı yenile.", values }
   if (err instanceof OutsideTurkeyError) return { ok: false, fieldErrors: { lat: ["Konum Türkiye sınırları içinde olmalı."] }, values }
@@ -143,11 +150,72 @@ export async function moderateContentAction(_prev: ActionState, formData: FormDa
   try {
     const res = await moderateContent(g.actor, { ...parsed.data, ip: await getClientIp() })
     refresh(res.tags)
+    // Gizlenen/silinen konu hemen gerçek 404 versin (ya da geri gelsin)
+    if (parsed.data.targetType === "FORUM_TOPIC" || parsed.data.targetType === "FORUM_POST") clearForumGateCache()
     const closed = res.resolvedReports > 0 ? ` ${res.resolvedReports} şikâyet kapandı.` : ""
     const verb = parsed.data.op === "hide" ? "gizlendi" : parsed.data.op === "restore" ? "yeniden yayınlandı" : "silindi"
     return { ok: true, message: `İçerik ${verb} (${CONTENT_STATE_LABEL[res.state].toLowerCase()}).${closed}` }
   } catch (err) {
     return mapError(err, values)
+  }
+}
+
+/** Konuyu başka kategoriye taşır. Alanlar: topicId, categorySlug. Eski adres yenisine yönlenir. */
+export async function moveTopicAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const values = { topicId: str(formData, "topicId"), categorySlug: str(formData, "categorySlug") }
+  const g = await gate("topic.move")
+  if ("state" in g) return g.state
+  const parsed = moveTopicSchema.safeParse(values)
+  if (!parsed.success) return invalid(parsed.error, values)
+  const rl = await limited(g.actor)
+  if (rl) return { ...rl, values }
+  try {
+    const res = await moveTopic(g.actor, { ...parsed.data, ip: await getClientIp() })
+    refresh(res.tags)
+    for (const path of [res.from, res.to]) {
+      const [cat, topic] = path.split("/")
+      forgetForumGate(cat, topic)
+    }
+    return { ok: true, message: res.moved ? `Konu ${res.categoryName} kategorisine taşındı.` : "Konu zaten bu kategoride." }
+  } catch (err) {
+    return mapError(err, values)
+  }
+}
+
+/** Forum kategorisi açar ya da düzenler. Alanlar: id (düzenlemede), name, description, order. */
+export async function saveCategoryAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const values = { id: str(formData, "id"), name: str(formData, "name"), description: str(formData, "description"), order: str(formData, "order") }
+  const g = await gate("forum.category.manage")
+  if ("state" in g) return g.state
+  const parsed = categorySchema.safeParse(values)
+  if (!parsed.success) return invalid(parsed.error, values)
+  const rl = await limited(g.actor)
+  if (rl) return { ...rl, values }
+  try {
+    const res = await saveCategory(g.actor, { ...parsed.data, ip: await getClientIp() })
+    refresh(res.tags)
+    forgetForumGate(res.slug, null)
+    return { ok: true, message: res.created ? "Kategori açıldı." : "Kategori kaydedildi." }
+  } catch (err) {
+    return mapError(err, values)
+  }
+}
+
+/** Konusu olmayan kategoriyi siler. Alan: id. */
+export async function deleteCategoryAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const g = await gate("forum.category.manage")
+  if ("state" in g) return g.state
+  const parsed = categoryIdSchema.safeParse({ id: str(formData, "id") })
+  if (!parsed.success) return invalid(parsed.error)
+  const rl = await limited(g.actor)
+  if (rl) return rl
+  try {
+    const res = await deleteCategory(g.actor, { ...parsed.data, ip: await getClientIp() })
+    refresh(res.tags)
+    forgetForumGate(res.slug, null)
+    return { ok: true, message: "Kategori silindi." }
+  } catch (err) {
+    return mapError(err)
   }
 }
 

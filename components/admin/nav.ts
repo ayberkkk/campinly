@@ -1,4 +1,4 @@
-import { Camera, Copy, DatabaseZap, FileClock, FileText, Flag, Inbox, LayoutDashboard, Tent, Users, type LucideIcon } from "lucide-react"
+import { Camera, Copy, DatabaseZap, FileClock, FileText, Flag, Inbox, LayoutDashboard, MessagesSquare, PenLine, Tent, Users, type LucideIcon } from "lucide-react"
 
 /** Yönetim menüsü: gruplar, yollar, görünürlük. Rozet sayıları `AdminChrome`'dan gelir (anahtar = `countKey`). */
 export type AdminNavItem = {
@@ -32,11 +32,23 @@ export const ADMIN_NAV: AdminNavGroup[] = [
       { href: "/admin/osm", label: "OSM içe aktarma", icon: DatabaseZap, adminOnly: true },
     ],
   },
-  { label: "Topluluk", items: [{ href: "/admin/kullanicilar", label: "Kullanıcılar", icon: Users }] },
+  {
+    label: "Topluluk",
+    items: [
+      { href: "/admin/forum", label: "Forum", icon: MessagesSquare },
+      { href: "/admin/kullanicilar", label: "Kullanıcılar", icon: Users },
+    ],
+  },
+  {
+    label: "İçerik",
+    items: [
+      { href: "/admin/blog", label: "Blog", icon: PenLine, adminOnly: true },
+      { href: "/admin/icerik", label: "Site metinleri", icon: FileText, adminOnly: true },
+    ],
+  },
   {
     label: "Sistem",
     items: [
-      { href: "/admin/icerik", label: "Site metinleri", icon: FileText, adminOnly: true },
       { href: "/admin/denetim", label: "Denetim kaydı", icon: FileClock, adminOnly: true },
     ],
   },
@@ -53,9 +65,13 @@ const TITLES: Record<string, string> = {
   "/admin/kamplar/birlestir": "Birleştir",
   "/admin/kamplar": "Kamp alanları",
   "/admin/osm": "OSM içe aktarma",
+  "/admin/forum/kategoriler": "Forum kategorileri",
+  "/admin/forum": "Forum",
   "/admin/kullanicilar": "Kullanıcılar",
   "/admin/denetim": "Denetim kaydı",
   "/admin/icerik": "Site metinleri",
+  "/admin/blog/yeni": "Yeni yazı",
+  "/admin/blog": "Blog",
 }
 
 /** Yol → ekmek kırıntısı. Alt sayfa (ör. kullanıcı ayrıntısı) üst bölümün altına "Ayrıntı" olarak eklenir. */

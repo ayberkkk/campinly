@@ -47,8 +47,9 @@ export default function Page() {
 
       <h2>Resmî kaynaklar</h2>
       <p>
-        Tabiat parkları ve milli park kamp alanları gibi bazı kayıtlar, resmî kurumların yayımladığı bilgilerden
-        derlenir. [KAYNAK LİSTESİ EKLENECEK]
+        Tabiat parkları ve milli park kamp alanları gibi kayıtlar ileride resmî kurumların kamuya açık
+        bilgilerinden eklenebilir. Şu anda resmî kaynaktan aktarılmış kayıt yoktur; eklendiğinde kaynakları burada
+        listelenir.
       </p>
 
       <h2>Kullanıcı katkıları</h2>

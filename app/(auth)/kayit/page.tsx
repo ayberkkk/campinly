@@ -7,7 +7,7 @@ import { googleEnabled } from "@/lib/auth/providers"
 import { AuthShell, DeferredBody } from "@/components/auth/auth-shell"
 import { RegisterForm } from "@/components/auth/register-form"
 
-export const metadata: Metadata = { title: "Üye ol" }
+export const metadata: Metadata = { title: "Ücretsiz üye ol" }
 
 async function Body() {
   await connection()
@@ -18,8 +18,8 @@ async function Body() {
 export default function RegisterPage() {
   return (
     <AuthShell
-      title="Üye ol"
-      description="Yorum yaz, kamp alanlarını kaydet, forumda sohbet et. E-postanı doğruladıktan sonra giriş yapabilirsin."
+      title="Ücretsiz üye ol"
+      description="Üyelik tamamen ücretsiz. Yorum yaz, kamp alanlarını kaydet, forumda sohbet et. E-postanı doğruladıktan sonra giriş yapabilirsin."
     >
       <DeferredBody>
         <Body />

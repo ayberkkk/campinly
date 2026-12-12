@@ -12,6 +12,7 @@ export type FeaturedCamp = {
   slug: string
   title: string
   place: string
+  provinceSlug: string | null
   kind: CampsiteKind
   fee: FeeKind
   ratingAvg: number | null
@@ -48,6 +49,7 @@ async function loadFeaturedCamps(): Promise<FeaturedCamp[]> {
     slug: c.slug,
     title: campTitle(c).title,
     place: placeLabel(c),
+    provinceSlug: c.province?.slug ?? null,
     kind: c.kind,
     fee: c.fee,
     ratingAvg: c.ratingAvg,

@@ -26,6 +26,7 @@ export default function robots(): MetadataRoute.Robots {
         "/kamp/*/yorum",
         "/kamp/*/fotograf",
         "/forum/yeni",
+        "/forum/ara",
       ],
     },
     sitemap: `${site}/sitemap.xml`,

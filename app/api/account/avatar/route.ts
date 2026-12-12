@@ -3,6 +3,7 @@ import { revalidateTag } from "next/cache"
 import { unstable_update } from "@/auth"
 import { can } from "@/lib/authz"
 import { getLiveAccountUser } from "@/lib/auth/live-user"
+import { BodyTooLargeError, readLimitedForm } from "@/lib/limited-body"
 import { enforceRateLimit } from "@/lib/rate-limit"
 import { AvatarError, setAvatar } from "@/lib/services/avatar"
 import { userTag } from "@/lib/services/profile"
@@ -26,26 +27,6 @@ function sameOrigin(req: Request): boolean {
   }
 }
 
-class TooLarge extends Error {}
-
-async function readLimited(req: Request, limit: number): Promise<Buffer> {
-  if (!req.body) throw new Error("no body")
-  const reader = req.body.getReader()
-  const chunks: Uint8Array[] = []
-  let total = 0
-  for (;;) {
-    const { done, value } = await reader.read()
-    if (done) break
-    total += value.byteLength
-    if (total > limit) {
-      await reader.cancel().catch(() => undefined)
-      throw new TooLarge()
-    }
-    chunks.push(value)
-  }
-  return Buffer.concat(chunks)
-}
-
 export async function POST(req: Request) {
   if (!sameOrigin(req)) return fail(403, "İstek reddedildi.")
   const user = (await getLiveAccountUser())?.user ?? null
@@ -62,17 +43,11 @@ export async function POST(req: Request) {
   const rl = await enforceRateLimit("account:avatar", user.id)
   if (!rl.ok) return fail(429, rl.message)
 
-  let body: Buffer
-  try {
-    body = await readLimited(req, limit)
-  } catch (err) {
-    if (err instanceof TooLarge) return fail(413, "Dosya çok büyük (en çok 5 MB).")
-    return fail(400, "İstek okunamadı.")
-  }
   let form: FormData
   try {
-    form = await new Response(new Uint8Array(body), { headers: { "content-type": req.headers.get("content-type") ?? "" } }).formData()
-  } catch {
+    form = await readLimitedForm(req, limit)
+  } catch (err) {
+    if (err instanceof BodyTooLargeError) return fail(413, "Dosya çok büyük (en çok 5 MB).")
     return fail(400, "İstek okunamadı.")
   }
   const file = form.get("file")

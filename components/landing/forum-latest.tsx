@@ -5,47 +5,43 @@ import { RelativeTime } from "@/components/forum/relative-time"
 import type { LandingContent } from "@/content/landing"
 import { listLatestTopics } from "@/lib/services/forum"
 import { formatCount } from "@/lib/ui/campsite-format"
+import { cn } from "@/lib/utils"
 
-/** Topluluk bölümünün sağ paneli: forumun son konuları (önbellekli liste), göreli zaman istemcide. */
+/** Topluluk bölümünün sağı: forumun son konuları konuşma balonu olarak (önbellekli liste), göreli zaman istemcide. */
 export async function ForumLatest({ c }: { c: LandingContent["forum"] }) {
   let topics: Awaited<ReturnType<typeof listLatestTopics>> = []
   try {
-    topics = await listLatestTopics(4)
+    topics = await listLatestTopics(3)
   } catch {
     topics = []
   }
   return (
-    <div role="region" aria-label={c.panelLabel} className="rounded-2xl border bg-card p-5 md:p-6">
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <h3 className="font-display text-xl font-semibold">{c.heading}</h3>
-          <p className="mt-1 max-w-[40ch] text-[0.9375rem] text-pretty text-muted-foreground">{c.lead}</p>
-        </div>
-        <Link href={c.allLink.href} className="inline-flex h-11 shrink-0 items-center gap-1.5 font-semibold text-primary underline decoration-primary/40 underline-offset-4 hover:decoration-primary">
+    <div role="region" aria-label={c.panelLabel} className="min-w-0">
+      <div className="flex flex-wrap items-center justify-between gap-x-4">
+        <h3 className="font-display text-xl font-semibold">{c.heading}</h3>
+        <Link href={c.allLink.href} className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-sm font-semibold text-ember underline decoration-ember/50 underline-offset-4 outline-none hover:decoration-ember focus-visible:ring-3 focus-visible:ring-ember">
           {c.allLink.label}
           <ArrowRight aria-hidden="true" className="size-4" />
         </Link>
       </div>
       {topics.length === 0 ? (
-        <div className="mt-5 flex flex-col items-start gap-3 rounded-xl border border-dashed p-5">
-          <p className="text-muted-foreground">{c.emptyBody}</p>
+        <div className="mt-3 flex flex-col items-start gap-2 rounded-3xl rounded-bl-md bg-card p-5 text-foreground">
+          <p>{c.emptyBody}</p>
           <Link href={c.emptyLink.href} className="prose-link inline-flex min-h-11 items-center">
             {c.emptyLink.label}
           </Link>
         </div>
       ) : (
-        <ol className="mt-3 divide-y">
-          {topics.map((t) => (
-            <li key={t.id}>
+        <ol className="mt-3 flex flex-col gap-3.5">
+          {topics.map((t, i) => (
+            <li key={t.id} className={BUBBLE_SIDE[i % 2]}>
               <Link
                 href={`/forum/${t.categorySlug}/${t.slug}`}
-                className="group/topic -mx-3 flex min-h-[4.5rem] flex-col gap-1 rounded-lg px-3 py-3 outline-none transition-colors hover:bg-accent/60 focus-visible:ring-3 focus-visible:ring-ring/50"
+                className={cn("block rounded-3xl bg-card px-5 py-4 text-foreground outline-none transition-[scale] duration-150 ease-out-strong focus-visible:ring-3 focus-visible:ring-ember active:scale-[0.985]", i % 2 ? "rounded-br-md" : "rounded-bl-md")}
               >
-                <span className="flex items-center gap-2 text-[0.8125rem]">
-                  <span className="inline-flex h-6 items-center rounded-md bg-secondary px-2 font-medium text-secondary-foreground">{t.categoryName}</span>
-                </span>
-                <span className="font-display text-lg leading-snug font-semibold text-balance group-hover/topic:underline group-hover/topic:underline-offset-4">{t.title}</span>
-                <span className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[0.8125rem] text-muted-foreground">
+                <span className="block text-sm font-semibold text-primary">{t.categoryName}</span>
+                <span className="mt-0.5 block font-display text-xl leading-snug font-semibold text-pretty">{t.title}</span>
+                <span className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-sm text-muted-foreground">
                   <span className="truncate">{t.author.displayName}</span>
                   <span className="inline-flex items-center gap-1 tabular-nums">
                     <MessageSquare aria-hidden="true" className="size-3.5" />
@@ -62,16 +58,16 @@ export async function ForumLatest({ c }: { c: LandingContent["forum"] }) {
   )
 }
 
+/** Balonlar sohbet gibi sağa sola yaslanır */
+const BUBBLE_SIDE = ["mr-6 sm:mr-16", "ml-6 sm:ml-16"]
+
 export function ForumLatestSkeleton({ c }: { c: LandingContent["forum"] }) {
   return (
-    <div aria-hidden="true" className="min-h-[26rem] rounded-2xl border bg-card p-5 md:p-6">
-      <h3 className="font-display text-xl font-semibold">{c.heading}</h3>
-      <div className="mt-6 space-y-5">
-        {Array.from({ length: 4 }, (_, i) => (
-          <div key={i} className="space-y-2">
-            <div className="h-5 w-24 rounded bg-secondary" />
-            <div className="h-6 w-4/5 rounded bg-secondary" />
-          </div>
+    <div aria-hidden="true">
+      <h3 className="flex h-11 items-center font-display text-xl font-semibold">{c.heading}</h3>
+      <div className="mt-3 flex flex-col gap-3.5">
+        {[0, 1, 2].map((i) => (
+          <div key={i} className={cn("h-[7.25rem] rounded-3xl bg-card/25", BUBBLE_SIDE[i % 2])} />
         ))}
       </div>
     </div>

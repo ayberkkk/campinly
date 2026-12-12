@@ -55,7 +55,7 @@ export function BodyField({
         className="min-h-28 text-base"
       />
       <p id={hintId} className="text-sm text-muted-foreground">
-        Markdown destekli: **kalın**, _italik_, liste, bağlantı. Görsel eklenemez.
+        Markdown destekli: **kalın**, _italik_, liste, bağlantı.
       </p>
       {invalid ? (
         <p id={errId} role="alert" className="flex items-start gap-1.5 text-sm font-medium text-destructive">

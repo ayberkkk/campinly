@@ -73,6 +73,11 @@
   --ease-in-out-strong: cubic-bezier(0.77, 0, 0.175, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 
+  /* View Transitions Timing */
+  --duration-exit: 150ms;
+  --duration-enter: 210ms;
+  --duration-move: 400ms;
+
   --animate-contour-in: contour-in 900ms var(--ease-out-strong) both;
   @keyframes contour-in {
     from {
@@ -83,6 +88,96 @@
       opacity: 1;
       transform: scale(1);
     }
+  }
+
+  /* View Transition Keyframes */
+  @keyframes fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  @keyframes slide {
+    from { translate: var(--slide-offset); }
+    to { translate: 0; }
+  }
+
+  @keyframes slide-y {
+    from { transform: translateY(var(--slide-y-offset, 10px)); }
+    to { transform: translateY(0); }
+  }
+}
+
+/* View Transition Styles */
+::view-transition-old(root) {
+  display: none;
+}
+::view-transition-new(root) {
+  animation: none;
+}
+
+::view-transition-old(.fade-out) {
+  animation: var(--duration-exit) ease-in fade reverse;
+}
+::view-transition-new(.fade-in) {
+  animation: var(--duration-enter) ease-out var(--duration-exit) both fade;
+}
+
+::view-transition-old(.slide-down) {
+  animation:
+    var(--duration-exit) ease-out both fade reverse,
+    var(--duration-exit) ease-out both slide-y reverse;
+}
+::view-transition-new(.slide-up) {
+  animation:
+    var(--duration-enter) ease-in var(--duration-exit) both fade,
+    var(--duration-move) ease-in both slide-y;
+}
+
+/* Directional Navigation */
+::view-transition-old(.nav-forward) {
+  --slide-offset: -60px;
+  animation:
+    var(--duration-exit) ease-in both fade reverse,
+    var(--duration-move) ease-in-out both slide reverse;
+}
+::view-transition-new(.nav-forward) {
+  --slide-offset: 60px;
+  animation:
+    var(--duration-enter) ease-out var(--duration-exit) both fade,
+    var(--duration-move) ease-in-out both slide;
+}
+
+::view-transition-old(.nav-back) {
+  --slide-offset: 60px;
+  animation:
+    var(--duration-exit) ease-in both fade reverse,
+    var(--duration-move) ease-in-out both slide reverse;
+}
+::view-transition-new(.nav-back) {
+  --slide-offset: -60px;
+  animation:
+    var(--duration-enter) ease-out var(--duration-exit) both fade,
+    var(--duration-move) ease-in-out both slide;
+}
+
+/* Shared Element Morph */
+::view-transition-group(.morph) {
+  animation-duration: var(--duration-move);
+}
+::view-transition-image-pair(.morph) {
+  animation-name: via-blur;
+}
+@keyframes via-blur {
+  30% { filter: blur(3px); }
+}
+
+/* Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
   }
 }
 
@@ -125,7 +220,10 @@
   --sidebar-border: oklch(0.91 0.01 150);
   --sidebar-ring: oklch(0.5 0.13 155);
 
-  --tabbar-height: 3.5rem;
+  /* Yüzen alt sekme çubuğu: yükseklik + ekran altından boşluk; "space" içeriğin bırakacağı toplam pay */
+  --tabbar-height: 3.75rem;
+  --tabbar-inset: max(0.625rem, env(safe-area-inset-bottom, 0px));
+  --tabbar-space: calc(var(--tabbar-height) + var(--tabbar-inset) + 0.5rem);
   color-scheme: light;
 }
 
@@ -214,6 +312,35 @@
 }
 
 @layer components {
+  /* Cam yüzey: yalnızca içeriğin üstünde yüzen çubuklar için (iOS 27 kiti "Liquid Glass" ölçüsü).
+     Parlak iç kenar + koyu ince dış kenar, düz zeminde de görünür kalsın diye. */
+  .glass {
+    background-color: color-mix(in oklch, var(--background) 78%, transparent);
+    -webkit-backdrop-filter: blur(18px) saturate(1.7);
+    backdrop-filter: blur(18px) saturate(1.7);
+    box-shadow:
+      inset 0 1px 0 oklch(1 0 0 / 0.55),
+      0 0 0 1px oklch(0.2 0.03 160 / 0.07),
+      0 10px 30px -10px oklch(0.2 0.03 160 / 0.32);
+  }
+  .glass.forum-night {
+    box-shadow:
+      inset 0 1px 0 oklch(1 0 0 / 0.14),
+      0 10px 30px -10px oklch(0.1 0.02 160 / 0.6);
+  }
+  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+    .glass {
+      background-color: var(--background);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+  @media (prefers-contrast: more) {
+    .glass {
+      outline: 1px solid var(--foreground);
+    }
+  }
+
   /* Metin içi bağlantılar: altı çizili, dokunma için rahat */
   .prose-link {
     @apply font-medium text-primary underline decoration-primary/40 underline-offset-4 transition-colors hover:decoration-primary;
@@ -221,7 +348,13 @@
 
   /* Alt sekme çubuğu ve içerik için güvenli alan boşlukları */
   .pb-tabbar {
-    padding-bottom: calc(var(--tabbar-height) + env(safe-area-inset-bottom, 0px));
+    padding-bottom: var(--tabbar-space);
+  }
+  /* Kamp sayfasında sekmelerin üstünde bir çubuk daha var (4rem + boşluk) */
+  @media (width < 48rem) {
+    body:has([data-action-bar]:not([style*="display: none"], [style*="display: none"] *)) .pb-tabbar {
+      padding-bottom: calc(var(--tabbar-space) + 4.5rem);
+    }
   }
   .pt-safe {
     padding-top: env(safe-area-inset-top, 0px);
@@ -268,42 +401,123 @@
 }
 
 /* Tam ekran keşif haritası (/): sayfa kabuğa dönüşür, alt bilgi ve başlık araması gizlenir */
-body:has([data-fullbleed]) {
+/* Sayfa işaretleri: cacheComponents ayrılınan sayfayı DOM'da `display: none` ile saklar (React Activity).
+   Bu yüzden her `:has([data-…])` kuralı gizli kopyayı dışarıda bırakmalıdır; yoksa site başlığı geri gelmez. */
+body:has([data-fullbleed]:not([style*="display: none"], [style*="display: none"] *)) {
   height: 100dvh;
   overflow: hidden;
 }
-body:has([data-fullbleed]) > footer,
-body:has([data-fullbleed]) [data-header-search] {
+body:has([data-fullbleed]:not([style*="display: none"], [style*="display: none"] *)) > footer,
+body:has([data-fullbleed]:not([style*="display: none"], [style*="display: none"] *)) [data-header-search] {
   display: none;
 }
 /* Tam ekran sayfada başlık da tam genişlikte: logo kenar çubuğunun iç boşluğuyla hizalı, kullanıcı düğmesi sağda */
-body:has([data-fullbleed]) > header [data-header-inner] {
+body:has([data-fullbleed]:not([style*="display: none"], [style*="display: none"] *)) > header [data-header-inner] {
   max-width: none;
+  box-shadow: none;
+  padding-inline: 0.25rem;
 }
-body:has([data-fullbleed]) > header [data-header-user] {
+body:has([data-fullbleed]:not([style*="display: none"], [style*="display: none"] *)) > header [data-header-user] {
   margin-left: auto;
 }
-body:has([data-fullbleed]) > main {
+body:has([data-fullbleed]:not([style*="display: none"], [style*="display: none"] *)) > main {
   min-height: 0;
 }
 
+/* Site başlığı. Ana sayfa: en üstteyken fotoğrafın üstünde saydam ve beyaz, kaydırınca cam hap */
+[data-header-inner] {
+  transition:
+    background-color 220ms var(--ease-out-strong),
+    box-shadow 220ms var(--ease-out-strong);
+}
+body:has([data-landing]:not([style*="display: none"], [style*="display: none"] *)) > header {
+  margin-bottom: calc(-4.5rem - env(safe-area-inset-top, 0px));
+}
+body:has([data-landing]:not([style*="display: none"], [style*="display: none"] *)) > header:not([data-scrolled="true"]) {
+  --foreground: oklch(1 0 0);
+  --primary: oklch(1 0 0);
+  --primary-foreground: oklch(0.3 0.07 157);
+  --accent: oklch(1 0 0 / 0.2);
+  --accent-foreground: oklch(1 0 0);
+  --muted: oklch(1 0 0 / 0.2);
+  color: var(--foreground);
+}
+body:has([data-landing]:not([style*="display: none"], [style*="display: none"] *)) > header:not([data-scrolled="true"]) [data-header-inner] {
+  background-color: transparent;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+/* Kahramanın kendi araması görünürken başlıktaki arama ve dar ekran satırı gizli */
+body:has([data-landing]:not([style*="display: none"], [style*="display: none"] *)) > header:not([data-scrolled="true"]) [data-header-search] {
+  visibility: hidden;
+}
+body:has([data-landing]:not([style*="display: none"], [style*="display: none"] *)) > [data-header-search],
+body:has(.atlas:not([style*="display: none"], [style*="display: none"] *)) > [data-header-search],
+body:has([data-auth-page]:not([style*="display: none"], [style*="display: none"] *)) > [data-header-search],
+body:has([data-admin-page]:not([style*="display: none"], [style*="display: none"] *)) > [data-header-search],
+body:has([data-forum-page]:not([style*="display: none"], [style*="display: none"] *)) > [data-header-search] {
+  display: none;
+}
+
 /* Giriş ve kayıt kartı: site başlığı, alt bilgi ve alt sekme çubuğu gizlenir */
-body:has([data-auth-page]) > header,
-body:has([data-auth-page]) > footer,
-body:has([data-auth-page]) > nav,
-body:has([data-auth-page]) > div[aria-hidden="true"] {
+body:has([data-auth-page]:not([style*="display: none"], [style*="display: none"] *)) > header,
+body:has([data-auth-page]:not([style*="display: none"], [style*="display: none"] *)) > footer,
+body:has([data-auth-page]:not([style*="display: none"], [style*="display: none"] *)) > nav,
+body:has([data-auth-page]:not([style*="display: none"], [style*="display: none"] *)) > div[aria-hidden="true"] {
   display: none;
 }
 
 /* Yönetim paneli: kendi kabuğu var; site başlığı, alt bilgi ve alt sekme çubuğu gizlenir */
-body:has([data-admin-page]) > header,
-body:has([data-admin-page]) > footer,
-body:has([data-admin-page]) > nav,
-body:has([data-admin-page]) > div[aria-hidden="true"] {
+body:has([data-admin-page]:not([style*="display: none"], [style*="display: none"] *)) > header,
+body:has([data-admin-page]:not([style*="display: none"], [style*="display: none"] *)) > footer,
+body:has([data-admin-page]:not([style*="display: none"], [style*="display: none"] *)) > nav,
+body:has([data-admin-page]:not([style*="display: none"], [style*="display: none"] *)) > div[aria-hidden="true"] {
   display: none;
 }
 
-/* Giriş ve kayıt: tek sahnelenmiş açılış (kart, kot çizgileri, maddeler, işaret boyası) */
+/* Forum: kendi başlığı, alt bilgisi ve alt çubuğu var (app/forum/layout.tsx); sitenin kabuğu ve genel atlama bağlantısı gizlenir */
+body:has([data-forum-page]:not([style*="display: none"], [style*="display: none"] *)) > a,
+body:has([data-forum-page]:not([style*="display: none"], [style*="display: none"] *)) > header,
+body:has([data-forum-page]:not([style*="display: none"], [style*="display: none"] *)) > footer,
+body:has([data-forum-page]:not([style*="display: none"], [style*="display: none"] *)) > nav,
+body:has([data-forum-page]:not([style*="display: none"], [style*="display: none"] *)) > div[aria-hidden="true"] {
+  display: none;
+}
+[data-forum-page] {
+  --forum-ink: #0e241d;
+  --forum-ground: oklch(0.955 0.014 160);
+}
+/* Forumun gece yüzeyi: paylaşılan bileşenler (düğme, zil, avatar) koyu zeminde bu değişkenlerle doğru görünür */
+.forum-night {
+  --background: #0e241d;
+  --foreground: oklch(0.97 0.01 150);
+  --card: oklch(0.31 0.035 168);
+  --muted: oklch(0.33 0.035 168);
+  --muted-foreground: oklch(0.81 0.025 155);
+  --accent: oklch(0.36 0.04 165);
+  --accent-foreground: oklch(0.98 0.01 150);
+  --primary: var(--ember);
+  --primary-foreground: var(--ember-foreground);
+  --border: oklch(0.42 0.035 165);
+  --ring: var(--ember);
+  background-color: var(--background);
+  color: var(--foreground);
+}
+/* Giriş sahnesi: gece fotoğrafı bir kez, lamba yanar gibi aydınlanır (yalnızca opaklık) */
+.forum-dusk {
+  animation: forum-dusk 1100ms var(--ease-out-strong) both;
+}
+@keyframes forum-dusk {
+  from {
+    opacity: 0.85;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* Giriş ve kayıt: tek sahnelenmiş açılış (kart, kot çizgileri, maddeler) */
 @media (prefers-reduced-motion: no-preference) {
   .auth-card {
     animation: auth-card-in 340ms var(--ease-out-strong) both;
@@ -311,11 +525,6 @@ body:has([data-admin-page]) > div[aria-hidden="true"] {
   .auth-item {
     animation: auth-item-in 400ms var(--ease-out-strong) both;
     animation-delay: calc(200ms + var(--i, 0) * 70ms);
-  }
-  .auth-item .waymark-bar {
-    animation: waymark-paint 300ms var(--ease-out-strong) both;
-    animation-delay: calc(340ms + var(--i, 0) * 70ms);
-    transform-origin: left center;
   }
   @keyframes auth-card-in {
     from {
@@ -337,14 +546,6 @@ body:has([data-admin-page]) > div[aria-hidden="true"] {
       transform: none;
     }
   }
-  @keyframes waymark-paint {
-    from {
-      transform: scaleY(0);
-    }
-    to {
-      transform: scaleY(1);
-    }
-  }
 }
 
 /* MapLibre: kendi atıf bileşenimizi kullanıyoruz; varsayılan kontrol ve logoyu gizle */
@@ -362,13 +563,6 @@ body:has([data-admin-page]) > div[aria-hidden="true"] {
    Operate yüzeyleri (harita, liste, detay, forum, hesap) sakin kalır. Hepsi prefers-reduced-motion'a saygılı.
    ========================================================================== */
 
-/* Mobilde sayfanın üstündeki başlık araması gizlenir: kahramanın kendi araması var */
-@media (max-width: 47.99rem) {
-  body:has([data-landing]) > header [data-header-search] {
-    display: none;
-  }
-}
-
 /* Kaydırıcı kenar boşluğu: ilk kart içerikle (max-w-6xl + 1rem iç boşluk) hizalı, sağa taşar */
 .bleed-track {
   padding-inline: max(1rem, calc((100% - 72rem) / 2 + 1rem));
@@ -385,7 +579,7 @@ body:has([data-admin-page]) > div[aria-hidden="true"] {
   background: var(--hero-ink);
 }
 .hero-scrim {
-  background: linear-gradient(
+  background: linear-gradient(to bottom, oklch(0.2 0.03 160 / 0.62), transparent 9rem), linear-gradient(
     to top,
     var(--hero-ink) 3%,
     oklch(0.2 0.03 160 / 0.78) 30%,
@@ -396,6 +590,7 @@ body:has([data-admin-page]) > div[aria-hidden="true"] {
 @media (min-width: 48rem) {
   .hero-scrim {
     background:
+      linear-gradient(to bottom, oklch(0.2 0.03 160 / 0.66), oklch(0.2 0.03 160 / 0.4) 4.5rem, transparent 11rem),
       radial-gradient(ellipse 85% 95% at 0% 100%, oklch(0.2 0.03 160 / 0.88) 0%, oklch(0.2 0.03 160 / 0.74) 38%, oklch(0.2 0.03 160 / 0.42) 68%, oklch(0.2 0.03 160 / 0) 100%),
       linear-gradient(to top, oklch(0.2 0.03 160 / 0.6) 0%, oklch(0.2 0.03 160 / 0) 38%);
   }
@@ -418,10 +613,6 @@ body:has([data-admin-page]) > div[aria-hidden="true"] {
   .hero-chip {
     animation: rv-rise 560ms var(--ease-out-strong) 350ms backwards;
   }
-  .hero-chip .waymark-bar {
-    transform-origin: center;
-    animation: waymark-pop 420ms var(--ease-out-strong) 650ms backwards;
-  }
   @keyframes hero-kb {
     from {
       transform: scale(1.02) translate3d(0, 0, 0);
@@ -438,9 +629,93 @@ body:has([data-admin-page]) > div[aria-hidden="true"] {
       transform: scaleX(1);
     }
   }
-  @keyframes waymark-pop {
-    from {
-      transform: scaleX(0);
+}
+
+/* Blog gövdesi (components/blog/blog-body.tsx) */
+.blog-body {
+  font-size: 1.125rem;
+  line-height: 1.7;
+  overflow-wrap: break-word;
+  > * {
+    margin-block: 1.1em;
+  }
+  > :first-child {
+    margin-top: 0;
+  }
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    text-wrap: balance;
+    scroll-margin-top: 7rem;
+  }
+  h2 {
+    margin: 2em 0 0.55em;
+    font-size: clamp(1.625rem, 1.4rem + 0.9vw, 2.125rem);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+  }
+  h3 {
+    margin: 1.6em 0 0.4em;
+    font-size: 1.3125rem;
+    line-height: 1.3;
+  }
+  ul,
+  ol {
+    padding-left: 1.4em;
+  }
+  ul {
+    list-style: disc;
+  }
+  ol {
+    list-style: decimal;
+  }
+  li {
+    margin-block: 0.45em;
+    padding-left: 0.25em;
+  }
+  li::marker {
+    color: var(--primary);
+    font-weight: 700;
+  }
+  blockquote {
+    border-radius: 1.5rem;
+    background: var(--accent);
+    padding: 1.1em 1.4em;
+    > :first-child {
+      margin-top: 0;
+    }
+    > :last-child {
+      margin-bottom: 0;
+    }
+  }
+  .blog-table {
+    overflow-x: auto;
+    border-radius: 1.5rem;
+    background: var(--secondary);
+  }
+  table {
+    width: 100%;
+    font-size: 1rem;
+    line-height: 1.5;
+    text-align: left;
+  }
+  th,
+  td {
+    padding: 0.8em 1.1em;
+    vertical-align: top;
+  }
+  th {
+    font-weight: 700;
+  }
+}
+
+/* Sık sorulanlar: seçilen cevap yumuşakça belirir */
+@media (prefers-reduced-motion: no-preference) {
+  .faq-answer:not([hidden]) {
+    transition: opacity 200ms ease-out;
+    @starting-style {
+      opacity: 0;
     }
   }
 }
@@ -478,6 +753,17 @@ body:has([data-admin-page]) > div[aria-hidden="true"] {
     from {
       opacity: 0;
       transform: translate3d(0, 1.25rem, 0);
+    }
+  }
+  /* Öne çıkan kartlar en yakın kenardan dönerek masaya düşer */
+  [data-reveal="in"] .scatter-card.rv {
+    animation: scatter-in 750ms var(--ease-out-strong) backwards;
+    animation-delay: calc(var(--i, 0) * 50ms);
+  }
+  @keyframes scatter-in {
+    from {
+      opacity: 0;
+      transform: translate3d(var(--fx, 0), var(--fy, 2rem), 0) rotate(var(--fr, 0deg));
     }
   }
   @keyframes rv-slide {

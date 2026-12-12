@@ -304,7 +304,7 @@ export function Explorer({ provinces }: { provinces: ProvinceCount[] }) {
     electricity: filters.amenities.includes("electricity"),
   }
   const chip = (on: boolean) =>
-    cn(chipBase, on ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card text-foreground hover:bg-accent")
+    cn(chipBase, on ? "border-primary bg-primary text-primary-foreground" : "border-transparent bg-card text-foreground hover:bg-accent")
 
   const loading = listStatus === "loading"
   const hasMore = list.total !== null && list.items.length < list.total
@@ -331,7 +331,7 @@ export function Explorer({ provinces }: { provinces: ProvinceCount[] }) {
   )
 
   return (
-    <div className="relative flex min-h-0 flex-1 flex-col max-md:mb-[calc(var(--tabbar-height)+env(safe-area-inset-bottom,0px))] lg:grid lg:grid-cols-[minmax(22rem,26rem)_minmax(0,1fr)]">
+    <div className="relative flex min-h-0 flex-1 flex-col max-md:mb-(--tabbar-space) lg:grid lg:grid-cols-[minmax(22rem,26rem)_minmax(0,1fr)]">
       <p role="status" className="sr-only">
         {selected ? `Seçili kamp alanı: ${selected.name || "adı kayıtlı değil"}. Ayrıntı kartı açıldı.` : ""}
       </p>
@@ -368,7 +368,7 @@ export function Explorer({ provinces }: { provinces: ProvinceCount[] }) {
               type="button"
               onClick={() => setFilterOpen(true)}
               aria-haspopup="dialog"
-              className="relative flex h-11 shrink-0 items-center gap-2 rounded-xl border border-input bg-card px-3.5 text-[0.9375rem] font-semibold shadow-sm transition-[background-color,transform,translate,scale] duration-150 ease-out-strong outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.96]"
+              className="relative flex h-11 shrink-0 items-center gap-2 rounded-full bg-card px-3.5 text-[0.9375rem] font-semibold shadow-[0_0_0_1px_oklch(0.2_0.03_160/0.06),0_6px_18px_-6px_oklch(0.2_0.03_160/0.28)] transition-[background-color,transform,translate,scale] duration-150 ease-out-strong outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.96]"
             >
               <SlidersHorizontal aria-hidden="true" className="size-4.5" />
               <span className="max-sm:sr-only">Filtreler</span>

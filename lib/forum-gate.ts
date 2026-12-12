@@ -5,7 +5,12 @@ import { prisma } from "@/lib/db"
  * (sayfadaki notFound() Suspense içinde olduğundan durum 200 kalır). Sonuç ~60 sn işlem içinde tutulur
  * (negatifler dahil; sayısı sınırlı). Veritabanı hatasında null döner => proxy yanıtı geçirir.
  */
-export type ForumGate = { type: "ok" } | { type: "notFound" }
+/** /forum/<ad> altında kategori sluğu OLAMAYAN sabit rotalar (proxy 404 kapısından muaf; seed/yönetim bu sluglarla kategori açmamalı). */
+export const RESERVED_FORUM_SLUGS: readonly string[] = ["yeni", "ara"]
+export const isReservedForumSlug = (slug: string): boolean => RESERVED_FORUM_SLUGS.includes(slug)
+
+/** `moved`: konu başka kategoriye taşınmış; `to` = `<kategori>/<konu>` (yayındaki güncel adres). */
+export type ForumGate = { type: "ok" } | { type: "notFound" } | { type: "moved"; to: string }
 
 const TTL_MS = 60_000
 const MAX_ENTRIES = 5000
@@ -17,7 +22,16 @@ async function lookup(categorySlug: string, topicSlug: string | null): Promise<F
     return c ? { type: "ok" } : { type: "notFound" }
   }
   const t = await prisma.forumTopic.findFirst({ where: { slug: topicSlug, status: "PUBLISHED", category: { slug: categorySlug } }, select: { id: true } })
-  return t ? { type: "ok" } : { type: "notFound" }
+  if (t) return { type: "ok" }
+  // Taşınmış konu: adresi denetim kaydında aranır, hedef konunun GÜNCEL adresinden okunur (art arda taşımada zincir oluşmaz).
+  const move = await prisma.auditLog.findFirst({
+    where: { action: "forum_topic.move", targetType: "FORUM_TOPIC", metadata: { path: ["fromPath"], equals: `${categorySlug}/${topicSlug}` } },
+    orderBy: { createdAt: "desc" },
+    select: { targetId: true },
+  })
+  if (!move) return { type: "notFound" }
+  const now = await prisma.forumTopic.findFirst({ where: { id: move.targetId, status: "PUBLISHED" }, select: { slug: true, category: { select: { slug: true } } } })
+  return now ? { type: "moved", to: `${now.category.slug}/${now.slug}` } : { type: "notFound" }
 }
 
 /** Slug'lar küçük harfli ve geçerli olmalıdır (çağıran doğrular). */

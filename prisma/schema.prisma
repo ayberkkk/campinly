@@ -422,6 +422,37 @@ model SiteContent {
   updatedAt   DateTime @default(now())
 }
 
+enum BlogStatus {
+  DRAFT
+  PUBLISHED
+}
+
+/// Blog yazısı. Konu ve "ilgili kamp alanları" seçenekleri lib/content/blog.ts'te. `slug` ilk yayından sonra değişmez.
+model BlogPost {
+  id           String     @id @default(cuid())
+  slug         String     @unique
+  title        String
+  /// Arama sonucundaki açıklama ve liste özeti
+  excerpt      String     @default("")
+  /// Markdown
+  body         String     @default("")
+  topic        String
+  /// "/foto/..." (sitedeki görsel) ya da depo anahtarı "blog/..."
+  cover        String
+  coverAlt     String     @default("")
+  /// Yazının altındaki canlı kamp kartları: il slug'ı ve/veya özellik
+  campProvince String?
+  campFeature  String?
+  status       BlogStatus @default(DRAFT)
+  publishedAt  DateTime?
+  /// Yayındaki metnin son değiştiği an
+  revisedAt    DateTime?
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  @@index([status, publishedAt])
+}
+
 /// Birleştirmede eski slug -> yeni kamp (SEO için 301).
 model CampsiteRedirect {
   id         String   @id @default(cuid())

@@ -2,24 +2,31 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { Compass, List, MessagesSquare, User } from "lucide-react"
+import { BookOpen, Compass, List, MessagesSquare, User } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 
 type NavItem = {
   href: string
   label: string
+  /** Geniş ekranda daha açık ad; sekmede yer dar */
+  wide?: string
   icon: typeof Compass
   /** Sayfa henüz yoksa (sonraki aşamalar) tıklanamaz görünür; 404'e düşürmeyiz. */
   ready: boolean
+  /** Alt sekmelerde yer yok; telefonda ana sayfa ve altbilgiden ulaşılır. */
+  wideOnly?: boolean
 }
 
 const NAV_ITEMS: NavItem[] = [
-  { href: "/harita", label: "Keşfet", icon: Compass, ready: true },
-  { href: "/kamp-alanlari", label: "Liste", icon: List, ready: true },
+  { href: "/harita", label: "Keşfet", wide: "Harita", icon: Compass, ready: true },
+  { href: "/kamp-alanlari", label: "Liste", wide: "Kamp alanları", icon: List, ready: true },
   { href: "/forum", label: "Forum", icon: MessagesSquare, ready: true },
+  { href: "/blog", label: "Blog", icon: BookOpen, ready: true, wideOnly: true },
   { href: "/hesap", label: "Hesabım", icon: User, ready: true },
 ]
+
+const TAB_ITEMS = NAV_ITEMS.filter((i) => !i.wideOnly)
 
 function isActive(pathname: string, href: string) {
   if (href === "/") return pathname === "/"
@@ -36,7 +43,8 @@ export function MainNav({ variant }: { variant: "tabs" | "inline" }) {
     return (
       <nav aria-label="Ana gezinme" className="hidden md:block">
         <ul className="flex items-center gap-1">
-          {NAV_ITEMS.map((item) => {
+          {/* Hesap geniş ekranda sağdaki menüde */}
+          {NAV_ITEMS.filter((i) => i.href !== "/hesap").map((item) => {
             const active = item.ready && isActive(pathname, item.href)
             return (
               <li key={item.href}>
@@ -45,11 +53,11 @@ export function MainNav({ variant }: { variant: "tabs" | "inline" }) {
                     href={item.href}
                     aria-current={active ? "page" : undefined}
                     className={cn(
-                      "inline-flex h-10 items-center rounded-md px-3 text-[0.9375rem] font-medium transition-colors hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none",
-                      active ? "bg-accent text-accent-foreground" : "text-muted-foreground"
+                      "inline-flex h-11 items-center rounded-full px-3.5 text-[0.9375rem] font-semibold whitespace-nowrap transition-colors duration-150 hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none",
+                      active ? "bg-accent text-accent-foreground" : "text-foreground/85"
                     )}
                   >
-                    {item.label}
+                    {item.wide ?? item.label}
                   </Link>
                 ) : (
                   <span
@@ -69,26 +77,30 @@ export function MainNav({ variant }: { variant: "tabs" | "inline" }) {
     )
   }
 
+  const activeIndex = TAB_ITEMS.findIndex((i) => i.ready && isActive(pathname, i.href))
+
   return (
-    <nav
-      aria-label="Alt gezinme"
-      className="fixed inset-x-0 bottom-0 z-40 border-t bg-background pb-[env(safe-area-inset-bottom,0px)] md:hidden"
-    >
-      <ul className="mx-auto grid h-(--tabbar-height) max-w-md grid-cols-4">
-        {NAV_ITEMS.map((item) => {
+    <nav aria-label="Alt gezinme" className="glass fixed inset-x-3 bottom-(--tabbar-inset) z-40 mx-auto max-w-md rounded-full p-1 md:hidden">
+      <ul className="relative isolate grid h-[calc(var(--tabbar-height)-0.5rem)] grid-cols-4">
+        {/* Seçim hapı sekmeler arasında kayar; etkin sekme yoksa görünmez */}
+        <li
+          aria-hidden="true"
+          className={cn("absolute inset-y-0 left-0 -z-10 w-1/4 rounded-full bg-primary/12 transition-[translate,opacity] duration-250 ease-out-strong", activeIndex < 0 && "opacity-0")}
+          style={{ translate: `${Math.max(0, activeIndex) * 100}% 0` }}
+        />
+        {TAB_ITEMS.map((item) => {
           const Icon = item.icon
           const active = item.ready && isActive(pathname, item.href)
           const inner = (
             <>
               <span
                 className={cn(
-                  "flex h-7 w-14 items-center justify-center rounded-full transition-[background-color,transform,translate,scale] duration-150 ease-out-strong group-active/tab:scale-90",
-                  active && "bg-accent"
+                  "flex h-6 items-center justify-center transition-[scale] duration-150 ease-out-strong group-active/tab:scale-90"
                 )}
               >
                 <Icon className="size-5" strokeWidth={active ? 2.4 : 1.9} aria-hidden="true" />
               </span>
-              <span className={cn("text-[0.6875rem] leading-none", active ? "font-bold" : "font-medium")}>
+              <span className={cn("text-[0.6875rem] leading-none", active ? "font-bold" : "font-semibold")}>
                 {item.label}
               </span>
             </>
@@ -100,10 +112,8 @@ export function MainNav({ variant }: { variant: "tabs" | "inline" }) {
                   href={item.href}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "group/tab relative flex flex-1 flex-col items-center justify-center gap-1 outline-none [-webkit-tap-highlight-color:transparent] focus-visible:bg-accent/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
-                    active
-                      ? "text-primary before:absolute before:top-0 before:left-1/2 before:h-0.5 before:w-8 before:-translate-x-1/2 before:rounded-full before:bg-primary before:content-['']"
-                      : "text-muted-foreground"
+                    "group/tab flex flex-1 flex-col items-center justify-center gap-0.5 rounded-full outline-none [-webkit-tap-highlight-color:transparent] focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
+                    active ? "text-primary" : "text-foreground/80"
                   )}
                 >
                   {inner}

@@ -11,7 +11,7 @@ import { toAuthzUser } from "@/lib/auth/session-user"
 import { getCampStatus } from "@/lib/services/camp-status"
 
 const itemClass =
-  "flex h-12 min-w-16 shrink-0 flex-col items-center justify-center gap-1 rounded-lg px-1 text-xs leading-none font-medium text-muted-foreground"
+  "flex h-12 min-w-16 shrink-0 flex-col items-center justify-center gap-1 rounded-lg px-1 text-xs leading-none font-medium text-foreground"
 
 function FavoriteSlot() {
   return (
@@ -48,9 +48,10 @@ export function CampActionBar({ id, slug, title, directionsHref }: { id: string;
     <div
       role="region"
       aria-label="Hızlı eylemler"
-      className="fixed inset-x-0 bottom-[calc(var(--tabbar-height)+env(safe-area-inset-bottom,0px))] z-30 border-t bg-background md:hidden"
+      data-action-bar
+      className="glass fixed inset-x-3 bottom-(--tabbar-space) z-30 mx-auto max-w-md rounded-2xl md:hidden"
     >
-      <div className="px-safe mx-auto flex max-w-md items-center gap-2 py-2">
+      <div className="flex items-center gap-2 p-2">
         <a href={directionsHref} target="_blank" rel="noopener noreferrer" className={buttonVariants({ size: "lg", className: "min-w-0 flex-1" })}>
           <Navigation aria-hidden="true" data-icon="inline-start" />
           Yol tarifi

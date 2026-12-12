@@ -101,7 +101,7 @@ export function LoginForm({
       <p className="text-center text-[0.9375rem] text-muted-foreground">
         Hesabın yok mu?{" "}
         <Link href="/kayit" className="prose-link">
-          Üye ol
+          Ücretsiz üye ol
         </Link>
       </p>
     </div>

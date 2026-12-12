@@ -10,7 +10,7 @@ import { activeFilterCount, filtersFromSearch, filtersToParams, roundCoord, type
 import { cn } from "@/lib/utils"
 
 const btn =
-  "relative inline-flex h-11 items-center gap-2 rounded-xl border px-3.5 text-[0.9375rem] font-semibold shadow-sm transition-[background-color,transform,translate,scale] duration-150 ease-out-strong outline-none focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.96] disabled:opacity-60"
+  "relative inline-flex h-11 items-center gap-2 rounded-full border border-transparent px-4 text-[0.9375rem] font-semibold transition-[background-color,transform,translate,scale] duration-150 ease-out-strong outline-none focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.96] disabled:opacity-60"
 
 /** Liste sayfasında filtre çekmecesi: uygula = URL'yi güncelle (sunucu yeniden listeler). */
 export function ListFilterButton({ provinces }: { provinces: ProvinceCount[] }) {
@@ -32,7 +32,7 @@ export function ListFilterButton({ provinces }: { provinces: ProvinceCount[] }) 
 
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} aria-haspopup="dialog" className={cn(btn, "border-input bg-card hover:bg-accent")}>
+      <button type="button" onClick={() => setOpen(true)} aria-haspopup="dialog" className={cn(btn, "bg-secondary hover:bg-accent")}>
         <SlidersHorizontal aria-hidden="true" className="size-4.5" />
         Filtreler
         {n > 0 ? (
@@ -84,7 +84,7 @@ export function ListNearButton({ active }: { active: boolean }) {
         onClick={go}
         disabled={state === "asking"}
         aria-pressed={active}
-        className={cn(btn, "border-transparent bg-ember text-ember-foreground hover:bg-[color-mix(in_oklch,var(--ember),var(--foreground)_8%)]", active && "ring-2 ring-foreground/70")}
+        className={cn(btn, "bg-ember text-ember-foreground hover:bg-[color-mix(in_oklch,var(--ember),var(--foreground)_8%)]", active && "ring-2 ring-foreground/70")}
       >
         {state === "asking" ? <Loader2 aria-hidden="true" className="size-4 animate-spin" /> : <LocateFixed aria-hidden="true" className="size-4" />}
         {state === "asking" ? "Konum alınıyor" : active ? "Yakınımdakiler (kapat)" : "Yakınımdaki kamplar"}

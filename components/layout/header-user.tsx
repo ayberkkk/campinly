@@ -21,7 +21,8 @@ export async function HeaderUser() {
           Giriş yap
         </Link>
         <Link href="/kayit" className={buttonVariants({ variant: "default", size: "default" })}>
-          Üye ol
+          <span className="lg:hidden">Üye ol</span>
+          <span className="hidden lg:inline">Ücretsiz üye ol</span>
         </Link>
       </div>
     )

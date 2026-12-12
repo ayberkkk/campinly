@@ -5,11 +5,13 @@ import { Pencil, Quote, ThumbsUp, Trash2 } from "lucide-react"
 
 import { FormMessage, TextField, fieldErrorsOf, useFocusFirstInvalid } from "@/components/auth/form-parts"
 import { BodyField } from "@/components/forum/body-field"
+import { PhotoField } from "@/components/forum/photo-field"
 import { useReplyQuote } from "@/components/forum/reply-context"
 import { chip } from "@/components/campsite/review-social-buttons"
 import { Button } from "@/components/ui/button"
 import { deletePostAction, editPostAction, toggleLikeAction } from "@/lib/actions/forum"
 import { initialActionState, type ActionState } from "@/lib/actions/types"
+import type { OwnPostPhoto } from "@/lib/services/forum-photos"
 import { formatCount } from "@/lib/ui/campsite-format"
 import { FIRST_POST_BODY_MIN, POST_BODY_MIN, TOPIC_TITLE_MAX, TOPIC_TITLE_MIN } from "@/lib/validation/forum"
 import { cn } from "@/lib/utils"
@@ -73,7 +75,7 @@ export function QuoteButton({ postId, authorName, excerpt }: { postId: string; a
 }
 
 /** İleti düzenleme: altında açılan form; ilk iletide başlık da düzenlenir. */
-export function EditPostButton({ postId, initialBody, initialTitle }: { postId: string; initialBody: string; initialTitle?: string }) {
+export function EditPostButton({ postId, initialBody, initialTitle, photos }: { postId: string; initialBody: string; initialTitle?: string; photos: OwnPostPhoto[] }) {
   const [open, setOpen] = useState(false)
   const [state, formAction, pending] = useActionState(async (prev: ActionState, fd: FormData) => {
     const res = await editPostAction(prev, fd)
@@ -123,6 +125,7 @@ export function EditPostButton({ postId, initialBody, initialTitle }: { postId: 
             errors={fieldErrorsOf(state, "body")}
             rows={6}
           />
+          <PhotoField initial={photos} errors={fieldErrorsOf(state, "photoIds")} />
           <div className="flex flex-wrap gap-2">
             <Button type="submit" size="lg" disabled={pending}>
               {pending ? "Kaydediliyor…" : "Değişiklikleri kaydet"}

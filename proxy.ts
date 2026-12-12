@@ -4,7 +4,8 @@ import { authConfig } from "@/auth.config"
 import { isAdminOnlyPath } from "@/lib/admin-paths"
 import { isAdmin, isModerator, isSuspended } from "@/lib/authz"
 import { isValidSlug, resolveSlugGate } from "@/lib/campsite-gate"
-import { resolveForumGate } from "@/lib/forum-gate"
+import { isReservedForumSlug, resolveForumGate } from "@/lib/forum-gate"
+import { resolvePageGate } from "@/lib/page-gate"
 import { resolveProfileGate } from "@/lib/profile-gate"
 
 // Edge-safe yapılandırma (DB yok). Rol/durum JWT'den okunur; asıl yetki kontrolü sunucuda can() ile yapılır.
@@ -41,10 +42,10 @@ export default auth(async (req) => {
       if (gate?.type === "notFound") return NextResponse.rewrite(new URL("/404", req.nextUrl.origin), { status: 404 })
     }
   }
-  // /forum/:kategori[/:konu]: bilinmeyen kategori / yayında olmayan konu için gerçek 404 (/forum/yeni hariç).
+  // /forum/:kategori[/:konu]: bilinmeyen kategori / yayında olmayan konu için gerçek 404 (/forum/yeni ve /forum/ara hariç).
   if ((req.method === "GET" || req.method === "HEAD") && pathname.startsWith("/forum/")) {
     const m = /^\/forum\/([^/]+)(?:\/([^/]+))?\/?$/.exec(pathname)
-    if (m && !(m[1] === "yeni" && !m[2])) {
+    if (m && !(isReservedForumSlug(m[1]) && !m[2])) {
       let rawCat: string | null = null
       let rawTopic: string | null = null
       try {
@@ -64,6 +65,11 @@ export default auth(async (req) => {
         return NextResponse.redirect(url, 308)
       }
       const gate = await resolveForumGate(cat, topic)
+      if (gate?.type === "moved") {
+        const url = new URL(`/forum/${gate.to}`, req.nextUrl.origin)
+        url.search = search
+        return NextResponse.redirect(url, 308)
+      }
       if (gate?.type === "notFound") return NextResponse.rewrite(new URL("/404", req.nextUrl.origin), { status: 404 })
     }
   }
@@ -86,6 +92,23 @@ export default auth(async (req) => {
       }
       const gate = await resolveProfileGate(name)
       if (gate?.type === "notFound") return NextResponse.rewrite(new URL("/404", req.nextUrl.origin), { status: 404 })
+    }
+  }
+  // /blog/:yazı, /blog/konu/:konu, /kamp-alanlari/:il[/:ilçe]: büyük harf 308, olmayan adres gerçek 404.
+  if (req.method === "GET" || req.method === "HEAD") {
+    const m = /^\/(blog|kamp-alanlari)\/([^/]+)(?:\/([^/]+))?\/?$/.exec(pathname)
+    if (m) {
+      const raw = m.slice(2).filter(Boolean)
+      const parts = raw.map((p) => p.toLowerCase())
+      const section = m[1] as "blog" | "kamp-alanlari"
+      const notFound = () => NextResponse.rewrite(new URL("/404", req.nextUrl.origin), { status: 404 })
+      if (!parts.every(isValidSlug)) return notFound()
+      if (raw.some((p, i) => p !== parts[i])) {
+        const url = new URL(`/${section}/${parts.join("/")}`, req.nextUrl.origin)
+        url.search = search
+        return NextResponse.redirect(url, 308)
+      }
+      if ((await resolvePageGate(section, parts))?.type === "notFound") return notFound()
     }
   }
   const user = req.auth?.user

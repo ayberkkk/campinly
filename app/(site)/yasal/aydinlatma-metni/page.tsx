@@ -1,73 +1,121 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 
-import { LegalPage } from "@/components/legal/legal-page"
+import { LegalPage, type LegalSection } from "@/components/legal/legal-page"
 
 export const metadata: Metadata = { title: "Aydınlatma metni" }
+
+const CONTACT = "iletisim@campinly.com"
+
+const SECTIONS: LegalSection[] = [
+  { id: "sorumlu", label: "Veri sorumlusu" },
+  { id: "veriler", label: "Hangi veriler" },
+  { id: "amaclar", label: "Neden" },
+  { id: "hukuki-sebep", label: "Hukuki sebep" },
+  { id: "aktarim", label: "Kimlerle paylaşılır" },
+  { id: "saklama", label: "Ne kadar saklanır" },
+  { id: "haklar", label: "Hakların" },
+]
+
+const Mail = () => <a href={`mailto:${CONTACT}`}>{CONTACT}</a>
 
 export default function Page() {
   return (
     <LegalPage
+      draft={false}
       title="Kişisel Verilerin Korunması Aydınlatma Metni"
-      intro="6698 sayılı Kişisel Verilerin Korunması Kanunu'nun 10. maddesi kapsamında, verilerinin nasıl işlendiğini bu metinde anlatıyoruz."
+      intro="6698 sayılı KVKK'nın 10. maddesi gereği, campinly.com'u kullanırken verilerinin nasıl işlendiğini sade bir dille anlatıyoruz."
+      updated="12 Aralık 2026"
+      sections={SECTIONS}
+      summary={[
+        "Yalnızca hesabın ve paylaştıkların için gereken veriyi tutarız.",
+        "Verini satmayız; reklam ya da izleme çerezi kullanmayız.",
+        "Konumun saklanmaz, fotoğraflardaki konum bilgisi silinir.",
+        "Verini hesap ayarlarından indirebilir, hesabını istediğin an silebilirsin.",
+      ]}
     >
-      <h2>1. Veri sorumlusu</h2>
+      <h2 id="sorumlu">1. Veri sorumlusu</h2>
       <p>
-        Veri sorumlusu: [ŞİRKET / KİŞİ ADI]. Adres: [ADRES]. İletişim: [KVKK İLETİŞİM E-POSTASI].
+        Campinly, ticari amaç gütmeyen kişisel bir topluluk projesidir. Veri sorumlusu [AD SOYAD], yazışma adresi
+        [ADRES]. Bize <Mail /> adresinden ulaşabilirsin.
       </p>
 
-      <h2>2. İşlenen kişisel veriler</h2>
+      <h2 id="veriler">2. Hangi verileri işliyoruz?</h2>
       <ul>
-        <li>Kimlik ve hesap bilgisi: e-posta adresi, kullanıcı adı, şifre (yalnızca geri döndürülemez özet olarak).</li>
-        <li>İçerik: yorumlar, puanlar, forum gönderileri, yüklenen fotoğraflar, profil bilgileri.</li>
-        <li>İşlem güvenliği: IP adresi, oturum ve istek kayıtları.</li>
-        <li>Konum: yalnızca &quot;Yakınımdaki kamplar&quot; özelliğini kullandığında ve izin verdiğinde, tarayıcın üzerinden. Konum, sunucuya yaklaşık 1 km&apos;ye yuvarlanmış olarak yalnızca yakındaki kampları bulmak için gönderilir; saklanmaz.</li>
-        <li>Harita: harita karoları tiles.openfreemap.org adresinden tarayıcın tarafından yüklenir; bu istekle IP adresin ve tarayıcı bilgin bu hizmet sağlayıcıya ulaşır.</li>
+        <li>
+          <strong>Hesap:</strong> e-posta, kullanıcı adı, görünen ad ve şifren (yalnızca geri çözülemez özet olarak).
+          Google ile girersen Google&apos;daki adın, e-postan ve profil fotoğrafın.
+        </li>
+        <li>
+          <strong>Paylaştıkların:</strong> yorum, puan, forum gönderisi, fotoğraf, favori, şikâyet ve isteğe bağlı
+          profil yazın.
+        </li>
+        <li>
+          <strong>Tercih ve onaylar:</strong> bildirim tercihlerin; verdiğin onaylar, tarihi ve IP adresi.
+        </li>
+        <li>
+          <strong>Güvenlik:</strong> oturum bilgisi, IP adresi ve kötüye kullanımı önleyen kısa süreli sayaçlar.
+        </li>
+        <li>
+          <strong>Konum:</strong> yalnızca &quot;Yakınımdaki kamplar&quot;a izin verirsen; yaklaşık 1 km&apos;ye
+          yuvarlanır ve saklanmaz.
+        </li>
       </ul>
 
-      <h2>3. İşleme amaçları</h2>
+      <h2 id="amaclar">3. Neden işliyoruz?</h2>
       <ul>
-        <li>Üyelik oluşturmak ve hesabı yönetmek, e-posta doğrulaması yapmak.</li>
-        <li>Yorum, puan ve forum hizmetlerini sunmak, içerik moderasyonu yapmak.</li>
-        <li>Güvenliği sağlamak, kötüye kullanımı ve sahteciliği önlemek.</li>
+        <li>Üyeliğini açmak, e-postanı doğrulamak ve hesabını yönetmek.</li>
+        <li>Yorum, fotoğraf, forum ve bildirim özelliklerini sunmak.</li>
+        <li>İçerikleri denetlemek, şikâyetleri incelemek ve siteyi güvende tutmak.</li>
         <li>Yasal yükümlülükleri yerine getirmek.</li>
       </ul>
 
-      <h2>4. Hukuki sebep ve toplama yöntemi</h2>
+      <h2 id="hukuki-sebep">4. Hukuki sebep ve toplama yolu</h2>
       <p>
-        Verilerin üyelik formu, Google ile giriş ve site kullanımın sırasında otomatik yollarla toplanır. İşleme
-        sebepleri: sözleşmenin kurulması ve ifası, veri sorumlusunun meşru menfaati, hukuki yükümlülük ve gerektiğinde
-        açık rızan. [HUKUKİ SEBEPLER AVUKAT TARAFINDAN KONTROL EDİLECEK]
+        Veriler kayıt formu, Google ile giriş, hesap ayarları ve site kullanımı sırasında elektronik olarak toplanır.
+        KVKK 5. madde kapsamında dayanaklarımız: üyelik sözleşmesinin kurulması ve ifası, meşru menfaat (güvenlik ve
+        moderasyon), hukuki yükümlülük ve bir hakkın korunması. İsteğe bağlı duyuru e-postaları ve gerektiğinde yurt
+        dışına aktarım için açık rızana dayanırız.
       </p>
 
-      <h2>5. Aktarım</h2>
-      <p>
-        Verilerin; barındırma, e-posta gönderimi ve Google ile giriş hizmeti için kullandığımız hizmet
-        sağlayıcılarına, yasal zorunluluk halinde yetkili kamu kurumlarına aktarılabilir. Yurt dışına aktarım ayrıca{" "}
-        <Link href="/yasal/acik-riza">açık rıza metninde</Link> açıklanmıştır. [HİZMET SAĞLAYICI LİSTESİ]
-      </p>
-
-      <h2>6. Saklama süresi</h2>
-      <p>
-        Verilerin, hesabın açık olduğu sürece ve yasal saklama süreleri boyunca tutulur. Hesabını sildiğinde
-        kişisel verilerin silinir ya da anonimleştirilir. [SAKLAMA SÜRELERİ]
-      </p>
-
-      <h2>7. Haklarının kullanımı</h2>
-      <p>KVKK&apos;nın 11. maddesi uyarınca şu haklara sahipsin:</p>
+      <h2 id="aktarim">5. Kimlerle paylaşılır?</h2>
+      <p>Verin satılmaz. Yalnızca hizmeti sunmak için gereken ölçüde şu sağlayıcılara gider:</p>
       <ul>
-        <li>Verilerinin işlenip işlenmediğini öğrenme ve bilgi talep etme,</li>
-        <li>İşlenme amacını ve amaca uygun kullanılıp kullanılmadığını öğrenme,</li>
-        <li>Yurt içinde veya yurt dışında aktarıldığı kişileri bilme,</li>
-        <li>Eksik veya yanlış işlenmişse düzeltilmesini isteme,</li>
-        <li>Silinmesini veya yok edilmesini isteme,</li>
-        <li>Bu işlemlerin aktarılan üçüncü kişilere bildirilmesini isteme,</li>
-        <li>Otomatik sistemlerle analiz sonucu aleyhine bir sonuca itiraz etme,</li>
-        <li>Kanuna aykırı işleme nedeniyle zarara uğrarsan tazminat talep etme.</li>
+        <li>Barındırma ve yedekleme: [BARINDIRMA SAĞLAYICISI VE ÜLKESİ]</li>
+        <li>E-posta gönderimi: [E-POSTA SAĞLAYICISI VE ÜLKESİ]</li>
+        <li>Google ile giriş (yalnızca bu yolu seçersen): Google LLC, ABD</li>
+        <li>Harita karoları: OpenFreeMap. Haritayı açtığında tarayıcın IP adresini bu sağlayıcıya iletir.</li>
       </ul>
       <p>
-        Başvurularını [KVKK İLETİŞİM E-POSTASI] adresine iletebilirsin. Hesap ayarlarından verilerini dışa aktarabilir
-        ve hesabını silebilirsin.
+        Yurt dışına aktarım KVKK 9. maddeye uygun yapılır; ayrıntılar{" "}
+        <Link href="/yasal/acik-riza">açık rıza metninde</Link>. Yasal zorunlulukta yetkili kurumlarla paylaşılabilir.
+      </p>
+
+      <h2 id="saklama">6. Ne kadar saklanır?</h2>
+      <ul>
+        <li>Hesap bilgilerin, hesabın açık kaldıkça.</li>
+        <li>
+          Hesabını silince kişisel verilerin silinir. Paylaştıkların, seçimine göre ya silinir ya da &quot;Silinmiş
+          üye&quot; adıyla kalır.
+        </li>
+        <li>Oturum en fazla 30 gün, güvenlik sayaçları en fazla 24 saat.</li>
+        <li>Onay, moderasyon ve güvenlik kayıtları, yasal gereklilikler bitene kadar.</li>
+        <li>Yedeklerdeki kopyalar, yedekleme döngüsünde kendiliğinden silinir.</li>
+      </ul>
+
+      <h2 id="haklar">7. Hakların</h2>
+      <p>KVKK 11. madde uyarınca şunları isteyebilirsin:</p>
+      <ul>
+        <li>Verinin işlenip işlenmediğini, neden ve kimlere aktarıldığını öğrenmek,</li>
+        <li>Eksik ya da yanlışsa düzeltilmesini, silinmesini veya yok edilmesini istemek,</li>
+        <li>Bu düzeltme ve silmenin aktarılan kişilere bildirilmesini istemek,</li>
+        <li>Yalnızca otomatik analizle aleyhine çıkan bir sonuca itiraz etmek,</li>
+        <li>Hukuka aykırı işleme yüzünden zarara uğrarsan tazminat istemek.</li>
+      </ul>
+      <p>
+        Verini indirmek, düzeltmek ya da hesabını silmek için <Link href="/hesap/gizlilik">hesap ayarlarını</Link>{" "}
+        kullanabilirsin. Diğer başvurular için kayıtlı e-postandan <Mail /> adresine yaz; en geç 30 gün içinde ücretsiz
+        yanıtlarız.
       </p>
     </LegalPage>
   )

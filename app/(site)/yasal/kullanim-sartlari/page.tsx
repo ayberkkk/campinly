@@ -14,7 +14,7 @@ export default function Page() {
       <h2>1. Hizmet</h2>
       <p>
         Campinly, Türkiye&apos;deki kamp ve karavan alanlarını gösteren ve kullanıcıların yorum, puan ve forum
-        gönderileriyle katkıda bulunduğu bir topluluk sitesidir. Hizmeti [ŞİRKET / KİŞİ ADI] sunar.
+        gönderileriyle katkıda bulunduğu bir topluluk sitesidir. Ticari amaç gütmeyen kişisel bir projedir ve [AD SOYAD] tarafından sunulur. Üyelik ücretsizdir.
       </p>
 
       <h2>2. Üyelik</h2>
@@ -29,7 +29,7 @@ export default function Page() {
         <li>Yalnızca kendi deneyimini ve sana ait ya da paylaşma hakkın olan fotoğrafları paylaş.</li>
         <li>Hakaret, nefret söylemi, yanıltıcı bilgi, spam ve reklam yasaktır.</li>
         <li>Başka sitelerden alınan yorumlar ve telifli içerikler yüklenemez.</li>
-        <li>Paylaştığın içerik için Campinly&apos;ye, sitede göstermesi için sınırlı bir kullanım izni verirsin. [LİSANS KAPSAMI]</li>
+        <li>İçeriğinin sahibi sen olarak kalırsın. Paylaştığın içeriği Campinly&apos;de (site, arama sonuçlarındaki önizlemeler ve paylaşım bağlantıları dahil) göstermesi, saklaması ve teknik olarak işlemesi (ör. fotoğrafı küçültmek) için Campinly&apos;ye ücretsiz, münhasır olmayan bir izin verirsin. İçeriği ya da hesabını sildiğinde bu izin sona erer; yedeklerdeki kopyalar yedekleme döngüsü içinde silinir. Hesap silerken içeriğini anonimleştirmeyi seçersen, içerik &quot;Silinmiş üye&quot; adıyla sitede kalır.</li>
       </ul>
 
       <h2>4. Bilgilerin doğruluğu</h2>
@@ -49,12 +49,12 @@ export default function Page() {
       <h2>6. Sorumluluk sınırı</h2>
       <p>
         Hizmet &quot;olduğu gibi&quot; sunulur. Yasaların izin verdiği ölçüde, sitedeki bilgilere dayanarak yaptığın
-        seyahat ve kamp kararlarından doğan zararlardan sorumlu değiliz. [AVUKAT İNCELEMESİ GEREKİR]
+        seyahat ve kamp kararlarından doğan zararlardan sorumlu değiliz. Kullanıcıların paylaştığı içerikler kendi görüşleridir. Bu şartlar Türkiye Cumhuriyeti hukukuna tabidir.
       </p>
 
       <h2>7. Değişiklikler ve iletişim</h2>
       <p>
-        Bu şartlar güncellenebilir. Önemli değişiklikleri sitede duyururuz. Sorular için: [İLETİŞİM E-POSTASI].
+        Bu şartlar güncellenebilir. Önemli değişiklikleri sitede duyururuz. Sorular ve hak ihlali bildirimleri için: <a href="mailto:iletisim@campinly.com">iletisim@campinly.com</a>.
       </p>
     </LegalPage>
   )

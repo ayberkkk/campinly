@@ -126,7 +126,7 @@ export function CampsiteSearch({
         <label htmlFor={`${id}-input`} className="sr-only">
           {label}
         </label>
-        <Search aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+        <Search aria-hidden="true" className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-muted-foreground" />
         <input
           id={`${id}-input`}
           type="search"
@@ -161,7 +161,7 @@ export function CampsiteSearch({
             }
           }}
           className={cn(
-            "h-11 w-full rounded-xl border border-input bg-card pr-10 pl-9 text-base text-foreground shadow-sm outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 [&::-webkit-search-cancel-button]:hidden",
+            "h-11 w-full rounded-full border border-transparent bg-card pr-10 pl-10 text-base text-foreground shadow-[0_0_0_1px_oklch(0.2_0.03_160/0.06),0_6px_18px_-6px_oklch(0.2_0.03_160/0.28)] outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 [&::-webkit-search-cancel-button]:hidden",
             inputClassName
           )}
         />

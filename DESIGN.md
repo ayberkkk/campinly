@@ -7,11 +7,11 @@ Kaynak: `app/globals.css` (token'lar), `app/layout.tsx` (fontlar), `components/b
 
 **Kullanım sahnesi:** Yolda, telefonla, gün ışığında; tek el, zayıf bağlantı. Yüksek kontrast, 44px dokunma hedefi, hafif sayfalar.
 
-**Kimlik:** Beyaz kâğıt, tek ana renk (ladin yeşili) ve **patika işareti**: yürüyüş yollarındaki boya işareti gibi yeşil zemin üstünde beyaz çubuk. İşaret logoda, sayı kartlarının sol kenarında ve (sonraki adımda) harita pinlerinde tekrar eder. Başka süs yok; yeşil yalnızca eylem ve işaret rengidir.
+**Kimlik:** Beyaz kâğıt, tek ana renk (ladin yeşili) ve **site işareti** (favicon: iğne + karabina, ortası sarı nokta). Madde imi ve etiket işareti olarak tekrar eder (`components/landing/waymark.tsx` → `LogoMark`); eski yeşil-beyaz patika çubuğu kullanıcı kararıyla kaldırıldı (2026-12-12), yalnızca harita kümelerinde durur. Başka süs yok; yeşil yalnızca eylem ve işaret rengidir.
 
-**Hatırlanacak tek şey:** patika işareti. Geri kalanı sessiz kalır.
+**Hatırlanacak tek şey:** site işareti. Geri kalanı sessiz kalır.
 
-**Kaçınılanlar:** krem zemin + terakota, koyu zemin + asit yeşil, serif başlık, eş kartlı SaaS ızgarası, büyük harf etiket, gradyan metin, cam efekti, sahte istatistik/yorum.
+**Kaçınılanlar:** krem zemin + terakota, koyu zemin + asit yeşil, serif başlık, eş kartlı SaaS ızgarası, büyük harf etiket, gradyan metin, süs olarak cam efekti (yalnızca yüzen çubuklarda, §14), sahte istatistik/yorum.
 
 ## 2. Renk (oklch)
 
@@ -66,7 +66,8 @@ foreground/background 17.2, muted-foreground/background 7.0, primary/background 
 İkna yüzeyi; "Patika" kimliği korunur, ritim fotoğraf ve kaydırıcılarla güçlenir.
 - **Kahraman:** tam ekran fotoğraf kaydırıcısı (`hero-slider.tsx`; masaüstünde tam alan, mobilde üst %72 + koyu mürekkep panel). 7 sn/slayt; ilerleme çubuğu sayaçtır (`animationend`), fare/odak/gizli sekme/duraklat düğmesiyle durur. Metin kontrastı sol-alt koyu scrim ile (`.hero-scrim`), gradyan metin yok. Başlıkta son kısım sarı patika çizgisiyle vurgulanır; birincil düğme sarı (dolgu), ikincil çerçeveli. Görseller örnektir; etiket ("Karavanla", "Aileyle"...) süzülmüş listeye gider ve "Örnek görsel" yazar, hiçbiri belirli bir kamp değildir.
 - **Harita bölümü:** nokta haritası + canlı sayılar kahramanın hemen altında, tek sahnelenmiş an: bölüm görünür olunca noktalar batıdan doğuya belirir (`Reveal kind="stage"`).
-- **Kaydırıcılar** (`carousel.tsx`): CSS scroll-snap, fare sürükleme, sm üstü oklar, ilk kart içerikle hizalı, sağa taşar. İller (dikey fotoğraf kartları, fotoğraflı/nokta haritalı sırayla) ve öne çıkan kamplar (kapak fotoğrafı ya da kot çizgili arazi şeridi + patika işareti, puan damgası).
+- **İle göre göz at** (`provinces.tsx`, `province-showcase.tsx`): büyük görsel sahnesi + küçük görselli 18 illik liste; üstüne gelinen ya da odaklanan il sahneye çıkar (250 ms), vurgu zemini satırlar arasında kayar. Her ilin görseli var; kendi görseli olmayanda benzer bölge görseli (`province-photos.ts`).
+- **Öne çıkan kamplar** (`featured-camps.tsx`, `scatter-board.tsx`): masaya saçılmış eğik fotoğraf kartları; görünürken en yakın kenardan dönerek gelir, fareyle sürüklenir, üstüne gelince düzelir; "Yan yana diz / Masaya dağıt" düğmesi düzeni değiştirir. Kampın fotoğrafı yoksa doğa görseli + "Örnek görsel" etiketi. Üst üste binen kâğıt hissi için gölge yalnızca burada kullanılır. Mobilde 6 kart, sürükleme yok.
 - **Ritim:** koyu kahraman, açık güven şeridi, gri-yeşil harita bandı, beyaz iller, gri-yeşil öne çıkanlar, beyaz ihtiyaçlar/nasıl çalışır, yeşil-gri hazırlık kartı, topluluk + forum son konular, SSS, fotoğraflı kapanış.
 - **Kaydırınca belirme** (`reveal.tsx`): rise / slide / fade / stagger / stage türleri; sunucu çıktısı ve JS'siz görünüm tam görünür, ekranda olan bölüm animasyonsuz kalır.
 - Başlıktaki arama mobilde gizlenir (kahramanın kendi araması var). Sayfa önbellekli kalır; oturuma bağlı parçalar Suspense içinde.
@@ -79,7 +80,7 @@ Operate yüzeyi: çalışan bir araç, süs yok. "Patika" yalnızca ton ve işar
 - **Sayfa:** başlık (`text-title`, ladin yeşili) + açıklama + sağda eylemler; içerik en çok `max-w-6xl`.
 - **Tablo** (`data-table.tsx`): semantik `<table>`, `caption` sr-only, dar ekranda kaydırılabilir kap (klavye odaklı), `tabular-nums`, hover tonu; tüm satır tıklanabilir olsun diye ilk hücredeki gerçek `<a>` satırı kaplar (`RowLink`), satır içi diğer bağlantılar `relative z-10`.
 - **Durum rozeti** (`status-badge.tsx`): renk + simge + metin (yalnız renk değil). Yayında/aktif yeşil, bekliyor/askıda patika sarısı zemin, gizli nötr, silinmiş/hata kırmızı.
-- **Sayı kutusu:** başta patika işareti, sayı `font-display` + `tabular-nums`; yalnızca gerçek veri, sahte karşılaştırma yok.
+- **Sayı kutusu:** başta site işareti, sayı `font-display` + `tabular-nums`; yalnızca gerçek veri, sahte karşılaştırma yok.
 - **Onay diyaloğu** (`confirm-dialog.tsx`): ne olacağını cümleyle söyler, isteğe bağlı gerekçe, yıkıcıda "geri alınamaz" ve kırmızı düğme, gerekirse yazarak onay. Eylem sonucu `sonner` ile duyurulur.
 - **Grafik** (`bar-chart.tsx`): kütüphanesiz SVG sütun, tek ton (ladin yeşili), eksen etiketli, her sütun odaklanır (`<title>` + okuma satırı), gizli tablo eşdeğeri, boş veri durumu.
 - **Boş durum:** kesikli kenar, tek simge, tek cümle; "Kuyruk boş" başarı gibi sakin okunur.
@@ -89,3 +90,42 @@ Operate yüzeyi: çalışan bir araç, süs yok. "Patika" yalnızca ton ve işar
 - **Konum seçici** (`components/suggest/location-picker.tsx`; hem herkese açık `/kamp-oner` hem yönetim düzenlemesi): OpenFreeMap haritası (openstreetmap.org döşemesi yok, atıf her zaman altta), dokununca/tıklayınca patika işaretli iğne; enlem/boylam alanları klavye ve ekran okuyucu yolu, Türkiye sınırı denetimi, "Konumumu kullan". Salt okunur önizleme kipi yönetim listesinde.
 - **Üç durumlu olanak:** Var / Yok / Bilinmiyor; varsayılan Bilinmiyor (dürüstlük ilkesi: bilinmeyen "bilinmiyor" yazar).
 - **Kilitli alan:** alan yanında kilit simgesi + metin ("Elle düzeltildi, OSM ezmez") ve "Kilidi aç" düğmesi.
+
+## 11. Forum (`/forum`)
+
+Bilerek ayrı bir yer: ana site gündüz, forum gece kampı. Okuma alanı yine açık renktir.
+- **Kabuk** (`app/forum/layout.tsx`, `components/forum/shell/*`): kendi başlığı, alt bilgisi ve mobil alt çubuğu. `data-forum-page` sitenin kabuğunu gizler. Siteye dönüş her zaman görünür (başlıkta solda, mobilde alt çubukta).
+- **Renk:** `--forum-ink` (#0e241d) gece yüzeyi, `--forum-ground` soluk yeşil zemin, beyaz paneller, sarı birincil eylem. `.forum-night` ortak bileşenlerin değişkenlerini koyu zemine çevirir; genel koyu tema değildir.
+- **Ayrım çizgiyle değil dolguyla:** panellerde çerçeve ve gölge yok (form alanları hariç).
+- **Kategori kimliği:** dolu renkli kare + simge (`category-tile.tsx`); yeni kategori nötr görünür, renk oradan verilir.
+- **Düzen:** solda kategori kanalları (dar ekranda yatay şerit), ortada akış, yalnızca ana sayfada sağda yanıt bekleyenler. Yanıtsız konunun sayacı sarıdır.
+- **Hareket:** girişte fotoğraf bir kez aydınlanır (opaklık); kanallarda kayan vurgu 200 ms. Başka giriş animasyonu yok.
+
+`:has([data-…])` sayfa işaretleri gizli (Activity) sayfaları dışlamalıdır; kural `globals.css` içinde yazılı.
+
+## 12. Ana sayfa bölümleri (2026-12-12)
+
+Sıra: giriş, üç not, ihtiyaç karoları, harita + sayılar, iller, öne çıkanlar, adımlar, hazırlık, topluluk, SSS, kaynak, kapanış. Çerçeve, kesik çizgi ve kot çizgisi yok; yüzeyler dolu ve yumuşak köşeli. Desen kaynakları (kod kopyalanmadı, kütüphane eklenmedi):
+- İhtiyaç karoları: fotoğraflı bento (Vengeance UI "Bento Grid"). Dokuz karo dört sütunu boşluksuz doldurur.
+- Sayılar: §15; toplam bir kez sayarak gelir (`count-up.tsx`, "Stats Counter"); sunucu gerçek değeri yazar.
+- Adımlar: her adımda arayüzün küçük sahnesi (`step-scenes.tsx`). İller: Animate UI "Highlight". Öne çıkanlar: "Image Scatter" + "Image Collage".
+- Hazırlık: işaretlenebilen kontrol listesi (`prep-list.tsx`), işaretler yalnızca tarayıcıda durur.
+- Topluluk: tam genişlikte yeşil alan; forum konuları konuşma balonu (`forum-latest.tsx`).
+- SSS: solda sorular, sağda büyük cevap (`faq-panes.tsx`); dar ekranda altında açılır.
+- Kapanış: soruya üç büyük cevap, üstüne gelinenin fotoğrafı belirir (`final-cta.tsx`).
+
+## 13. İleti fotoğrafları
+
+Tek fotoğraf kendi oranında, çoğu kare karolarda; dokununca büyür. Hazır 320/800/1600 WebP `srcset` (düz `<img>`). Yeni üyenin bekleyen fotoğrafı yalnızca kendisine, "onaydan sonra" notuyla görünür.
+
+## 14. Telefon denetimleri (2026-12-12)
+
+Desen kaynağı: AI UX Playground iOS 27 kiti (Liquid Glass, Tab Bar, Segmented Control, Search Bar) + `apple-design` becerisi. Kitin CSS'i yüklenmez, ölçüler kendi renk ve yazılarımızla uygulanır.
+- **Alt sekme çubuğu** yüzen cam haptır (`.glass`), seçim hapı sekmeler arasında kayar. İçerik payı `--tabbar-space`. Cam yalnızca içeriğin üstünde yüzen çubuklarda; saydamlık azaltma ve yüksek kontrastta düz zemine döner.
+- **Arama ve süzgeç** çerçevesiz dolu haplar. **Sıralama** tek satır bölmeli denetim. **Kamp kartı** çizgisiz; bölümleri boşluk ayırır.
+
+## 15. Site başlığı ve altbilgi (2026-12-12)
+
+- **Başlık** yüzen cam haptır (`.glass`, 3.5rem, kenardan 0.5rem). Ana sayfada (`data-landing`) fotoğrafın üstünde saydam ve beyazdır, kaydırınca hapa dönüşür; haritada düzdür. Geniş ekranda üç bağlantı (hesap sağdaki menüde). 64rem altında arama ayrı satırdır ve sayfayla kayar.
+- **Altbilgi** il dizinidir: en çok alanı olan 16 il, yazı boyu kamp sayısıyla büyür; kalan iller `<details>` içinde (HTML'de hep var). Ağırlıkla dizine giren sayfalara bağlanır, süzülmüş `noindex` listelere değil. Sayfa çamlı sırt ve yeşil zeminle biter (`footer-ridge.tsx`); yasal bağlantılar zeminde. Forumun altbilgisi ayrıdır.
+- **Harita altındaki sayılar** (`Figures`): beyaz panel, solda toplam, sağda paylar haritanın nokta diliyle (100 alanın kaçı, 81 ilin kaçı; sarı = ücretsiz).

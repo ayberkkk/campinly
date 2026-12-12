@@ -22,8 +22,8 @@ export function AccountDeletedNotice() {
 
   if ((!show && !seen) || dismissed) return null
   return (
-    <div role="status" className="border-b bg-primary/10">
-      <div className="px-safe mx-auto flex max-w-6xl items-start gap-2.5 py-3 text-[0.9375rem] leading-snug">
+    <div role="status" className="fixed inset-x-3 top-[calc(env(safe-area-inset-top,0px)+4.75rem)] z-30 mx-auto max-w-xl rounded-2xl bg-card shadow-lg">
+      <div className="flex items-start gap-2.5 px-4 py-3 text-[0.9375rem] leading-snug">
         <CircleCheck className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden="true" />
         <p className="flex-1">
           <span className="font-semibold">Hesabın silindi.</span> Kişisel verilerin kaldırıldı. Aramıza yeniden katılmak istersen istediğin zaman yeni bir hesap açabilirsin.

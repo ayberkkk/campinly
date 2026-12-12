@@ -1,6 +1,7 @@
 import "server-only"
 import { assertCan, type AuthzUser } from "@/lib/authz"
 import { getEnv } from "@/lib/env"
+import { DRAFT_PHOTO_WHERE } from "@/lib/services/forum-photos"
 import { prisma } from "@/lib/db"
 
 /**
@@ -18,7 +19,7 @@ export async function getQueueCounts(viewer: AuthzUser): Promise<QueueCounts> {
   assertCan(viewer, "admin.access")
   const [rows, pendingPhotos] = await Promise.all([
     prisma.$queryRaw<{ n: number }[]>`SELECT count(*)::int AS n FROM (SELECT 1 FROM "Report" WHERE "status" = 'OPEN' GROUP BY "targetType", "targetId") g`,
-    prisma.photo.count({ where: { status: "PENDING", source: "USER" } }),
+    prisma.photo.count({ where: { status: "PENDING", source: "USER", NOT: DRAFT_PHOTO_WHERE } }),
   ])
   return { openReportTargets: rows[0]?.n ?? 0, pendingPhotos }
 }
@@ -34,7 +35,7 @@ async function countsSince(since: Date): Promise<ActivityCounts> {
     prisma.forumTopic.count({ where: { createdAt: gte, status: { not: "DELETED" } } }),
     // Konu açılış iletileri "konu" sayısında; "ileti" yalnızca yanıtlar.
     prisma.forumPost.count({ where: { createdAt: gte, status: { not: "DELETED" }, isFirstPost: false } }),
-    prisma.photo.count({ where: { createdAt: gte, source: "USER", status: { not: "DELETED" } } }),
+    prisma.photo.count({ where: { createdAt: gte, source: "USER", status: { not: "DELETED" }, NOT: DRAFT_PHOTO_WHERE } }),
   ])
   return { newUsers, reviews, topics, posts, photos }
 }

@@ -32,9 +32,8 @@ export type LandingContent = {
     }
   }
   mapSection: { heading: string; lead: string; link: LandingLink }
-  featured: { heading: string; lead: string; allLink: LandingLink; carouselLabel: string }
+  featured: { heading: string; lead: string; allLink: LandingLink }
   forum: { heading: string; lead: string; allLink: LandingLink; replies: string; noReplies: string; emptyBody: string; emptyLink: LandingLink; panelLabel: string }
-  carousel: { prev: string; next: string }
   figures: {
     heading: string
     note: string
@@ -45,12 +44,27 @@ export type LandingContent = {
     lead: string
     steps: { title: string; body: string; soon?: boolean }[]
   }
+  /** Ücretsiz üyelik bölümü: fiyat vurgusu + üye olmadan / üyelikle neler yapılır */
+  membership: {
+    heading: string
+    lead: string
+    /** Büyük yazılan fiyat ("0 ₺") ve altındaki kısa açıklama */
+    price: string
+    priceNote: string
+    facts: string[]
+    guest: { title: string; items: string[] }
+    member: { title: string; items: string[] }
+    cta: LandingLink
+    /** Giriş yapmış üye için */
+    memberCta: LandingLink
+  }
   explore: {
     heading: string
     lead: string
     items: { title: string; body: string; href: string; icon: "tent" | "caravan" | "free" | "water" | "electricity" | "shower" | "pets" | "nearSea" | "forested" }[]
   }
   provinces: { heading: string; lead: string; countSuffix: string; allLink: LandingLink }
+  blog: { heading: string; lead: string; allLink: LandingLink }
   prep: { heading: string; lead: string; items: { title: string; body: string }[] }
   faq: { heading: string; lead: string; items: { q: string; a: string }[] }
   community: {
@@ -60,6 +74,8 @@ export type LandingContent = {
     items: { title: string; body: string; live?: boolean; href?: string }[]
     /** Ziyaretçi için kayıt çağrısı */
     cta: LandingLink
+    /** Kayıt çağrısının yanındaki not: üyeliğin ücretsiz olduğunu vurgular */
+    ctaNote: string
     /** Giriş yapmış üye için */
     memberCta: LandingLink
     memberSecondary: LandingLink
@@ -86,7 +102,7 @@ export const landing: LandingContent = {
     mapAriaLabel: "Türkiye'deki kamp alanlarının nokta haritası",
     mapCaption: "Her nokta bir kamp alanı. Sarı olanlar ücretsiz.",
     assurances: [
-      "Üye olmadan harita ve listeye bakabilirsin.",
+      "Üye olmadan harita ve listeye bakabilirsin; üyelik de ücretsiz.",
       "Yol tarifi Google, Apple ya da Yandex Haritalar'da açılır.",
       "Bilinmeyen bilgi “bilinmiyor” yazar, tahmin yürütülmez.",
     ],
@@ -138,9 +154,26 @@ export const landing: LandingContent = {
       },
     ],
   },
+  membership: {
+    heading: "Üyelik ücretsiz. Öyle de kalacak.",
+    lead: "Campinly'de ücretli plan, deneme süresi ya da gizli ücret yok. E-postan ya da Google hesabınla bir dakikada üye ol.",
+    price: "0 ₺",
+    priceNote: "Bugün, yarın, her zaman.",
+    facts: ["Kart bilgisi istenmez", "Deneme süresi yok, süresi dolmaz", "Hesabını istediğin an silebilirsin"],
+    guest: {
+      title: "Üye olmadan",
+      items: ["Harita ve liste", "Kamp alanı kartları", "Yol tarifi", "Yorumları ve fotoğrafları okumak"],
+    },
+    member: {
+      title: "Ücretsiz üyelikle",
+      items: ["Yorum yazmak ve puan vermek", "Fotoğraf eklemek", "Forumda konu açmak ve yanıtlamak", "Favoriler ve “kamp yaptıklarım” listesi"],
+    },
+    cta: { label: "Ücretsiz üye ol", href: "/kayit" },
+    memberCta: { label: "Zaten üyesin, hesabına git", href: "/hesap" },
+  },
   explore: {
     heading: "Nasıl bir yer arıyorsun?",
-    lead: "Bir ihtiyaç seç, listeyi o süzgeçle aç. Sonra istediğin kadar daraltabilirsin.",
+    lead: "Bir ihtiyaç seç, listeyi o süzgeçle aç. Görseller örnektir, kamp alanı değildir.",
     items: [
       { title: "Ücretsiz alanlar", body: "Giriş ücreti olmayan kamp ve karavan alanları.", href: "/kamp-alanlari?ucret=ucretsiz", icon: "free" },
       { title: "Çadırla gidilenler", body: "Çadır kurmaya uygun olarak işaretlenmiş alanlar.", href: "/kamp-alanlari?cadir=1", icon: "tent" },
@@ -155,7 +188,7 @@ export const landing: LandingContent = {
   },
   provinces: {
     heading: "İle göre göz at",
-    lead: "En çok kamp alanı olan iller. Kart görselleri ilin doğasından örneklerdir, kamp alanı değildir.",
+    lead: "En çok kamp alanı olan iller. Görseller bölgenin doğasından örneklerdir, kamp alanı değildir.",
     countSuffix: "alan",
     allLink: { label: "Tüm kamp alanları", href: "/kamp-alanlari" },
   },
@@ -163,7 +196,6 @@ export const landing: LandingContent = {
     heading: "Öne çıkan kamp alanları",
     lead: "Kampçıların en yüksek puan verdiği alanlar. Puanı olmayanlar “Puan yok” yazar.",
     allLink: { label: "Puana göre tüm liste", href: "/kamp-alanlari?sirala=puan" },
-    carouselLabel: "Öne çıkan kamp alanları",
   },
   forum: {
     heading: "Forumdan son konular",
@@ -175,7 +207,11 @@ export const landing: LandingContent = {
     emptyLink: { label: "Konu aç", href: "/forum/yeni" },
     panelLabel: "Son forum konuları",
   },
-  carousel: { prev: "Geri kaydır", next: "İleri kaydır" },
+  blog: {
+    heading: "Blogdan",
+    lead: "Rotalar, hazırlık ve kurallar. Yazının altında o yerdeki kamp alanlarını da bulursun.",
+    allLink: { label: "Bütün yazılar", href: "/blog" },
+  },
   prep: {
     heading: "Yola çıkmadan önce",
     lead: "Kamp alanı kartı iyi bir başlangıç; yine de şu altı şeye bir göz at.",
@@ -199,6 +235,7 @@ export const landing: LandingContent = {
       { title: "Kendi listen", body: "Gitmek istediğin alanları favorilerine, gittiklerini “kamp yaptıklarım” listene kaydet.", live: true },
     ],
     cta: { label: "Ücretsiz üye ol", href: "/kayit" },
+    ctaNote: "Üyelik tamamen ücretsiz. Ücretli plan yok, kart bilgisi istenmez.",
     memberCta: { label: "Foruma git", href: "/forum" },
     memberSecondary: { label: "Favorilerim", href: "/hesap/favoriler" },
   },
@@ -210,7 +247,7 @@ export const landing: LandingContent = {
       { q: "Bilgiler nereden geliyor, ne kadar güvenilir?", a: "Konum ve özellikler OpenStreetMap katkıcılarından ve resmî alan listelerinden gelir. Eksik bilgi tahminle doldurulmaz; bilinmeyen alan “bilinmiyor” yazar. Gitmeden önce alanı doğrulamanı öneririz." },
       { q: "Üye olmam gerekiyor mu?", a: "Harita ve liste için gerekmiyor. Yorum, puan, fotoğraf, forum ve favoriler için ücretsiz üyelik gerekiyor." },
       { q: "Yol tarifini nasıl alırım?", a: "Her alanın sayfasında Google, Apple ve Yandex Haritalar için bağlantılar var. Tarif, seçtiğin uygulamada açılır." },
-      { q: "Eksik ya da yanlış bir bilgi görürsem ne yapmalıyım?", a: "Veri OpenStreetMap'ten geldiği için kaynağında düzeltebilirsin; düzeltme sonraki güncellemede buraya yansır. Üyelerden alan önerisi alma özelliği de yolda, öneriler moderasyondan geçecek." },
+      { q: "Eksik ya da yanlış bir bilgi görürsem ne yapmalıyım?", a: "Veri OpenStreetMap'ten geldiği için kaynağında düzeltebilirsin; düzeltme sonraki güncellemede buraya yansır. Haritada olmayan bir yeri “Kamp alanı öner” sayfasından bize gönderebilirsin; öneriler moderasyondan geçer." },
       { q: "Rezervasyon yapabilir miyim?", a: "Hayır. Campinly rezervasyon ya da ödeme almaz. Yer ayırtmak için alanla doğrudan iletişime geçmen gerekir." },
     ],
   },

@@ -31,8 +31,10 @@ export const LANDING_GROUPS = [
   "Öne çıkanlar ve forum",
   "Keşfet",
   "Nasıl çalışır",
+  "Ücretsiz üyelik",
   "İller",
   "Yola çıkmadan önce",
+  "Blog",
   "Topluluk",
   "Veri kaynağı ve kapanış",
   "Sık sorulanlar",
@@ -86,6 +88,16 @@ export const LANDING_FIELDS: readonly LandingField[] = [
   f("Nasıl çalışır", "how.lead", "Metin", 300, true),
   ...list("Nasıl çalışır", "how.steps", d.how.steps, "Adım"),
 
+  f("Ücretsiz üyelik", "membership.heading", "Başlık", 80),
+  f("Ücretsiz üyelik", "membership.lead", "Metin", 300, true),
+  f("Ücretsiz üyelik", "membership.price", "Fiyat (büyük yazı)", 12),
+  f("Ücretsiz üyelik", "membership.priceNote", "Fiyatın altındaki not", 80),
+  ...d.membership.facts.map((_, i) => f("Ücretsiz üyelik", `membership.facts.${i}`, `Güvence ${i + 1}`, 80)),
+  f("Ücretsiz üyelik", "membership.guest.title", "Sol sütun başlığı", 40),
+  ...d.membership.guest.items.map((_, i) => f("Ücretsiz üyelik", `membership.guest.items.${i}`, `Üye olmadan ${i + 1}`, 80)),
+  f("Ücretsiz üyelik", "membership.member.title", "Sağ sütun başlığı", 40),
+  ...d.membership.member.items.map((_, i) => f("Ücretsiz üyelik", `membership.member.items.${i}`, `Üyelikle ${i + 1}`, 80)),
+
   f("İller", "provinces.heading", "Başlık", 80),
   f("İller", "provinces.lead", "Metin", 300, true),
 
@@ -93,9 +105,13 @@ export const LANDING_FIELDS: readonly LandingField[] = [
   f("Yola çıkmadan önce", "prep.lead", "Metin", 300, true),
   ...list("Yola çıkmadan önce", "prep.items", d.prep.items, "Madde"),
 
+  f("Blog", "blog.heading", "Başlık", 80),
+  f("Blog", "blog.lead", "Metin", 300, true),
+
   f("Topluluk", "community.heading", "Başlık", 80),
   f("Topluluk", "community.lead", "Metin", 300, true),
   ...list("Topluluk", "community.items", d.community.items, "Kart"),
+  f("Topluluk", "community.ctaNote", "Üyelik notu", 160, true),
 
   f("Veri kaynağı ve kapanış", "sources.heading", "Veri kaynağı başlığı", 80),
   f("Veri kaynağı ve kapanış", "sources.body", "Veri kaynağı metni", 600, true),

@@ -5,6 +5,7 @@ import { CircleAlert, MapPin, X } from "lucide-react"
 
 import { FormMessage, SubmitButton, TextField, fieldErrorsOf, useFocusFirstInvalid } from "@/components/auth/form-parts"
 import { BodyField } from "@/components/forum/body-field"
+import { PhotoField } from "@/components/forum/photo-field"
 import { createTopicAction } from "@/lib/actions/forum"
 import { initialActionState } from "@/lib/actions/types"
 import { FIRST_POST_BODY_MIN, TOPIC_TITLE_MAX, TOPIC_TITLE_MIN } from "@/lib/validation/forum"
@@ -80,9 +81,11 @@ export function NewTopicForm({
         placeholder="Sorunu ya da deneyimini ayrıntılı yaz: nereye, ne zaman, hangi ekipmanla?"
       />
 
+      <PhotoField errors={fieldErrorsOf(state, "photoIds")} />
+
       {campsite ? (
         linked ? (
-          <div className="flex items-center gap-2 rounded-lg border bg-accent/50 p-3">
+          <div className="flex items-center gap-2 rounded-xl bg-accent/60 p-3">
             <input type="hidden" name="campsiteSlug" value={campsite.slug} />
             <MapPin className="size-4 shrink-0 text-primary" aria-hidden="true" />
             <p className="min-w-0 flex-1 text-[0.9375rem]">

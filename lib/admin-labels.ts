@@ -52,6 +52,11 @@ export const SUSPEND_DURATION_DAYS: Record<SuspendDuration, number | null> = { "
 /** Denetim kaydı eylem kodları → Türkçe etiket. Bilinmeyen kod olduğu gibi gösterilir (`auditActionLabel`). */
 export const AUDIT_ACTION_LABEL: Record<string, string> = {
   "site_content.update": "Site metinleri güncellendi",
+  "blog.create": "Blog taslağı açıldı",
+  "blog.update": "Blog yazısı düzenlendi",
+  "blog.publish": "Blog yazısı yayınlandı",
+  "blog.unpublish": "Blog yazısı yayından kaldırıldı",
+  "blog.delete": "Blog yazısı silindi",
   "review.hide": "Yorum gizlendi",
   "review.restore": "Yorum yeniden yayınlandı",
   "review.delete": "Yorum silindi",
@@ -65,6 +70,10 @@ export const AUDIT_ACTION_LABEL: Record<string, string> = {
   "forum_topic.unpin": "Forum konusunun sabiti kaldırıldı",
   "forum_topic.lock": "Forum konusu kilitlendi",
   "forum_topic.unlock": "Forum konusunun kilidi açıldı",
+  "forum_topic.move": "Forum konusu taşındı",
+  "forum_category.create": "Forum kategorisi açıldı",
+  "forum_category.update": "Forum kategorisi düzenlendi",
+  "forum_category.delete": "Forum kategorisi silindi",
   "forum_post.hide": "Forum iletisi gizlendi",
   "forum_post.restore": "Forum iletisi yeniden yayınlandı",
   "forum_post.delete": "Forum iletisi silindi",

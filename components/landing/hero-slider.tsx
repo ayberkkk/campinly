@@ -5,7 +5,6 @@ import Image from "next/image"
 import Link from "next/link"
 import { ArrowLeft, ArrowRight, Pause, Play } from "lucide-react"
 
-import { CampIcon } from "@/components/icons/camp-icons"
 import { Waymark } from "@/components/landing/waymark"
 import type { LandingContent } from "@/content/landing"
 import { cn } from "@/lib/utils"
@@ -68,7 +67,7 @@ export function HeroSlider({ c, children }: { c: Carousel; children: React.React
   const active = slides[pos.index]
 
   const btn =
-    "flex size-11 items-center justify-center rounded-full border border-white/60 text-white transition-[background-color,color,transform,translate,scale] duration-150 ease-out-strong outline-none hover:bg-white hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white active:scale-95"
+    "flex size-11 items-center justify-center rounded-full bg-white/20 text-white backdrop-blur-sm transition-[background-color,color,transform,translate,scale] duration-150 ease-out-strong outline-none hover:bg-white hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white active:scale-95"
 
   return (
     <section
@@ -89,7 +88,7 @@ export function HeroSlider({ c, children }: { c: Carousel; children: React.React
         else if (e.key === "ArrowRight") go(pos.index + 1)
       }}
       style={{ "--hero-interval": `${INTERVAL_MS}ms` } as React.CSSProperties}
-      className="hero relative isolate flex h-[85svh] min-h-[35rem] flex-col text-white md:h-[calc(100svh-4.25rem)] md:max-h-[58rem] md:min-h-[36rem]"
+      className="hero relative isolate flex h-[85svh] min-h-[35rem] flex-col text-white md:h-svh md:max-h-[58rem] md:min-h-[36rem]"
     >
       {/* Fotoğraflar: mobilde üst %72, masaüstünde tam alan; altı koyu mürekkebe karışır */}
       <div className="absolute inset-x-0 top-0 -z-10 h-[72%] overflow-hidden md:h-full">
@@ -134,14 +133,13 @@ export function HeroSlider({ c, children }: { c: Carousel; children: React.React
 
       {/* Etiket: ihtiyaca bağlı süzülmüş listeye gider. Canlı bölge yalnızca otomatik geçiş yokken konuşur */}
       <div aria-live={paused ? "polite" : "off"} aria-atomic="true" className="pointer-events-none absolute inset-x-0 top-0 z-20">
-        <div className="px-safe mx-auto max-w-6xl pt-4 md:pt-6">
+        <div className="px-safe mx-auto max-w-6xl pt-[calc(env(safe-area-inset-top,0px)+5rem)] md:pt-24">
           <div key={pos.index} className="hero-chip pointer-events-auto inline-flex items-stretch rounded-full bg-background text-foreground">
             <Link
               href={active.href}
               className="group/chip flex h-10 items-center gap-2 rounded-full pr-3 pl-3.5 text-[0.9375rem] font-semibold outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
             >
-              <Waymark className="h-4" />
-              <CampIcon name={active.icon} className="size-[1.125rem] text-primary" />
+              <Waymark className="size-5" />
               {active.tag}
               <ArrowRight aria-hidden="true" className="size-4 text-muted-foreground transition-transform duration-150 group-hover/chip:translate-x-0.5 group-hover/chip:text-primary" />
             </Link>
@@ -152,7 +150,7 @@ export function HeroSlider({ c, children }: { c: Carousel; children: React.React
 
       <div className="px-safe relative z-10 mx-auto flex w-full max-w-6xl flex-1 flex-col justify-end pt-20">{children}</div>
 
-      <div className="px-safe relative z-10 mx-auto flex w-full max-w-6xl items-center justify-between gap-4 pt-5 pb-4 md:pb-6">
+      <div className="px-safe relative z-10 mx-auto flex w-full max-w-6xl items-center justify-between gap-2 pt-5 pb-4 md:pb-6">
         <div role="group" aria-label={c.select} className="-ml-1 flex items-center">
           {slides.map((s, i) => (
             <button
@@ -161,7 +159,7 @@ export function HeroSlider({ c, children }: { c: Carousel; children: React.React
               aria-label={`${i + 1} / ${n}: ${s.tag}`}
               aria-current={i === pos.index}
               onClick={() => go(i)}
-              className="group/dot relative flex h-11 w-11 items-center px-1 outline-none focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-white"
+              className="group/dot relative flex h-11 w-8 items-center min-[22.5rem]:w-11 px-1 outline-none focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-white"
             >
               <span className="relative block h-[3px] w-full overflow-hidden rounded-full bg-white/40 transition-[height] duration-150 group-hover/dot:h-[5px]">
                 {i === pos.index ? (

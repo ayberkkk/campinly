@@ -1,7 +1,9 @@
 import type { Metadata } from "next"
+import Link from "next/link"
 import { notFound } from "next/navigation"
 
 import { parsePlacePage, PLACE_PAGE_SIZE, PlaceView } from "@/components/places/place-page"
+import { listTopicsByProvince } from "@/lib/services/forum"
 import { getProvincePage, placeSummarySentence, provinceLocative } from "@/lib/services/places"
 import { formatCount } from "@/lib/ui/campsite-format"
 
@@ -34,17 +36,40 @@ export default async function ProvincePage({ params, searchParams }: PageProps<"
   const data = await getProvincePage(il)
   if (!data) notFound()
   const { province, summary, districts } = data
+  const topics = await listTopicsByProvince(province.slug, 5)
   return (
-    <PlaceView
-      path={`/kamp-alanlari/${province.slug}`}
-      heading={`${province.name} kamp alanları`}
-      provinceSlug={province.slug}
-      provinceName={province.name}
-      name={province.name}
-      summary={summary}
-      related={districts}
-      relatedTitle="İlçeye göre göz at"
-      searchParams={searchParams}
-    />
+    <>
+      <PlaceView
+        path={`/kamp-alanlari/${province.slug}`}
+        heading={`${province.name} kamp alanları`}
+        provinceSlug={province.slug}
+        provinceName={province.name}
+        name={province.name}
+        summary={summary}
+        related={districts}
+        relatedTitle="İlçeye göre göz at"
+        searchParams={searchParams}
+      />
+      {topics.length > 0 ? (
+        <section aria-labelledby="forumda-bu-il" className="px-safe mx-auto w-full max-w-6xl pb-10">
+          <h2 id="forumda-bu-il" className="text-[0.9375rem] font-semibold text-muted-foreground">
+            Forumda bu il
+          </h2>
+          <ul className="mt-2 flex flex-wrap gap-2">
+            {topics.map((t) => (
+              <li key={t.id}>
+                <Link
+                  href={`/forum/${t.categorySlug}/${t.slug}`}
+                  className="inline-flex min-h-11 items-center gap-2 rounded-full border bg-card px-3.5 py-1.5 text-[0.9375rem] font-medium transition-[background-color,transform,translate,scale] duration-150 ease-out-strong outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.97]"
+                >
+                  {t.title}
+                  <span className="rounded-full bg-secondary px-1.5 py-0.5 font-mono text-[0.6875rem] tabular-nums">{formatCount(t.replyCount)} yanıt</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+    </>
   )
 }

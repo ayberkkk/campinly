@@ -83,3 +83,10 @@ Servis: slug çakışması, postCount/lastPost yeniden hesaplama, beğeni eşzam
 - Yazma eylemleri `updateTag` ile `forum:index`, `forum:cat:<slug>`, `forum:topic:<id>` ve konu bir kampa bağlıysa `campsite:<slug>` etiketlerini tazeler.
 - Silinmiş üye: `{ username: "silinmis-uye", displayName: "Silinmiş üye", image: null }` (profil bağlantısı verme).
 - Ham SQL/migration yok; şema değişmedi.
+
+## bc notları (forum yeniden tasarımı: veri katmanı)
+- `ForumTopicListItem`: `excerpt` (yayındaki ilk iletinin ~150 karakterlik düz özeti; tek sorguda) ve `campsite: { slug, name, province: { slug, name } } | null` (kamp yayında DEĞİLSE ya da ili yoksa null).
+- `ForumTopicPage.firstPost`: `{ id, body, editedAt, likeCount } | null`, her sayfa numarasında dolu.
+- Yeni okumalar: `listUnansweredTopics(limit=5)` (yayında, kilitsiz, sabitsiz, yanıtsız; en yeni önce; etiket `forum:index`), `listTopicsByProvince(il, limit=5)` (etiket `forum:index` + `places`), `searchTopics(q, page)` (ÖNBELLEKSİZ: sorgu uzayı sınırsız; başlık veya yayındaki ileti gövdesi; Türkçe katlama `foldTr`/SQL `translate`, her sözcük (en çok 5) eşleşmeli, başlık eşleşmesi önce, LIKE kaçışlı, parametreli; sayfa son sayfaya indirilir). Gövde araması indekssizdir (ForumPost için trigram yok): forum büyürse GIN trigram indeksi gerekir.
+- `parseForumQuery(v)`: kırp + boşluk sadeleştir + en çok 80; 2 karakterden kısaysa "".
+- Özet/il verisi listelerde göründüğü için ilk ileti düzenlemesi `topicWriteTags` (içinde `forum:index`) ile listeleri tazeler; ek etiket gerekmedi.

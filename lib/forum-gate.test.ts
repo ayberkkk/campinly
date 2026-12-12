@@ -1,7 +1,7 @@
 /** Entegrasyon testi: seed edilmiş dev DB gerekir. */
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest"
 import { prisma } from "@/lib/db"
-import { clearForumGateCache, resolveForumGate } from "./forum-gate"
+import { clearForumGateCache, isReservedForumSlug, resolveForumGate, RESERVED_FORUM_SLUGS } from "./forum-gate"
 
 const tag = `fgtest-${Date.now()}`
 let userId = ""
@@ -37,5 +37,17 @@ describe("resolveForumGate", () => {
       clearForumGateCache()
       expect(await resolveForumGate(catSlug, tag)).toEqual({ type: "notFound" })
     }
+  })
+})
+
+describe("ayrılmış slug'lar", () => {
+  it("yeni ve ara ayrılmıştır", () => {
+    expect(isReservedForumSlug("ara")).toBe(true)
+    expect(isReservedForumSlug("yeni")).toBe(true)
+    expect(isReservedForumSlug("genel")).toBe(false)
+  })
+  it("hiçbir kategori ayrılmış slug kullanmaz (/forum/ara ve /forum/yeni çakışmasın)", async () => {
+    const hit = await prisma.forumCategory.findMany({ where: { slug: { in: [...RESERVED_FORUM_SLUGS] } }, select: { slug: true } })
+    expect(hit).toEqual([])
   })
 })

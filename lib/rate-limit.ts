@@ -41,6 +41,9 @@ export const RATE_LIMITS = {
   "review:vote": { points: 60, durationSec: 60 * 60 },
   "forum:topic": { points: 5, durationSec: 60 * 60 },
   "forum:post": { points: 20, durationSec: 60 * 60 },
+  /** Herkese açık, önbelleksiz forum araması. IP bilinmiyorsa (TRUST_PROXY_HEADER=none) genel kova kullanılır. */
+  "forum:search:ip": { points: 30, durationSec: 60 },
+  "forum:search:global": { points: 300, durationSec: 60 },
   /** Beğeni ve konu takibi. */
   "forum:like": { points: 60, durationSec: 60 * 60 },
   /** Silme, sabitleme, kilitleme (moderasyon dahil). */

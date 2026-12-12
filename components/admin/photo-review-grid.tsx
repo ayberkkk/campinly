@@ -23,8 +23,11 @@ export type PhotoItem = {
   caption: string | null
   createdAt: string
   campsite: { slug: string; name: string; province: string | null } | null
+  topic: { title: string; href: string } | null
   uploader: { id: string; username: string; displayName: string } | null
 }
+
+const nameOf = (p: PhotoItem) => p.campsite?.name ?? p.topic?.title
 
 function RejectReason() {
   const id = useId()
@@ -106,7 +109,7 @@ export function PhotoReviewGrid({ items }: { items: PhotoItem[] }) {
               triggerVariant="default"
               trigger={<><CircleCheck aria-hidden="true" />{picked.length} fotoğrafı onayla</>}
               title={`${picked.length} fotoğraf onaylansın mı?`}
-              description="Fotoğraflar kamp sayfalarında yayınlanacak; yükleyenin rozetleri yeniden hesaplanacak."
+              description="Fotoğraflar kamp sayfalarında ve forum iletilerinde yayınlanacak; yükleyenin rozetleri yeniden hesaplanacak."
               confirmLabel="Onayla"
               triggerDisabled={busy}
               onBusyChange={setBusy}
@@ -127,13 +130,13 @@ export function PhotoReviewGrid({ items }: { items: PhotoItem[] }) {
                 <Dialog>
                   <DialogTrigger
                     render={<button type="button" className="block aspect-[4/3] w-full cursor-zoom-in bg-muted outline-none focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset" />}
-                    aria-label={`Büyüt: ${p.campsite?.name ?? "fotoğraf"}`}
+                    aria-label={`Büyüt: ${nameOf(p) ?? "fotoğraf"}`}
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element -- yönetim önizlemesi */}
-                    <img src={p.thumbUrl} alt={p.caption ?? `${p.campsite?.name ?? "Kamp"} için yüklenen fotoğraf`} loading="lazy" className="size-full object-cover" />
+                    <img src={p.thumbUrl} alt={p.caption ?? `${nameOf(p) ?? "Kamp"} için yüklenen fotoğraf`} loading="lazy" className="size-full object-cover" />
                   </DialogTrigger>
                   <DialogContent showCloseButton={false} className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-4xl">
-                    <DialogTitle className="pr-8 font-display text-lg font-semibold">{p.campsite?.name ?? "Fotoğraf"}</DialogTitle>
+                    <DialogTitle className="pr-8 font-display text-lg font-semibold">{nameOf(p) ?? "Fotoğraf"}</DialogTitle>
                     <DialogDescription className="sr-only">Fotoğrafın büyük önizlemesi</DialogDescription>
                     <DialogClose render={<Button type="button" variant="ghost" size="icon-sm" className="absolute top-2 right-2 max-sm:size-11" aria-label="Kapat" />}>
                       <X aria-hidden="true" />
@@ -144,7 +147,7 @@ export function PhotoReviewGrid({ items }: { items: PhotoItem[] }) {
                 </Dialog>
                 <label className="absolute top-2 left-2 grid size-11 cursor-pointer place-items-center rounded-lg bg-background/95 shadow-sm has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/50">
                   <input type="checkbox" checked={on} onChange={() => toggle(p.id)} className="size-5 cursor-pointer accent-primary" />
-                  <span className="sr-only">Seç: {p.campsite?.name ?? "fotoğraf"}</span>
+                  <span className="sr-only">Seç: {nameOf(p) ?? "fotoğraf"}</span>
                 </label>
               </div>
               <div className="flex flex-1 flex-col gap-1 p-4">
@@ -152,6 +155,11 @@ export function PhotoReviewGrid({ items }: { items: PhotoItem[] }) {
                   <Link href={`/kamp/${p.campsite.slug}`} target="_blank" className="font-medium text-primary underline-offset-2 hover:underline">
                     {p.campsite.name}
                     {p.campsite.province ? <span className="font-normal text-muted-foreground"> · {p.campsite.province}</span> : null}
+                  </Link>
+                ) : p.topic ? (
+                  <Link href={p.topic.href} className="font-medium break-words text-primary underline-offset-2 hover:underline">
+                    <span className="font-normal text-muted-foreground">Forum: </span>
+                    {p.topic.title}
                   </Link>
                 ) : (
                   <p className="text-muted-foreground">Kamp alanı bulunamadı</p>

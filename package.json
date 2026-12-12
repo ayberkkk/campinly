@@ -16,6 +16,7 @@
     "refresh:google-place-ids": "tsx --conditions=react-server scripts/refresh-google-place-ids.ts",
     "db:badges": "tsx --conditions=react-server scripts/backfill-badges.ts",
     "db:seed:moderation": "tsx --conditions=react-server scripts/seed-moderation.ts",
+    "db:seed:blog": "tsx --conditions=react-server scripts/seed-blog.ts",
     "db:studio": "prisma studio",
     "db:reset": "prisma migrate reset --force && npm run db:seed",
     "import:osm": "tsx scripts/import-osm.ts",
