@@ -2,6 +2,7 @@
   "name": "campinly",
   "version": "0.1.0",
   "private": true,
+  "license": "PolyForm-Noncommercial-1.0.0",
   "scripts": {
     "dev": "next dev -p 3100",
     "build": "prisma generate && next build",

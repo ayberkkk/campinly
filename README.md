@@ -174,6 +174,16 @@ Kamp detayında, kullanıcı **tıklayınca** Google Places (New) üzerinden pua
 - Eşleştirme (yalnızca admin): `/admin/kamplar/[id]` → "Google eşleşmesi" → "Adayları getir" (Text Search, her arama limitten düşer) → seçilen adayın yer kimliği kaydedilir; denetim kaydına yazılır. Yer kimlikleri zamanla değişebilir: `npm run refresh:google-place-ids -- --apply` periyodik çalıştırılır (önce `--apply` olmadan kuru çalıştırma) (ör. haftalık cron).
 - Üretime almadan önce Google Maps Platform şartlarını ve ilgili SKU fiyatlarını güncel haliyle kontrol et; yurt dışı aktarımı gizlilik metnine yansıt.
 
+## Lisans ve ticari kullanım
+
+Kod [PolyForm Noncommercial 1.0.0](LICENSE.md) ile paylaşılır. Kişisel, eğitim amaçlı ve ticari olmayan kullanım, değiştirme ve paylaşma serbesttir; `LICENSE.md` ve içindeki "Required Notice" satırı korunmalıdır.
+
+**Ticari kullanım için önce yazılı izin gerekir.** İletişim: [github.com/ayberkkk](https://github.com/ayberkkk)
+
+Commercial use requires prior written permission. Contact: [github.com/ayberkkk](https://github.com/ayberkkk)
+
+Bu lisans yalnızca bu projenin kodunu ve özgün içeriğini kapsar. Üye içerikleri, "Campinly" adı ve logosu kapsam dışıdır. OpenStreetMap verisi ile üçüncü taraf paketler kendi lisanslarına tabidir.
+
 ## Atıflar ve lisanslar
 
 - Kamp alanları ve idari sınırlar © [OpenStreetMap](https://www.openstreetmap.org/copyright) katkıcıları, [ODbL](https://opendatacommons.org/licenses/odbl/) lisanslıdır. Harita üzerinde ve "Veri kaynakları" sayfasında atıf görünür kalmalıdır.
