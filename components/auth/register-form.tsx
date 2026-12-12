@@ -26,6 +26,15 @@ export function RegisterForm({ googleEnabled }: { googleEnabled: boolean }) {
 
   return (
     <div className="flex flex-col gap-5">
+      {/* Google üstte: en kısa yol. E-posta onayı gerekmez, adresi Google doğrulamıştır. */}
+      {googleEnabled ? (
+        <>
+          <GoogleButton label="Google ile üye ol" />
+          <p className="-mt-2 text-center text-sm text-muted-foreground">İlk girişinde aydınlatma metnini ve açık rıza metnini onaylaman istenecek.</p>
+          <OrDivider />
+        </>
+      ) : null}
+
       <form
         ref={formRef}
         action={action}
@@ -86,16 +95,6 @@ export function RegisterForm({ googleEnabled }: { googleEnabled: boolean }) {
           Ücretsiz üye ol
         </SubmitButton>
       </form>
-
-      {googleEnabled ? (
-        <>
-          <OrDivider />
-          <GoogleButton label="Google ile üye ol" />
-          <p className="-mt-2 text-center text-sm text-muted-foreground">
-            Google ile ilk girişinde aydınlatma metnini ve açık rıza metnini onaylaman istenecek.
-          </p>
-        </>
-      ) : null}
 
       <p className="text-center text-[0.9375rem] text-muted-foreground">
         Zaten üye misin?{" "}

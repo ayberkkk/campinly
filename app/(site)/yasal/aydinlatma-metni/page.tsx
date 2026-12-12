@@ -82,7 +82,7 @@ export default function Page() {
       <p>Verin satılmaz. Yalnızca hizmeti sunmak için gereken ölçüde şu sağlayıcılara gider:</p>
       <ul>
         <li>Barındırma ve yedekleme: [BARINDIRMA SAĞLAYICISI VE ÜLKESİ]</li>
-        <li>E-posta gönderimi: [E-POSTA SAĞLAYICISI VE ÜLKESİ]</li>
+        <li>E-posta gönderimi: Resend, ABD</li>
         <li>Google ile giriş (yalnızca bu yolu seçersen): Google LLC, ABD</li>
         <li>Harita karoları: OpenFreeMap. Haritayı açtığında tarayıcın IP adresini bu sağlayıcıya iletir.</li>
       </ul>
