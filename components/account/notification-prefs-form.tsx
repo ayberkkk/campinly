@@ -12,8 +12,6 @@ export function NotificationPrefsForm({ initial }: { initial: NotificationPrefs 
   const [state, action] = useActionState(updateNotificationPrefsAction, initialActionState)
   return (
     <form action={action} className="flex max-w-xl flex-col gap-6">
-      <FormMessage state={state} />
-
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-1 font-semibold">Forum: yanıt ve alıntı</legend>
         <CheckField name="notifyInAppTopicReply" defaultChecked={initial.notifyInAppTopicReply}>
@@ -41,6 +39,7 @@ export function NotificationPrefsForm({ initial }: { initial: NotificationPrefs 
       <SubmitButton pendingLabel="Kaydediliyor…" className="sm:w-auto sm:self-start">
         Tercihleri kaydet
       </SubmitButton>
+      <FormMessage state={state} />
     </form>
   )
 }

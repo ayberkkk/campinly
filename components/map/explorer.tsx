@@ -28,12 +28,14 @@ import { cn } from "@/lib/utils"
 
 const TURKEY_BBOX: Bbox = [25.6, 35.8, 44.9, 42.2]
 const PAGE_SIZE = 20
+/** Yan panel düzeni bu genişlikten itibaren; altında harita tam genişlikte, liste alt sayfa (bottom-sheet) */
+const DESKTOP = "(min-width: 64rem)"
 
 type ListState = { items: CampsiteListItem[]; total: number | null; key: string; error?: string }
 type Geo = "idle" | "asking" | "denied" | "unsupported" | "error"
 
 const chipBase =
-  "relative inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-[0.9375rem] font-semibold whitespace-nowrap shadow-sm transition-[background-color,border-color,transform,color] duration-150 ease-out-strong outline-none after:absolute after:-inset-y-0.5 after:inset-x-0 after:content-[''] active:scale-[0.96] focus-visible:ring-3 focus-visible:ring-ring/50"
+  "relative inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-[0.9375rem] font-semibold whitespace-nowrap shadow-sm transition-[background-color,border-color,transform,translate,scale,color] duration-150 ease-out-strong outline-none after:absolute after:-inset-y-0.5 after:inset-x-0 after:content-[''] active:scale-[0.96] focus-visible:ring-3 focus-visible:ring-ring/50"
 
 export function Explorer({ provinces }: { provinces: ProvinceCount[] }) {
   const searchParams = useSearchParams()
@@ -153,7 +155,7 @@ export function Explorer({ provinces }: { provinces: ProvinceCount[] }) {
   const select = useCallback((p: MapPointProps, lngLat: [number, number]) => {
     setSelected({ ...p, lng: lngLat[0], lat: lngLat[1] })
     setSnap((s) => (s === "full" ? "peek" : s))
-    const mobile = !window.matchMedia("(min-width: 48rem)").matches
+    const mobile = !window.matchMedia(DESKTOP).matches
     // Alt sayfanın örttüğü bölgeyi hesaba kat: pin, görünen alanın ortasına otursun
     const offsetY = !mobile ? 0 : snapRef.current === "half" ? Math.round(window.innerHeight * 0.25) + 15 : 120
     setPrevCam((c) => c ?? mapRef.current?.getCamera() ?? null)
@@ -185,8 +187,20 @@ export function Explorer({ provinces }: { provinces: ProvinceCount[] }) {
     return () => ctl.abort()
   }, [selectedId, selLat, selLng, inList])
 
-  const selectItem = (c: CampsiteListItem) =>
+  // Klavyeyle (liste düğmesi/arama) seçilince odak o öğede kalır; kart kapanınca odak oraya döner (kaybolmaz)
+  const triggerRef = useRef<HTMLElement | null>(null)
+  const closeSelected = useCallback(() => {
+    setSelected(null)
+    const t = triggerRef.current
+    triggerRef.current = null
+    if (t && t.isConnected && document.activeElement !== t) requestAnimationFrame(() => t.focus({ preventScroll: true }))
+  }, [])
+
+  const selectItem = (c: CampsiteListItem) => {
+    const a = document.activeElement
+    triggerRef.current = a instanceof HTMLElement && a !== document.body ? a : null
     select({ id: c.id, slug: c.slug, name: c.name, kind: c.kind, fee: c.fee, rating: c.ratingAvg }, [c.lng, c.lat])
+  }
 
   useEffect(() => {
     if (!legendOpen) return
@@ -202,12 +216,15 @@ export function Explorer({ provinces }: { provinces: ProvinceCount[] }) {
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape" || filterOpen || e.defaultPrevented) return
       // Arama kutusunda/seçicide yazarken Escape seçimi silmesin
-      if ((e.target as HTMLElement | null)?.closest?.("input, textarea, select, [role=combobox], [role=listbox]")) return
-      setSelected(null)
+      const target = e.target as HTMLElement | null
+      if (target?.closest?.("input, textarea, select, [role=combobox], [role=listbox]")) return
+      // Odak kartın içindeyse kapanınca tetikleyiciye dön; değilse olduğu yerde kalsın
+      if (target?.closest?.("[data-selected-card]")) closeSelected()
+      else setSelected(null)
     }
     document.addEventListener("keydown", onKey)
     return () => document.removeEventListener("keydown", onKey)
-  }, [selected, filterOpen])
+  }, [selected, filterOpen, closeSelected])
 
   // --- Filtreler ---
   const applyFilters = useCallback((f: FilterState) => {
@@ -242,7 +259,7 @@ export function Explorer({ provinces }: { provinces: ProvinceCount[] }) {
         setSelected(null)
         setPrevCam(null)
         setSnap("half")
-        mapRef.current?.flyTo(p.lng, p.lat, { zoom: 9.6, offsetY: window.matchMedia("(min-width: 48rem)").matches ? 0 : 100 })
+        mapRef.current?.flyTo(p.lng, p.lat, { zoom: 9.6, offsetY: window.matchMedia(DESKTOP).matches ? 0 : 100 })
       },
       (err) => setGeo(err.code === err.PERMISSION_DENIED ? "denied" : "error"),
       { enableHighAccuracy: false, timeout: 12000, maximumAge: 60000 }
@@ -272,6 +289,13 @@ export function Explorer({ provinces }: { provinces: ProvinceCount[] }) {
     return qs ? `/kamp-alanlari?${qs}` : "/kamp-alanlari"
   }, [filters, near])
 
+  // Açılış kamerası (yalnızca alt sayfa düzeni): Türkiye, arama + çip satırı ile alt sayfanın arasına sığsın;
+  // en üstteki pinler/küme rozetleri çiplerin altında kalmasın.
+  const initialFit = useCallback(
+    () => (window.matchMedia(DESKTOP).matches ? null : { bbox: TURKEY_BBOX, maxZoom: 5.4, padding: { top: 120, bottom: 120, left: 8, right: 8 } }),
+    []
+  )
+
   const quick = {
     tents: !!filters.tents,
     caravans: !!filters.caravans,
@@ -287,7 +311,7 @@ export function Explorer({ provinces }: { provinces: ProvinceCount[] }) {
   const countText = list.total === null ? "…" : formatCount(list.total)
 
   const sheetHeader = (
-    <div className="flex items-baseline gap-2 px-4 pb-2.5 md:pt-4">
+    <div className="flex items-baseline gap-2 px-4 pb-2.5 lg:pt-4">
       <h2 className="font-display text-base leading-none font-semibold" aria-live="polite" aria-busy={loading}>
         <span className={cn("text-[1.75rem] leading-none font-bold tabular-nums transition-opacity", loading && "opacity-60")}>{countText}</span>{" "}
         kamp alanı
@@ -299,7 +323,7 @@ export function Explorer({ provinces }: { provinces: ProvinceCount[] }) {
       {filtering || loading ? <Loader2 aria-hidden="true" className="size-4 animate-spin self-center text-muted-foreground" /> : null}
       <Link
         href={fullListHref}
-        className="ml-auto inline-flex h-9 items-center self-center rounded-lg px-2.5 text-[0.9375rem] font-semibold text-primary underline decoration-primary/40 underline-offset-4 outline-none hover:decoration-primary focus-visible:ring-3 focus-visible:ring-ring/50"
+        className="-my-1.5 ml-auto inline-flex h-11 items-center self-center rounded-lg px-2.5 text-[0.9375rem] font-semibold text-primary underline decoration-primary/40 underline-offset-4 outline-none hover:decoration-primary focus-visible:ring-3 focus-visible:ring-ring/50 active:opacity-70"
       >
         Tam liste
       </Link>
@@ -307,22 +331,30 @@ export function Explorer({ provinces }: { provinces: ProvinceCount[] }) {
   )
 
   return (
-    <div className="relative flex min-h-0 flex-1 flex-col max-md:mb-[calc(var(--tabbar-height)+env(safe-area-inset-bottom,0px))] md:grid md:grid-cols-[minmax(22rem,26rem)_minmax(0,1fr)]">
+    <div className="relative flex min-h-0 flex-1 flex-col max-md:mb-[calc(var(--tabbar-height)+env(safe-area-inset-bottom,0px))] lg:grid lg:grid-cols-[minmax(22rem,26rem)_minmax(0,1fr)]">
+      <p role="status" className="sr-only">
+        {selected ? `Seçili kamp alanı: ${selected.name || "adı kayıtlı değil"}. Ayrıntı kartı açıldı.` : ""}
+      </p>
       {/* Harita katmanı */}
-      <div className="absolute inset-0 md:relative md:col-start-2 md:row-start-1">
+      <div className="absolute inset-0 lg:relative lg:col-start-2 lg:row-start-1">
         <CampsiteMap
           ref={mapRef}
           data={mapData}
           selectedId={selected?.id ?? null}
           user={user}
           label="Kamp alanları haritası. Aynı alanların listesi haritanın yanında ve altında."
-          onSelect={(p, ll) => (p && ll ? select(p, ll) : setSelected(null))}
+          initialFit={initialFit}
+          onSelect={(p, ll) => {
+            triggerRef.current = null
+            if (p && ll) select(p, ll)
+            else setSelected(null)
+          }}
           onViewport={onViewport}
           onUserMove={clearPrevCam}
         />
 
         {/* Üst katman: arama, filtre, hızlı seçimler */}
-        <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex flex-col gap-2 p-3 md:p-4">
+        <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex flex-col gap-2 p-3 lg:p-4">
           <div className="pointer-events-auto flex max-w-xl items-start gap-2">
             <CampsiteSearch
               className="min-w-0 flex-1"
@@ -336,7 +368,7 @@ export function Explorer({ provinces }: { provinces: ProvinceCount[] }) {
               type="button"
               onClick={() => setFilterOpen(true)}
               aria-haspopup="dialog"
-              className="relative flex h-11 shrink-0 items-center gap-2 rounded-xl border border-input bg-card px-3.5 text-[0.9375rem] font-semibold shadow-sm transition-[background-color,transform] duration-150 ease-out-strong outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.96]"
+              className="relative flex h-11 shrink-0 items-center gap-2 rounded-xl border border-input bg-card px-3.5 text-[0.9375rem] font-semibold shadow-sm transition-[background-color,transform,translate,scale] duration-150 ease-out-strong outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.96]"
             >
               <SlidersHorizontal aria-hidden="true" className="size-4.5" />
               <span className="max-sm:sr-only">Filtreler</span>
@@ -349,9 +381,10 @@ export function Explorer({ provinces }: { provinces: ProvinceCount[] }) {
             </button>
           </div>
 
+          {/* Tek satır; sığmazsa yatay kayar, sağ kenar soluklaşır (pr-8: son çip soluk bölgenin dışında kalır). Boş yerler haritaya geçirgen. */}
           <div
             data-sheet-x
-            className="pointer-events-auto -mx-3 flex touch-pan-x gap-2 overflow-x-auto px-3 pb-1 [mask-image:linear-gradient(to_right,#000_calc(100%-2rem),transparent)] md:mx-0 md:max-w-2xl md:flex-wrap md:overflow-visible md:px-0 md:[mask-image:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            className="pointer-events-none -mx-3 flex touch-pan-x gap-2 overflow-x-auto px-3 pr-8 pb-1 [mask-image:linear-gradient(to_right,#000_calc(100%-2rem),transparent)] lg:-mx-4 lg:px-4 lg:pr-8 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [&>*]:pointer-events-auto"
           >
             <button
               type="button"
@@ -365,7 +398,7 @@ export function Explorer({ provinces }: { provinces: ProvinceCount[] }) {
               )}
             >
               {geo === "asking" ? <Loader2 aria-hidden="true" className="size-4 animate-spin" /> : <LocateFixed aria-hidden="true" className="size-4" />}
-              {geo === "asking" ? "Konum alınıyor" : nearOn ? "Yakınımdakiler" : "Yakınımdaki kamplar"}
+              {geo === "asking" ? "Konum alınıyor…" : nearOn ? "Yakınımdakiler" : "Yakınımdaki kamplar"}
               {nearOn ? <X aria-hidden="true" className="size-3.5" /> : null}
               {nearOn ? <span className="sr-only"> (kapatmak için bas)</span> : null}
             </button>
@@ -373,8 +406,8 @@ export function Explorer({ provinces }: { provinces: ProvinceCount[] }) {
               type="button"
               onClick={() => setLegendOpen((o) => !o)}
               aria-expanded={legendOpen}
-              aria-controls="harita-aciklama-mobil"
-              className={cn(chip(legendOpen), "md:hidden")}
+              aria-controls="harita-aciklama"
+              className={chip(legendOpen)}
             >
               <Info aria-hidden="true" className="size-4" />
               İşaretler
@@ -410,12 +443,12 @@ export function Explorer({ provinces }: { provinces: ProvinceCount[] }) {
             ))}
           </div>
 
-          {legendOpen ? <MapLegend id="harita-aciklama-mobil" onClose={() => setLegendOpen(false)} className="w-64 md:hidden" /> : null}
+          {legendOpen ? <MapLegend id="harita-aciklama" onClose={() => setLegendOpen(false)} className="w-64 shadow-sm" /> : null}
           {prevCam ? (
             <button
               type="button"
               onClick={restoreView}
-              className="pointer-events-auto inline-flex h-10 w-fit items-center gap-1.5 rounded-full border border-border bg-card px-3.5 text-[0.9375rem] font-semibold shadow-sm transition-[background-color,transform] duration-150 ease-out-strong outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.96]"
+              className="pointer-events-auto inline-flex h-10 w-fit items-center gap-1.5 rounded-full border border-border bg-card px-3.5 text-[0.9375rem] font-semibold shadow-sm transition-[background-color,transform,translate,scale] duration-150 ease-out-strong outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.96]"
             >
               <Undo2 aria-hidden="true" className="size-4" />
               Görünüme dön
@@ -455,7 +488,7 @@ export function Explorer({ provinces }: { provinces: ProvinceCount[] }) {
         </div>
 
         {/* Masaüstü: yakınlaştırma, atıf, açıklama, seçili kart */}
-        <div className="pointer-events-none absolute right-4 bottom-4 z-10 hidden flex-col items-end gap-2 md:flex">
+        <div className="pointer-events-none absolute right-4 bottom-4 z-10 hidden flex-col items-end gap-2 lg:flex">
           <div className="pointer-events-auto flex flex-col overflow-hidden rounded-xl border bg-card shadow-sm">
             <button type="button" aria-label="Yakınlaştır" onClick={() => (clearPrevCam(), mapRef.current?.zoomBy(1))} className="flex size-11 items-center justify-center outline-none hover:bg-accent focus-visible:bg-accent">
               <Plus aria-hidden="true" className="size-5" />
@@ -467,16 +500,13 @@ export function Explorer({ provinces }: { provinces: ProvinceCount[] }) {
           </div>
           <MapAttribution />
         </div>
-        <div className="pointer-events-none absolute bottom-4 left-4 z-10 hidden w-[22rem] flex-col gap-3 md:flex">
+        <div className="pointer-events-none absolute bottom-4 left-4 z-10 hidden w-[22rem] flex-col gap-3 lg:flex">
           {selected ? (
-            <SelectedCard point={selected} item={selectedItem} onClose={() => setSelected(null)} />
+            <SelectedCard point={selected} item={selectedItem} onClose={closeSelected} />
           ) : (
-            <>
-              <MapLegend className="w-60" />
-              <Link href="/kamp-oner" className="pointer-events-auto inline-flex min-h-9 w-fit items-center rounded-md bg-background/90 px-2.5 text-sm font-semibold text-primary underline underline-offset-4 ring-1 ring-border/70">
-                Kamp alanı öner
-              </Link>
-            </>
+            <Link href="/kamp-oner" className="pointer-events-auto inline-flex min-h-9 w-fit items-center rounded-md bg-background/90 px-2.5 text-sm font-semibold text-primary underline underline-offset-4 ring-1 ring-border/70 outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
+              Kamp alanı öner
+            </Link>
           )}
         </div>
       </div>
@@ -487,11 +517,11 @@ export function Explorer({ provinces }: { provinces: ProvinceCount[] }) {
         onSnapChange={setSnap}
         label="Haritadaki kamp alanları"
         header={sheetHeader}
-        className="md:col-start-1 md:row-start-1"
+        className="lg:col-start-1 lg:row-start-1"
         topSlot={
           snap === "full" ? null : (
             <div className="flex flex-col items-stretch gap-2 px-3 pb-2">
-              {selected ? <SelectedCard point={selected} item={selectedItem} onClose={() => setSelected(null)} /> : null}
+              {selected ? <SelectedCard point={selected} item={selectedItem} onClose={closeSelected} /> : null}
               <MapAttribution className="self-end" />
             </div>
           )
@@ -503,12 +533,12 @@ export function Explorer({ provinces }: { provinces: ProvinceCount[] }) {
               <h3 id="il-baslik" className="px-4 pt-1 pb-2 text-[0.9375rem] font-semibold text-muted-foreground">
                 İle göre göz at
               </h3>
-              <ul data-sheet-x className="flex touch-pan-x gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+              <ul data-sheet-x className="flex touch-pan-x gap-2 overflow-x-auto px-4 pr-10 pb-1 [mask-image:linear-gradient(to_right,#000_calc(100%-2rem),transparent)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                 {provinces.slice(0, 16).map((p) => (
                   <li key={p.slug} className="shrink-0">
                     <Link
                       href={`/kamp-alanlari/${p.slug}`}
-                      className="relative inline-flex h-10 items-center gap-2 rounded-full border bg-card pr-3 pl-3.5 text-[0.9375rem] font-medium outline-none after:absolute after:-inset-y-0.5 after:inset-x-0 after:content-[''] hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.97]"
+                      className="relative inline-flex h-10 items-center gap-2 rounded-full border bg-card pr-3 pl-3.5 text-[0.9375rem] font-medium outline-none after:absolute after:-inset-y-0.5 after:inset-x-0 after:content-[''] hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50 transition-[background-color,transform,translate,scale] duration-150 ease-out-strong active:scale-[0.97]"
                     >
                       {p.name}
                       <span className="rounded-full bg-secondary px-1.5 py-0.5 font-mono text-[0.6875rem] tabular-nums">{p.count}</span>
@@ -516,7 +546,7 @@ export function Explorer({ provinces }: { provinces: ProvinceCount[] }) {
                   </li>
                 ))}
                 <li className="shrink-0">
-                  <Link href="/kamp-alanlari" className="inline-flex h-10 items-center rounded-full px-3 text-[0.9375rem] font-semibold text-primary underline decoration-primary/40 underline-offset-4">
+                  <Link href="/kamp-alanlari" className="inline-flex h-11 items-center rounded-full px-3 text-[0.9375rem] font-semibold text-primary underline decoration-primary/40 underline-offset-4 outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
                     Tüm iller
                   </Link>
                 </li>
@@ -532,7 +562,7 @@ export function Explorer({ provinces }: { provinces: ProvinceCount[] }) {
               id="harita-sirala"
               value={sort}
               onChange={(e) => applyFilters({ ...filters, sort: e.target.value as SortKey })}
-              className="h-10 rounded-lg border border-input bg-card px-2.5 text-[0.9375rem] outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+              className="h-11 rounded-lg border border-input bg-card px-2.5 text-[0.9375rem] outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
             >
               {(["rating", "reviews", "name"] as SortKey[]).map((k) => (
                 <option key={k} value={k}>
@@ -542,7 +572,7 @@ export function Explorer({ provinces }: { provinces: ProvinceCount[] }) {
               {near ? <option value="distance">{SORT_LABEL.distance}</option> : null}
             </select>
             {nFilters > 0 ? (
-              <button type="button" onClick={() => applyFilters({ amenities: [] })} className="ml-auto inline-flex h-10 items-center rounded-lg px-2.5 text-[0.9375rem] font-semibold text-primary underline decoration-primary/40 underline-offset-4 outline-none hover:decoration-primary focus-visible:ring-3 focus-visible:ring-ring/50">
+              <button type="button" onClick={() => applyFilters({ amenities: [] })} className="ml-auto inline-flex h-11 items-center rounded-lg px-2.5 text-[0.9375rem] font-semibold text-primary underline decoration-primary/40 underline-offset-4 outline-none hover:decoration-primary focus-visible:ring-3 focus-visible:ring-ring/50">
                 Filtreleri temizle ({nFilters})
               </button>
             ) : null}
@@ -600,7 +630,7 @@ export function Explorer({ provinces }: { provinces: ProvinceCount[] }) {
           ) : null}
 
           {/* Tam açıkken harita örtülür ve üstteki atıf kalkar; zorunlu atıf burada da görünür */}
-          <MapAttribution className="mx-4 mt-6 md:hidden" />
+          <MapAttribution className="mx-4 mt-6 lg:hidden" />
           <nav aria-label="Yasal bağlantılar" className="mt-3 px-4">
             <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
               <li><Link className="inline-flex min-h-8 items-center underline-offset-4 hover:underline" href="/yasal/veri-kaynaklari">Veri kaynakları</Link></li>

@@ -71,17 +71,17 @@ export function Carousel({
   }
 
   const arrow =
-    "flex size-11 items-center justify-center rounded-full border border-input bg-background text-foreground transition-[background-color,color,transform,opacity] duration-150 ease-out-strong outline-none hover:bg-primary hover:text-primary-foreground focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-95 disabled:pointer-events-none disabled:opacity-40"
+    "flex size-11 items-center justify-center rounded-full border border-input bg-background text-foreground transition-[background-color,color,transform,translate,scale,opacity] duration-150 ease-out-strong outline-none hover:bg-primary hover:text-primary-foreground focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-95 aria-disabled:pointer-events-none aria-disabled:opacity-40"
 
   return (
     <div role="region" aria-roledescription="carousel" aria-label={label}>
       <div className="px-safe mx-auto flex max-w-6xl items-end justify-between gap-4">
         <div className="min-w-0 flex-1">{header}</div>
         <div className="hidden shrink-0 gap-2 sm:flex">
-          <button type="button" aria-label={prevLabel} aria-controls={trackId} disabled={edge.start} onClick={() => scrollByPage(-1)} className={arrow}>
+          <button type="button" aria-label={prevLabel} aria-controls={trackId} aria-disabled={edge.start} onClick={() => !edge.start && scrollByPage(-1)} className={arrow}>
             <ArrowLeft aria-hidden="true" className="size-5" />
           </button>
-          <button type="button" aria-label={nextLabel} aria-controls={trackId} disabled={edge.end} onClick={() => scrollByPage(1)} className={arrow}>
+          <button type="button" aria-label={nextLabel} aria-controls={trackId} aria-disabled={edge.end} onClick={() => !edge.end && scrollByPage(1)} className={arrow}>
             <ArrowRight aria-hidden="true" className="size-5" />
           </button>
         </div>
@@ -105,6 +105,12 @@ export function Carousel({
             el.setPointerCapture(e.pointerId)
           }
           if (d.moved) el.scrollLeft = d.left - dx
+        }}
+        onFocus={(e) => {
+          // Klavye odağı kartın görünür alana gelmesini sağlar (anında; klavye eylemine animasyon yok)
+          if (!(e.target as HTMLElement).matches(":focus-visible")) return
+          const li = (e.target as HTMLElement).closest("li")
+          if (li && li.parentElement === e.currentTarget) li.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "auto" })
         }}
         onPointerUp={endDrag}
         onPointerCancel={endDrag}

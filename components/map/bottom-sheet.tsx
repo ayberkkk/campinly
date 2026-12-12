@@ -24,7 +24,8 @@ type Props = {
 }
 
 const SPRING = { stiffness: 420, damping: 36 } // ~0.88 sönüm oranı: hafif, neredeyse görünmez aşım
-const MD = "(min-width: 48rem)"
+/** Bu genişlikten itibaren liste sabit yan panel; altında alt sayfa (768px tablette harita tam genişlikte kalır). */
+const MD = "(min-width: 64rem)"
 
 /**
  * Üç duraklı alt sayfa (peek / half / full). Gesture kuralları:
@@ -54,7 +55,7 @@ export function BottomSheet({
   const snapNow = useRef<Snap>(snap)
   const stops = useRef({ full: 0, half: 0, peek: 0 })
   const drag = useRef<{ startY: number; startSheetY: number; id: number; last: { t: number; y: number }[] } | null>(null)
-  const pending = useRef<{ startY: number; id: number; x: number } | null>(null)
+  const pending = useRef<{ startY: number; id: number; x: number; t: number } | null>(null)
   const cb = useRef({ onSnapChange })
   useEffect(() => {
     cb.current = { onSnapChange }
@@ -200,9 +201,11 @@ export function BottomSheet({
   const onPointerDown = (e: React.PointerEvent) => {
     if (window.matchMedia(MD).matches || e.button !== 0) return
     if (snapNow.current === "full" && contentRef.current?.contains(e.target as Node)) return
-    pending.current = { startY: e.clientY, id: e.pointerId, x: e.clientX }
-    if (drag.current) begin(e.clientY, e.pointerId) // sürüklenen/yay hâlindeyken yakala
-    else cancelAnimationFrame(raf.current)
+    // İkinci parmak: sürükleme başladıktan sonra sayfa ilk parmağa bağlı kalır (zıplama yok)
+    // Yutulmuş bir pointerup bekleyen durumu kilitli bırakmasın: 1 sn'den eski kayıt yok sayılır
+    if (drag.current || (pending.current && pending.current.id !== e.pointerId && e.timeStamp - pending.current.t < 1000)) return
+    pending.current = { startY: e.clientY, id: e.pointerId, x: e.clientX, t: e.timeStamp }
+    cancelAnimationFrame(raf.current) // yay hâlindeyken yakala: mevcut konumdan devam
   }
   const onPointerMove = (e: React.PointerEvent) => {
     const p = pending.current
@@ -222,7 +225,7 @@ export function BottomSheet({
     }
   }
   const onPointerUp = (e: React.PointerEvent) => {
-    pending.current = null
+    if (pending.current?.id === e.pointerId) pending.current = null
     if (drag.current?.id === e.pointerId) {
       try {
         ;(e.currentTarget as HTMLElement).releasePointerCapture(e.pointerId)
@@ -286,26 +289,26 @@ export function BottomSheet({
       style={{ ["--sheet-gap" as string]: `${topGap}px` }}
       className={cn(
         // mobil: haritanın üstünde, alta yapışık sayfa. masaüstü: sabit sol panel.
-        "max-md:absolute max-md:inset-x-0 max-md:bottom-0 max-md:z-20 max-md:h-[calc(100%-var(--sheet-gap))] max-md:will-change-transform max-md:rounded-t-2xl max-md:shadow-[0_-8px_28px_-10px_oklch(0.2_0.03_160/0.35)]",
-        "flex min-h-0 flex-col bg-background md:relative md:h-full md:transform-none! md:border-r",
+        "max-lg:absolute max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-20 max-lg:h-[calc(100%-var(--sheet-gap))] max-lg:will-change-transform max-lg:rounded-t-2xl max-lg:shadow-[0_-8px_28px_-10px_oklch(0.2_0.03_160/0.35)]",
+        "flex min-h-0 flex-col bg-background lg:relative lg:h-full lg:transform-none! lg:border-r",
         className
       )}
     >
-      {topSlot ? <div className="pointer-events-none absolute inset-x-0 bottom-full z-10 md:hidden">{topSlot}</div> : null}
+      {topSlot ? <div className="pointer-events-none absolute inset-x-0 bottom-full z-10 lg:hidden">{topSlot}</div> : null}
 
       <div
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
         onPointerCancel={onPointerUp}
-        className="shrink-0 touch-none max-md:cursor-grab md:touch-auto"
+        className="shrink-0 touch-none max-lg:cursor-grab lg:touch-auto"
       >
         <button
           type="button"
           onClick={cycle}
           aria-expanded={snap !== "peek"}
           aria-label={snap === "full" ? "Listeyi küçült" : "Listeyi büyüt"}
-          className="group/handle mx-auto flex h-7 w-full items-center justify-center outline-none focus-visible:bg-accent md:hidden"
+          className="group/handle mx-auto flex h-7 w-full items-center justify-center outline-none focus-visible:bg-accent lg:hidden"
         >
           <span aria-hidden="true" className="h-1.5 w-11 rounded-full bg-input/70 transition-[width,background-color] duration-150 group-active/handle:w-14 group-active/handle:bg-input" />
         </button>
@@ -322,7 +325,7 @@ export function BottomSheet({
         className={cn(
           "min-h-0 flex-1 overscroll-contain",
           // yalnızca full'de (ve masaüstünde) kayar; aksi hâlde dikey hareket sayfaya gider
-          snap === "full" ? "overflow-y-auto touch-pan-y" : "max-md:touch-pan-x max-md:overflow-hidden md:overflow-y-auto"
+          snap === "full" ? "overflow-y-auto touch-pan-y" : "max-lg:touch-pan-x max-lg:overflow-hidden lg:overflow-y-auto"
         )}
       >
         {children}

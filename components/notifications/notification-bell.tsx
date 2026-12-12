@@ -9,7 +9,7 @@ export function NotificationBell({ unread }: { unread: number }) {
     <Link
       href="/bildirimler"
       aria-label={label}
-      className="relative flex size-11 items-center justify-center rounded-full text-foreground outline-none transition-colors hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-95"
+      className="relative flex size-11 items-center justify-center rounded-full text-foreground outline-none transition-[background-color,scale] duration-150 ease-out-strong hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-95"
     >
       <Bell className="size-5" aria-hidden="true" />
       {unread > 0 ? (

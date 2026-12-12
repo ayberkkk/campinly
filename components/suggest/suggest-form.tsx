@@ -49,7 +49,7 @@ function SuccessPanel({ message }: { message: string }) {
       <p className="mx-auto mt-2 max-w-[52ch] text-muted-foreground">{message}</p>
       <div className="mt-5 flex flex-wrap justify-center gap-3">
         {/* Tam sayfa yükleme: form durumu ve "Önerilerim" listesi sıfırlanır */}
-        <a href="/kamp-oner" className="inline-flex h-12 items-center rounded-lg border border-border bg-background px-5 font-semibold hover:bg-muted">
+        <a href="/kamp-oner" className="inline-flex h-12 items-center rounded-lg border border-border bg-background px-5 font-semibold transition-[background-color,transform,translate,scale] duration-150 ease-out-strong hover:bg-muted active:scale-[0.97]">
           Başka bir alan öner
         </a>
         <Link href="/harita" className="inline-flex h-12 items-center rounded-lg px-4 font-semibold text-primary underline underline-offset-4">

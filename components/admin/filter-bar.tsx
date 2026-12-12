@@ -1,7 +1,7 @@
 import Link from "next/link"
 import { Search } from "lucide-react"
 
-import { CONTROL_CLASS } from "@/components/admin/form-bits"
+import { CONTROL_CLASS } from "@/components/admin/control-class"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 

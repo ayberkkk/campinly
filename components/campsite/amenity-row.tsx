@@ -23,20 +23,30 @@ export function AmenityRow({ item, max = 7, className }: { item: Pick<CampsiteLi
   const sorted = [...present].sort((x, y) => rank(x) - rank(y))
   const shown = sorted.slice(0, max > 5 ? 3 : 2)
   const hidden = sorted.slice(shown.length)
+  const chip = (a: (typeof present)[number]) => (
+    <span className="flex h-7 items-center gap-1.5 rounded-md bg-secondary px-2 text-[0.8125rem] leading-none font-medium text-secondary-foreground">
+      <CampIcon name={AMENITY_ICON[a]} className="size-4 text-primary" />
+      {AMENITY_META[a].label}
+    </span>
+  )
+  const last = shown[shown.length - 1]
   return (
     <ul aria-label="Olanaklar" className={cn("flex flex-wrap items-center gap-1", className)}>
-      {shown.map((a) => (
-        <li key={a} className="flex h-7 items-center gap-1.5 rounded-md bg-secondary px-2 text-[0.8125rem] leading-none font-medium text-secondary-foreground">
-          <CampIcon name={AMENITY_ICON[a]} className="size-4 text-primary" />
-          {AMENITY_META[a].label}
+      {shown.slice(0, -1).map((a) => (
+        <li key={a} className="flex">
+          {chip(a)}
         </li>
       ))}
-      {hidden.length > 0 ? (
-        <li className="px-1 text-[0.8125rem] font-medium text-muted-foreground tabular-nums" title={hidden.map((a) => AMENITY_META[a].label).join(", ")}>
-          <span aria-hidden="true">+{hidden.length}</span>
-          <span className="sr-only">ve {hidden.length} olanak daha: {hidden.map((a) => AMENITY_META[a].label).join(", ")}</span>
-        </li>
-      ) : null}
+      {/* Son etiket ve "+n" aynı kırılmaz grupta: "+n" hiçbir genişlikte alt satırda yalnız kalmaz */}
+      <li key={last} className="flex items-center gap-1 whitespace-nowrap">
+        {chip(last)}
+        {hidden.length > 0 ? (
+          <span className="px-1 text-[0.8125rem] font-medium text-muted-foreground tabular-nums" title={hidden.map((a) => AMENITY_META[a].label).join(", ")}>
+            <span aria-hidden="true">+{hidden.length}</span>
+            <span className="sr-only">ve {hidden.length} olanak daha: {hidden.map((a) => AMENITY_META[a].label).join(", ")}</span>
+          </span>
+        ) : null}
+      </li>
     </ul>
   )
 }

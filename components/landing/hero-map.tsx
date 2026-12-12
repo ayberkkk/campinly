@@ -80,6 +80,8 @@ export function HeroMap({ data, ariaLabel, caption, className }: { data: Landing
   const sides = placeLabels(data.featured)
   return (
     <figure className={className}>
+      {/* Telefonda işaretler yüksek konumdaki noktalarda harita kutusunun üstüne taşar; başlığa binmesin diye üst pay */}
+      <div className="pt-9 sm:pt-0">
       <div className="relative isolate aspect-[1000/430] w-full">
         <ContourLines peaks={PEAKS} className="absolute inset-0 -z-10 size-full opacity-80" />
         <svg viewBox="0 0 1000 430" role="img" aria-label={ariaLabel} className="absolute inset-0 size-full">
@@ -122,6 +124,7 @@ export function HeroMap({ data, ariaLabel, caption, className }: { data: Landing
             </Link>
           )
         })}
+      </div>
       </div>
       <figcaption className="mt-2 text-[0.75rem] text-muted-foreground">
         {caption}

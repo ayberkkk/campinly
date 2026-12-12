@@ -35,10 +35,11 @@ export function SelectedCard({
     <div
       key={point.id}
       role="group"
+      data-selected-card
       aria-label={`Seçili kamp alanı: ${title}`}
       className={cn(
         "pointer-events-auto relative rounded-xl border bg-card p-3.5 text-card-foreground shadow-[0_10px_30px_-10px_oklch(0.2_0.03_160/0.5)]",
-        "animate-in fade-in-0 slide-in-from-bottom-3 duration-200 ease-out-strong",
+        "animate-in fade-in-0 slide-in-from-bottom-2 duration-200 ease-out-strong",
         className
       )}
     >
@@ -46,7 +47,7 @@ export function SelectedCard({
         type="button"
         onClick={onClose}
         aria-label="Seçimi kapat"
-        className="absolute top-1 right-1 flex size-11 items-center justify-center rounded-full text-muted-foreground outline-none hover:bg-accent hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
+        className="absolute top-1 right-1 flex size-11 items-center justify-center rounded-full text-muted-foreground transition-[background-color,color,transform,translate,scale] duration-150 ease-out-strong outline-none hover:bg-accent hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-90"
       >
         <X aria-hidden="true" className="size-5" />
       </button>

@@ -47,7 +47,7 @@ export function PhotoGallery({ photos, title }: { photos: GalleryPhoto[]; title:
                 fill
                 sizes={n === 1 ? "(min-width: 1152px) 72rem, 100vw" : i === 0 ? "(min-width: 1152px) 36rem, 88vw" : "(min-width: 1152px) 18rem, 88vw"}
                 priority={i === 0}
-                className="object-cover transition-transform duration-500 ease-out-strong group-hover/foto:scale-[1.03]"
+                className="object-cover transition-transform duration-300 ease-out-strong group-hover/foto:scale-[1.03]"
               />
               {i === 4 && n > 5 ? (
                 <span className="absolute inset-0 hidden items-center justify-center bg-foreground/55 font-display text-xl font-semibold text-background md:flex">
@@ -86,14 +86,14 @@ export function PhotoGallery({ photos, title }: { photos: GalleryPhoto[]; title:
           ) : null}
           {n > 1 ? (
             <div className="flex items-center justify-between gap-2">
-              <button type="button" onClick={() => go(-1)} className="inline-flex h-11 items-center gap-1.5 rounded-lg px-3 font-semibold text-primary outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50">
+              <button type="button" onClick={() => go(-1)} className="inline-flex h-11 items-center gap-1.5 rounded-lg px-3 font-semibold text-primary outline-none transition-[background-color,transform,translate,scale] duration-150 ease-out-strong hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.97]">
                 <ChevronLeft aria-hidden="true" className="size-4" />
                 Önceki
               </button>
               <span className="text-sm text-muted-foreground tabular-nums" aria-hidden="true">
                 {open !== null ? open + 1 : 0} / {n}
               </span>
-              <button type="button" onClick={() => go(1)} className="inline-flex h-11 items-center gap-1.5 rounded-lg px-3 font-semibold text-primary outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50">
+              <button type="button" onClick={() => go(1)} className="inline-flex h-11 items-center gap-1.5 rounded-lg px-3 font-semibold text-primary outline-none transition-[background-color,transform,translate,scale] duration-150 ease-out-strong hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.97]">
                 Sonraki
                 <ChevronRight aria-hidden="true" className="size-4" />
               </button>

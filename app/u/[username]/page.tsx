@@ -91,7 +91,7 @@ async function Profile({ params }: { params: Promise<{ username: string }> }) {
             ) : null}
             <p className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-[0.9375rem] text-muted-foreground">
               {stats.map((s) => (
-                <span key={s.one}>
+                <span key={s.one} className="whitespace-nowrap">
                   <strong className="font-semibold text-foreground tabular-nums">{formatCount(s.n)}</strong> {s.one}
                 </span>
               ))}
@@ -129,12 +129,12 @@ async function Profile({ params }: { params: Promise<{ username: string }> }) {
 
         {p.recentReviews.length > 0 ? (
           <Section id="yorumlar" title="Son yorumlar">
-            <ul className="divide-y rounded-xl border bg-card">
+            <ul className="divide-y overflow-hidden rounded-xl border bg-card">
               {p.recentReviews.map((r) => (
-                <li key={r.id} className="flex items-start gap-3 p-3.5">
+                <li key={r.id} className="relative flex items-start gap-3 p-3.5 transition-colors duration-150 hover:bg-accent/40 active:bg-accent/70">
                   <RatingStamp avg={r.overall} size="sm" />
                   <div className="min-w-0 flex-1">
-                    <Link href={`/kamp/${r.campsite.slug}#yorum-baslik`} className="font-semibold underline-offset-4 hover:underline">
+                    <Link href={`/kamp/${r.campsite.slug}#yorum-baslik`} className="font-semibold break-words outline-none underline-offset-4 after:absolute after:inset-0 hover:underline focus-visible:after:ring-3 focus-visible:after:ring-ring/50 focus-visible:after:ring-inset">
                       {r.campsite.name}
                     </Link>
                     {r.excerpt ? <p className="mt-0.5 max-w-[64ch] break-words text-[0.9375rem] text-muted-foreground">{r.excerpt}</p> : null}
@@ -150,10 +150,10 @@ async function Profile({ params }: { params: Promise<{ username: string }> }) {
 
         {p.recentTopics.length > 0 ? (
           <Section id="konular" title="Son forum konuları">
-            <ul className="divide-y rounded-xl border bg-card">
+            <ul className="divide-y overflow-hidden rounded-xl border bg-card">
               {p.recentTopics.map((t) => (
-                <li key={t.id} className="p-3.5">
-                  <Link href={`/forum/${t.categorySlug}/${t.slug}`} className="font-display text-[1.0625rem] leading-snug font-semibold break-words underline-offset-4 hover:underline">
+                <li key={t.id} className="relative p-3.5 transition-colors duration-150 hover:bg-accent/40 active:bg-accent/70">
+                  <Link href={`/forum/${t.categorySlug}/${t.slug}`} className="font-display text-[1.0625rem] leading-snug font-semibold break-words outline-none underline-offset-4 after:absolute after:inset-0 hover:underline focus-visible:after:ring-3 focus-visible:after:ring-ring/50 focus-visible:after:ring-inset">
                     {t.title}
                   </Link>
                   <p className="mt-1 text-sm text-muted-foreground">

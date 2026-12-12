@@ -102,8 +102,8 @@ export default async function LandingPage() {
       </div>
 
       <section aria-labelledby="son-baslik" className="relative isolate overflow-hidden bg-primary">
-        <Image src="/foto/hero.jpg" alt="" fill sizes="100vw" className="-z-10 object-cover object-[50%_65%]" />
-        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-r from-black/75 via-black/50 to-black/10" />
+        <Image src="/foto/gece.jpg" alt="" fill sizes="100vw" className="-z-10 object-cover object-[62%_78%]" />
+        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-r from-black/80 via-black/55 to-black/15" />
         <Reveal kind="rise" className="px-safe mx-auto flex max-w-6xl flex-col items-start gap-4 py-20 md:py-28">
           <h2 id="son-baslik" className="text-title font-semibold text-white">
             {landing.finalCta.heading}

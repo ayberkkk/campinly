@@ -16,10 +16,10 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
   const c = (await getLandingContent()).community
   return (
     <div data-auth-page className="flex flex-1 flex-col">
-      <div className="px-safe mx-auto flex w-full max-w-5xl flex-1 flex-col justify-start py-6 sm:justify-center sm:py-12">
+      <div className="px-safe mx-auto flex w-full max-w-5xl flex-1 flex-col justify-start py-4 sm:justify-center sm:py-12">
         <div
           data-split
-          className="auth-card group/auth grid overflow-hidden rounded-2xl border bg-card shadow-[0_1px_2px_oklch(0.22_0.025_165/0.05),0_16px_40px_-20px_oklch(0.22_0.025_165/0.18)] md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]"
+          className="auth-card group/auth grid overflow-hidden bg-card max-sm:rounded-none max-sm:border-0 max-sm:shadow-none sm:rounded-2xl sm:border sm:shadow-[0_1px_2px_oklch(0.22_0.025_165/0.05),0_16px_40px_-20px_oklch(0.22_0.025_165/0.18)] md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]"
         >
           <aside className="relative isolate hidden overflow-hidden bg-secondary p-10 md:block">
             <ContourLines animate className="absolute inset-0 -z-10 size-full opacity-70" peaks={[{ cx: 120, cy: 360, rings: 12, r0: 20, step: 18, seed: 1.2 }]} />
@@ -52,7 +52,7 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
             <Image src="/cizim/giris.png" alt="" width={176} height={176} className="absolute right-6 bottom-4 size-36 mix-blend-multiply" />
           </aside>
 
-          <div className="p-5 sm:p-8 md:p-10">
+          <div className="py-2 sm:p-8 md:p-10">
             <div className="mb-8 flex items-center justify-between gap-3">
               <Logo className="shrink-0 whitespace-nowrap" />
               <AuthTopLinks />

@@ -10,7 +10,7 @@ import { activeFilterCount, filtersFromSearch, filtersToParams, roundCoord, type
 import { cn } from "@/lib/utils"
 
 const btn =
-  "relative inline-flex h-11 items-center gap-2 rounded-xl border px-3.5 text-[0.9375rem] font-semibold shadow-sm transition-[background-color,transform] duration-150 ease-out-strong outline-none focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.96] disabled:opacity-60"
+  "relative inline-flex h-11 items-center gap-2 rounded-xl border px-3.5 text-[0.9375rem] font-semibold shadow-sm transition-[background-color,transform,translate,scale] duration-150 ease-out-strong outline-none focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.96] disabled:opacity-60"
 
 /** Liste sayfasında filtre çekmecesi: uygula = URL'yi güncelle (sunucu yeniden listeler). */
 export function ListFilterButton({ provinces }: { provinces: ProvinceCount[] }) {

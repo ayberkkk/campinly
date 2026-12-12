@@ -12,7 +12,6 @@ import { CopyCoords } from "@/components/campsite/copy-coords"
 import {
   AmenitiesSection,
   Breadcrumb,
-  DirectionsCard,
   InfoCard,
   PhotoArea,
   PhotoInvite,
@@ -166,9 +165,6 @@ async function Detail({ params }: { params: Promise<{ slug: string }> }) {
         <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-12">
           <aside aria-label="Konum ve iletişim" className="flex flex-col gap-4 max-lg:order-first lg:order-2 lg:sticky lg:top-20 lg:self-start">
             <MiniMapLazy id={c.id} slug={c.slug} name={c.name} kind={c.kind} fee={c.fee} rating={c.ratingAvg} lat={c.lat} lng={c.lng} />
-            <div className="max-lg:hidden">
-              <DirectionsCard c={c} />
-            </div>
             <InfoCard c={c} />
           </aside>
 

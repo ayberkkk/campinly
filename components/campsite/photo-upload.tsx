@@ -94,7 +94,7 @@ export function PhotoUploader({ slug }: { slug: string }) {
     <div className="flex flex-col gap-5">
       <label
         htmlFor={inputId}
-        className="flex min-h-36 cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-input bg-secondary/50 p-6 text-center transition-colors hover:bg-accent/60 has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/50"
+        className="flex min-h-36 cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-input bg-secondary/50 p-6 text-center transition-[background-color,border-color,transform,translate,scale] duration-150 ease-out-strong hover:border-primary/50 hover:bg-accent/60 active:scale-[0.99] has-[:focus-visible]:border-primary has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/50"
       >
         <ImagePlus aria-hidden="true" className="size-8 text-primary" />
         <span className="font-display text-lg font-semibold">Fotoğraf seç</span>
@@ -146,7 +146,7 @@ export function PhotoUploader({ slug }: { slug: string }) {
                     setItems((cur) => cur.filter((i) => i.key !== it.key))
                   }}
                   aria-label="Listeden çıkar"
-                  className="flex size-11 shrink-0 items-center justify-center rounded-lg text-muted-foreground outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50"
+                  className="flex size-11 shrink-0 items-center justify-center rounded-lg text-muted-foreground outline-none transition-[background-color,transform,translate,scale] duration-150 ease-out-strong hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.95]"
                 >
                   <X aria-hidden="true" className="size-5" />
                 </button>

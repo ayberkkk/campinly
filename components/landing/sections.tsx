@@ -186,7 +186,7 @@ export function Explore({ c }: { c: LandingContent["explore"] }) {
           <li key={i} style={{ "--i": i % 3 } as React.CSSProperties} className="rv border-b">
             <Link
               href={it.href}
-              className="group/ara -mx-2 flex min-h-[4.5rem] items-center gap-3.5 rounded-lg px-2 py-3 outline-none transition-colors hover:bg-accent/60 focus-visible:ring-3 focus-visible:ring-ring/50"
+              className="group/ara -mx-2 flex min-h-[4.5rem] items-center gap-3.5 rounded-lg px-2 py-3 outline-none transition-[background-color,transform,translate,scale] duration-150 ease-out-strong hover:bg-accent/60 focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.985] active:bg-accent"
             >
               <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-secondary text-primary transition-colors group-hover/ara:bg-primary group-hover/ara:text-primary-foreground">
                 <CampIcon name={it.icon} className="size-6" />
@@ -242,11 +242,11 @@ export function Faq({ c }: { c: LandingContent["faq"] }) {
       <div className="divide-y border-y">
         {c.items.map((it, i) => (
           <details key={i} className="group/sss py-1">
-            <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 rounded-md py-2.5 font-display text-lg font-semibold outline-none focus-visible:ring-3 focus-visible:ring-ring/50 [&::-webkit-details-marker]:hidden">
+            <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 rounded-md py-2.5 font-display text-lg font-semibold outline-none transition-colors duration-150 hover:text-primary focus-visible:ring-3 focus-visible:ring-ring/50 [&::-webkit-details-marker]:hidden">
               {it.q}
               <span aria-hidden="true" className="relative size-4 shrink-0 text-primary">
                 <span className="absolute inset-x-0 top-1/2 h-0.5 -translate-y-1/2 rounded bg-current" />
-                <span className="absolute inset-y-0 left-1/2 w-0.5 -translate-x-1/2 rounded bg-current transition-transform duration-200 group-open/sss:scale-y-0" />
+                <span className="absolute inset-y-0 left-1/2 w-0.5 -translate-x-1/2 rounded bg-current transition-[transform,translate,scale,opacity] duration-200 ease-out-strong group-open/sss:rotate-90 group-open/sss:opacity-0" />
               </span>
             </summary>
             <p className="max-w-[60ch] pb-4 text-pretty whitespace-pre-line text-muted-foreground">{it.a}</p>

@@ -24,8 +24,6 @@ export function ProfileForm({ initial }: { initial: ProfileFormValues }) {
 
   return (
     <form ref={formRef} action={action} className="flex max-w-xl flex-col gap-5">
-      <FormMessage state={state} />
-
       <TextField
         label="Görünen ad"
         name="displayName"
@@ -70,7 +68,7 @@ export function ProfileForm({ initial }: { initial: ProfileFormValues }) {
             <label
               key={v}
               className={cn(
-                "inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border bg-card px-4 text-[0.9375rem] transition-colors",
+                "inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border bg-card px-4 text-[0.9375rem] [transition-property:color,background-color,border-color,transform,translate,scale] duration-150 ease-out-strong active:scale-[0.97]",
                 "has-[:checked]:border-primary has-[:checked]:bg-primary/10 has-[:checked]:font-medium has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/50"
               )}
             >
@@ -88,6 +86,7 @@ export function ProfileForm({ initial }: { initial: ProfileFormValues }) {
       <SubmitButton pendingLabel="Kaydediliyor…" className="sm:w-auto sm:self-start">
         Profili kaydet
       </SubmitButton>
+      <FormMessage state={state} />
     </form>
   )
 }

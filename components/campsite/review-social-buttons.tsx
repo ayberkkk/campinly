@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils"
 import { REPLY_MAX, REPORT_NOTE_MAX, REPORT_REASON_LABEL, REPORT_REASONS, type ReportTargetValue } from "@/lib/validation/social"
 
 export const chip =
-  "inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-60"
+  "inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-sm font-medium text-muted-foreground transition-[color,background-color,transform,translate,scale] duration-150 ease-out-strong hover:bg-muted hover:text-foreground active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-60"
 
 /** Şikâyet diyaloğu başlığındaki nesne eki ("Bu ___ şikâyet et"). */
 const REPORT_WHAT: Record<string, string> = {

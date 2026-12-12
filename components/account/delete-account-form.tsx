@@ -39,7 +39,7 @@ export function DeleteAccountForm({ username, hasPassword }: { username: string;
           <label
             key={o.value}
             className={cn(
-              "flex cursor-pointer items-start gap-3 rounded-lg border bg-card p-3 transition-colors has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/50",
+              "flex cursor-pointer items-start gap-3 rounded-lg border bg-card p-3 transition-colors hover:bg-destructive/5 has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/50",
               mode === o.value && "border-destructive/50 bg-destructive/5",
             )}
           >
@@ -64,6 +64,7 @@ export function DeleteAccountForm({ username, hasPassword }: { username: string;
         name="confirmUsername"
         value={typed}
         onChange={(e) => setTyped(e.currentTarget.value)}
+        hint="Silme düğmesi, kullanıcı adını doğru yazınca etkinleşir."
         autoComplete="off"
         autoCapitalize="none"
         autoCorrect="off"

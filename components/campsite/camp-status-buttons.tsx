@@ -64,7 +64,7 @@ function useFavorite(initial: boolean) {
   const ctx = useContext(FavoriteContext)
   if (!ctx) throw new Error("FavoriteProvider gerekli")
   const on = ctx.override ?? initial
-  return { on, error: ctx.error, pending: ctx.pending, toggle: () => ctx.toggle(on) }
+  return { on, touched: ctx.override !== null, error: ctx.error, pending: ctx.pending, toggle: () => ctx.toggle(on) }
 }
 
 function Toggle({
@@ -81,11 +81,13 @@ function Toggle({
     <div>
       <button
         type="button"
-        onClick={toggle}
-        disabled={pending}
+        onClick={() => {
+          if (!pending) toggle()
+        }}
+        aria-disabled={pending || undefined}
         aria-pressed={on}
         className={cn(
-          "inline-flex h-10 items-center gap-2 rounded-full border px-4 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-70",
+          "inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm font-medium transition-[background-color,border-color,color,transform,translate,scale] duration-150 ease-out-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:scale-[0.97] md:min-h-10",
           on ? "border-primary bg-primary text-primary-foreground" : "bg-card hover:bg-muted",
         )}
       >
@@ -110,19 +112,26 @@ export function CampStatusButtons({ slug, favorite, stayed }: { slug: string; fa
 
 /** Mobil eylem çubuğundaki favori düğmesi: simge üstte, kısa etiket altta. Hata, ekran okuyucuya ve etikete yansır. */
 export function BarFavoriteButton({ initial }: { initial: boolean }) {
-  const { on, error, pending, toggle } = useFavorite(initial)
+  const { on, touched, error, pending, toggle } = useFavorite(initial)
   return (
     <button
       type="button"
-      onClick={toggle}
-      disabled={pending}
+      onClick={() => {
+        if (!pending) toggle()
+      }}
+      aria-disabled={pending || undefined}
       aria-pressed={on}
       className={cn(
-        "flex h-12 w-16 shrink-0 flex-col items-center justify-center gap-1 rounded-lg text-[0.6875rem] leading-none font-medium outline-none transition-[background-color,transform] duration-150 ease-out-strong focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-95 disabled:opacity-70",
+        "flex h-12 min-w-16 shrink-0 flex-col items-center justify-center gap-1 rounded-lg px-1 text-xs leading-none font-medium outline-none transition-[background-color,color,transform,translate,scale] duration-150 ease-out-strong focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-95 active:bg-muted",
         on ? "text-primary" : "text-muted-foreground"
       )}
     >
-      <Bookmark aria-hidden="true" className="size-5" fill={on ? "currentColor" : "none"} />
+      <Bookmark
+        key={on ? "on" : "off"}
+        aria-hidden="true"
+        className={cn("size-5", touched && "motion-safe:animate-in motion-safe:zoom-in-75 motion-safe:duration-200 motion-safe:ease-out-strong")}
+        fill={on ? "currentColor" : "none"}
+      />
       {error ? <span role="alert" className="text-destructive">Kaydedilemedi</span> : on ? "Favoride" : "Favori"}
     </button>
   )

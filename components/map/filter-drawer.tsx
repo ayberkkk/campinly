@@ -61,7 +61,7 @@ function Tile({
       />
       <span
         className={cn(
-          "flex min-h-12 w-full items-center gap-2.5 rounded-xl border bg-card px-3 py-2 text-[0.9375rem] font-medium transition-[background-color,border-color,transform,box-shadow] duration-150 ease-out-strong",
+          "flex min-h-12 w-full items-center gap-2.5 rounded-xl border bg-card px-3 py-2 text-[0.9375rem] font-medium transition-[background-color,border-color,transform,translate,scale,box-shadow] duration-150 ease-out-strong",
           "group-active/tile:scale-[0.97] peer-focus-visible:ring-3 peer-focus-visible:ring-ring/50 peer-focus-visible:border-ring",
           "peer-checked:border-primary peer-checked:bg-primary peer-checked:text-primary-foreground peer-checked:shadow-[inset_0_0_0_1px_var(--primary)]",
           disabled && "border-dashed bg-muted/50 text-muted-foreground group-active/tile:scale-100"

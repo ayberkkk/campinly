@@ -59,7 +59,7 @@ export function ProvinceCarousel({ c, carousel, data }: { c: LandingContent["pro
                 href={`/kamp-alanlari/${p.slug}`}
                 draggable={false}
                 className={cn(
-                  "group/il relative isolate flex h-[21rem] flex-col justify-end overflow-hidden rounded-2xl border p-4 outline-none transition-[border-color,transform] duration-150 ease-out-strong focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.985] hover:border-primary/60 md:h-[23rem]",
+                  "group/il relative isolate flex h-[21rem] flex-col justify-end overflow-hidden rounded-2xl border p-4 outline-none transition-[border-color,transform,translate,scale] duration-150 ease-out-strong focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.985] hover:border-primary/60 md:h-[23rem]",
                   photo ? "bg-primary text-white" : "bg-secondary"
                 )}
               >

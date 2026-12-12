@@ -48,7 +48,7 @@ async function Content() {
         ) : (
           <ul className="grid gap-3 sm:grid-cols-2">
             {categories.map((c) => (
-              <li key={c.id} className="relative flex flex-col rounded-xl border bg-card p-4 hover:bg-accent/40">
+              <li key={c.id} className="relative flex min-w-0 flex-col rounded-xl border bg-card p-4 transition-[transform,translate,scale,background-color] duration-150 ease-out-strong hover:bg-accent/40 active:scale-[0.99] active:bg-accent/60">
                 <h3 className="font-display text-lg font-semibold">
                   <Link
                     href={`/forum/${c.slug}`}
@@ -60,13 +60,16 @@ async function Content() {
                 {c.description ? <p className="mt-1 text-[0.9375rem] text-muted-foreground">{c.description}</p> : null}
                 <p className="mt-3 text-sm text-muted-foreground">
                   <span className="font-semibold text-foreground tabular-nums">{formatCount(c.topicCount)}</span> konu
-                  {c.lastTopic ? (
-                    <>
-                      {" · "}son: <span className="text-foreground">{c.lastTopic.title}</span>{" "}
-                      (<RelativeTime iso={c.lastTopic.lastPostAt} />)
-                    </>
-                  ) : null}
                 </p>
+                {c.lastTopic ? (
+                  <p className="mt-1 flex min-w-0 items-baseline gap-x-1.5 text-sm text-muted-foreground">
+                    <span className="shrink-0">Son:</span>
+                    <span className="min-w-0 truncate text-foreground">{c.lastTopic.title}</span>
+                    <span className="shrink-0">
+                      · <RelativeTime iso={c.lastTopic.lastPostAt} />
+                    </span>
+                  </p>
+                ) : null}
               </li>
             ))}
           </ul>

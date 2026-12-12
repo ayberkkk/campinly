@@ -21,12 +21,15 @@ export function CopyCoords({ value, className }: { value: string; className?: st
         }
       }}
       className={cn(
-        "inline-flex h-11 items-center gap-2 rounded-lg px-3 text-[0.9375rem] font-semibold text-primary outline-none transition-[background-color,transform] duration-150 ease-out-strong hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.96]",
+        "inline-flex h-11 items-center gap-2 rounded-lg px-3 text-[0.9375rem] font-semibold text-primary outline-none transition-[background-color,transform,translate,scale] duration-150 ease-out-strong hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.96] active:bg-accent",
         className
       )}
     >
       {done ? <Check aria-hidden="true" className="size-4" /> : <Copy aria-hidden="true" className="size-4" />}
-      <span aria-live="polite">{done ? "Kopyalandı" : "Koordinatı kopyala"}</span>
+      <span className="grid">
+        <span aria-hidden="true" className="invisible [grid-area:1/1]">Koordinatı kopyala</span>
+        <span aria-live="polite" className="[grid-area:1/1]">{done ? "Kopyalandı" : "Koordinatı kopyala"}</span>
+      </span>
     </button>
   )
 }

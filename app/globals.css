@@ -69,6 +69,9 @@
   --text-hero--letter-spacing: -0.028em;
 
   --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
+  /* Ekranda yer değiştiren öğeler (ör. kaydırıcı) ve çekmece/sayfa paneli eğrisi */
+  --ease-in-out-strong: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 
   --animate-contour-in: contour-in 900ms var(--ease-out-strong) both;
   @keyframes contour-in {
@@ -303,15 +306,15 @@ body:has([data-admin-page]) > div[aria-hidden="true"] {
 /* Giriş ve kayıt: tek sahnelenmiş açılış (kart, kot çizgileri, maddeler, işaret boyası) */
 @media (prefers-reduced-motion: no-preference) {
   .auth-card {
-    animation: auth-card-in 520ms var(--ease-out-strong) both;
+    animation: auth-card-in 340ms var(--ease-out-strong) both;
   }
   .auth-item {
-    animation: auth-item-in 560ms var(--ease-out-strong) both;
-    animation-delay: calc(350ms + var(--i, 0) * 120ms);
+    animation: auth-item-in 400ms var(--ease-out-strong) both;
+    animation-delay: calc(200ms + var(--i, 0) * 70ms);
   }
   .auth-item .waymark-bar {
-    animation: waymark-paint 420ms var(--ease-out-strong) both;
-    animation-delay: calc(550ms + var(--i, 0) * 120ms);
+    animation: waymark-paint 300ms var(--ease-out-strong) both;
+    animation-delay: calc(340ms + var(--i, 0) * 70ms);
     transform-origin: left center;
   }
   @keyframes auth-card-in {

@@ -11,7 +11,7 @@ import { toAuthzUser } from "@/lib/auth/session-user"
 import { getCampStatus } from "@/lib/services/camp-status"
 
 const itemClass =
-  "flex h-12 w-16 shrink-0 flex-col items-center justify-center gap-1 rounded-lg text-[0.6875rem] leading-none font-medium text-muted-foreground"
+  "flex h-12 min-w-16 shrink-0 flex-col items-center justify-center gap-1 rounded-lg px-1 text-xs leading-none font-medium text-muted-foreground"
 
 function FavoriteSlot() {
   return (
@@ -28,7 +28,7 @@ async function Favorite({ id, slug }: { id: string; slug: string }) {
   const user = toAuthzUser((await auth())?.user)
   if (!user) {
     return (
-      <Link href={`/giris?callbackUrl=${encodeURIComponent(`/kamp/${slug}`)}`} className={`${itemClass} outline-none focus-visible:ring-3 focus-visible:ring-ring/50`}>
+      <Link href={`/giris?callbackUrl=${encodeURIComponent(`/kamp/${slug}`)}`} className={`${itemClass} outline-none transition-[background-color,transform,translate,scale] duration-150 ease-out-strong focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-95 active:bg-muted`}>
         <Bookmark aria-hidden="true" className="size-5" />
         Favori
         <span className="sr-only">: giriş yapıp favoriye ekle</span>

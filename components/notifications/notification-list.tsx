@@ -95,7 +95,7 @@ function Row({ n }: { n: NotificationItem }) {
         <form action={openNotificationAction.bind(null, n.id)}>
           <button
             type="submit"
-            className={cn(base, "min-h-14 cursor-pointer outline-none transition-colors hover:bg-accent/70 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset")}
+            className={cn(base, "min-h-14 cursor-pointer outline-none transition-colors duration-150 hover:bg-accent/70 active:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset")}
           >
             {inner}
           </button>

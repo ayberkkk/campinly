@@ -1,6 +1,6 @@
 import Link from "next/link"
 import { Suspense } from "react"
-import { ArrowRight, Camera, ExternalLink, Phone } from "lucide-react"
+import { ArrowRight, Camera, Check, CircleHelp, ExternalLink, Minus, Phone } from "lucide-react"
 
 import { PhotoGallery, type GalleryPhoto } from "@/components/campsite/photo-gallery"
 import { RatingStamp } from "@/components/campsite/rating-stamp"
@@ -12,7 +12,6 @@ import { buttonVariants } from "@/components/ui/button"
 import { AMENITY_META, AMENITY_ORDER, formatCount, formatRating } from "@/lib/ui/campsite-format"
 import type { CampsiteDetail, CampsiteReview, CampsiteReviewReply } from "@/lib/ui/campsite-types"
 import { AuthorName } from "@/components/profile/author-link"
-import { directionsLinks } from "@/lib/ui/directions"
 import { campTitle } from "@/lib/ui/display-name"
 import { safeHttpUrl } from "@/lib/url"
 import { cn } from "@/lib/utils"
@@ -67,7 +66,7 @@ export function PhotoInvite({ c }: { c: CampsiteDetail }) {
   return (
     <Link
       href={`/kamp/${c.slug}/fotograf`}
-      className="group/davet flex min-h-16 items-center gap-3.5 rounded-xl border border-dashed p-3 outline-none transition-colors hover:border-primary/50 hover:bg-accent/40 focus-visible:ring-3 focus-visible:ring-ring/50"
+      className="group/davet flex min-h-16 items-center gap-3.5 rounded-xl border border-dashed p-3 outline-none transition-[background-color,border-color,transform,translate,scale] duration-150 ease-out-strong hover:border-primary/50 hover:bg-accent/40 focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.99] active:bg-accent/60"
     >
       <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-secondary text-primary">
         <Camera aria-hidden="true" className="size-5" />
@@ -76,7 +75,7 @@ export function PhotoInvite({ c }: { c: CampsiteDetail }) {
         <span className="block font-display text-lg leading-tight font-semibold">İlk fotoğrafı sen ekle</span>
         <span className="mt-0.5 block text-sm text-muted-foreground">Bu alanı gördüysen bir kare paylaş; sonraki kampçılar yola çıkmadan görsün.</span>
       </span>
-      <ArrowRight aria-hidden="true" className="size-4 shrink-0 text-muted-foreground transition-transform group-hover/davet:translate-x-0.5 group-hover/davet:text-primary" />
+      <ArrowRight aria-hidden="true" className="size-4 shrink-0 text-muted-foreground transition-[transform,translate,scale,color] duration-150 ease-out-strong group-hover/davet:translate-x-0.5 group-hover/davet:text-primary" />
     </Link>
   )
 }
@@ -123,7 +122,7 @@ export function RatingSection({ c }: { c: CampsiteDetail }) {
           </div>
         </div>
       ) : (
-        <div className="grid gap-6 rounded-2xl border bg-card p-5 sm:grid-cols-[auto_1fr] sm:gap-8">
+        <div className="grid gap-6 rounded-2xl border bg-card p-5 sm:grid-cols-[auto_minmax(0,1fr)] sm:gap-10">
           <div className="flex items-center gap-4 sm:flex-col sm:justify-center">
             <RatingStamp avg={c.ratingAvg} count={c.ratingCount} size="lg" />
             <p className="text-sm text-muted-foreground sm:text-center">
@@ -132,15 +131,15 @@ export function RatingSection({ c }: { c: CampsiteDetail }) {
               {formatCount(c.stayCount)} kişi kaldı
             </p>
           </div>
-          <div className="grid gap-6 md:grid-cols-2">
+          <div className="grid min-w-0 gap-x-10 gap-y-6 md:grid-cols-2">
             <div>
               <h3 className="mb-2 font-display text-lg font-semibold">Puan dağılımı</h3>
               <ul className="flex flex-col gap-1.5">
                 {[5, 4, 3, 2, 1].map((star) => {
                   const n = hist[star - 1]
                   return (
-                    <li key={star} className="grid grid-cols-[2.25rem_1fr_2.5rem] items-center gap-2 text-sm">
-                      <span className="font-medium tabular-nums">{star} puan</span>
+                    <li key={star} className="grid grid-cols-[3.25rem_minmax(0,1fr)_2rem] items-center gap-3 text-sm">
+                      <span className="font-medium whitespace-nowrap tabular-nums">{star} puan</span>
                       <span aria-hidden="true" className="h-2.5 overflow-hidden rounded-full bg-muted">
                         <span className="block h-full rounded-full bg-ember" style={{ width: total ? `${(n / total) * 100}%` : 0 }} />
                       </span>
@@ -188,27 +187,23 @@ export function AmenitiesSection({ c }: { c: CampsiteDetail }) {
       <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
         {[...base, ...extra].map((a) => {
           const state = a.value === true ? "Var" : a.value === false ? "Yok" : "Bilinmiyor"
+          const StateIcon = a.value === true ? Check : a.value === false ? Minus : CircleHelp
           return (
-            <li
-              key={a.key}
-              className={cn(
-                "flex items-center gap-3 rounded-xl border p-3",
-                a.value === true && "border-primary/30 bg-accent/60",
-                a.value === null && "border-dashed bg-transparent",
-                a.value === false && "bg-card"
-              )}
-            >
+            <li key={a.key} className={cn("flex items-center gap-3 rounded-xl border p-3", a.value === true ? "bg-card" : a.value === false ? "bg-muted/40" : "border-dashed bg-transparent")}>
               <span
                 className={cn(
                   "flex size-10 shrink-0 items-center justify-center rounded-full",
-                  a.value === true ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"
+                  a.value === true ? "bg-secondary text-primary" : "bg-muted text-muted-foreground"
                 )}
               >
                 <CampIcon name={a.icon} className="size-5" />
               </span>
               <span className="min-w-0">
-                <span className={cn("block font-medium", a.value === false && "text-muted-foreground")}>{a.label}</span>
-                <span className={cn("block text-sm", a.value === true ? "font-semibold text-primary" : "text-muted-foreground")}>{state}</span>
+                <span className={cn("block font-medium", a.value !== true && "text-muted-foreground")}>{a.label}</span>
+                <span className={cn("flex items-center gap-1 text-sm", a.value === true ? "font-semibold text-primary" : "text-muted-foreground")}>
+                  <StateIcon aria-hidden="true" className="size-3.5 shrink-0" strokeWidth={a.value === true ? 3 : 2} />
+                  {state}
+                </span>
               </span>
             </li>
           )
@@ -217,33 +212,6 @@ export function AmenitiesSection({ c }: { c: CampsiteDetail }) {
       <p className="mt-3 text-sm text-muted-foreground">
         “Bilinmiyor”, bu bilginin henüz kimse tarafından girilmediği anlamına gelir; “yok” demek değildir.
       </p>
-    </section>
-  )
-}
-
-export function DirectionsCard({ c }: { c: CampsiteDetail }) {
-  const links = directionsLinks({ lat: c.lat, lng: c.lng, name: campTitle(c).title })
-  return (
-    <section aria-labelledby="tarif-baslik" id="yol-tarifi" className="rounded-xl border bg-card p-4">
-      <h2 id="tarif-baslik" className="font-display text-lg font-semibold">
-        Yol tarifi al
-      </h2>
-      <ul className="mt-3 flex flex-col gap-2">
-        {links.map((l, i) => (
-          <li key={l.id}>
-            <a
-              href={l.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={buttonVariants({ variant: i === 0 ? "default" : "outline", className: "w-full justify-between" })}
-            >
-              {l.label}
-              <ExternalLink aria-hidden="true" className="size-4" />
-              <span className="sr-only"> (yeni sekmede açılır)</span>
-            </a>
-          </li>
-        ))}
-      </ul>
     </section>
   )
 }
@@ -331,7 +299,7 @@ function ReviewItem({ r, slug, pageReviewIds }: { r: CampsiteReview; slug: strin
           <AvatarFallback className="bg-secondary font-semibold text-secondary-foreground">{initialOf(name)}</AvatarFallback>
         </Avatar>
         <div className="min-w-0 flex-1">
-          <p className="font-semibold">
+          <p className="font-semibold break-words">
             <AuthorName username={r.author.username} name={name} />
           </p>
           <p className="text-sm text-muted-foreground">
@@ -340,7 +308,7 @@ function ReviewItem({ r, slug, pageReviewIds }: { r: CampsiteReview; slug: strin
         </div>
         <RatingStamp avg={r.overall} count={undefined} size="sm" />
       </div>
-      {r.body ? <p className="mt-3 max-w-[68ch] whitespace-pre-line">{r.body}</p> : null}
+      {r.body ? <p className="mt-3 max-w-[68ch] whitespace-pre-line break-words">{r.body}</p> : null}
       <div className="mt-2">
         <Suspense fallback={<HelpfulCount count={r.helpfulCount} />}>
           <ReviewActions review={{ id: r.id, authorId: r.authorId, helpfulCount: r.helpfulCount, authorName: name }} pageReviewIds={pageReviewIds} slug={slug} />

@@ -49,6 +49,8 @@ type Props = {
   interactive?: boolean
   initialCenter?: [number, number]
   initialZoom?: number
+  /** Açılışta bu alanı üst/alt katmanların arasına sığdır (kalıcı iç boşluk değil); yalnızca tarayıcıda, kurulumda bir kez çağrılır */
+  initialFit?: () => { bbox: Bbox; maxZoom: number; padding: { top: number; bottom: number; left: number; right: number } } | null
   label: string
   className?: string
   onSelect?: (props: MapPointProps | null, lngLat?: [number, number]) => void
@@ -70,6 +72,7 @@ export function CampsiteMap({
   interactive = true,
   initialCenter = TURKEY_CENTER,
   initialZoom = 5.4,
+  initialFit,
   label,
   className,
   onSelect,
@@ -208,6 +211,13 @@ export function CampsiteMap({
 
         map.on("load", () => {
           if (disposed) return
+          // Ölçü kesinleşince sığdır (kurucuda kap boyutu henüz oturmamış olabilir)
+          const fit = initialFit?.()
+          if (fit) {
+            map.resize()
+            const [w, s, e, n] = fit.bbox
+            map.fitBounds([[w, s], [e, n]], { padding: fit.padding, maxZoom: fit.maxZoom, duration: 0 })
+          }
           setReady(true)
           latest.current.onReady?.()
           emit(false)

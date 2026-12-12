@@ -60,7 +60,7 @@ export function ReplyForm({ topicId, totalPosts }: { topicId: string; totalPosts
           <button
             type="button"
             onClick={() => setQuote(null)}
-            className="-m-1.5 inline-flex size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground outline-none hover:bg-background hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
+            className="-m-1.5 inline-flex size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground outline-none transition-[transform,translate,scale,background-color,color] duration-150 ease-out-strong hover:bg-background active:scale-[0.95] hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
           >
             <X className="size-4" aria-hidden="true" />
             <span className="sr-only">Alıntıyı kaldır</span>

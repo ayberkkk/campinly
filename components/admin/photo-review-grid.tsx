@@ -135,7 +135,7 @@ export function PhotoReviewGrid({ items }: { items: PhotoItem[] }) {
                   <DialogContent showCloseButton={false} className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-4xl">
                     <DialogTitle className="pr-8 font-display text-lg font-semibold">{p.campsite?.name ?? "Fotoğraf"}</DialogTitle>
                     <DialogDescription className="sr-only">Fotoğrafın büyük önizlemesi</DialogDescription>
-                    <DialogClose render={<Button type="button" variant="ghost" size="icon-sm" className="absolute top-2 right-2" aria-label="Kapat" />}>
+                    <DialogClose render={<Button type="button" variant="ghost" size="icon-sm" className="absolute top-2 right-2 max-sm:size-11" aria-label="Kapat" />}>
                       <X aria-hidden="true" />
                     </DialogClose>
                     {/* eslint-disable-next-line @next/next/no-img-element */}

@@ -41,10 +41,13 @@ Kaynak: `app/globals.css` (token'lar), `app/layout.tsx` (fontlar), `components/b
 
 - Yarıçap 0.625rem tabanlı; kartlar beyaz zemin + 1px kenar, gölge yok. Derinlik kenar ve zemin tonuyla.
 - Hareket: yalnızca ana sayfada (`/`): kahraman fotoğraf kaydırıcısı (yavaş çapraz solma + hafif Ken Burns, yalnızca opacity/transform) ve kaydırınca beliren bölümler (opacity + transform, 480-560 ms üstel yavaşlama, bir kez, kısa sıralı gecikme). Operate yüzeyleri (harita, liste, detay, forum, hesap) sakin kalır: yalnızca kullanıcı eylemine yanıt. Her hareketin `prefers-reduced-motion` yolu var (kaydırıcı sabit ilk görsel, bölümler gizlenmez).
+- Etkileşim hareketi (tüm yüzeyler): basılabilir öğeler `active:scale-[0.97]` (büyük kartlarda 0.99), 150 ms `ease-out-strong`. Eğriler: `ease-out-strong` (giriş/çıkış, UI), `ease-in-out-strong` (ekranda yer değiştirme), `ease-drawer` (sheet/çekmece, 300 ms; çıkış 200 ms). UI ≤ 300 ms, çıkış girişten hızlı, klavye eylemleri animasyonsuz. Tailwind v4'te `scale-*`/`translate-*` ayrı CSS özellikleridir: geçiş listesine `transform` ile birlikte `translate,scale` yaz (ya da `transition-transform`). Diyalog/sheet örtüsü `bg-foreground/25`, bulanıklık yok.
 
 ## 5. Harita
 
 `lib/map/colors.ts` aynı aileyi izler: beyaz kâğıt, açık yeşil orman/park, mavi su, sarımsı ana yol, ladin yeşili patika/işaret. Küme çizimi patika işareti (yeşil levha, beyaz bant, sayı). Pinler "tabela" biçiminde kaldı: ücretli yeşil, ücretsiz sarı, bilinmiyor beyaz.
+
+Keşif sayfası (`/harita`): yan liste paneli yalnızca ≥1024px; altında tam genişlik harita + alt panel (bottom sheet). Filtre çipleri tek satır, yatay kayar, sağ kenar soluklaşması. "Harita işaretleri" açıklaması varsayılan kapalı, "İşaretler" çipiyle açılır. OSM atfı her boyutta görünür kalır.
 
 ## 6. Giriş ve kayıt
 

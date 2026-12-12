@@ -93,7 +93,7 @@ export function TriStateField({ name, label, defaultValue, locked }: { name: str
         {opts.map((o) => (
           <label key={o.v} className="relative flex-1 cursor-pointer sm:flex-none">
             <input type="radio" name={name} value={o.v} defaultChecked={defaultValue === o.v} className="peer sr-only" />
-            <span className={cn("flex min-h-11 items-center justify-center border-r px-3.5 text-[0.9375rem] font-medium last:border-r-0 peer-checked:bg-primary peer-checked:text-primary-foreground peer-focus-visible:ring-3 peer-focus-visible:ring-ring/50 peer-focus-visible:ring-inset hover:bg-accent peer-checked:hover:bg-primary")}>{o.t}</span>
+            <span className={cn("flex min-h-11 items-center justify-center border-r px-3.5 text-[0.9375rem] font-medium transition-colors duration-150 last:border-r-0 active:bg-accent peer-checked:bg-primary peer-checked:text-primary-foreground peer-focus-visible:ring-3 peer-focus-visible:ring-ring/50 peer-focus-visible:ring-inset hover:bg-accent peer-checked:hover:bg-primary")}>{o.t}</span>
           </label>
         ))}
       </div>

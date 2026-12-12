@@ -31,7 +31,7 @@ function Stars({
   const invalid = Boolean(errors?.length)
   const values = optional ? ["", "1", "2", "3", "4", "5"] : ["1", "2", "3", "4", "5"]
   return (
-    <fieldset className="flex flex-col gap-2">
+    <fieldset className="flex flex-col gap-2" aria-describedby={invalid ? `${name}-err` : undefined}>
       <legend className={cn("font-medium", small ? "text-[0.9375rem]" : "text-base")}>
         {legend}
         {optional ? <span className="ml-1.5 font-normal text-muted-foreground">(isteğe bağlı)</span> : null}
@@ -50,7 +50,7 @@ function Stars({
             />
             <span
               className={cn(
-                "flex cursor-pointer items-center justify-center rounded-lg border bg-card font-semibold transition-colors select-none peer-checked:border-primary peer-checked:bg-primary peer-checked:text-primary-foreground peer-focus-visible:ring-3 peer-focus-visible:ring-ring/50 hover:bg-accent peer-checked:hover:bg-primary",
+                "flex cursor-pointer items-center justify-center rounded-lg border bg-card font-semibold transition-[background-color,border-color,color,transform,translate,scale] duration-150 ease-out-strong select-none active:scale-[0.97] peer-checked:border-primary peer-checked:bg-primary peer-checked:text-primary-foreground peer-focus-visible:ring-3 peer-focus-visible:ring-ring/50 peer-aria-invalid:border-destructive hover:bg-accent peer-checked:hover:bg-primary",
                 small ? "h-11 min-w-10 px-2.5 text-[0.9375rem]" : "h-12 min-w-12 px-3.5 text-lg"
               )}
             >
@@ -62,7 +62,7 @@ function Stars({
       </div>
       {!small ? <p className="text-sm text-muted-foreground">1 kötü, 5 harika.</p> : null}
       {invalid ? (
-        <p role="alert" className="text-sm font-medium text-destructive">
+        <p id={`${name}-err`} role="alert" className="text-sm font-medium text-destructive">
           {errors![0]}
         </p>
       ) : null}
@@ -92,7 +92,7 @@ export function ReviewForm({ slug, own }: { slug: string; own: OwnReview | null 
       <Stars name="overall" legend="Genel puanın" defaultValue={pick("overall", own?.overall)} errors={fieldErrorsOf(state, "overall")} />
 
       <details className="group rounded-xl border p-4" open={SUB_RATINGS.some((s) => pick(s.key, own?.[s.key]))}>
-        <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50 [&::-webkit-details-marker]:hidden">
+        <summary className="flex min-h-11 cursor-pointer list-none flex-wrap items-center justify-between gap-x-3 gap-y-0.5 py-1 font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50 [&::-webkit-details-marker]:hidden">
           Ayrıntılı puanla
           <span className="text-sm font-normal text-muted-foreground">Temizlik, sessizlik, güvenlik, manzara, ulaşım</span>
         </summary>

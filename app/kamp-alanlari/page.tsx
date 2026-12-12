@@ -121,13 +121,13 @@ async function ListContent({ searchParams }: { searchParams: Promise<SP> }) {
         </div>
         {/* Liste ↔ harita */}
         <div role="group" aria-label="Görünüm" className="inline-flex w-fit rounded-xl border bg-card p-1">
-          <span aria-current="page" className="inline-flex h-10 items-center gap-2 rounded-lg bg-primary px-3.5 text-[0.9375rem] font-semibold text-primary-foreground">
+          <span aria-current="page" className="inline-flex h-11 items-center gap-2 rounded-lg bg-primary px-3.5 text-[0.9375rem] font-semibold text-primary-foreground">
             <Rows3 aria-hidden="true" className="size-4" />
             Liste
           </span>
           <Link
             href={mapQs ? `/harita?${mapQs}` : "/harita"}
-            className="inline-flex h-10 items-center gap-2 rounded-lg px-3.5 text-[0.9375rem] font-semibold text-muted-foreground outline-none transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
+            className="inline-flex h-11 items-center gap-2 rounded-lg px-3.5 text-[0.9375rem] font-semibold text-muted-foreground transition-[background-color,color,transform,translate,scale] duration-150 ease-out-strong outline-none hover:bg-accent hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.97]"
           >
             <MapIcon aria-hidden="true" className="size-4" />
             Harita
@@ -136,10 +136,10 @@ async function ListContent({ searchParams }: { searchParams: Promise<SP> }) {
       </header>
 
       <div className="mt-5 flex flex-wrap items-start gap-2">
-        <Suspense fallback={<div className="h-11 w-36 rounded-xl bg-muted" />}>
+        <Suspense fallback={<div className="h-11 w-36 rounded-xl bg-muted" aria-hidden="true" />}>
           <ListFilterButton provinces={provinces} />
         </Suspense>
-        <Suspense fallback={<div className="h-11 w-44 rounded-xl bg-muted" />}>
+        <Suspense fallback={<div className="h-11 w-44 rounded-xl bg-muted" aria-hidden="true" />}>
           <ListNearButton active={Boolean(near)} />
         </Suspense>
       </div>
@@ -150,7 +150,7 @@ async function ListContent({ searchParams }: { searchParams: Promise<SP> }) {
             <li key={c.label}>
               <Link
                 href={hrefFor(server, c.drop)}
-                className="inline-flex h-10 items-center gap-1.5 rounded-full border border-primary/40 bg-accent pr-2.5 pl-3.5 text-[0.9375rem] font-medium text-accent-foreground outline-none hover:border-primary focus-visible:ring-3 focus-visible:ring-ring/50"
+                className="inline-flex h-11 items-center gap-1.5 rounded-full border border-primary/40 bg-accent pr-2.5 pl-3.5 text-[0.9375rem] font-medium text-accent-foreground transition-[border-color,transform,translate,scale] duration-150 ease-out-strong outline-none hover:border-primary focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.97]"
               >
                 {c.label}
                 <X aria-hidden="true" className="size-4" />
@@ -160,7 +160,7 @@ async function ListContent({ searchParams }: { searchParams: Promise<SP> }) {
           ))}
           {nFilters > 1 ? (
             <li>
-              <Link href={hrefFor(server, (f) => ({ near: f.near, bbox: f.bbox, pageSize: f.pageSize, sort: f.sort }))} className="inline-flex h-10 items-center px-2 text-[0.9375rem] font-semibold text-primary underline decoration-primary/40 underline-offset-4 hover:decoration-primary">
+              <Link href={hrefFor(server, (f) => ({ near: f.near, bbox: f.bbox, pageSize: f.pageSize, sort: f.sort }))} className="inline-flex h-11 items-center rounded-lg px-2 text-[0.9375rem] font-semibold text-primary underline decoration-primary/40 underline-offset-4 outline-none hover:decoration-primary focus-visible:ring-3 focus-visible:ring-ring/50">
                 Hepsini temizle
               </Link>
             </li>
@@ -168,15 +168,16 @@ async function ListContent({ searchParams }: { searchParams: Promise<SP> }) {
         </ul>
       ) : null}
 
-      <nav aria-label="Sıralama" className="mt-4 flex items-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        <span className="shrink-0 pr-1 text-sm text-muted-foreground">Sırala</span>
+      {/* Dar ekranda alta sarar (gizli/kesik seçenek yok); sığarsa tek satır */}
+      <nav aria-label="Sıralama" className="mt-4 flex flex-wrap items-center gap-x-1 gap-y-0.5">
+        <span className="pr-1 text-sm text-muted-foreground">Sırala</span>
         {sortKeys.map((k) => (
           <Link
             key={k}
             href={hrefFor(server, (f) => ({ ...f, sort: k }))}
             aria-current={sort === k ? "true" : undefined}
             className={cn(
-              "inline-flex h-10 shrink-0 items-center rounded-lg px-3 text-[0.9375rem] font-medium outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/50",
+              "inline-flex h-11 shrink-0 items-center rounded-lg px-3 text-[0.9375rem] font-medium outline-none transition-[background-color,color,transform,translate,scale] duration-150 ease-out-strong focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.97]",
               sort === k ? "bg-accent font-semibold text-accent-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground"
             )}
           >
@@ -187,7 +188,7 @@ async function ListContent({ searchParams }: { searchParams: Promise<SP> }) {
 
       {items.length === 0 ? (
         <div className="relative isolate mt-6 overflow-hidden rounded-2xl border border-dashed bg-card px-6 py-14 text-center">
-          <h2 className="font-display text-2xl font-semibold">Bu aramada kamp alanı bulunamadı</h2>
+          <h2 className="font-display text-2xl font-semibold text-balance">Bu aramada kamp alanı bulunamadı</h2>
           <p className="mx-auto mt-2 max-w-[44ch] text-muted-foreground">
             Filtreleri biraz gevşetmeyi dene. Eksik bir yer biliyorsan, yakında yeni alan önerebileceksin.
           </p>

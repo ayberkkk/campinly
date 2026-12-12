@@ -35,6 +35,7 @@ export function LandingEditor({ data }: { data: LandingEditorData }) {
   const [rows, setRows] = useState<Row[]>(() => toRows(data.faq))
   const [saved, setSaved] = useState({ values: data.values, faq: data.faq, updatedAt: data.updatedAt })
   const [errors, setErrors] = useState<LandingErrors>({})
+  const [current, setCurrent] = useState(() => `#${groupId(LANDING_GROUPS.find((g) => g !== FAQ_GROUP) ?? "")}`)
   const [conflict, setConflict] = useState(false)
   const [pending, startTransition] = useTransition()
   const leavingRef = useRef(false)
@@ -193,16 +194,16 @@ export function LandingEditor({ data }: { data: LandingEditorData }) {
   const faqHeaderChanged = faqFields.some((f) => changedKeys.includes(f.key))
 
   return (
-    <div className="grid gap-6 pb-28 lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-8">
-      <nav aria-label="İçerik bölümleri" className="lg:sticky lg:top-20 lg:self-start">
-        <ul className="flex gap-1 overflow-x-auto pb-1 lg:flex-col lg:overflow-visible lg:pb-0">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-6 pb-28 lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-8">
+      <nav aria-label="İçerik bölümleri" className="min-w-0 lg:sticky lg:top-20 lg:self-start">
+        <ul className="flex gap-1 overflow-x-auto overscroll-x-contain pb-1 [mask-image:linear-gradient(to_right,#000_calc(100%-2rem),transparent)] lg:flex-col lg:overflow-visible lg:pb-0 lg:[mask-image:none]">
           {groups.map((g) => (
             <li key={g.name} className="shrink-0">
-              <NavLink href={`#${groupId(g.name)}`} label={g.name} changed={g.changed} errors={g.errors} />
+              <NavLink href={`#${groupId(g.name)}`} current={current === `#${groupId(g.name)}`} onSelect={setCurrent} label={g.name} changed={g.changed} errors={g.errors} />
             </li>
           ))}
           <li className="shrink-0">
-            <NavLink href={`#${FAQ_SECTION}`} label="Sık sorulanlar" changed={faqDirty || faqHeaderChanged} errors={faqErrors} />
+            <NavLink href={`#${FAQ_SECTION}`} current={current === `#${FAQ_SECTION}`} onSelect={setCurrent} label="Sık sorulanlar" changed={faqDirty || faqHeaderChanged} errors={faqErrors} />
           </li>
         </ul>
       </nav>
@@ -253,6 +254,7 @@ export function LandingEditor({ data }: { data: LandingEditorData }) {
                   type="button"
                   variant="ghost"
                   size="sm"
+                  className="max-sm:min-h-11"
                   onClick={() => {
                     setRows(toRows(data.defaultFaq))
                     clearFaqErrors()
@@ -262,7 +264,7 @@ export function LandingEditor({ data }: { data: LandingEditorData }) {
                   Varsayılan sorular
                 </Button>
               ) : null}
-              <Button id="sss-ekle" type="button" variant="outline" size="sm" onClick={addRow} disabled={pending || rows.length >= FAQ_MAX_ITEMS}>
+              <Button id="sss-ekle" type="button" variant="outline" size="sm" className="max-sm:min-h-11" onClick={addRow} disabled={pending || rows.length >= FAQ_MAX_ITEMS}>
                 <Plus aria-hidden="true" />
                 Soru ekle
               </Button>
@@ -281,13 +283,13 @@ export function LandingEditor({ data }: { data: LandingEditorData }) {
                   <div className="flex items-center justify-between gap-3">
                     <span className="text-sm font-semibold text-muted-foreground">Soru {i + 1}</span>
                     <div className="flex gap-1">
-                      <Button id={`sss-${i}-tasi-yukari`} type="button" variant="ghost" size="icon-sm" onClick={() => moveRow(i, -1)} disabled={pending || i === 0} aria-label={`Soru ${i + 1}: yukarı taşı`}>
+                      <Button id={`sss-${i}-tasi-yukari`} type="button" variant="ghost" size="icon-sm" className="max-sm:size-11" onClick={() => moveRow(i, -1)} disabled={pending || i === 0} aria-label={`Soru ${i + 1}: yukarı taşı`}>
                         <ArrowUp aria-hidden="true" />
                       </Button>
-                      <Button id={`sss-${i}-tasi-asagi`} type="button" variant="ghost" size="icon-sm" onClick={() => moveRow(i, 1)} disabled={pending || i === rows.length - 1} aria-label={`Soru ${i + 1}: aşağı taşı`}>
+                      <Button id={`sss-${i}-tasi-asagi`} type="button" variant="ghost" size="icon-sm" className="max-sm:size-11" onClick={() => moveRow(i, 1)} disabled={pending || i === rows.length - 1} aria-label={`Soru ${i + 1}: aşağı taşı`}>
                         <ArrowDown aria-hidden="true" />
                       </Button>
-                      <Button type="button" variant="ghost" size="icon-sm" onClick={() => removeRow(i)} disabled={pending} aria-label={`Soru ${i + 1}: sil`} className="text-destructive hover:text-destructive">
+                      <Button type="button" variant="ghost" size="icon-sm" onClick={() => removeRow(i)} disabled={pending} aria-label={`Soru ${i + 1}: sil`} className="max-sm:size-11 text-destructive hover:text-destructive">
                         <Trash2 aria-hidden="true" />
                       </Button>
                     </div>
@@ -321,7 +323,7 @@ export function LandingEditor({ data }: { data: LandingEditorData }) {
             )}
           </p>
           <div className="flex items-center gap-2">
-            <a href="/" target="_blank" rel="noopener" className="inline-flex min-h-9 items-center gap-1.5 rounded-md px-2 text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
+            <a href="/" target="_blank" rel="noopener" className="inline-flex min-h-11 items-center gap-1.5 rounded-md px-2 text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
               Ana sayfa
               <ExternalLink aria-hidden="true" className="size-3.5" />
               <span className="sr-only">(yeni sekmede açılır)</span>
@@ -331,7 +333,7 @@ export function LandingEditor({ data }: { data: LandingEditorData }) {
             </Button>
             <Button type="button" onClick={save} disabled={!dirty || pending || conflict} aria-keyshortcuts="Control+S Meta+S">
               {pending ? <Loader2 aria-hidden="true" className="animate-spin" /> : null}
-              {pending ? "Kaydediliyor" : "Kaydet"}
+              {pending ? "Kaydediliyor…" : "Kaydet"}
             </Button>
           </div>
         </div>
@@ -340,9 +342,17 @@ export function LandingEditor({ data }: { data: LandingEditorData }) {
   )
 }
 
-function NavLink({ href, label, changed, errors }: { href: string; label: string; changed: boolean; errors: number }) {
+function NavLink({ href, label, changed, errors, current, onSelect }: { href: string; label: string; changed: boolean; errors: number; current: boolean; onSelect: (href: string) => void }) {
   return (
-    <a href={href} className="flex min-h-9 items-center justify-between gap-2 rounded-md px-3 text-sm whitespace-nowrap text-muted-foreground hover:bg-muted hover:text-foreground">
+    <a
+      href={href}
+      onClick={() => onSelect(href)}
+      aria-current={current ? "location" : undefined}
+      className={cn(
+        "flex min-h-11 items-center justify-between gap-2 rounded-md px-3 text-sm whitespace-nowrap outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/50",
+        current ? "bg-accent font-semibold text-accent-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground",
+      )}
+    >
       <span>{label}</span>
       {errors ? (
         <span className="rounded-full bg-destructive px-1.5 text-xs leading-5 font-semibold text-white tabular-nums">

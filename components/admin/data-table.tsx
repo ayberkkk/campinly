@@ -2,6 +2,16 @@ import Link from "next/link"
 
 import { cn } from "@/lib/utils"
 
+/** Kenar gölgesi: içerik taşıyorsa ilgili kenarda soluk gölge belirir (yalnızca CSS; kaydırma bitince kaybolur). */
+const SCROLL_HINT: React.CSSProperties = {
+  backgroundImage:
+    "linear-gradient(to right, var(--card) 30%, transparent), linear-gradient(to left, var(--card) 30%, transparent), linear-gradient(to right, rgb(0 0 0 / 0.14), transparent), linear-gradient(to left, rgb(0 0 0 / 0.14), transparent)",
+  backgroundPosition: "left center, right center, left center, right center",
+  backgroundRepeat: "no-repeat",
+  backgroundSize: "2.5rem 100%, 2.5rem 100%, 0.875rem 100%, 0.875rem 100%",
+  backgroundAttachment: "local, local, scroll, scroll",
+}
+
 /**
  * Semantik tablo. Dar ekranda yatay kayar (kap adlı bölge; kaydırılan içerikte odaklanabilir bağlantılar vardır).
  * Tüm satır tıklanabilir olsun diye ilk hücredeki bağlantı `RowLink` ile satırı kaplar (gerçek <a>, klavye/ekran okuyucu uyumlu);
@@ -9,7 +19,13 @@ import { cn } from "@/lib/utils"
  */
 export function DataTable({ caption, children, className }: { caption: string; children: React.ReactNode; className?: string }) {
   return (
-    <div role="region" aria-label={caption} className={cn("overflow-x-auto rounded-xl border bg-card", className)}>
+    <div
+      role="region"
+      aria-label={caption}
+      tabIndex={0}
+      style={SCROLL_HINT}
+      className={cn("overflow-x-auto overscroll-x-contain rounded-xl border bg-card outline-none focus-visible:ring-3 focus-visible:ring-ring/50", className)}
+    >
       <table className="w-full min-w-max border-collapse text-left text-[0.9375rem]">
         <caption className="sr-only">{caption}</caption>
         {children}

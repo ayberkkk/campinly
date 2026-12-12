@@ -1,7 +1,7 @@
 "use client"
 
 import { useActionState, useRef, useState } from "react"
-import { MapPin, X } from "lucide-react"
+import { CircleAlert, MapPin, X } from "lucide-react"
 
 import { FormMessage, SubmitButton, TextField, fieldErrorsOf, useFocusFirstInvalid } from "@/components/auth/form-parts"
 import { BodyField } from "@/components/forum/body-field"
@@ -40,10 +40,10 @@ export function NewTopicForm({
           defaultValue={selected}
           aria-invalid={catErrors ? true : undefined}
           aria-describedby={catErrors ? "categorySlug-err" : undefined}
-          className="h-11 w-full rounded-lg border border-input bg-card px-3 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+          className="h-11 w-full rounded-lg border border-input bg-card px-3 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20"
         >
           <option value="" disabled>
-            Seç
+            Kategori seç
           </option>
           {categories.map((c) => (
             <option key={c.slug} value={c.slug}>
@@ -52,8 +52,9 @@ export function NewTopicForm({
           ))}
         </select>
         {catErrors ? (
-          <p id="categorySlug-err" role="alert" className="text-sm font-medium text-destructive">
-            {catErrors[0]}
+          <p id="categorySlug-err" role="alert" className="flex items-start gap-1.5 text-sm font-medium text-destructive">
+            <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+            <span>{catErrors[0]}</span>
           </p>
         ) : null}
       </div>
@@ -90,7 +91,7 @@ export function NewTopicForm({
             <button
               type="button"
               onClick={() => setLinked(false)}
-              className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-lg px-2 text-sm font-medium text-primary underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+              className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-lg px-2 text-sm font-medium text-primary underline-offset-4 outline-none transition-transform duration-150 ease-out-strong hover:underline active:scale-[0.97] focus-visible:ring-3 focus-visible:ring-ring/50"
             >
               <X className="size-4" aria-hidden="true" />
               Bağlantıyı kaldır

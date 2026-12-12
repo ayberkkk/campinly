@@ -77,7 +77,7 @@ export function Logo({
       aria-label="Campinly ana sayfa"
       className={cn(
         base,
-        "-mx-1 rounded-md px-1 py-1 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+        "-mx-1 min-h-11 rounded-md px-1 py-1 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
       )}
     >
       {content}

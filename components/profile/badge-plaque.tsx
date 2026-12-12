@@ -40,7 +40,7 @@ export type BadgeView = { code: string; name: string; description: string; icon:
 /** Profilde: yalnızca kazanılanlar. Ad görünür, açıklama başlık ve ekran okuyucu için. */
 export function BadgeChip({ badge }: { badge: BadgeView }) {
   return (
-    <li className="flex items-center gap-3 rounded-xl border bg-card p-3" title={badge.description}>
+    <li className="flex items-center gap-3 rounded-xl border bg-card p-3">
       <BadgePlaque icon={badge.icon} />
       <div className="min-w-0">
         <p className="font-semibold leading-tight">{badge.name}</p>

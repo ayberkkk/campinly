@@ -89,7 +89,7 @@ export function PlaceView(p: PlaceViewProps) {
           <ul className="mt-2 flex flex-wrap gap-2">
             {isDistrict ? (
               <li>
-                <Link href={`/kamp-alanlari/${p.provinceSlug}`} className="inline-flex h-10 items-center rounded-full px-3 text-[0.9375rem] font-semibold text-primary underline decoration-primary/40 underline-offset-4 hover:decoration-primary">
+                <Link href={`/kamp-alanlari/${p.provinceSlug}`} className="inline-flex h-11 items-center rounded-full px-3 text-[0.9375rem] font-semibold text-primary underline decoration-primary/40 underline-offset-4 outline-none hover:decoration-primary focus-visible:ring-3 focus-visible:ring-ring/50">
                   Tüm {p.provinceName}
                 </Link>
               </li>
@@ -98,7 +98,7 @@ export function PlaceView(p: PlaceViewProps) {
               <li key={d.slug}>
                 <Link
                   href={`/kamp-alanlari/${p.provinceSlug}/${d.slug}`}
-                  className="inline-flex h-10 items-center gap-2 rounded-full border bg-card pr-3 pl-3.5 text-[0.9375rem] font-medium outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50"
+                  className="inline-flex h-11 items-center gap-2 rounded-full border bg-card pr-3 pl-3.5 text-[0.9375rem] font-medium transition-[background-color,transform,translate,scale] duration-150 ease-out-strong outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.97]"
                 >
                   {d.name}
                   <span className="rounded-full bg-secondary px-1.5 py-0.5 font-mono text-[0.6875rem] tabular-nums">{formatCount(d.count)}</span>
@@ -137,7 +137,14 @@ async function PlaceList({ path, il, ilce, searchParams }: { path: string; il: s
   const pages = Math.max(1, Math.ceil(result.total / PLACE_PAGE_SIZE))
   const hrefFor = (n: number) => (n > 1 ? `${path}?sayfa=${n}` : path)
   if (result.items.length === 0) {
-    return <p className="mt-8 text-muted-foreground">Bu sayfada gösterilecek kamp alanı yok.</p>
+    return (
+      <div className="mt-8 rounded-xl border border-dashed p-6 text-center">
+        <p className="font-display text-lg font-semibold">Bu sayfada gösterilecek kamp alanı yok</p>
+        <Link href={path} className={buttonVariants({ variant: "outline", className: "mt-3" })}>
+          İlk sayfaya dön
+        </Link>
+      </div>
+    )
   }
   return (
     <section aria-labelledby="alan-listesi" className="mt-6">

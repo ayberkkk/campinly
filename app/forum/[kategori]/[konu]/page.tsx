@@ -92,11 +92,11 @@ async function Content({
               </span>
             ) : null}
             <span>
-              {topic.author.displayName || topic.author.username} açtı · <RelativeTime iso={topic.createdAt} />
+              {topic.author.displayName || topic.author.username} açtı · <RelativeTime iso={topic.createdAt} /> ·{" "}
+              <span className="tabular-nums">{formatCount(topic.replyCount)} yanıt</span>
             </span>
-            <span className="tabular-nums">{formatCount(topic.replyCount)} yanıt</span>
             {topic.campsite ? (
-              <Link href={`/kamp/${topic.campsite.slug}`} className="inline-flex min-h-9 items-center gap-1 font-medium text-primary underline-offset-4 hover:underline">
+              <Link href={`/kamp/${topic.campsite.slug}`} className="inline-flex min-h-11 items-center gap-1 font-medium text-primary underline-offset-4 hover:underline">
                 <MapPin aria-hidden="true" className="size-3.5" />
                 {topic.campsite.name}
               </Link>

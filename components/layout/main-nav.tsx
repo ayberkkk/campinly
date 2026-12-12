@@ -82,7 +82,7 @@ export function MainNav({ variant }: { variant: "tabs" | "inline" }) {
             <>
               <span
                 className={cn(
-                  "flex h-7 w-14 items-center justify-center rounded-full transition-[background-color,transform] duration-150 ease-out-strong group-active/tab:scale-90",
+                  "flex h-7 w-14 items-center justify-center rounded-full transition-[background-color,transform,translate,scale] duration-150 ease-out-strong group-active/tab:scale-90",
                   active && "bg-accent"
                 )}
               >
@@ -100,8 +100,10 @@ export function MainNav({ variant }: { variant: "tabs" | "inline" }) {
                   href={item.href}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "group/tab flex flex-1 flex-col items-center justify-center gap-1 outline-none focus-visible:bg-accent/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
-                    active ? "text-primary" : "text-muted-foreground"
+                    "group/tab relative flex flex-1 flex-col items-center justify-center gap-1 outline-none [-webkit-tap-highlight-color:transparent] focus-visible:bg-accent/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
+                    active
+                      ? "text-primary before:absolute before:top-0 before:left-1/2 before:h-0.5 before:w-8 before:-translate-x-1/2 before:rounded-full before:bg-primary before:content-['']"
+                      : "text-muted-foreground"
                   )}
                 >
                   {inner}

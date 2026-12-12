@@ -28,7 +28,7 @@ export function LegalPage({
           </p>
         </div>
       ) : null}
-      <div className="legal-prose mt-8">{children}</div>
+      <div className="legal-prose mt-8 break-words [&_a]:[overflow-wrap:anywhere] [&_h2]:scroll-mt-24">{children}</div>
     </article>
   )
 }

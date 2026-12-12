@@ -25,14 +25,14 @@ export function PostCard({
   const name = post.author.displayName || post.author.username
   const q = post.quoted
   return (
-    <li id={`g-${post.id}`} className={cn("scroll-mt-20 rounded-xl border bg-card p-4", post.isFirstPost && "border-primary/30")}>
+    <li id={`g-${post.id}`} className={cn("scroll-mt-20 rounded-xl border bg-card p-4 target:border-primary target:ring-2 target:ring-primary/20", post.isFirstPost && "border-primary/30")}>
       <div className="flex items-start gap-3">
         <Avatar className="size-10">
           {post.author.image ? <AvatarImage src={post.author.image} alt="" /> : null}
           <AvatarFallback className="bg-secondary font-semibold text-secondary-foreground">{initialOf(name)}</AvatarFallback>
         </Avatar>
         <div className="min-w-0 flex-1">
-          <p className="font-semibold">
+          <p className="font-semibold break-words">
             <AuthorName username={post.author.username} name={name} />
           </p>
           <p className="text-sm text-muted-foreground">
@@ -53,7 +53,7 @@ export function PostCard({
         "removed" in q ? (
           <p className="mt-3 flex items-center gap-2 rounded-lg border bg-secondary/50 px-3 py-2 text-sm text-muted-foreground"><Quote aria-hidden="true" className="size-4 shrink-0" />Bu ileti kaldırıldı.</p>
         ) : (
-          <blockquote className="mt-3 rounded-lg border bg-secondary/50 px-3 py-2 text-sm">
+          <blockquote className="mt-3 rounded-lg border bg-secondary/50 px-3 py-2 text-sm break-words">
             <p className="flex items-center gap-2 font-semibold">
               <Quote aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
               <a href={`#g-${q.id}`} className="underline-offset-4 hover:underline">

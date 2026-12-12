@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useId, useState, type ComponentProps, type RefObject } from "react"
+import { useEffect, useId, useRef, useState, type ComponentProps, type RefObject } from "react"
 import { useFormStatus } from "react-dom"
 import { CircleAlert, CircleCheck, Eye, EyeOff, Loader2 } from "lucide-react"
 
@@ -59,7 +59,7 @@ export function TextField({ label, name, errors, hint, optional, type, className
             onClick={() => setShown((s) => !s)}
             aria-label={shown ? "Şifreyi gizle" : "Şifreyi göster"}
             aria-pressed={shown}
-            className="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-lg text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-90"
+            className="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-lg text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-90 [transition-property:color,transform,translate,scale] duration-150 ease-out-strong"
           >
             {shown ? <EyeOff className="size-5" aria-hidden="true" /> : <Eye className="size-5" aria-hidden="true" />}
           </button>
@@ -107,7 +107,7 @@ export function CheckField({
       <label
         htmlFor={id}
         className={cn(
-          "flex cursor-pointer items-start gap-3 rounded-lg border bg-card p-3 text-[0.9375rem] leading-snug transition-colors has-[:checked]:border-primary/40 has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/50",
+          "flex cursor-pointer items-start gap-3 rounded-lg border bg-card p-3 text-[0.9375rem] leading-snug transition-colors hover:bg-accent/40 has-[:checked]:border-primary/40 has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/50",
           invalid && "border-destructive"
         )}
       >
@@ -143,14 +143,20 @@ export function CheckField({
 
 /** Sunucudan gelen genel mesaj. Başarı: role=status, hata: role=alert. */
 export function FormMessage({ state, className }: { state: ActionState; className?: string }) {
+  const ref = useRef<HTMLDivElement>(null)
+  // Uzun formlarda mesaj ekran dışında kalmasın (düğme aşağıda, mesaj yukarıda olabilir)
+  useEffect(() => {
+    if (state.message) ref.current?.scrollIntoView({ block: "nearest" })
+  }, [state])
   if (!state.message) return null
   const ok = state.ok === true
   const Icon = ok ? CircleCheck : CircleAlert
   return (
     <div
+      ref={ref}
       role={ok ? "status" : "alert"}
       className={cn(
-        "flex items-start gap-2.5 rounded-lg border px-3.5 py-3 text-[0.9375rem] leading-snug",
+        "flex scroll-mt-24 scroll-mb-24 items-start gap-2.5 rounded-lg border px-3.5 py-3 text-[0.9375rem] leading-snug",
         ok ? "border-primary/30 bg-primary/10 text-foreground" : "border-destructive/40 bg-destructive/10 text-foreground",
         className
       )}

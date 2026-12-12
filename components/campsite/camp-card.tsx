@@ -38,9 +38,11 @@ export function CampCard({
       data-selected={selected || undefined}
       onClick={onShowOnMap ? () => onShowOnMap(item) : undefined}
       className={cn(
-        "group/card relative flex flex-col rounded-xl border bg-card text-card-foreground transition-[border-color,box-shadow] duration-150",
+        "group/card relative flex flex-col rounded-xl border bg-card text-card-foreground transition-[border-color,box-shadow,transform,translate,scale] duration-150 ease-out-strong",
+        "[@media(hover:hover)]:has-[a:hover]:border-primary/50 has-[a:focus-visible]:border-ring has-[a:focus-visible]:ring-3 has-[a:focus-visible]:ring-ring/50",
         "data-[selected]:border-ember data-[selected]:ring-2 data-[selected]:ring-ember/40",
-        "has-[a:hover]:border-primary/50",
+        // Basılı: büyük yüzeyde hafif (0.99); harita panelinde kartın kendisi de basılabilir
+        onShowOnMap ? "cursor-pointer active:scale-[0.99]" : "has-[a:active]:scale-[0.99]",
         className
       )}
     >
@@ -90,14 +92,15 @@ export function CampCard({
       </div>
 
       {/* Perforasyon: iki yanda çentik, ortada kesik çizgi */}
-      <div aria-hidden="true" className="relative mx-0 h-px">
+      <div aria-hidden="true" className="relative mx-0 h-px border-inherit">
         <span className="absolute inset-x-3 top-0 border-t border-dashed border-border" />
-        <span className="absolute top-1/2 -left-[0.4375rem] size-3.5 -translate-y-1/2 rounded-full border bg-background" style={{ clipPath: "inset(0 0 0 50%)" }} />
-        <span className="absolute top-1/2 -right-[0.4375rem] size-3.5 -translate-y-1/2 rounded-full border bg-background" style={{ clipPath: "inset(0 50% 0 0)" }} />
+        <span className="absolute top-1/2 -left-[0.4375rem] size-3.5 -translate-y-1/2 rounded-full border border-inherit bg-background" style={{ clipPath: "inset(0 0 0 50%)" }} />
+        <span className="absolute top-1/2 -right-[0.4375rem] size-3.5 -translate-y-1/2 rounded-full border border-inherit bg-background" style={{ clipPath: "inset(0 50% 0 0)" }} />
       </div>
 
       <div className={cn("flex items-center gap-2", compact ? "p-3 pt-2.5" : "p-4 pt-3")}>
-        <AmenityRow item={item} max={compact ? 5 : 7} className="min-w-0 flex-1" />
+        {/* En çok 2 etiketli olanak + "+n": dar kartta "+n" tek başına alt satıra düşmez */}
+        <AmenityRow item={item} max={5} className="min-w-0 flex-1" />
         {item.distanceKm !== undefined ? (
           <span className="shrink-0 text-[0.8125rem] font-semibold text-foreground tabular-nums">{formatDistance(item.distanceKm)}</span>
         ) : null}
@@ -117,7 +120,7 @@ export function CampCard({
               onShowOnMap(item)
             }}
             aria-label={`${title} haritada göster`}
-            className="relative z-10 -my-2 -mr-1.5 flex size-11 shrink-0 items-center justify-center rounded-full text-primary transition-[background-color,transform] duration-150 ease-out-strong outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-90"
+            className="relative z-10 -my-2 -mr-1.5 flex size-11 shrink-0 items-center justify-center rounded-full text-primary transition-[background-color,transform,translate,scale] duration-150 ease-out-strong outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-90"
           >
             <MapPin aria-hidden="true" className="size-5" />
           </button>

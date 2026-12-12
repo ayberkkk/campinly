@@ -34,7 +34,7 @@ function Tile({ value, label, href }: { value: number; label: string; href?: str
   return href ? (
     <Link
       href={href}
-      className={cn(base, "outline-none transition-colors hover:border-primary/50 hover:bg-accent/40 focus-visible:ring-3 focus-visible:ring-ring/50")}
+      className={cn(base, "outline-none [transition-property:color,background-color,border-color,transform,translate,scale] duration-150 ease-out-strong hover:border-primary/50 hover:bg-accent/40 focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.98]")}
     >
       {body}
     </Link>

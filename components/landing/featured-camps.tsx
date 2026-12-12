@@ -60,7 +60,7 @@ export function FeaturedCamps({ c, carousel, camps }: { c: LandingContent["featu
       >
         {camps.map((k, i) => (
           <li key={k.slug} style={{ "--i": Math.min(i, 5) } as React.CSSProperties} className="rv w-[17.5rem] shrink-0 snap-start sm:w-[19.5rem]">
-            <article className="group/camp relative flex h-full flex-col rounded-2xl border bg-card transition-[border-color] duration-150 has-[a:hover]:border-primary/60 has-[a:focus-visible]:ring-3 has-[a:focus-visible]:ring-ring/50">
+            <article className="group/camp relative flex h-full flex-col rounded-2xl border bg-card transition-[border-color,transform,translate,scale] duration-150 ease-out-strong has-[a:hover]:border-primary/60 has-[a:active]:scale-[0.99] has-[a:focus-visible]:ring-3 has-[a:focus-visible]:ring-ring/50">
               <div className="relative h-36 overflow-hidden rounded-t-2xl border-b">
                 {k.coverPhotoUrl ? (
                   <Image
@@ -91,7 +91,7 @@ export function FeaturedCamps({ c, carousel, camps }: { c: LandingContent["featu
                 </h3>
                 {k.place ? <p className="mt-1 text-[0.9375rem] leading-tight text-muted-foreground">{k.place}</p> : null}
                 <div className="mt-auto flex flex-col items-start gap-3 pt-4">
-                  <AmenityRow item={k} className="min-w-0" />
+                  <AmenityRow item={k} max={5} className="min-w-0" />
                   <span
                     className={cn(
                       "inline-flex h-7 shrink-0 items-center rounded-full px-2.5 text-[0.8125rem] font-semibold",

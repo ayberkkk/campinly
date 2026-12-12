@@ -37,7 +37,10 @@ export async function UserCampList({ list }: { list: UserCampsiteList }) {
   if (items.length === 0) {
     return (
       <div className="flex flex-col items-start gap-4 rounded-lg border border-dashed p-6 sm:p-8">
-        <Image src="/cizim/bos-favori.png" alt="" width={192} height={192} className="size-32 sm:size-40" />
+        {/* Çizim 1:1 karenin ortasında küçük kalıyor; boş kenarları kırp */}
+        <div aria-hidden="true" className="relative aspect-[8/3] w-full max-w-72 overflow-hidden">
+          <Image src="/cizim/bos-favori.png" alt="" fill sizes="288px" className="object-cover object-[50%_67%] mix-blend-multiply" />
+        </div>
         <p className="max-w-prose text-muted-foreground">{copy.empty}</p>
         <div className="flex flex-wrap gap-3">
           <Link href="/harita" className={buttonVariants({ size: "lg" })}>

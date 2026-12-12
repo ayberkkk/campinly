@@ -9,9 +9,9 @@ import type { ForumTopicListItem } from "@/lib/services/forum"
 /** Konu listesi satırları. `showCategory`: kategori dışı listelerde (ana sayfa) kategori adı da yazılır. */
 export function TopicList({ items, showCategory = false }: { items: ForumTopicListItem[]; showCategory?: boolean }) {
   return (
-    <ul className="divide-y rounded-xl border bg-card">
+    <ul className="divide-y overflow-hidden rounded-xl border bg-card">
       {items.map((t) => (
-        <li key={t.id} className="relative flex items-start justify-between gap-3 p-3.5 hover:bg-accent/40">
+        <li key={t.id} className="relative flex items-start justify-between gap-3 p-3.5 transition-colors duration-150 hover:bg-accent/40 active:bg-accent/70">
           <div className="min-w-0">
             <h3 className="font-display text-[1.0625rem] leading-snug font-semibold">
               <Link
@@ -47,7 +47,7 @@ export function TopicList({ items, showCategory = false }: { items: ForumTopicLi
               ) : null}
             </p>
           </div>
-          <span className="shrink-0 pt-0.5 text-sm text-muted-foreground tabular-nums">
+          <span className="shrink-0 pt-0.5 text-sm whitespace-nowrap text-muted-foreground tabular-nums">
             {formatCount(t.replyCount)}
             <span className="sr-only"> yanıt</span>
             <span aria-hidden="true"> yanıt</span>

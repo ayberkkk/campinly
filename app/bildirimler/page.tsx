@@ -8,7 +8,7 @@ import { CheckCheck } from "lucide-react"
 import { auth } from "@/auth"
 import { ForumPagination } from "@/components/forum/pagination"
 import { NotificationList } from "@/components/notifications/notification-list"
-import { Button } from "@/components/ui/button"
+import { SubmitButton } from "@/components/auth/form-parts"
 import { markAllReadAction } from "@/lib/actions/notifications"
 import { listNotifications } from "@/lib/services/notifications"
 
@@ -35,10 +35,10 @@ async function Content({ searchParams }: { searchParams: Promise<{ [k: string]: 
         </p>
         {result.unread > 0 ? (
           <form action={markAllReadAction}>
-            <Button type="submit" variant="outline" size="lg">
+            <SubmitButton variant="outline" pendingLabel="İşaretleniyor…" className="w-auto">
               <CheckCheck aria-hidden="true" data-icon="inline-start" />
               Tümünü okundu say
-            </Button>
+            </SubmitButton>
           </form>
         ) : null}
       </div>

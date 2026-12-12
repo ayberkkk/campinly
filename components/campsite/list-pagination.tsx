@@ -28,14 +28,14 @@ function buildEntries(page: number, pages: number): Entry[] {
 }
 
 const cell =
-  "inline-flex h-11 min-w-11 items-center justify-center rounded-lg px-2.5 text-[0.9375rem] font-medium tabular-nums outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/50"
+  "inline-flex h-11 min-w-11 items-center justify-center rounded-lg px-2.5 text-[0.9375rem] font-medium tabular-nums outline-none transition-[background-color,color,transform,translate,scale] duration-150 ease-out-strong focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.96]"
 
 /** Sayfa numaralı gezinme. Bağlantılar sunucuda üretilir (`hrefFor`), süzgeç ve sıralama parametreleri korunur. */
 export function ListPagination({ page, pages, hrefFor }: { page: number; pages: number; hrefFor: (n: number) => string }) {
   if (pages <= 1) return null
   const entries = buildEntries(page, pages)
   return (
-    <nav aria-label="Sayfalama" className="mt-8 flex flex-wrap items-center justify-center gap-1">
+    <nav aria-label="Sayfalama" className="mt-8 flex flex-wrap items-center justify-center gap-1 sm:gap-1.5">
       {page > 1 ? (
         <Link href={hrefFor(page - 1)} rel="prev" className={cn(cell, "gap-1 border pr-3 hover:bg-accent")}>
           <ChevronLeft aria-hidden="true" className="size-4" />
@@ -43,10 +43,10 @@ export function ListPagination({ page, pages, hrefFor }: { page: number; pages: 
           <span className="sr-only sm:hidden"> sayfa</span>
         </Link>
       ) : null}
-      <ul className="flex items-center gap-1">
+      <ul className="flex items-center gap-0.5 sm:gap-1">
         {entries.map((e) =>
           e.type === "gap" ? (
-            <li key={e.key} aria-hidden="true" className="px-1 text-muted-foreground">
+            <li key={e.key} aria-hidden="true" className="px-0.5 text-muted-foreground">
               …
             </li>
           ) : (

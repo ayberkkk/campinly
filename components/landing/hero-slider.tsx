@@ -27,7 +27,7 @@ type Carousel = LandingContent["hero"]["carousel"]
 export function HeroSlider({ c, children }: { c: Carousel; children: React.ReactNode }) {
   const slides = c.slides
   const n = slides.length
-  const [pos, setPos] = useState({ index: 0, prev: -1 })
+  const [pos, setPos] = useState({ index: 0, prev: -1, manual: false })
   const [userPaused, setUserPaused] = useState(false)
   const [hover, setHover] = useState(false)
   const [focus, setFocus] = useState(false)
@@ -36,9 +36,9 @@ export function HeroSlider({ c, children }: { c: Carousel; children: React.React
   const [armed, setArmed] = useState(false)
 
   const go = useCallback(
-    (to: number) => {
+    (to: number, manual = true) => {
       const t = ((to % n) + n) % n
-      setPos((p) => (p.index === t ? p : { index: t, prev: p.index }))
+      setPos((p) => (p.index === t ? p : { index: t, prev: p.index, manual }))
       setArmed(true)
     },
     [n]
@@ -68,7 +68,7 @@ export function HeroSlider({ c, children }: { c: Carousel; children: React.React
   const active = slides[pos.index]
 
   const btn =
-    "flex size-11 items-center justify-center rounded-full border border-white/60 text-white transition-[background-color,color,transform] duration-150 ease-out-strong outline-none hover:bg-white hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white active:scale-95"
+    "flex size-11 items-center justify-center rounded-full border border-white/60 text-white transition-[background-color,color,transform,translate,scale] duration-150 ease-out-strong outline-none hover:bg-white hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white active:scale-95"
 
   return (
     <section
@@ -83,7 +83,8 @@ export function HeroSlider({ c, children }: { c: Carousel; children: React.React
         if (!e.currentTarget.contains(e.relatedTarget)) setFocus(false)
       }}
       onKeyDown={(e) => {
-        if (e.target instanceof HTMLInputElement) return
+        // Yazı alanında imleç hareketi, Alt+Sol/Sağ tarayıcı geri/ileri: kaydırıcıya karışmaz
+        if (e.target instanceof HTMLInputElement || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return
         if (e.key === "ArrowLeft") go(pos.index - 1)
         else if (e.key === "ArrowRight") go(pos.index + 1)
       }}
@@ -103,7 +104,9 @@ export function HeroSlider({ c, children }: { c: Carousel; children: React.React
               aria-label={`${i + 1} / ${n}`}
               aria-hidden={!isActive}
               className={cn(
-                "absolute inset-0 transition-[opacity,visibility] duration-[1400ms] ease-in-out",
+                "absolute inset-0 transition-[opacity,visibility] ease-in-out",
+                // Otomatik geçiş yavaş çapraz solma; kullanıcı kendisi gezince hemen karşılık verir
+                pos.manual ? "duration-500" : "duration-[1400ms]",
                 isActive ? "visible opacity-100" : "invisible opacity-0"
               )}
             >
@@ -165,7 +168,7 @@ export function HeroSlider({ c, children }: { c: Carousel; children: React.React
                   <span
                     key={pos.index}
                     onAnimationEnd={(e) => {
-                      if (e.target === e.currentTarget) go(pos.index + 1)
+                      if (e.target === e.currentTarget) go(pos.index + 1, false)
                     }}
                     className="hero-progress absolute inset-0 rounded-full bg-ember"
                   />
@@ -178,7 +181,6 @@ export function HeroSlider({ c, children }: { c: Carousel; children: React.React
           <button
             type="button"
             aria-label={userPaused ? c.play : c.pause}
-            aria-pressed={userPaused}
             onClick={() => setUserPaused((v) => !v)}
             className={cn(btn, "motion-reduce:hidden")}
           >

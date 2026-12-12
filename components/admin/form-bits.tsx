@@ -3,14 +3,13 @@
 import { useId } from "react"
 import { toast } from "sonner"
 
+import { CONTROL_CLASS } from "@/components/admin/control-class"
 import type { ActionState } from "@/lib/actions/types"
 import { SUSPEND_DURATIONS, SUSPEND_DURATION_LABEL } from "@/lib/admin-labels"
 
 export type ConfirmAction = (prev: ActionState, formData: FormData) => Promise<ActionState>
 
-/** Yönetim formlarındaki yerel `<select>` ve süzgeçler için ortak denetim sınıfı. */
-export const CONTROL_CLASS =
-  "h-11 w-full rounded-lg border border-input bg-background px-3 text-base outline-none transition-colors focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:text-sm"
+export { CONTROL_CLASS }
 
 /** Çoklu değerli (dizi) alanlar tekrarlanan gizli girdi olarak gider. */
 export function HiddenFields({ fields }: { fields: Record<string, string | string[]> }) {
