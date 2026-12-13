@@ -4,6 +4,7 @@ import { enforceRateLimit } from "@/lib/rate-limit"
 import { exportFilename, exportUserData } from "@/lib/services/account"
 
 /**
+ * Arayüzde bağlantısı yok (kullanıcı kararı, 2026-12-13); kopya isteyen üyeye destek bu adresi gönderir.
  * KVKK veri indirme: oturum sahibinin kendi verisi, anında JSON (`Content-Disposition: attachment`).
  * Oturum zorunlu (kimlik YALNIZCA oturumdan; sorgu parametresi yok), `no-store`, hız sınırı account:export (5/saat).
  */

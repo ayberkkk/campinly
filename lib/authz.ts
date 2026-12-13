@@ -144,6 +144,14 @@ const OWNER_ONLY = new Set<Action>(["review.edit", "forum.post.edit"])
 /** Sahibi veya moderatör+ silebilir. */
 const OWN_OR_MOD = new Set<Action>(["review.delete", "forum.post.delete", "photo.delete"])
 
+/** Üye eylemi reddedilince nedenini ve çözümünü söyler (genel "yetkin yok" yerine). */
+export function deniedMessage(user: AuthzUser): string {
+  if (user.needsConsent) return "Aydınlatma metnimiz güncellendi. Sayfayı yenile, onayını ver, sonra tekrar dene."
+  if (isSuspended(user)) return "Hesabın askıda olduğu için bunu yapamazsın."
+  if (!user.emailVerified) return "Önce e-posta adresini doğrulaman gerekiyor."
+  return "Bu işlem için yetkin yok."
+}
+
 export function can(user: AuthzUser | null | undefined, action: Action, resource: AuthzResource = {}): boolean {
   if (action === "content.read") return true
   if (!user) return false

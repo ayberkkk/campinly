@@ -2,6 +2,7 @@ import Link from "next/link"
 import { connection } from "next/server"
 
 import { auth } from "@/auth"
+import { ConsentRedirect } from "@/components/auth/consent-redirect"
 import { buttonVariants } from "@/components/ui/button"
 import { UserMenu } from "@/components/layout/user-menu"
 import { NotificationBell } from "@/components/notifications/notification-bell"
@@ -33,6 +34,7 @@ export async function HeaderUser() {
 
   return (
     <div className="flex items-center gap-0.5">
+      {user.needsConsent ? <ConsentRedirect /> : null}
       <NotificationBell unread={unread} />
       <UserMenu
         user={{

@@ -2,6 +2,7 @@ import NextAuth from "next-auth"
 import { NextResponse } from "next/server"
 import { authConfig } from "@/auth.config"
 import { isAdminOnlyPath } from "@/lib/admin-paths"
+import { CONSENT_PATH } from "@/lib/auth/consent-path"
 import { isAdmin, isModerator, isSuspended } from "@/lib/authz"
 import { isValidSlug, resolveSlugGate } from "@/lib/campsite-gate"
 import { isReservedForumSlug, resolveForumGate } from "@/lib/forum-gate"
@@ -10,8 +11,6 @@ import { resolveProfileGate } from "@/lib/profile-gate"
 
 // Edge-safe yapılandırma (DB yok). Rol/durum JWT'den okunur; asıl yetki kontrolü sunucuda can() ile yapılır.
 const { auth } = NextAuth(authConfig)
-
-const CONSENT_PATH = "/hesap/onay"
 
 export default auth(async (req) => {
   const { pathname, search } = req.nextUrl

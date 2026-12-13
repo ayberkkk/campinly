@@ -3,7 +3,7 @@
 import { revalidateTag, updateTag } from "next/cache"
 
 import { auth } from "@/auth"
-import { can } from "@/lib/authz"
+import { can, deniedMessage } from "@/lib/authz"
 import { toAuthzUser } from "@/lib/auth/session-user"
 import { prisma } from "@/lib/db"
 import { enforceRateLimit } from "@/lib/rate-limit"
@@ -19,7 +19,7 @@ async function toggle(formData: FormData, kind: "favorite" | "stay"): Promise<Ac
   if (typeof slug !== "string" || !slug) return { message: "Kamp alanı bulunamadı." }
   const user = toAuthzUser((await auth())?.user)
   if (!user) return { message: "Giriş yapmalısın." }
-  if (!can(user, kind === "favorite" ? "favorite.manage" : "stay.mark")) return { message: "Bu işlem için yetkin yok." }
+  if (!can(user, kind === "favorite" ? "favorite.manage" : "stay.mark")) return { message: deniedMessage(user) }
   try {
     const camp = await prisma.campsite.findFirst({ where: { slug, status: "PUBLISHED" }, select: { id: true } })
     if (!camp) return { message: "Kamp alanı bulunamadı." }

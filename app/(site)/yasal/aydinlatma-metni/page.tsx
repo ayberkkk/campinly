@@ -35,7 +35,7 @@ export default function Page() {
         "Yalnızca hesabın ve paylaştıkların için gereken veriyi tutarız.",
         "Verini satmayız; reklam ya da izleme çerezi kullanmayız.",
         "Konumun saklanmaz, fotoğraflardaki konum bilgisi silinir.",
-        "Verini hesap ayarlarından indirebilir, hesabını istediğin an silebilirsin.",
+        "Verinin bir kopyasını e-postayla isteyebilir, hesabını istediğin an silebilirsin.",
       ]}
     >
       <h2 id="sorumlu">1. Veri sorumlusu</h2>
@@ -117,8 +117,8 @@ export default function Page() {
         <li>Hukuka aykırı işleme yüzünden zarara uğrarsan tazminat istemek.</li>
       </ul>
       <p>
-        Verini indirmek, düzeltmek ya da hesabını silmek için <Link href="/hesap/gizlilik">hesap ayarlarını</Link>{" "}
-        kullanabilirsin. Diğer başvurular için kayıtlı e-postandan <Mail /> adresine yaz; en geç 30 gün içinde ücretsiz
+        Verini düzeltmek ya da hesabını silmek için <Link href="/hesap/gizlilik">hesap ayarlarını</Link>{" "}
+        kullanabilirsin. Verinin bir kopyası ve diğer başvurular için kayıtlı e-postandan <Mail /> adresine yaz; en geç 30 gün içinde ücretsiz
         yanıtlarız.
       </p>
     </LegalPage>

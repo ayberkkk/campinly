@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { ACTIONS, assertCan, can, ForbiddenError, isSuspended, type Action, type AuthzUser } from "./authz"
+import { ACTIONS, assertCan, can, deniedMessage, ForbiddenError, isSuspended, type Action, type AuthzUser } from "./authz"
 
 const mk = (over: Partial<AuthzUser> = {}): AuthzUser => ({
   id: "u1",
@@ -153,5 +153,14 @@ describe("assertCan", () => {
   it("yetki yoksa ForbiddenError", () => {
     expect(() => assertCan(null, "review.create")).toThrow(ForbiddenError)
     expect(() => assertCan(member, "review.create")).not.toThrow()
+  })
+})
+
+describe("deniedMessage", () => {
+  it("reddin nedenini söyler: onay, askı, doğrulama, yetki", () => {
+    expect(deniedMessage(mk({ needsConsent: true }))).toContain("onayını ver")
+    expect(deniedMessage(mk({ status: "SUSPENDED", suspendedUntil: null }))).toContain("askıda")
+    expect(deniedMessage(mk({ emailVerified: false }))).toContain("doğrulaman")
+    expect(deniedMessage(mk())).toBe("Bu işlem için yetkin yok.")
   })
 })
