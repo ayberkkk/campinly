@@ -1,10 +1,9 @@
 import Link from "next/link"
 import { connection } from "next/server"
-import { Suspense } from "react"
 import { Bookmark, Tent } from "lucide-react"
 
 import { auth } from "@/auth"
-import { AccountTabs } from "@/components/account/account-tabs"
+import { AccountPageShell } from "@/components/account/page-shell"
 import { CampCard, CampCardSkeleton } from "@/components/campsite/camp-card"
 import { buttonVariants } from "@/components/ui/button"
 import { EmptyNote } from "@/components/ui/empty-note"
@@ -56,7 +55,7 @@ export async function UserCampList({ list }: { list: UserCampsiteList }) {
       <p className="text-sm text-muted-foreground">
         {items.length >= USER_LIST_LIMIT ? `En yeni ${USER_LIST_LIMIT} kayıt gösteriliyor.` : `${items.length} kamp alanı`}
       </p>
-      <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {items.map((c, i) => (
           <li key={c.id} className="flex">
             <CampCard item={c} priority={i < 3} className="w-full" />
@@ -69,7 +68,7 @@ export async function UserCampList({ list }: { list: UserCampsiteList }) {
 
 export function UserCampListSkeleton() {
   return (
-    <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-hidden="true">
+    <ul className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-3" aria-hidden="true">
       {[0, 1, 2].map((i) => (
         <li key={i} className="flex">
           <CampCardSkeleton />
@@ -82,17 +81,8 @@ export function UserCampListSkeleton() {
 export function UserCampListPage({ list }: { list: UserCampsiteList }) {
   const copy = USER_LIST_COPY[list]
   return (
-    <div className="px-safe mx-auto w-full max-w-6xl py-8 md:py-14">
-      <h1 className="text-title font-bold text-primary">{copy.title}</h1>
-      <p className="mt-2 max-w-prose text-muted-foreground">{copy.lead}</p>
-      <div className="mt-6">
-        <AccountTabs current={list} />
-      </div>
-      <div className="mt-6">
-        <Suspense fallback={<UserCampListSkeleton />}>
-          <UserCampList list={list} />
-        </Suspense>
-      </div>
-    </div>
+    <AccountPageShell current={list} title={copy.title} lead={copy.lead} fallback={<UserCampListSkeleton />}>
+      <UserCampList list={list} />
+    </AccountPageShell>
   )
 }

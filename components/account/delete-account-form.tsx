@@ -39,8 +39,8 @@ export function DeleteAccountForm({ username, hasPassword }: { username: string;
           <label
             key={o.value}
             className={cn(
-              "flex cursor-pointer items-start gap-3 rounded-lg border bg-card p-3 transition-colors hover:bg-destructive/5 has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/50",
-              mode === o.value && "border-destructive/50 bg-destructive/5",
+              "flex cursor-pointer items-start gap-3 rounded-2xl bg-card p-4 transition-colors has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/50",
+              mode === o.value && "ring-2 ring-destructive/60 ring-inset",
             )}
           >
             <input
@@ -84,7 +84,7 @@ export function DeleteAccountForm({ username, hasPassword }: { username: string;
         />
       ) : null}
 
-      <div className="flex items-start gap-2.5 rounded-lg border border-destructive/40 bg-destructive/10 px-3.5 py-3 text-[0.9375rem] leading-snug">
+      <div className="flex items-start gap-2.5 rounded-2xl bg-destructive/10 px-4 py-3 text-[0.9375rem] leading-snug">
         <TriangleAlert className="mt-0.5 size-5 shrink-0 text-destructive" aria-hidden="true" />
         <p>Bu işlem geri alınamaz. Favorilerin, kamp yaptıkların, bildirimlerin ve yüklediğin fotoğraflar silinir; oturumun kapanır.</p>
       </div>

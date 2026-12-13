@@ -86,14 +86,14 @@ export function AvatarEditor({ src, initial, canRemove }: { src: string | null; 
     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
       <Avatar className={cn("size-20 shrink-0", busy && "opacity-60")}>
         {shown ? <AvatarImage src={shown} alt="" /> : null}
-        <AvatarFallback className="bg-primary text-3xl font-semibold text-primary-foreground">{initial}</AvatarFallback>
+        <AvatarFallback className="bg-ember font-display text-3xl font-bold text-ember-foreground">{initial}</AvatarFallback>
       </Avatar>
       <div className="flex min-w-0 flex-col gap-2">
         <div className="flex flex-wrap items-center gap-2">
           <label
             htmlFor={inputId}
             className={cn(
-              "inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-lg border bg-card px-4 text-[0.9375rem] font-semibold transition-colors hover:bg-accent has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/50",
+              "inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-lg bg-card px-4 text-[0.9375rem] font-semibold transition-colors hover:bg-accent has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/50",
               busy && "pointer-events-none opacity-50",
             )}
           >

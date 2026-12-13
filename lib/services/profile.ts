@@ -52,7 +52,8 @@ function excerptOf(text: string): string {
   return t.length > EXCERPT ? `${t.slice(0, EXCERPT).trimEnd()}…` : t
 }
 
-async function loadVisitedMap(userId: string): Promise<VisitedMap> {
+/** "Burada kamp yaptım" noktaları. Hesap sayfası önbelleksiz çağırır: kişi işaretlediğini hemen görsün. */
+export async function loadVisitedMap(userId: string): Promise<VisitedMap> {
   const rows = await prisma.$queryRaw<{ slug: string; name: string; kind: "CAMP_SITE" | "CARAVAN_SITE"; fee: "FREE" | "PAID" | "UNKNOWN"; lat: number; lng: number; district: string | null; province: string | null }[]>(
     Prisma.sql`SELECT c."slug", c."name", c."kind"::text AS "kind", c."fee"::text AS "fee",
         ST_Y(c."location"::geometry) AS lat, ST_X(c."location"::geometry) AS lng, d."name" AS district, p."name" AS province

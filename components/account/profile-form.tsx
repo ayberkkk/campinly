@@ -1,6 +1,7 @@
 "use client"
 
 import { useActionState, useId, useRef } from "react"
+import { Check } from "lucide-react"
 
 import { FormMessage, SubmitButton, TextField, fieldErrorsOf, useFocusFirstInvalid } from "@/components/auth/form-parts"
 import { Textarea } from "@/components/ui/textarea"
@@ -22,8 +23,9 @@ export function ProfileForm({ initial }: { initial: ProfileFormValues }) {
   const bioErrors = fieldErrorsOf(state, "bio")
   const picked = state.values?.equipment !== undefined ? state.values.equipment.split(",") : initial.equipment
 
+  // React başarılı eylemden sonra formu ilk değerlere sıfırlar; onReset kaydedilen seçimi ekranda tutar
   return (
-    <form ref={formRef} action={action} className="flex max-w-xl flex-col gap-5">
+    <form ref={formRef} action={action} onReset={(e) => e.preventDefault()} className="flex flex-col gap-5">
       <TextField
         label="Görünen ad"
         name="displayName"
@@ -48,7 +50,7 @@ export function ProfileForm({ initial }: { initial: ProfileFormValues }) {
           defaultValue={state.values?.bio ?? initial.bio}
           aria-invalid={bioErrors ? true : undefined}
           aria-describedby={[bioHintId, bioErrors ? bioErrId : null].filter(Boolean).join(" ")}
-          className="min-h-24"
+          className="min-h-24 bg-card px-3 md:text-[0.9375rem]"
         />
         <p id={bioHintId} className="text-sm text-muted-foreground">
           En fazla {BIO_MAX} karakter. Nasıl kamp yaptığını kısaca anlat.
@@ -62,17 +64,18 @@ export function ProfileForm({ initial }: { initial: ProfileFormValues }) {
 
       <fieldset className="flex flex-col gap-2">
         <legend className="text-[0.9375rem] font-medium">Ekipmanın</legend>
-        <p className="text-sm text-muted-foreground">Profilinde çip olarak görünür. İstediğin kadarını seç.</p>
+        <p className="text-sm text-muted-foreground">Profilinde görünür. İstediğin kadarını seç.</p>
         <div className="mt-1 flex flex-wrap gap-2">
           {EQUIPMENT_VALUES.map((v) => (
             <label
               key={v}
               className={cn(
-                "inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border bg-card px-4 text-[0.9375rem] [transition-property:color,background-color,border-color,transform,translate,scale] duration-150 ease-out-strong active:scale-[0.97]",
-                "has-[:checked]:border-primary has-[:checked]:bg-primary/10 has-[:checked]:font-medium has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/50"
+                "inline-flex min-h-11 cursor-pointer items-center rounded-full bg-card px-4 text-[0.9375rem] [transition-property:color,background-color,border-color,transform,translate,scale] duration-150 ease-out-strong active:scale-[0.97]",
+                "hover:bg-accent has-[:checked]:bg-primary has-[:checked]:font-medium has-[:checked]:text-primary-foreground has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/50"
               )}
             >
-              <input type="checkbox" name="equipment" value={v} defaultChecked={picked.includes(v)} className="size-4 cursor-pointer accent-primary outline-none" />
+              <input type="checkbox" name="equipment" value={v} defaultChecked={picked.includes(v)} className="peer sr-only" />
+              <Check aria-hidden="true" className="mr-1.5 hidden size-4 peer-checked:block" />
               {EQUIPMENT_LABEL[v]}
             </label>
           ))}

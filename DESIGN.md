@@ -129,3 +129,10 @@ Desen kaynağı: AI UX Playground iOS 27 kiti (Liquid Glass, Tab Bar, Segmented 
 - **Başlık** yüzen cam haptır (`.glass`, 3.5rem, kenardan 0.5rem). Ana sayfada (`data-landing`) fotoğrafın üstünde saydam ve beyazdır, kaydırınca hapa dönüşür; haritada düzdür. Geniş ekranda üç bağlantı (hesap sağdaki menüde). 64rem altında arama ayrı satırdır ve sayfayla kayar.
 - **Altbilgi** il dizinidir: en çok alanı olan 16 il, yazı boyu kamp sayısıyla büyür; kalan iller `<details>` içinde (HTML'de hep var). Ağırlıkla dizine giren sayfalara bağlanır, süzülmüş `noindex` listelere değil. Sayfa çamlı sırt ve yeşil zeminle biter (`footer-ridge.tsx`); yasal bağlantılar zeminde. Forumun altbilgisi ayrıdır.
 - **Harita altındaki sayılar** (`Figures`): beyaz panel, solda toplam, sağda paylar haritanın nokta diliyle (100 alanın kaçı, 81 ilin kaçı; sarı = ücretsiz).
+
+## 16. Hesap (`/hesap`, 2026-12-13)
+
+- **Kampçı kartı** (`camper-card.tsx`) sayfanın tek gösterişli öğesidir: ladin yeşili zemin, kişinin kendi Türkiye haritası (her sarı nokta "burada kamp yaptım" dediği yer), altında koyu şeritte altı sayı. Harita boşsa ilk yeri işaretlemeye çağırır.
+- **Menü** (`account-tabs.tsx`): 64rem ve üstünde solda sabit dikey liste, altında yatay kayan dolu haplar.
+- **Bölümler** (`panel.tsx`): çerçevesiz dolu yüzey; tehlikeli bölüm soluk kırmızı. Bildirimler anahtar tablosudur (Sitede / E-posta).
+- **Rozet** dolu yeşil kare + sarı simge; eski yeşil-beyaz bantlı levha kaldırıldı (profilde de).

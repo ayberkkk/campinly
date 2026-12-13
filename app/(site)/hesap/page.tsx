@@ -1,157 +1,146 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { Suspense } from "react"
 import { connection } from "next/server"
+import { LogOut } from "lucide-react"
 
 import { auth } from "@/auth"
 import { signOutAction } from "@/lib/actions/auth"
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
-import { BadgeList } from "@/components/account/badge-list"
-import { Contributions, ReviewNudge } from "@/components/account/contributions"
-import { NotificationPrefsForm } from "@/components/account/notification-prefs-form"
-import { ProfileForm } from "@/components/account/profile-form"
-import { AccountTabs } from "@/components/account/account-tabs"
 import { AvatarEditor } from "@/components/account/avatar-editor"
+import { BadgeList } from "@/components/account/badge-list"
+import { CamperCard } from "@/components/account/camper-card"
+import { NotificationPrefsForm } from "@/components/account/notification-prefs-form"
+import { AccountPageShell } from "@/components/account/page-shell"
+import { AccountPanel } from "@/components/account/panel"
+import { ProfileForm } from "@/components/account/profile-form"
+import { ReviewNudge } from "@/components/account/review-nudge"
+import { getLandingData } from "@/components/landing/data"
 import { prisma } from "@/lib/db"
-import { avatarUrl } from "@/lib/ui/avatar"
 import { BADGES, listUserBadges } from "@/lib/services/badges"
 import { getUserContributionCounts, listStayedWithoutReview } from "@/lib/services/campsites"
+import { loadVisitedMap } from "@/lib/services/profile"
 import { countOwnSuggestions } from "@/lib/services/suggest"
+import { avatarUrl } from "@/lib/ui/avatar"
 
 export const metadata: Metadata = { title: "Hesabım", robots: { index: false } }
 
-const ROLE_LABELS = { MEMBER: "Üye", MODERATOR: "Moderatör", ADMIN: "Yönetici" } as const
+const ROLE_LABELS = { MEMBER: null, MODERATOR: "Moderatör", ADMIN: "Yönetici" } as const
 
 async function AccountInfo() {
   // Oturum çözümü istek zamanında yapılır (Cache Components: statik kabuğa girmez)
   await connection()
-  const session = await auth()
-  const user = session?.user
-  if (!user) return <p className="text-muted-foreground">Oturum bulunamadı. Lütfen tekrar giriş yap.</p>
+  const id = (await auth())?.user?.id
+  // Kendi profil ve tercih değerleri (kişiye özel, önbelleğe girmez)
+  const me = id
+    ? await prisma.user.findUnique({
+        where: { id },
+        select: {
+          id: true,
+          email: true,
+          role: true,
+          createdAt: true,
+          username: true,
+          avatarKey: true,
+          image: true,
+          displayName: true,
+          bio: true,
+          equipment: true,
+          notifyInAppTopicReply: true,
+          notifyEmailTopicReply: true,
+          notifyInAppReviewReply: true,
+          notifyEmailReviewReply: true,
+        },
+      })
+    : null
+  if (!me) return <p className="text-muted-foreground">Oturum bulunamadı. Lütfen tekrar giriş yap.</p>
 
-  const name = user.username ?? user.name ?? user.email ?? "Hesabım"
-  const [counts, unreviewed, me, earned, suggestionCount] = await Promise.all([
-    user.id ? getUserContributionCounts(user.id) : null,
-    user.id ? listStayedWithoutReview(user.id, 50) : [],
-    // Kendi profil ve tercih değerleri (kişiye özel, önbelleğe girmez)
-    user.id
-      ? prisma.user.findUnique({
-          where: { id: user.id },
-          select: {
-            username: true,
-            avatarKey: true,
-            image: true,
-            displayName: true,
-            bio: true,
-            equipment: true,
-            notifyInAppTopicReply: true,
-            notifyEmailTopicReply: true,
-            notifyInAppReviewReply: true,
-            notifyEmailReviewReply: true,
-          },
-        })
-      : null,
-    user.id ? listUserBadges(user.id) : [],
-    user.id ? countOwnSuggestions(user.id) : 0,
+  const [counts, unreviewed, earned, suggestionCount, map, { outline }] = await Promise.all([
+    getUserContributionCounts(me.id),
+    listStayedWithoutReview(me.id, 50),
+    listUserBadges(me.id),
+    countOwnSuggestions(me.id),
+    loadVisitedMap(me.id),
+    getLandingData(),
   ])
-  const initial = name.trim().charAt(0).toLocaleUpperCase("tr") || "?"
-  const photo = avatarUrl(me ?? { image: user.image })
+  const initial = me.displayName.trim().charAt(0).toLocaleUpperCase("tr") || "?"
+  const photo = avatarUrl(me)
 
   return (
-    <>
-      <div className="flex items-center gap-4">
-        <Avatar className="size-16">
-          {photo ? <AvatarImage src={photo} alt="" /> : null}
-          <AvatarFallback className="bg-primary text-2xl font-semibold text-primary-foreground">{initial}</AvatarFallback>
-        </Avatar>
-        <div className="min-w-0">
-          <p className="truncate font-display text-2xl font-semibold">{name}</p>
-          <p className="text-sm text-muted-foreground">{ROLE_LABELS[user.role] ?? "Üye"}</p>
-        </div>
-      </div>
+    <div className="flex flex-col gap-5">
+      <CamperCard
+        displayName={me.displayName}
+        username={me.username}
+        roleLabel={ROLE_LABELS[me.role]}
+        joinedAt={me.createdAt}
+        photo={photo}
+        initial={initial}
+        counts={counts}
+        map={map}
+        outline={outline}
+      />
 
-      {counts ? <Contributions counts={counts} suggestionCount={suggestionCount} /> : null}
       <ReviewNudge camps={unreviewed} />
 
-      {me ? (
-        <>
-          <section aria-labelledby="rozet-baslik" className="mt-10">
-            <h2 id="rozet-baslik" className="font-display text-[1.5rem] leading-tight font-semibold">
-              Rozetlerin
-            </h2>
-            <p className="mt-1 mb-4 text-muted-foreground">Katkı yaptıkça kazanırsın; kazandıkların herkese açık profilinde görünür.</p>
-            <BadgeList all={[...BADGES]} earned={new Set(earned.map((b) => b.code))} />
-          </section>
+      <AccountPanel
+        id="rozet-baslik"
+        title="Rozetlerin"
+        lead={`${BADGES.length} rozetten ${earned.length} tanesini kazandın. Kazandıkların herkese açık profilinde görünür.`}
+      >
+        <BadgeList all={[...BADGES]} earned={new Set(earned.map((b) => b.code))} />
+      </AccountPanel>
 
-          <section aria-labelledby="foto-baslik" className="mt-10">
-            <h2 id="foto-baslik" className="mb-4 font-display text-[1.5rem] leading-tight font-semibold">
-              Profil fotoğrafın
-            </h2>
-            <AvatarEditor src={photo} initial={initial} canRemove={Boolean(photo)} />
-          </section>
-
-          <section aria-labelledby="profil-duzenle-baslik" className="mt-10">
-            <h2 id="profil-duzenle-baslik" className="mb-4 font-display text-[1.5rem] leading-tight font-semibold">
-              Profilini düzenle
-            </h2>
-            <ProfileForm initial={{ username: me.username, displayName: me.displayName, bio: me.bio, equipment: me.equipment }} />
-            <p className="mt-4 text-sm">
-              <Link href={`/u/${me.username}`} className="font-medium text-primary underline underline-offset-4">
-                Herkese açık profilini gör
-              </Link>
-            </p>
-          </section>
-
-          <section id="bildirim-tercihleri" aria-labelledby="bildirim-tercih-baslik" className="mt-10 scroll-mt-24">
-            <h2 id="bildirim-tercih-baslik" className="mb-4 font-display text-[1.5rem] leading-tight font-semibold">
-              Bildirim tercihleri
-            </h2>
-            <NotificationPrefsForm
-              initial={{
-                notifyInAppTopicReply: me.notifyInAppTopicReply,
-                notifyEmailTopicReply: me.notifyEmailTopicReply,
-                notifyInAppReviewReply: me.notifyInAppReviewReply,
-                notifyEmailReviewReply: me.notifyEmailReviewReply,
-              }}
-            />
-          </section>
-        </>
-      ) : null}
-
-      <h2 className="mt-10 font-display text-[1.5rem] leading-tight font-semibold">Hesap bilgilerin</h2>
-      <dl className="mt-3 divide-y divide-border border-y">
-        <div className="grid gap-1 py-3 sm:grid-cols-[10rem_1fr]">
-          <dt className="text-muted-foreground">E-posta</dt>
-          <dd className="break-all">{user.email}</dd>
+      <AccountPanel id="profil-duzenle-baslik" anchor="profil" title="Profilini düzenle">
+        <div className="flex max-w-2xl flex-col gap-7">
+          <AvatarEditor src={photo} initial={initial} canRemove={Boolean(photo)} />
+          <ProfileForm initial={{ username: me.username, displayName: me.displayName, bio: me.bio, equipment: me.equipment }} />
         </div>
-        <div className="grid gap-1 py-3 sm:grid-cols-[10rem_1fr]">
-          <dt className="text-muted-foreground">Kullanıcı adı</dt>
-          <dd>{user.username}</dd>
-        </div>
-      </dl>
+      </AccountPanel>
 
-      <form action={signOutAction} className="mt-6">
-        <Button type="submit" variant="outline" size="lg" className="w-full sm:w-auto">
-          Çıkış yap
-        </Button>
-      </form>
-    </>
+      <AccountPanel id="bildirim-tercih-baslik" anchor="bildirim-tercihleri" title="Bildirimler" lead="Neyi nereden haber verelim?">
+        <div className="max-w-2xl">
+          <NotificationPrefsForm
+            initial={{
+              notifyInAppTopicReply: me.notifyInAppTopicReply,
+              notifyEmailTopicReply: me.notifyEmailTopicReply,
+              notifyInAppReviewReply: me.notifyInAppReviewReply,
+              notifyEmailReviewReply: me.notifyEmailReviewReply,
+            }}
+          />
+        </div>
+      </AccountPanel>
+
+      <AccountPanel id="oneri-baslik" title="Haritada eksik bir yer mi var?" lead="Bildiğin kamp alanını öner, inceleyip haritaya ekleyelim.">
+        <p className="flex flex-wrap gap-x-5 gap-y-2">
+          <Link href="/kamp-oner" className="prose-link font-semibold">
+            Kamp alanı öner
+          </Link>
+          {suggestionCount ? (
+            <Link href="/kamp-oner#onerilerim" className="prose-link font-semibold">
+              {suggestionCount} önerini gör
+            </Link>
+          ) : null}
+        </p>
+      </AccountPanel>
+
+      <div className="flex flex-col gap-4 px-5 pt-2 sm:flex-row sm:items-center sm:justify-between sm:px-7">
+        <p className="min-w-0 text-muted-foreground">
+          Giriş yaptığın e-posta: <span className="font-medium break-all text-foreground">{me.email}</span>
+        </p>
+        <form action={signOutAction} className="shrink-0">
+          <Button type="submit" variant="secondary" size="lg" className="w-full sm:w-auto">
+            <LogOut aria-hidden="true" />
+            Çıkış yap
+          </Button>
+        </form>
+      </div>
+    </div>
   )
 }
 
 export default function AccountPage() {
   return (
-    <div className="px-safe mx-auto w-full max-w-6xl py-8 md:py-14">
-      <h1 className="text-title font-bold text-primary">Hesabım</h1>
-      <div className="mt-6">
-        <AccountTabs current="profile" />
-      </div>
-      <div className="mt-8 max-w-3xl">
-        <Suspense fallback={<div className="h-40 animate-pulse rounded-lg bg-muted" aria-hidden="true" />}>
-          <AccountInfo />
-        </Suspense>
-      </div>
-    </div>
+    <AccountPageShell current="profile" title="Hesabım" fallback={<div className="h-[26rem] animate-pulse rounded-3xl bg-muted" aria-hidden="true" />}>
+      <AccountInfo />
+    </AccountPageShell>
   )
 }

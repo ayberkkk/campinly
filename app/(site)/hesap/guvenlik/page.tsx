@@ -4,6 +4,7 @@ import { connection } from "next/server"
 
 import { auth } from "@/auth"
 import { PasswordForm, SetPasswordRequest } from "@/components/account/password-form"
+import { AccountPanel } from "@/components/account/panel"
 import { AccountPageShell } from "@/components/account/page-shell"
 import { prisma } from "@/lib/db"
 
@@ -19,15 +20,15 @@ async function Body() {
   const hasPassword = me.passwordHash !== null
 
   return (
-    <section aria-labelledby="sifre-baslik">
-      <h2 id="sifre-baslik" className="font-display text-[1.5rem] leading-tight font-semibold">
-        {hasPassword ? "Şifreni değiştir" : "Şifre belirle"}
-      </h2>
-      <p className="mt-1 mb-5 max-w-prose text-muted-foreground">
-        {hasPassword
+    <AccountPanel
+      id="sifre-baslik"
+      title={hasPassword ? "Şifreni değiştir" : "Şifre belirle"}
+      lead={
+        hasPassword
           ? "Şifreni değiştirdiğinde diğer cihazlardaki oturumların en geç birkaç dakika içinde kapanır, bu cihazda açık kalırsın."
-          : "Google ile giriş yapıyorsun, henüz bir şifren yok. Şifre belirlersen e-posta ve şifreyle de girebilirsin. Güvenlik için, şifreyi e-postana gönderdiğimiz bağlantıdan belirlersin."}
-      </p>
+          : "Google ile giriş yapıyorsun, henüz bir şifren yok. Şifre belirlersen e-posta ve şifreyle de girebilirsin. Güvenlik için, şifreyi e-postana gönderdiğimiz bağlantıdan belirlersin."
+      }
+    >
       {hasPassword ? <PasswordForm /> : <SetPasswordRequest email={me.email} />}
       {hasPassword ? (
         <p className="mt-6 text-sm text-muted-foreground">
@@ -37,7 +38,7 @@ async function Body() {
           </Link>
         </p>
       ) : null}
-    </section>
+    </AccountPanel>
   )
 }
 

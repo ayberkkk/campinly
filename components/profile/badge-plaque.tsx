@@ -13,24 +13,12 @@ const ICONS: Record<string, LucideIcon> = {
   users: Users,
 }
 
-/**
- * Rozet levhası: patika işareti dilinde. Yeşil zemin, ortada beyaz bant, bantta simge.
- * Kazanılmamışsa soluk (yalnızca /hesap'ta gösterilir).
- */
+/** Rozet: dolu yeşil kare, site işaretinin sarısında simge. Kazanılmamışsa soluk (yalnızca /hesap'ta gösterilir). */
 export function BadgePlaque({ icon, earned = true, className }: { icon: string; earned?: boolean; className?: string }) {
   const Icon = ICONS[icon] ?? Award
   return (
-    <span
-      aria-hidden="true"
-      className={cn(
-        "relative grid h-12 w-9 shrink-0 place-items-center overflow-hidden rounded-[7px]",
-        earned ? "bg-primary" : "bg-muted ring-1 ring-inset ring-border",
-        className
-      )}
-    >
-      <span className={cn("grid h-7 w-full place-items-center", earned ? "bg-background" : "bg-card/70")}>
-        <Icon className={cn("size-[1.125rem]", earned ? "text-primary" : "text-muted-foreground/70")} strokeWidth={2} />
-      </span>
+    <span aria-hidden="true" className={cn("grid size-12 shrink-0 place-items-center rounded-2xl", earned ? "bg-primary text-ember" : "bg-foreground/[0.06] text-muted-foreground/70", className)}>
+      <Icon className="size-[1.375rem]" strokeWidth={2} />
     </span>
   )
 }
