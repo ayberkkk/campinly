@@ -33,6 +33,10 @@ export type PlaceViewProps = {
   provinceName: string
   name: string
   summary: PlaceSummary
+  /** Kayıtlı bilgiden ikinci paragraf (placeDetailSentence); boşsa yazılmaz */
+  detail?: string
+  /** Bu ille ilgili blog yazıları */
+  guides?: { slug: string; title: string }[]
   /** İl sayfasında alt ilçeler; ilçe sayfasında kardeş ilçeler */
   related: Links
   relatedTitle: string
@@ -62,6 +66,18 @@ export function PlaceView(p: PlaceViewProps) {
         <div className="max-w-[62ch]">
           <h1 className="text-title font-bold text-primary">{p.heading}</h1>
           <p className="mt-2 text-pretty text-muted-foreground">{sentence}</p>
+          {p.detail ? <p className="mt-2 text-pretty text-muted-foreground">{p.detail}</p> : null}
+          {p.guides?.length ? (
+            <ul className="mt-2">
+              {p.guides.map((g) => (
+                <li key={g.slug}>
+                  <Link href={`/blog/${g.slug}`} className="inline-flex min-h-11 items-center rounded-sm font-semibold text-primary underline decoration-primary/40 underline-offset-4 outline-none hover:decoration-primary focus-visible:ring-3 focus-visible:ring-ring/50">
+                    {g.title}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : null}
         </div>
         {!isDistrict ? (
           <Suspense fallback={null}>

@@ -25,6 +25,7 @@ const FIND = [
   { href: "/blog", label: "Kamp blogu" },
   { href: "/kamp-oner", label: "Kamp alanı öner" },
   { href: "/kayit", label: "Ücretsiz üye ol" },
+  { href: "/hakkimizda", label: "Hakkımızda ve iletişim" },
 ]
 const LEGAL = [
   { href: "/yasal/aydinlatma-metni", label: "Aydınlatma metni" },

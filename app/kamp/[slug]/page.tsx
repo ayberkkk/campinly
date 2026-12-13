@@ -26,6 +26,7 @@ import { MiniMapLazy } from "@/components/campsite/mini-map-lazy"
 import { CampIcon } from "@/components/icons/camp-icons"
 import { buttonVariants } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
+import { isCampIndexable } from "@/lib/seo/camp-index"
 import { SHARE_IMAGE } from "@/lib/seo/share-image"
 import { breadcrumbJsonLd, campgroundJsonLd } from "@/lib/seo/jsonld"
 import { getCampsiteBySlug } from "@/lib/services/campsites"
@@ -42,20 +43,22 @@ export async function generateMetadata({ params }: PageProps<"/kamp/[slug]">): P
   if (r.type !== "found") return { title: "Kamp alanı bulunamadı", robots: { index: false, follow: false } }
   const c = r.campsite
   const place = placeLabel(c)
-  const name = campTitle(c).title
+  const { title: name, unnamed } = campTitle(c)
   const kind = KIND_LABEL[c.kind].toLocaleLowerCase("tr")
   const have = AMENITY_ORDER.filter((a) => c.amenities[a] === true).map((a) => AMENITY_META[a].label.toLocaleLowerCase("tr"))
   const bits = [
-    `${name}${place && !campTitle(c).unnamed ? `, ${place}` : ""} ${kind}.`,
+    // Adsız kampın üretilmiş adı türü zaten içerir ("Kemer'de kamp alanı")
+    unnamed ? `${name}${c.province ? `, ${c.province.name}` : ""}.` : `${name}${place ? `, ${place}` : ""} ${kind}.`,
     c.fee === "FREE" ? "Ücretsiz." : c.fee === "PAID" ? "Ücretli." : null,
     have.length ? `Olanaklar: ${have.slice(0, 5).join(", ")}.` : null,
     c.ratingAvg !== null && c.ratingCount > 0 ? `Kampçı puanı ${formatRating(c.ratingAvg)}/5 (${c.ratingCount} puan).` : null,
   ].filter(Boolean)
-  const title = campTitle(c).unnamed ? `${name} (${c.province?.name ?? "Türkiye"})` : place ? `${name}, ${c.province?.name ?? place}: ${kind}` : `${name}: ${kind}`
+  const title = unnamed ? `${name} (${c.province?.name ?? "Türkiye"})` : place ? `${name}, ${c.province?.name ?? place}: ${kind}` : `${name}: ${kind}`
   return {
     title,
     description: bits.join(" "),
     alternates: { canonical: `/kamp/${c.slug}` },
+    robots: isCampIndexable(c) ? undefined : { index: false, follow: true },
     openGraph: { type: "website", locale: "tr_TR", siteName: "Campinly", images: [SHARE_IMAGE], title: `${name} | Campinly`, description: bits.join(" "), url: `/kamp/${c.slug}` },
   }
 }

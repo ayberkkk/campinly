@@ -29,7 +29,8 @@ export async function generateMetadata({ params }: PageProps<"/blog/[slug]">): P
   if (!post) return { title: "Yazı bulunamadı", robots: { index: false, follow: false } }
   const url = `/blog/${post.slug}`
   return {
-    title: post.title,
+    // Yazı başlıkları uzun; site eki arama sonucunda soruyu kestirmesin
+    title: { absolute: post.title },
     description: post.excerpt,
     alternates: { canonical: url },
     robots: { index: true, follow: true, "max-image-preview": "large" },

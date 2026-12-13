@@ -10,7 +10,7 @@ import { PLACES_TAG } from "@/lib/seo/tags"
  * Girdi slug'ları önce doğrulanır; rastgele dizilerle önbellek şişirilemez.
  */
 
-export type PlaceSummary = { total: number; free: number; caravan: number; rated: number }
+export type PlaceSummary = { total: number; free: number; caravan: number; rated: number } & Partial<Record<"sea" | "forest" | "power" | "shower", number>>
 export type ProvincePage = {
   province: { name: string; slug: string; plateCode: number }
   summary: PlaceSummary
@@ -35,12 +35,16 @@ const validSlug = (s: string) => s.length > 0 && s.length <= 100 && SLUG_RE.test
 const byCountThenName = (a: { name: string; count: number }, b: { name: string; count: number }) =>
   b.count - a.count || a.name.localeCompare(b.name, "tr")
 
-type SummaryRow = { total: bigint; free: bigint; caravan: bigint; rated: bigint }
+type SummaryRow = { total: bigint; free: bigint; caravan: bigint; rated: bigint; sea: bigint; forest: bigint; power: bigint; shower: bigint }
 const toSummary = (r: SummaryRow | undefined): PlaceSummary => ({
   total: Number(r?.total ?? 0),
   free: Number(r?.free ?? 0),
   caravan: Number(r?.caravan ?? 0),
   rated: Number(r?.rated ?? 0),
+  sea: Number(r?.sea ?? 0),
+  forest: Number(r?.forest ?? 0),
+  power: Number(r?.power ?? 0),
+  shower: Number(r?.shower ?? 0),
 })
 
 export async function getProvincePage(slug: string): Promise<ProvincePage | null> {
@@ -56,7 +60,11 @@ export async function getProvincePage(slug: string): Promise<ProvincePage | null
       SELECT count(*) AS total,
              count(*) FILTER (WHERE c."fee" = 'FREE') AS free,
              count(*) FILTER (WHERE c."caravansAllowed" = true) AS caravan,
-             count(*) FILTER (WHERE c."ratingCount" > 0) AS rated
+             count(*) FILTER (WHERE c."ratingCount" > 0) AS rated,
+             count(*) FILTER (WHERE c."nearSea" = true) AS sea,
+             count(*) FILTER (WHERE c."forested" = true) AS forest,
+             count(*) FILTER (WHERE c."hasElectricity" = true) AS power,
+             count(*) FILTER (WHERE c."hasShower" = true) AS shower
       FROM "Campsite" c
       WHERE c."provinceId" = ${province.id} AND c."status" = 'PUBLISHED' AND c."location" IS NOT NULL`,
     prisma.$queryRaw<{ name: string; slug: string; count: bigint }[]>`
@@ -90,7 +98,11 @@ export async function getDistrictPage(il: string, ilce: string): Promise<Distric
       SELECT count(*) AS total,
              count(*) FILTER (WHERE c."fee" = 'FREE') AS free,
              count(*) FILTER (WHERE c."caravansAllowed" = true) AS caravan,
-             count(*) FILTER (WHERE c."ratingCount" > 0) AS rated
+             count(*) FILTER (WHERE c."ratingCount" > 0) AS rated,
+             count(*) FILTER (WHERE c."nearSea" = true) AS sea,
+             count(*) FILTER (WHERE c."forested" = true) AS forest,
+             count(*) FILTER (WHERE c."hasElectricity" = true) AS power,
+             count(*) FILTER (WHERE c."hasShower" = true) AS shower
       FROM "Campsite" c
       WHERE c."districtId" = ${district.id} AND c."status" = 'PUBLISHED' AND c."location" IS NOT NULL`,
     prisma.$queryRaw<{ name: string; slug: string; count: bigint }[]>`
@@ -184,5 +196,31 @@ export function placeSummarySentence(name: string, s: PlaceSummary, loc: string)
   let out = `${where} ${formatCount(s.total)} kayıtlı kamp ve karavan alanı var`
   out += parts.length ? `; ${parts.join(", ")}.` : "."
   if (s.rated > 0) out += ` Puan ortalaması olan ${formatCount(s.rated)} alan.`
+  return out
+}
+
+/**
+ * Özetin ikinci paragrafı: yalnızca kayıtlı bilgiden sayılar ve en çok alanı olan ilçeler (il sayfasında).
+ * "Alanların 210'u deniz kıyısında, 300'ü orman içinde. 12 alanda duş, 20 alanda elektrik olduğu kayıtlı.
+ * En çok alan Marmaris (267), Fethiye (127) ve Datça (104) ilçelerinde." Sayısı 0 olan parça düşer; hiçbiri yoksa "".
+ */
+export function placeDetailSentence(s: PlaceSummary, districts: { name: string; count: number }[] = []): string {
+  const n = (v: number) => `${formatCount(v)}${numberPossessive(v)}`
+  const setting = [s.sea ? `${n(s.sea)} deniz kıyısında` : "", s.forest ? `${n(s.forest)} orman içinde` : ""].filter(Boolean).join(", ")
+  const facility = [s.shower ? `${formatCount(s.shower)} alanda duş` : "", s.power ? `${formatCount(s.power)} alanda elektrik` : ""].filter(Boolean).join(", ")
+  const out: string[] = []
+  if (setting) out.push(`Alanların ${setting}.`)
+  if (facility) out.push(`${facility} olduğu kayıtlı.`)
+  const top = districts.slice(0, 3).map((d) => `${d.name} (${formatCount(d.count)})`)
+  if (districts.length > 3) out.push(`En çok alan ${top[0]}, ${top[1]} ve ${top[2]} ilçelerinde.`)
+  return out.join(" ")
+}
+
+/** Arama sonucu açıklaması: özet cümlesi, sığdıkça ayrıntı cümleleri (≤ 160 karakter). */
+export function placeMetaDescription(summary: string, detail: string, max = 160): string {
+  let out = summary.split(/(?<=\.)\s/)[0]
+  for (const part of detail.split(/(?<=\.)\s/)) {
+    if (part && out.length + 1 + part.length <= max) out += ` ${part}`
+  }
   return out
 }

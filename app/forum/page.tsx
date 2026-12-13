@@ -1,3 +1,4 @@
+import type { Metadata } from "next"
 import Image from "next/image"
 import Link from "next/link"
 import { Suspense } from "react"
@@ -12,12 +13,17 @@ import { buttonVariants } from "@/components/ui/button"
 import { forumMetadata } from "@/lib/seo/forum-metadata"
 import { listCategories, listLatestTopics, listUnansweredTopics } from "@/lib/services/forum"
 
-export const metadata = forumMetadata({
-  title: "Kamp ve Karavan Forumu | Campinly",
-  description: "Kampçıların forumu: rota ve gezi planı, çadır ve ekipman tavsiyesi, karavan, kamp izni soruları ve kamp arkadaşı arayanlar. Oku, sor, yanıtla.",
-  path: "/forum",
-  absolute: true,
-})
+export async function generateMetadata(): Promise<Metadata> {
+  // Boş liste = okunamadı (kısa kesinti); o zaman noindex verme
+  const categories = await listCategories()
+  return forumMetadata({
+    title: "Kamp ve Karavan Forumu | Campinly",
+    description: "Kampçıların forumu: rota ve gezi planı, çadır ve ekipman tavsiyesi, karavan, kamp izni soruları ve kamp arkadaşı arayanlar. Oku, sor, yanıtla.",
+    path: "/forum",
+    absolute: true,
+    noindex: categories.length > 0 && categories.every((c) => c.topicCount === 0),
+  })
+}
 
 const sectionTitle = "font-display text-[1.5rem] leading-tight font-semibold"
 

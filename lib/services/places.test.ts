@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { formatCount, numberPossessive, placeSummarySentence, provinceLocative } from "./places"
+import { formatCount, numberPossessive, placeDetailSentence, placeMetaDescription, placeSummarySentence, provinceLocative } from "./places"
 
 describe("provinceLocative", () => {
   it.each([
@@ -52,5 +52,23 @@ describe("placeSummarySentence", () => {
   })
   it("binlik ayraç", () => {
     expect(formatCount(1234)).toBe("1.234")
+  })
+})
+
+describe("placeDetailSentence / placeMetaDescription", () => {
+  const base = { total: 633, free: 328, caravan: 19, rated: 0 }
+  const districts = [{ name: "Marmaris", count: 267 }, { name: "Fethiye", count: 127 }, { name: "Datça", count: 104 }, { name: "Ula", count: 5 }]
+  it("tam metin", () =>
+    expect(placeDetailSentence({ ...base, sea: 210, forest: 300, shower: 12, power: 20 }, districts)).toBe(
+      "Alanların 210'u deniz kıyısında, 300'ü orman içinde. 12 alanda duş, 20 alanda elektrik olduğu kayıtlı. En çok alan Marmaris (267), Fethiye (127) ve Datça (104) ilçelerinde.",
+    ))
+  it("bilgi yoksa boş; az ilçede ilçe cümlesi yok", () => {
+    expect(placeDetailSentence(base)).toBe("")
+    expect(placeDetailSentence({ ...base, sea: 0, forest: 1 }, districts.slice(0, 3))).toBe("Alanların 1'i orman içinde.")
+  })
+  it("açıklama 160 karakteri aşmaz", () => {
+    expect(placeMetaDescription("Kars'ta 5 alan var. Fazlası.", "")).toBe("Kars'ta 5 alan var.")
+    const out = placeMetaDescription("Kars'ta 5 alan var.", `${"a".repeat(150)}. Kısa.`)
+    expect(out).toBe("Kars'ta 5 alan var. Kısa.")
   })
 })

@@ -4,8 +4,9 @@ import { notFound } from "next/navigation"
 
 import { parsePlacePage, PLACE_PAGE_SIZE, PlaceView } from "@/components/places/place-page"
 import { SHARE_IMAGE } from "@/lib/seo/share-image"
+import { listBlogPostsByProvince } from "@/lib/services/blog"
 import { listTopicsByProvince } from "@/lib/services/forum"
-import { getProvincePage, placeSummarySentence, provinceLocative } from "@/lib/services/places"
+import { getProvincePage, placeDetailSentence, placeMetaDescription, placeSummarySentence, provinceLocative } from "@/lib/services/places"
 import { formatCount } from "@/lib/ui/campsite-format"
 
 /** Bilinmeyen il/ilçe için gerçek 404 (params üstte await edilir); bu yüzden rota bilinçli olarak engelleyici. */
@@ -21,7 +22,7 @@ export async function generateMetadata({ params, searchParams }: PageProps<"/kam
   const pages = Math.max(1, Math.ceil(data.summary.total / PLACE_PAGE_SIZE))
   const suffix = page > 1 ? ` – sayfa ${page}` : ""
   const title = `${name} kamp alanları: ${formatCount(data.summary.total)} kamp ve karavan alanı${suffix}`
-  const description = placeSummarySentence(name, data.summary, provinceLocative(name)).split(/(?<=\.)\s/)[0] + suffix
+  const description = placeMetaDescription(placeSummarySentence(name, data.summary, provinceLocative(name)), page > 1 ? "" : placeDetailSentence(data.summary, data.districts)) + suffix
   const canonical = page > 1 ? `${base}?sayfa=${page}` : base
   return {
     title,
@@ -37,7 +38,7 @@ export default async function ProvincePage({ params, searchParams }: PageProps<"
   const data = await getProvincePage(il)
   if (!data) notFound()
   const { province, summary, districts } = data
-  const topics = await listTopicsByProvince(province.slug, 5)
+  const [topics, posts] = await Promise.all([listTopicsByProvince(province.slug, 5), listBlogPostsByProvince(province.slug)])
   return (
     <>
       <PlaceView
@@ -47,6 +48,8 @@ export default async function ProvincePage({ params, searchParams }: PageProps<"
         provinceName={province.name}
         name={province.name}
         summary={summary}
+        detail={placeDetailSentence(summary, districts)}
+        guides={posts}
         related={districts}
         relatedTitle="İlçeye göre göz at"
         searchParams={searchParams}

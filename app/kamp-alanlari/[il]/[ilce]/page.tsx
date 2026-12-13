@@ -3,7 +3,7 @@ import { notFound } from "next/navigation"
 
 import { parsePlacePage, PLACE_PAGE_SIZE, PlaceView } from "@/components/places/place-page"
 import { SHARE_IMAGE } from "@/lib/seo/share-image"
-import { getDistrictPage, placeSummarySentence, provinceLocative } from "@/lib/services/places"
+import { getDistrictPage, placeDetailSentence, placeMetaDescription, placeSummarySentence, provinceLocative } from "@/lib/services/places"
 import { formatCount } from "@/lib/ui/campsite-format"
 
 /** Bilinmeyen il/ilçe için gerçek 404 (params üstte await edilir); bu yüzden rota bilinçli olarak engelleyici. */
@@ -18,8 +18,8 @@ export async function generateMetadata({ params, searchParams }: PageProps<"/kam
   const base = `/kamp-alanlari/${data.province.slug}/${data.district.slug}`
   const pages = Math.max(1, Math.ceil(data.summary.total / PLACE_PAGE_SIZE))
   const suffix = page > 1 ? ` – sayfa ${page}` : ""
-  const title = `${name} kamp alanları (${data.province.name}): ${formatCount(data.summary.total)} kamp ve karavan alanı${suffix}`
-  const description = placeSummarySentence(name, data.summary, provinceLocative(name)).split(/(?<=\.)\s/)[0] + suffix
+  const title = `${name} kamp alanları (${data.province.name}): ${formatCount(data.summary.total)} alan${suffix}`
+  const description = placeMetaDescription(placeSummarySentence(name, data.summary, provinceLocative(name)), page > 1 ? "" : placeDetailSentence(data.summary)) + suffix
   const canonical = page > 1 ? `${base}?sayfa=${page}` : base
   return {
     title,
@@ -44,6 +44,7 @@ export default async function DistrictPage({ params, searchParams }: PageProps<"
       provinceName={province.name}
       name={district.name}
       summary={summary}
+      detail={placeDetailSentence(summary)}
       related={siblings}
       relatedTitle={`${province.name} ilindeki diğer ilçeler`}
       searchParams={searchParams}

@@ -119,7 +119,8 @@ export function HeroSlider({ c, children }: { c: Carousel; children: React.React
                     alt=""
                     fill
                     sizes="100vw"
-                    priority={i === 0}
+                    preload={i === 0}
+                    fetchPriority={i === 0 ? "high" : undefined}
                     className="object-cover"
                     style={{ objectPosition: s.position }}
                   />

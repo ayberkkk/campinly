@@ -17,14 +17,31 @@ function patternFor(raw: string | undefined): RemotePattern | null {
   }
 }
 
+const isProd = process.env.NODE_ENV === "production"
+/** Yerel MinIO varsayılanı yalnızca geliştirmede; üretim CSP'sine localhost girmesin. */
+const s3Endpoint = process.env.S3_ENDPOINT ?? (isProd ? undefined : "http://localhost:9010")
+
+/**
+ * Metadata'yı akıtılmadan, baştan `<head>` içinde alacak botlar. Akıtılınca title/canonical `<body>`de kalıyor ve
+ * Google canonical'ı yalnızca `<head>`de geçerli sayıyor. Ayar Next'in varsayılan listesini EZER: ilk satır o listenin
+ * kopyasıdır (next/dist/shared/lib/router/utils/html-bots.js), sonrakiler bizim eklerimiz.
+ * Her şeyi kapsayan bir desen KULLANMA: eşleşen istekler hazır kabuğu atlar, bütün ziyaretçiler yavaşlar.
+ */
+const htmlLimitedBots = new RegExp(
+  [
+    "[\\w-]-Google|Google-[\\w-]|Chrome-Lighthouse|Slurp|DuckDuckBot|baiduspider|yandex|sogou|bitlybot|tumblr|vkShare|quora link preview|redditbot|ia_archiver|Bingbot|BingPreview|applebot|facebookexternalhit|facebookcatalog|Twitterbot|LinkedInBot|Slackbot|Discordbot|WhatsApp|SkypeUriPreview|Yeti|googleweblight",
+    "Googlebot|GoogleOther",
+    "GPTBot|OAI-SearchBot|ChatGPT-User|PerplexityBot|Perplexity-User|ClaudeBot|Claude-User|Claude-SearchBot|meta-externalagent|CCBot",
+  ].join("|"),
+  "i",
+)
+
 // MinIO/S3 görselleri (aşama c) + Google avatarları.
 const remotePatterns: RemotePattern[] = [
   patternFor(process.env.S3_PUBLIC_URL),
-  patternFor(process.env.S3_ENDPOINT ?? "http://localhost:9010"),
+  patternFor(s3Endpoint),
   { protocol: "https", hostname: "lh3.googleusercontent.com", pathname: "/**" },
 ].filter((p): p is RemotePattern => p !== null)
-
-const isProd = process.env.NODE_ENV === "production"
 
 function originOf(raw: string | undefined): string | null {
   if (!raw) return null
@@ -48,7 +65,7 @@ function originOf(raw: string | undefined): string | null {
 function buildCsp(): string {
   const mapStyleOrigin = originOf(process.env.NEXT_PUBLIC_MAP_STYLE_URL)
   const tiles = ["https://tiles.openfreemap.org", ...(mapStyleOrigin ? [mapStyleOrigin] : [])]
-  const media = [originOf(process.env.S3_PUBLIC_URL), originOf(process.env.S3_ENDPOINT ?? "http://localhost:9010")].filter((o): o is string => o !== null)
+  const media = [originOf(process.env.S3_PUBLIC_URL), originOf(s3Endpoint)].filter((o): o is string => o !== null)
   const uniq = (xs: string[]) => [...new Set(xs)]
   const directives: Record<string, string[]> = {
     "default-src": ["'self'"],
@@ -88,6 +105,8 @@ const nextConfig: NextConfig = {
     ]
   },
   output: "standalone",
+  poweredByHeader: false,
+  htmlLimitedBots,
   cacheComponents: true,
   partialPrefetching: true,
   // Yerel (native) modüller paketlenmez; çalışma zamanında node_modules'ten yüklenir.

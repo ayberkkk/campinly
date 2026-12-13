@@ -10,6 +10,8 @@ import { ListFilterButton, ListNearButton } from "@/components/campsite/list-con
 import { ListPagination } from "@/components/campsite/list-pagination"
 import { ListSkeleton } from "@/components/campsite/list-skeleton"
 import { buttonVariants } from "@/components/ui/button"
+import { JsonLd } from "@/components/seo/json-ld"
+import { breadcrumbJsonLd, itemListJsonLd } from "@/lib/seo/jsonld"
 import { SHARE_IMAGE } from "@/lib/seo/share-image"
 import { degradeCache } from "@/lib/cache/read-fallback"
 import { listProvincesWithCounts, parseCampsiteFilters, searchCampsites, serializeCampsiteFilters, type CampsiteFilters } from "@/lib/services/campsites"
@@ -117,6 +119,18 @@ async function ListContent({ searchParams }: { searchParams: Promise<SP> }) {
 
   return (
     <div className="px-safe mx-auto w-full max-w-6xl py-6 md:py-10">
+      {/* Yalnızca dizine giren yalın liste; süzülmüş ve sayfalanmış görünümler noindex */}
+      {nFilters === 0 && !near && page === 1 && items.length > 0 ? (
+        <JsonLd
+          data={[
+            breadcrumbJsonLd([
+              { name: "Ana sayfa", path: "/" },
+              { name: "Kamp alanları", path: "/kamp-alanlari" },
+            ]),
+            itemListJsonLd(items.map((c) => `/kamp/${c.slug}`)),
+          ]}
+        />
+      ) : null}
       <header className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <div>
           <h1 className="text-title font-bold text-primary">{province || region ? `${(province ?? region)!.name} kamp alanları` : "Kamp alanları"}</h1>

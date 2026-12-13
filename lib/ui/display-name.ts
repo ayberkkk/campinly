@@ -16,7 +16,7 @@ const isPlaceholderName = (name: string) => {
 const JUNK_NAME_PATTERNS: RegExp[] = [
   /^[^\p{L}]*$/u, // yalnızca rakam/noktalama ("1", "1500")
   /(^|[^a-z])(\d+(\s*[-–]\s*\d+)?|one|two|three|four|five|few)\s*(tents?|çadır)($|[^a-z])/i, // "2 tents", "3tents", "for 1-2 tents"
-  /not very good/i,
+  /not very good|^not sure/i,
   /^(wild camp(ing)?( spot)?|camp(ing)? spot|camp|camping|kamp)$/i, // tek başına genel sözcük
 ]
 
@@ -39,10 +39,14 @@ export const isLowQualityName = (name: string) => {
 
 export const isUnnamed = (name: string) => isPlaceholderName(name) || isLowQualityName(name)
 
+/** İyelik ekiyle biten birleşik yer adları araya n alır: Konyaaltı'nda, Kuşadası'nda, Kocaeli'nde. */
+const POSSESSIVE_PLACE = /(altı|oğlu|ereğlisi|adası|burnu|başı|özü|dağı|hanı|önü|yeri|yüzü|madeni|şehri)$|^(kocaeli|kırklareli|çayeli|yıldızeli|suşehri)$/
+
 /** Bulunma eki: Gevaş'ta, Kaş'ta, Fethiye'de, Seydikemer'de */
 export function locative(place: string): string {
   const p = place.trim()
   const lower = p.toLocaleLowerCase("tr")
+  if (POSSESSIVE_PLACE.test(lower)) return `${p}'n${/[aıou]$/.test(lower) ? "da" : "de"}`
   const vowels = lower.match(/[aeıioöuü]/g)
   const last = vowels?.[vowels.length - 1] ?? "e"
   const back = "aıou".includes(last)

@@ -12,7 +12,7 @@ let emptyCatId = ""
 const prov = `sm${run}p`
 const dist3 = `sm${run}a`
 const dist2 = `sm${run}b`
-const urls = { pub: `smk-${run}-pub`, hid: `smk-${run}-hid`, pen: `smk-${run}-pen` }
+const urls = { pub: `smk-${run}-pub`, hid: `smk-${run}-hid`, pen: `smk-${run}-pen`, bare: `smk-${run}-bare`, desc: `smk-${run}-desc` }
 
 async function camp(slug: string, status: "PUBLISHED" | "HIDDEN" | "PENDING", districtId: string) {
   const c = await prisma.campsite.create({ data: { slug, name: slug, kind: "CAMP_SITE", status, source: "USER", fee: "UNKNOWN", provinceId: provId, districtId } })
@@ -30,6 +30,10 @@ beforeAll(async () => {
   await camp(urls.pub, "PUBLISHED", d3.id)
   await camp(`${urls.pub}-2`, "PUBLISHED", d3.id)
   await camp(`${urls.pub}-3`, "PUBLISHED", d3.id)
+  for (const [slug, description] of [[urls.bare, null], [urls.desc, "a".repeat(80)]] as const) {
+    const c = await camp(slug, "PUBLISHED", d3.id)
+    await prisma.campsite.update({ where: { id: c.id }, data: { name: "İsimsiz kamp alanı", description } })
+  }
   await camp(urls.hid, "HIDDEN", d3.id)
   await camp(urls.pen, "PENDING", d3.id)
   await camp(`${urls.pub}-x`, "PUBLISHED", d2.id)
@@ -61,6 +65,12 @@ describe("site haritası verisi", () => {
     expect(list.some((u) => u.endsWith(`/forum/smc-${run}/smt-${run}-pub`))).toBe(true)
     expect(list.some((u) => u.endsWith(`smt-${run}-hid`) || u.endsWith(`smt-${run}-del`))).toBe(false)
     expect(list.some((u) => u.includes("/u/"))).toBe(false)
+  })
+
+  it("adsız kamp yalnızca ayırt edici bilgisi varsa girer", async () => {
+    const list = (await loadSitemapEntries()).map((e) => e.url)
+    expect(list.some((u) => u.endsWith(`/kamp/${urls.bare}`))).toBe(false)
+    expect(list.some((u) => u.endsWith(`/kamp/${urls.desc}`))).toBe(true)
   })
 
   it("kategori: yayında konusu yoksa girmez; lastModified = son konu etkinliği", async () => {

@@ -56,6 +56,20 @@ export async function listBlogPosts(topic?: string): Promise<BlogCard[]> {
   }
 }
 
+/** İl sayfasından rehber yazısına bağlantı. */
+export async function listBlogPostsByProvince(province: string, take = 2): Promise<{ slug: string; title: string }[]> {
+  "use cache"
+  cacheTag(BLOG_TAG)
+  try {
+    const rows = await prisma.blogPost.findMany({ where: { status: "PUBLISHED", campProvince: province }, orderBy: [{ publishedAt: "desc" }, { id: "desc" }], take, select: { slug: true, title: true } })
+    cacheLife("days")
+    return rows
+  } catch (err) {
+    degradeCache("blog-province", err)
+    return []
+  }
+}
+
 export async function getBlogPost(slug: string): Promise<BlogArticle | null> {
   "use cache"
   cacheLife("days")

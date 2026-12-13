@@ -120,3 +120,10 @@ Kapsam yalnızca arayüz kalitesi/UX (yeni özellik yok). emil-design-eng + web-
 - **Yönetim:** `/admin/forum` (moderatör), `/admin/forum/[id]` (sabitle, kilitle, taşı, gizle, sil), `/admin/forum/kategoriler` (yalnız yönetici). Taşınan konunun eski adresi 308 ile yönlenir; kayıt `AuditLog` içindedir, bu yüzden taşıma kayıtları silinmemeli.
 - **Ana sayfa:** bkz. `DESIGN.md` §12. Eski çubuk işareti yerine favicon.
 - **Bilinen:** taşıma araması `AuditLog` JSON alanında indekssizdir (kayıt çok büyürse ayrı tablo); geçit önbelleği süreç içidir (çok sunucuda 60 sn gecikme).
+
+## SEO denetimi düzeltmeleri (2026-12-13)
+
+- **İndeks koşulu:** adı olmayan kamp, puan/yorum/fotoğraf ya da en az 80 karakter açıklama yoksa `noindex, follow` ve site haritası dışı. Kural `lib/seo/camp-index.ts`, SQL aynası `lib/services/sitemap-data.ts` (`indexableCamp`); ikisi birlikte değişir. `/forum` da hiç konu yokken aynı.
+- **Botlara metadata:** `next.config.ts` `htmlLimitedBots`. Next'in varsayılan listesini ezer; Next yükseltmesinde liste kopyası karşılaştırılmalı.
+- **İl/ilçe:** kayıtlı veriden ikinci paragraf (`placeDetailSentence`), il sayfasından blog rehberine bağlantı. Yeni sayfa: `/hakkimizda`.
+- **Kalan (sunucu):** nginx 443 satırlarına `http2`, `server_tokens off`. **Kalan (içerik):** ilk 10 il için özgün metin, blog yazılarına gerçek yazar adı ve resmî kaynak bağlantıları, Muğla yazısına Muğla görseli. Yayından sonra site haritası Search Console'a gönderilmeli.

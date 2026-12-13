@@ -127,7 +127,7 @@ function whereClause(n: Normalized, excludeId?: string): Prisma.Sql {
  * lib/ui/display-name.ts `isUnnamed`'in SQL aynası (POSIX ARE, ~*). Kural orada değişirse burayı da güncelle.
  * Amaç: adı olmayan/çöp adlı kayıtlar aynı sıralama diliminde adlı olanların ardından gelsin.
  */
-const JUNK_NAME_SQL_RE = String.raw`^[^A-Za-zÀ-ɏ]*$|(^|[^A-Za-z])([0-9]+([[:space:]]*[-–][[:space:]]*[0-9]+)?|one|two|three|four|five|few)[[:space:]]*(tents?|çadır)($|[^A-Za-z])|not very good|^(wild camp(ing)?( spot)?|camp(ing)? spot|camp|camping|kamp)$|^(İ|I|i)simsiz kamp`
+const JUNK_NAME_SQL_RE = String.raw`^[^A-Za-zÀ-ɏ]*$|(^|[^A-Za-z])([0-9]+([[:space:]]*[-–][[:space:]]*[0-9]+)?|one|two|three|four|five|few)[[:space:]]*(tents?|çadır)($|[^A-Za-z])|not very good|^not sure|^(wild camp(ing)?( spot)?|camp(ing)? spot|camp|camping|kamp)$|^(İ|I|i)simsiz kamp`
 /** Latin dışı harf aralıkları (Yunan/Kiril/Ermeni/İbrani/Arap/Tay/Gürcü... ile Yunan uzantısı, Glagolitik..Arap sunum biçimleri, CJK, Hangul). */
 const NONLATIN_CLASS = String.raw`[Ͱ-᷿ἀ-῿Ⰰ-﷿]`
 const LATIN_CLASS = String.raw`[A-Za-zÀ-ɏ]`
