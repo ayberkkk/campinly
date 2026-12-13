@@ -1,6 +1,7 @@
 import ReactMarkdown, { type Components } from "react-markdown"
 import remarkGfm from "remark-gfm"
 
+import { siteBase } from "@/lib/seo/jsonld"
 import { safeHttpUrl } from "@/lib/url"
 import { cn } from "@/lib/utils"
 
@@ -8,10 +9,19 @@ import { cn } from "@/lib/utils"
  * Forum gövdesi (kullanıcı girdisi → güvenilmez). Kurallar (docs/STAGE-D-CONTRACT.md):
  * ham HTML işlenmez (rehype-raw yok, skipHtml), görsel yok, h1–h2 yok (h3'e iner),
  * bağlantılar yalnızca http(s)/mailto, dış bağlantılar nofollow ugc noopener noreferrer + yeni sekme.
+ * Kendi sayfalarımıza giden bağlantılar (aynı kaynak) aynı sekmede açılır ve izlenir.
  */
 function transformUrl(url: string): string {
   if (/^mailto:[^\s<>"]{3,200}$/i.test(url)) return url
   return safeHttpUrl(url) ?? ""
+}
+
+function isOwnPage(href: string): boolean {
+  try {
+    return new URL(href).origin === new URL(siteBase()).origin
+  } catch {
+    return false
+  }
 }
 
 // Konu sayfasında başlık sırası h1 > h2 (İletiler) > h3: gövdedeki tüm başlıklar h3 olarak çizilir
@@ -47,6 +57,13 @@ const COMPONENTS: Components = {
   td: ({ children }) => <td className="border px-2.5 py-1.5">{children}</td>,
   a: ({ href, children }) => {
     if (!href) return <span>{children}</span>
+    if (isOwnPage(href)) {
+      return (
+        <a href={href} className="prose-link break-words">
+          {children}
+        </a>
+      )
+    }
     const external = !href.startsWith("mailto:")
     return (
       <a

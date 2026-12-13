@@ -106,6 +106,7 @@ Genel adımlar (alan adı, sır ve sunucu ayrıntıları bu depoda tutulmaz):
    R="docker compose --profile app run --rm migrate npm run"
    $R db:seed:base && $R import:boundaries && $R import:osm && $R import:official && $R db:seed:blog
    ```
+   Forumun ilk konuları ("Campinly ekibi" hesabıyla, `content/forum/*.md`): `$R db:seed:forum`. Tekrar çalıştırılabilir, var olanı atlar.
 5. Yönetici hesabı: `$R admin:create -- eposta@ornek.com` (şifreyi bir kez yazdırır).
 6. Ters vekil (örnek: `deploy/nginx-campinly.conf`, ardından certbot) ve yedekleme zamanlamasını kur.
 

@@ -20,6 +20,7 @@
     "admin:create": "tsx --conditions=react-server scripts/create-admin.ts",
     "db:seed:moderation": "tsx --conditions=react-server scripts/seed-moderation.ts",
     "db:seed:blog": "tsx --conditions=react-server scripts/seed-blog.ts",
+    "db:seed:forum": "tsx --conditions=react-server scripts/seed-forum.ts",
     "db:studio": "prisma studio",
     "db:reset": "prisma migrate reset --force && npm run db:seed",
     "import:osm": "tsx scripts/import-osm.ts",
