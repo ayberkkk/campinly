@@ -24,3 +24,5 @@ export class CategoryInUseError extends Error {
 export class CategoryNameError extends Error {}
 /** Öneri artık PENDING değil ya da bulunamadı. */
 export class SuggestionStateError extends Error {}
+/** Bilgi düzeltmesi onayında hiçbir alan seçilmedi. */
+export class EditSelectionError extends Error {}

@@ -181,6 +181,8 @@ export function AmenitiesSection({ c }: { c: CampsiteDetail }) {
     { key: "tents", label: "Çadır", icon: "tent" as const, value: c.tentsAllowed },
     { key: "caravans", label: "Karavan", icon: "caravan" as const, value: c.caravansAllowed },
   ]
+  // Doğa özellikleri (deniz, orman) haritadan hesaplanır; üyeden istenmez.
+  const missing = [c.amenities.water, c.amenities.electricity, c.amenities.shower, c.amenities.toilet, c.amenities.pets, c.tentsAllowed, c.caravansAllowed].filter((v) => v === null).length + (c.fee === "UNKNOWN" ? 1 : 0)
   return (
     <section aria-labelledby="olanak-baslik">
       <SectionHeading id="olanak-baslik">Olanaklar</SectionHeading>
@@ -212,6 +214,17 @@ export function AmenitiesSection({ c }: { c: CampsiteDetail }) {
       <p className="mt-3 text-sm text-muted-foreground">
         “Bilinmiyor”, bu bilginin henüz kimse tarafından girilmediği anlamına gelir; “yok” demek değildir.
       </p>
+      <div className="mt-4 flex flex-col gap-3 rounded-xl bg-secondary/60 p-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
+        <div className="min-w-0">
+          <p className="font-display text-lg leading-tight font-semibold">{missing > 0 ? "Buraya gittin mi?" : "Yanlış bir bilgi mi var?"}</p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {missing > 0 ? "Suyu, elektriği, ücreti biliyorsan işaretle; sonraki kampçı yola çıkmadan öğrensin." : "Değişen bir şey gördüysen bildir, kontrol edip düzeltelim."}
+          </p>
+        </div>
+        <Link href={`/kamp/${c.slug}/bilgi`} className={buttonVariants({ size: "lg", className: "w-full shrink-0 sm:w-auto" })}>
+          {missing > 0 ? "Bilgiyi tamamla" : "Düzeltme gönder"}
+        </Link>
+      </div>
     </section>
   )
 }
@@ -419,7 +432,7 @@ export function SourceNote({ c }: { c: CampsiteDetail }) {
             © OpenStreetMap katkıcıları
             <span className="sr-only"> (yeni sekmede açılır)</span>
           </a>{" "}
-          verisine dayanır (ODbL). Yanlış ya da eksik bir bilgi görürsen kaynağında düzeltebilirsin.
+          verisine dayanır (ODbL).
         </p>
       ) : c.source === "OFFICIAL" ? (
         <p>Bu kayıt resmî kurum verisinden alınmıştır.</p>
@@ -428,6 +441,9 @@ export function SourceNote({ c }: { c: CampsiteDetail }) {
       )}
       <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1">
         <span>Son güncelleme: {updated}</span>
+        <Link className={cn(link, "inline-flex min-h-9 items-center")} href={`/kamp/${c.slug}/bilgi`}>
+          Yanlış ya da eksik bilgiyi bildir
+        </Link>
         {c.osmUrl ? (
           <a className={cn(link, "inline-flex min-h-9 items-center gap-1")} href={c.osmUrl} target="_blank" rel="noopener noreferrer">
             OSM&apos;de gör<span className="sr-only"> (yeni sekmede açılır)</span>

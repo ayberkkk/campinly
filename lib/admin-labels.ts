@@ -158,6 +158,15 @@ export const SUGGESTION_REJECT_REASON_LABEL: Record<SuggestionRejectReason, stri
   OTHER: "Diğer",
 }
 
+/** Bilgi düzeltmesi reddi (gönderen üyeye bildirim olarak gider). */
+export const EDIT_REJECT_REASONS = ["UNVERIFIED", "WRONG", "OTHER"] as const
+export type EditRejectReason = (typeof EDIT_REJECT_REASONS)[number]
+export const EDIT_REJECT_REASON_LABEL: Record<EditRejectReason, string> = {
+  UNVERIFIED: "Bilgiyi doğrulayamadık",
+  WRONG: "Bilgi doğru görünmüyor",
+  OTHER: "Diğer",
+}
+
 export const OSM_IMPORT_COMMAND = "npm run import:osm -- --save"
 
 Object.assign(AUDIT_ACTION_LABEL, {
@@ -172,4 +181,6 @@ Object.assign(AUDIT_ACTION_LABEL, {
   "duplicate.dismiss": "Mükerrer aday: farklı yerler",
   "suggestion.approve": "Kamp önerisi onaylandı",
   "suggestion.reject": "Kamp önerisi reddedildi",
+  "campsite_edit.approve": "Bilgi düzeltmesi onaylandı",
+  "campsite_edit.reject": "Bilgi düzeltmesi reddedildi",
 })

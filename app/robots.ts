@@ -24,6 +24,7 @@ export default function robots(): MetadataRoute.Robots {
         "/kamp-oner",
         "/kamp/*/yorum",
         "/kamp/*/fotograf",
+        "/kamp/*/bilgi",
         "/forum/yeni",
         "/forum/ara",
       ],

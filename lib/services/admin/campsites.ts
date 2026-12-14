@@ -287,60 +287,64 @@ export async function updateCampsite(actor: AuthzUser, input: CampsiteEditInput,
   const lat = input.lat
   const lng = input.lng
   if (lat !== undefined && lng !== undefined) assertValidLatLng({ lat, lng })
-  const res = await prisma.$transaction(async (tx) => {
-    await assertFreshCan(tx, actor, "campsite.edit")
-    await tx.$queryRaw`SELECT "id" FROM "Campsite" WHERE "id" = ${input.id} FOR UPDATE`
-    const cur = await tx.campsite.findUnique({ where: { id: input.id } })
-    if (!cur || cur.status === "MERGED") throw new CampsiteUnavailableError()
-    const [curLoc] = await tx.$queryRaw<{ lat: number; lng: number }[]>`SELECT ST_Y("location"::geometry) AS lat, ST_X("location"::geometry) AS lng FROM "Campsite" WHERE "id" = ${input.id} AND "location" IS NOT NULL`
-
-    const data: Record<string, unknown> = {}
-    const changed: string[] = []
-    const meta: Record<string, string | number | boolean | null> = {}
-    const cin = input as Record<string, unknown>
-    const ccur = cur as unknown as Record<string, unknown>
-    for (const f of [...TEXT_FIELDS, ...SCALAR_FIELDS]) {
-      if (cin[f] === undefined) continue
-      const next = normalizeValue(f, cin[f])
-      if (next === normalizeValue(f, ccur[f])) continue
-      data[f] = next
-      changed.push(f)
-      meta[`old_${f}`] = short(ccur[f])
-      meta[`new_${f}`] = short(next)
-    }
-    for (const f of LONG_FIELDS) {
-      if (cin[f] === undefined) continue
-      const next = normalizeValue(f, cin[f])
-      if (next === normalizeValue(f, ccur[f])) continue
-      data[f] = next
-      changed.push(f)
-      meta[`${f}Length`] = typeof next === "string" ? next.length : 0
-    }
-    if (data.name === null) throw new CampsiteUnavailableError()
-
-    let moved = false
-    let admin: Awaited<ReturnType<typeof lookupAdmin>> extends Map<string, infer V> ? V | undefined : never
-    if (lat !== undefined && lng !== undefined && (!curLoc || Math.abs(curLoc.lat - lat) > 1e-6 || Math.abs(curLoc.lng - lng) > 1e-6)) {
-      moved = true
-      changed.push("location")
-      meta.old_location = curLoc ? `${curLoc.lat.toFixed(5)},${curLoc.lng.toFixed(5)}` : null
-      meta.new_location = `${lat.toFixed(5)},${lng.toFixed(5)}`
-      // Konum değişince il/ilçe mevcut sınır sorgusuyla yeniden atanır.
-      admin = (await lookupAdmin(tx, [{ key: "k", lat, lng }])).get("k")
-      if (!admin?.provinceId) throw new OutsideTurkeyError()
-      data.provinceId = admin.provinceId
-      data.districtId = admin.districtId ?? null
-    }
-    if (changed.length === 0) return { changed: [] as string[], slug: cur.slug }
-
-    const lockedFields = [...new Set([...cur.lockedFields, ...changed])]
-    await tx.campsite.update({ where: { id: cur.id }, data: { ...data, lockedFields } as Prisma.CampsiteUncheckedUpdateInput })
-    if (moved) await setCampsiteLocation(cur.id, { lat: lat!, lng: lng! }, tx)
-    await writeAudit(tx, { actorId: actor.id, action: "campsite.edit", targetType: "CAMPSITE", targetId: cur.id, metadata: { fields: changed.join(","), ...meta }, ip: opts.ip })
-    return { changed, slug: cur.slug }
-  })
+  const res = await prisma.$transaction((tx) => applyCampsiteUpdate(tx, actor, input, opts))
   if (res.changed.length) clearCampsiteCaches()
   return { changed: res.changed, tags: res.changed.length ? [campsiteTag(res.slug)] : [] }
+}
+
+/** Düzenlemenin işlem içi çekirdeği (yetki, satır kilidi, alan kilidi, denetim). Önbellek temizliği çağıranda, commit sonrası. */
+export async function applyCampsiteUpdate(tx: Tx, actor: AuthzUser, input: CampsiteEditInput, opts: { ip?: string | null } = {}): Promise<{ changed: string[]; slug: string }> {
+  const { lat, lng } = input
+  await assertFreshCan(tx, actor, "campsite.edit")
+  await tx.$queryRaw`SELECT "id" FROM "Campsite" WHERE "id" = ${input.id} FOR UPDATE`
+  const cur = await tx.campsite.findUnique({ where: { id: input.id } })
+  if (!cur || cur.status === "MERGED") throw new CampsiteUnavailableError()
+  const [curLoc] = await tx.$queryRaw<{ lat: number; lng: number }[]>`SELECT ST_Y("location"::geometry) AS lat, ST_X("location"::geometry) AS lng FROM "Campsite" WHERE "id" = ${input.id} AND "location" IS NOT NULL`
+
+  const data: Record<string, unknown> = {}
+  const changed: string[] = []
+  const meta: Record<string, string | number | boolean | null> = {}
+  const cin = input as Record<string, unknown>
+  const ccur = cur as unknown as Record<string, unknown>
+  for (const f of [...TEXT_FIELDS, ...SCALAR_FIELDS]) {
+    if (cin[f] === undefined) continue
+    const next = normalizeValue(f, cin[f])
+    if (next === normalizeValue(f, ccur[f])) continue
+    data[f] = next
+    changed.push(f)
+    meta[`old_${f}`] = short(ccur[f])
+    meta[`new_${f}`] = short(next)
+  }
+  for (const f of LONG_FIELDS) {
+    if (cin[f] === undefined) continue
+    const next = normalizeValue(f, cin[f])
+    if (next === normalizeValue(f, ccur[f])) continue
+    data[f] = next
+    changed.push(f)
+    meta[`${f}Length`] = typeof next === "string" ? next.length : 0
+  }
+  if (data.name === null) throw new CampsiteUnavailableError()
+
+  let moved = false
+  let admin: Awaited<ReturnType<typeof lookupAdmin>> extends Map<string, infer V> ? V | undefined : never
+  if (lat !== undefined && lng !== undefined && (!curLoc || Math.abs(curLoc.lat - lat) > 1e-6 || Math.abs(curLoc.lng - lng) > 1e-6)) {
+    moved = true
+    changed.push("location")
+    meta.old_location = curLoc ? `${curLoc.lat.toFixed(5)},${curLoc.lng.toFixed(5)}` : null
+    meta.new_location = `${lat.toFixed(5)},${lng.toFixed(5)}`
+    // Konum değişince il/ilçe mevcut sınır sorgusuyla yeniden atanır.
+    admin = (await lookupAdmin(tx, [{ key: "k", lat, lng }])).get("k")
+    if (!admin?.provinceId) throw new OutsideTurkeyError()
+    data.provinceId = admin.provinceId
+    data.districtId = admin.districtId ?? null
+  }
+  if (changed.length === 0) return { changed: [] as string[], slug: cur.slug }
+
+  const lockedFields = [...new Set([...cur.lockedFields, ...changed])]
+  await tx.campsite.update({ where: { id: cur.id }, data: { ...data, lockedFields } as Prisma.CampsiteUncheckedUpdateInput })
+  if (moved) await setCampsiteLocation(cur.id, { lat: lat!, lng: lng! }, tx)
+  await writeAudit(tx, { actorId: actor.id, action: "campsite.edit", targetType: "CAMPSITE", targetId: cur.id, metadata: { fields: changed.join(","), ...meta }, ip: opts.ip })
+  return { changed, slug: cur.slug }
 }
 
 /** Alanın kilidini açar: OSM bir sonraki içe aktarmada günceller. */

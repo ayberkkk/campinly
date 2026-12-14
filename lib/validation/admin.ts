@@ -1,5 +1,6 @@
 import { z } from "zod"
-import { ADMIN_REPORT_TARGETS, PHOTO_REJECT_REASONS, SUGGESTION_REJECT_REASONS, SUSPEND_DURATIONS } from "@/lib/admin-labels"
+import { EDIT_FIELDS } from "./campsite-edit"
+import { ADMIN_REPORT_TARGETS, EDIT_REJECT_REASONS, PHOTO_REJECT_REASONS, SUGGESTION_REJECT_REASONS, SUSPEND_DURATIONS } from "@/lib/admin-labels"
 import { ADDRESS_MAX, capacityField, descriptionField, FEES, FEE_NOTE_MAX, HOURS_MAX, KINDS, latField, lngField, nameField, NOTE_MAX, phoneField, triState, websiteField } from "@/lib/validation/suggest"
 import { CATEGORY_DESCRIPTION_MAX, CATEGORY_NAME_MAX } from "@/lib/forum-limits"
 import { CONTENT_MODES } from "@/lib/validation/account"
@@ -147,6 +148,8 @@ export const dismissDuplicateSchema = z
   .refine((v) => v.aId !== v.bId, { path: ["bId"], message: "Geçersiz çift." })
 
 export const approveSuggestionSchema = z.object({ id })
+export const approveEditSchema = z.object({ id, fields: z.array(z.enum(EDIT_FIELDS, { error: "Geçersiz alan." })) })
+export const rejectEditSchema = z.object({ id, reason: z.enum(EDIT_REJECT_REASONS, { error: "Red gerekçesini seç." }) })
 export const rejectSuggestionSchema = z.object({
   id,
   reason: z.enum(SUGGESTION_REJECT_REASONS, { error: "Red gerekçesini seç." }),

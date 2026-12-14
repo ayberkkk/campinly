@@ -198,6 +198,9 @@ export async function mergeCampsites(actor: AuthzUser, input: { keepId: string; 
       const topics = await tx.forumTopic.findMany({ where: { campsiteId: drop.id }, select: { id: true, category: { select: { slug: true } } } })
       moved.topics = (await tx.forumTopic.updateMany({ where: { campsiteId: drop.id }, data: { campsiteId: keep.id } })).count
 
+      // --- Bekleyen bilgi düzeltmeleri ---
+      await tx.campsiteEdit.updateMany({ where: { campsiteId: drop.id, status: "PENDING" }, data: { campsiteId: keep.id } })
+
       // --- Boş alanları doldur (kilitli alanlar ezilmez) ---
       const filled: string[] = []
       const fill: Record<string, unknown> = {}

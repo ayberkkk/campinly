@@ -1,4 +1,4 @@
-import { Camera, Copy, DatabaseZap, FileClock, FileText, Flag, Inbox, LayoutDashboard, MessagesSquare, PenLine, Tent, Users, type LucideIcon } from "lucide-react"
+import { Camera, Copy, DatabaseZap, FileClock, FileText, Flag, Inbox, ListChecks, LayoutDashboard, MessagesSquare, PenLine, Tent, Users, type LucideIcon } from "lucide-react"
 
 /** Yönetim menüsü: gruplar, yollar, görünürlük. Rozet sayıları `AdminChrome`'dan gelir (anahtar = `countKey`). */
 export type AdminNavItem = {
@@ -7,7 +7,7 @@ export type AdminNavItem = {
   icon: LucideIcon
   /** Menüde yalnızca yönetici (admin) görür. */
   adminOnly?: boolean
-  countKey?: "reports" | "photos" | "suggestions"
+  countKey?: "reports" | "photos" | "suggestions" | "edits"
   /** Bu yol önekleri başka bir menü öğesine aittir (ör. /admin/kamplar/mukerrer). */
   exclude?: string[]
 }
@@ -22,6 +22,7 @@ export const ADMIN_NAV: AdminNavGroup[] = [
       { href: "/admin/sikayetler", label: "Şikâyetler", icon: Flag, countKey: "reports" },
       { href: "/admin/fotograflar", label: "Fotoğraflar", icon: Camera, countKey: "photos" },
       { href: "/admin/oneriler", label: "Öneriler", icon: Inbox, countKey: "suggestions" },
+      { href: "/admin/duzeltmeler", label: "Bilgi düzeltmeleri", icon: ListChecks, countKey: "edits" },
     ],
   },
   {
@@ -54,13 +55,14 @@ export const ADMIN_NAV: AdminNavGroup[] = [
   },
 ]
 
-export type AdminNavCounts = { reports: number; photos: number; suggestions?: number }
+export type AdminNavCounts = { reports: number; photos: number; suggestions?: number; edits?: number }
 
 const TITLES: Record<string, string> = {
   "/admin": "Pano",
   "/admin/sikayetler": "Şikâyetler",
   "/admin/fotograflar": "Fotoğraflar",
   "/admin/oneriler": "Öneriler",
+  "/admin/duzeltmeler": "Bilgi düzeltmeleri",
   "/admin/kamplar/mukerrer": "Mükerrer adaylar",
   "/admin/kamplar/birlestir": "Birleştir",
   "/admin/kamplar": "Kamp alanları",

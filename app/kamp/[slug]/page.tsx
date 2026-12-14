@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import Link from "next/link"
 import { notFound, permanentRedirect } from "next/navigation"
 import { cache, Suspense } from "react"
 import { MapPin, Navigation } from "lucide-react"
@@ -122,7 +123,8 @@ async function Detail({ params }: { params: Promise<{ slug: string }> }) {
           {placeLabel(c) ? <p className="mt-2 text-lg text-muted-foreground">{placeLabel(c)}</p> : null}
           {campTitle(c).unnamed ? (
             <p className="mt-1 max-w-[52ch] text-sm text-muted-foreground">
-              Bu alanın OpenStreetMap&apos;te adı kayıtlı değil; bulunduğu yere göre adlandırdık. Adını biliyorsan OSM&apos;de ekleyebilirsin.
+              Bu alanın adı kayıtlı değil; bulunduğu yere göre adlandırdık.{" "}
+              <Link href={`/kamp/${c.slug}/bilgi`} className="prose-link">Adını biliyorsan bize yaz</Link>.
             </p>
           ) : null}
 

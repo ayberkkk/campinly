@@ -131,7 +131,7 @@ export async function exportUserData(userId: string) {
   // Şifre özeti hiç okunmaz: yalnızca "var mı" bilgisi.
   const hasPassword = (await prisma.user.count({ where: { id: userId, passwordHash: { not: null } } })) > 0
 
-  const [consents, reviews, replies, topics, posts, subscriptions, favorites, stays, photos, notifications, badges, reports, helpfulVotes, postLikes, suggested] = await Promise.all([
+  const [consents, reviews, replies, topics, posts, subscriptions, favorites, stays, photos, notifications, badges, reports, helpfulVotes, postLikes, suggested, campsiteEdits] = await Promise.all([
     prisma.consentRecord.findMany({ where: { userId }, orderBy: { grantedAt: "asc" }, select: { type: true, version: true, grantedAt: true, revokedAt: true, ip: true } }),
     prisma.review.findMany({
       where: { authorId: userId },
@@ -155,6 +155,7 @@ export async function exportUserData(userId: string) {
     prisma.reviewHelpfulVote.findMany({ where: { userId }, select: { createdAt: true, review: { select: { id: true, campsite: { select: { slug: true, name: true } } } } } }),
     prisma.forumPostLike.findMany({ where: { userId }, select: { createdAt: true, postId: true } }),
     prisma.campsite.findMany({ where: { submittedById: userId }, select: { slug: true, name: true, status: true, createdAt: true } }),
+    prisma.campsiteEdit.findMany({ where: { submittedById: userId }, orderBy: { createdAt: "asc" }, select: { changes: true, note: true, status: true, createdAt: true, campsite: { select: { slug: true, name: true } } } }),
   ])
 
   const postUrl = (t: { slug: string; category: { slug: string } }) => `/forum/${t.category.slug}/${t.slug}`
@@ -228,6 +229,7 @@ export async function exportUserData(userId: string) {
     forumLikesGiven: postLikes.map((l) => ({ postId: l.postId, at: l.createdAt.toISOString() })),
     reportsMade: reports.map((r) => ({ targetType: r.targetType, targetId: r.targetId, reason: r.reason, note: r.note, status: r.status, createdAt: r.createdAt.toISOString() })),
     suggestedCampsites: suggested.map((c) => ({ slug: c.slug, name: c.name, status: c.status, createdAt: c.createdAt.toISOString() })),
+    campsiteEdits: campsiteEdits.map((e) => ({ campsite: e.campsite, changes: e.changes, note: e.note, status: e.status, createdAt: e.createdAt.toISOString() })),
   }
 }
 
@@ -350,6 +352,8 @@ export async function deleteAccount(args: {
         await tx.topicSubscription.deleteMany({ where: { userId } })
         await tx.notification.deleteMany({ where: { userId } })
         await tx.userBadge.deleteMany({ where: { userId } })
+        // Bilgi düzeltmeleri: onaylanan bilgi kampta kalır, gönderim kaydı (ve notu) silinir.
+        await tx.campsiteEdit.deleteMany({ where: { submittedById: userId } })
 
         // --- Beğeniler: sayaçlar yeniden hesaplanır ---
         const likes = await tx.forumPostLike.findMany({ where: { userId }, select: { postId: true } })

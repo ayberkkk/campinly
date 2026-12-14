@@ -18,12 +18,14 @@ import { GoogleDisabledError, GoogleLimitError } from "@/lib/services/google-pla
 import { dismissDuplicate } from "@/lib/services/admin/duplicates"
 import { deleteCategory, moveTopic, saveCategory } from "@/lib/services/admin/forum"
 import { clearForumGateCache, forgetForumGate } from "@/lib/forum-gate"
-import { CampsiteUnavailableError, CategoryInUseError, CategoryNameError, MergeError, OutsideTurkeyError, SuggestionStateError } from "@/lib/services/admin/errors"
+import { CampsiteUnavailableError, CategoryInUseError, CategoryNameError, EditSelectionError, MergeError, OutsideTurkeyError, SuggestionStateError } from "@/lib/services/admin/errors"
 import { mergeCampsites } from "@/lib/services/admin/merge"
+import { approveCampsiteEdit, rejectCampsiteEdit } from "@/lib/services/admin/campsite-edits"
 import { approveSuggestion, rejectSuggestion } from "@/lib/services/admin/suggestions"
 import {
   LANDING_PAYLOAD_MAX,
   landingPayloadSchema,
+  approveEditSchema,
   approveSuggestionSchema,
   bulkHideSchema,
   categoryIdSchema,
@@ -35,6 +37,7 @@ import {
   googleMatchSchema,
   dismissDuplicateSchema,
   mergeSchema,
+  rejectEditSchema,
   rejectSuggestionSchema,
   unlockFieldSchema,
   approvePhotosSchema,
@@ -118,6 +121,7 @@ function mapError(err: unknown, values?: Record<string, string>): ActionState {
   if (err instanceof CampsiteUnavailableError) return { ok: false, message: "Kamp bulunamadı ya da bu işlem artık uygulanamaz. Sayfayı yenile.", values }
   if (err instanceof OutsideTurkeyError) return { ok: false, fieldErrors: { lat: ["Konum Türkiye sınırları içinde olmalı."] }, values }
   if (err instanceof SuggestionStateError) return { ok: false, message: "Bu öneri artık bekleyenler arasında değil. Sayfayı yenile.", values }
+  if (err instanceof EditSelectionError) return { ok: false, message: "Uygulanacak en az bir bilgi seç ya da düzeltmeyi reddet.", values }
   if (err instanceof MergeError) {
     const m = { same: "Bir kamp kendisiyle birleştirilemez.", merged: "Kamplardan biri zaten birleştirilmiş.", status: "Reddedilmiş ya da onay bekleyen bir kamp birleştirilemez.", missing: "Kamp bulunamadı." }
     return { ok: false, message: m[err.code], values }
@@ -568,6 +572,40 @@ export async function rejectSuggestionAction(_prev: ActionState, formData: FormD
     return { ok: true, message: `Öneri reddedildi (${SUGGESTION_REJECT_REASON_LABEL[parsed.data.reason].toLowerCase()}).` }
   } catch (err) {
     return mapError(err, values)
+  }
+}
+
+/** Bilgi düzeltmesini onayla. Alanlar: id, fields (çoklu: uygulanacak alan adları). */
+export async function approveCampsiteEditAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const g = await gate("suggestion.review")
+  if ("state" in g) return g.state
+  const parsed = approveEditSchema.safeParse({ id: str(formData, "id"), fields: strs(formData, "fields") })
+  if (!parsed.success) return invalid(parsed.error)
+  const rl = await limited(g.actor)
+  if (rl) return rl
+  try {
+    const res = await approveCampsiteEdit(g.actor, { ...parsed.data, ip: await getClientIp() })
+    refresh([...res.tags, ...(res.applied.length ? CAMP_SET_TAGS : [])])
+    return { ok: true, message: res.applied.length ? `${res.applied.length} bilgi kamp sayfasına işlendi.` : "Düzeltme incelendi; kamp bilgisi değişmedi." }
+  } catch (err) {
+    return mapError(err)
+  }
+}
+
+/** Bilgi düzeltmesini reddet. Alanlar: id, reason (UNVERIFIED|WRONG|OTHER). */
+export async function rejectCampsiteEditAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const g = await gate("suggestion.review")
+  if ("state" in g) return g.state
+  const parsed = rejectEditSchema.safeParse({ id: str(formData, "id"), reason: str(formData, "reason") })
+  if (!parsed.success) return invalid(parsed.error)
+  const rl = await limited(g.actor)
+  if (rl) return rl
+  try {
+    const res = await rejectCampsiteEdit(g.actor, { ...parsed.data, ip: await getClientIp() })
+    refresh(res.tags)
+    return { ok: true, message: "Düzeltme reddedildi." }
+  } catch (err) {
+    return mapError(err)
   }
 }
 

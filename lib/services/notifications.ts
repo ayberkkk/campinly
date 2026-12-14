@@ -4,7 +4,7 @@ import { getEnv } from "@/lib/env"
 import { Prisma } from "@/lib/generated/prisma/client"
 import { notificationMail, sendMailSafe } from "@/lib/mail"
 import { runInBackground } from "@/lib/mail/background"
-import { PHOTO_REJECT_REASON_LABEL, SUGGESTION_REJECT_REASON_LABEL, type PhotoRejectReason, type SuggestionRejectReason } from "@/lib/admin-labels"
+import { EDIT_REJECT_REASON_LABEL, PHOTO_REJECT_REASON_LABEL, SUGGESTION_REJECT_REASON_LABEL, type EditRejectReason, type PhotoRejectReason, type SuggestionRejectReason } from "@/lib/admin-labels"
 
 /**
  * Bildirimler (aşama e). Kayıt yazımı (`notifyUsers`) forum/yorum servislerinden, işlem tamamlandıktan sonra çağrılır:
@@ -14,7 +14,7 @@ import { PHOTO_REJECT_REASON_LABEL, SUGGESTION_REJECT_REASON_LABEL, type PhotoRe
 
 export const NOTIFICATIONS_PAGE_SIZE = 20
 /** Üyeye görünen bildirim türleri (liste, zil, okunmamış sayısı). SUGGESTION_* aşama f dilim 2'de eklenir. */
-export const NOTIFICATION_KINDS = ["TOPIC_REPLY", "QUOTE", "REVIEW_REPLY", "MOD_WARNING", "PHOTO_REJECTED", "SUGGESTION_APPROVED", "SUGGESTION_REJECTED"] as const
+export const NOTIFICATION_KINDS = ["TOPIC_REPLY", "QUOTE", "REVIEW_REPLY", "MOD_WARNING", "PHOTO_REJECTED", "SUGGESTION_APPROVED", "SUGGESTION_REJECTED", "CAMPSITE_EDIT_APPROVED", "CAMPSITE_EDIT_REJECTED"] as const
 export type NotificationKind = (typeof NOTIFICATION_KINDS)[number]
 /** `notifyUsers` ile (tercih/kısma kurallarıyla) gönderilen yanıt türleri; moderasyon bildirimleri doğrudan yazılır. */
 export type ReplyNotificationKind = "TOPIC_REPLY" | "QUOTE" | "REVIEW_REPLY"
@@ -28,6 +28,9 @@ const FORUM_PAGE_SIZE = 20 // lib/services/forum.ts FORUM_PAGE_SIZE ile aynı (d
 
 export type SuggestionApprovedPayload = { campsiteSlug: string; campsiteName: string }
 export type SuggestionRejectedPayload = { campsiteName: string; reason: string; duplicateSlug?: string }
+
+/** Bilgi düzeltmesi sonucu. `reason`: EditRejectReason (yalnızca red). */
+export type CampsiteEditPayload = { campsiteSlug: string; campsiteName: string; reason?: string }
 
 export type NotificationItem = {
   id: string
@@ -133,6 +136,11 @@ async function hydrate(rows: Row[]): Promise<NotificationItem[]> {
       const code = pstr(r.payload, "reason") as SuggestionRejectReason | null
       const dup = pstr(r.payload, "duplicateSlug")
       return { ...base, actor: null, message: code ? (SUGGESTION_REJECT_REASON_LABEL[code] ?? null) : null, subject: pstr(r.payload, "campsiteName"), removed: false, href: dup ? `/kamp/${dup}` : null }
+    }
+    if (r.type === "CAMPSITE_EDIT_APPROVED" || r.type === "CAMPSITE_EDIT_REJECTED") {
+      const code = pstr(r.payload, "reason") as EditRejectReason | null
+      const slug = pstr(r.payload, "campsiteSlug")
+      return { ...base, actor: null, message: code ? (EDIT_REJECT_REASON_LABEL[code] ?? null) : null, subject: pstr(r.payload, "campsiteName"), removed: false, href: slug ? `/kamp/${slug}` : null }
     }
     const removed = { ...base, subject: null, removed: true, href: null }
     if (r.type === "REVIEW_REPLY") {

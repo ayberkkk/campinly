@@ -127,3 +127,10 @@ Kapsam yalnızca arayüz kalitesi/UX (yeni özellik yok). emil-design-eng + web-
 - **Botlara metadata:** `next.config.ts` `htmlLimitedBots`. Next'in varsayılan listesini ezer; Next yükseltmesinde liste kopyası karşılaştırılmalı.
 - **İl/ilçe:** kayıtlı veriden ikinci paragraf (`placeDetailSentence`), il sayfasından blog rehberine bağlantı. Yeni sayfa: `/hakkimizda`.
 - **Kalan (sunucu):** nginx 443 satırlarına `http2`, `server_tokens off`. **Kalan (içerik):** ilk 10 il için özgün metin, blog yazılarına gerçek yazar adı ve resmî kaynak bağlantıları, Muğla yazısına Muğla görseli. Yayından sonra site haritası Search Console'a gönderilmeli.
+
+## Bilgiyi tamamla (2026-12-14)
+
+- Üye `/kamp/[slug]/bilgi` formundan var olan kampın olanak, ücret, ad, telefon, web ve açık olduğu zaman bilgisini gönderir (`CampsiteEdit`, üye ve kamp başına tek bekleyen kayıt, günde 20). Boş / "Bilmiyorum" değişiklik değildir; üye bilgi silemez, nota yazar.
+- Moderatör `/admin/duzeltmeler` ekranında alan alan seçip onaylar. Onay `applyCampsiteUpdate` ile işlenir: alan kilitlenir (OSM ezmez), denetime yazılır, üyeye bildirim gider.
+- Ad onaylanınca slug DEĞİŞMEZ (`isimsiz-kamp-alani-…` kalır).
+- Sıradaki: en çok aranan 100 kampın bilgisini resmî/işletme kaynaklarından doldurmak, "Burası benim işletmem" başvurusu, çerezsiz ziyaretçi ölçümü.

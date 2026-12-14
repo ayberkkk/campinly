@@ -136,6 +136,8 @@ enum NotificationType {
   PHOTO_REJECTED
   SUGGESTION_APPROVED
   SUGGESTION_REJECTED
+  CAMPSITE_EDIT_APPROVED
+  CAMPSITE_EDIT_REJECTED
 }
 
 enum ImportRunStatus {
@@ -196,6 +198,8 @@ model User {
   auditLogs          AuditLog[]
   suggestedCampsites Campsite[]          @relation("CampsiteSubmitter")
   reviewedCampsites  Campsite[]          @relation("CampsiteReviewer")
+  campsiteEdits      CampsiteEdit[]      @relation("CampsiteEditSubmitter")
+  reviewedEdits      CampsiteEdit[]      @relation("CampsiteEditReviewer")
 
   @@index([role])
   @@index([status])
@@ -394,6 +398,7 @@ model Campsite {
   favorites   Favorite[]
   photos      Photo[]            @relation("CampsitePhotos")
   forumTopics ForumTopic[]
+  edits       CampsiteEdit[]
 
   @@unique([osmType, osmId])
   @@index([location], type: Gist)
@@ -748,6 +753,36 @@ model UserBadge {
 // ---------------------------------------------------------------------------
 // Moderasyon & sistem
 // ---------------------------------------------------------------------------
+
+enum CampsiteEditStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+/// Üyenin yayındaki bir kamp için gönderdiği eksik/yanlış bilgi düzeltmesi (moderasyonlu).
+model CampsiteEdit {
+  id              String             @id @default(cuid())
+  campsiteId      String
+  submittedById   String?
+  /// Yalnızca önerilen alanlar: { hasWater: true, fee: "PAID" } (lib/validation/campsite-edit.ts)
+  changes         Json
+  /// Moderatöre not (≤500); yalnızca yönetimde görünür.
+  note            String?
+  status          CampsiteEditStatus @default(PENDING)
+  rejectionReason String?
+  reviewedById    String?
+  reviewedAt      DateTime?
+  createdAt       DateTime           @default(now())
+
+  campsite    Campsite @relation(fields: [campsiteId], references: [id], onDelete: Cascade)
+  submittedBy User?    @relation("CampsiteEditSubmitter", fields: [submittedById], references: [id], onDelete: SetNull)
+  reviewedBy  User?    @relation("CampsiteEditReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+
+  @@index([status, createdAt])
+  @@index([campsiteId])
+  @@index([submittedById, status])
+}
 
 model Report {
   id          String           @id @default(cuid())

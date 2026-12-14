@@ -7,6 +7,7 @@ import { CONTROL_CLASS } from "@/components/admin/form-bits"
 import { Textarea } from "@/components/ui/textarea"
 import { CAMPSITE_FIELD_LABEL, CAMPSITE_KIND_LABEL, FEE_LABEL, CAMPSITE_TRISTATE_FIELDS } from "@/lib/admin-labels"
 import { cn } from "@/lib/utils"
+import { triValue } from "./tri-value"
 
 /** Tek kilit rozeti: simge + "Kilitli"; ipucu ve ekran okuyucu metni "Elle düzeltildi, OSM ezmez". */
 export function LockBadge() {
@@ -61,7 +62,8 @@ export function SelectField({ name, label, defaultValue, options, errors, locked
       <FieldLabel htmlFor={id} locked={locked}>
         {label}
       </FieldLabel>
-      <select id={id} name={name} defaultValue={defaultValue} aria-invalid={errors?.length ? true : undefined} className={CONTROL_CLASS}>
+      {/* key: React, eylem sonrası form sıfırlamasında select varsayılanını güncellemez; seçim kaybolmasın */}
+      <select key={defaultValue} id={id} name={name} defaultValue={defaultValue} aria-invalid={errors?.length ? true : undefined} className={CONTROL_CLASS}>
         {options.map((o) => (
           <option key={o.value} value={o.value}>
             {o.label}
@@ -77,11 +79,11 @@ export const KIND_OPTIONS = Object.entries(CAMPSITE_KIND_LABEL).map(([value, lab
 export const FEE_OPTIONS = Object.entries(FEE_LABEL).map(([value, label]) => ({ value, label }))
 
 /** Üç durumlu olanak: Var / Yok / Bilinmiyor (değerler "true" | "false" | ""). */
-export function TriStateField({ name, label, defaultValue, locked }: { name: string; label: string; defaultValue: "true" | "false" | ""; locked?: boolean }) {
+export function TriStateField({ name, label, defaultValue, locked, words = { yes: "Var", no: "Yok", unknown: "Bilinmiyor" } }: { name: string; label: string; defaultValue: "true" | "false" | ""; locked?: boolean; words?: { yes: string; no: string; unknown: string } }) {
   const opts = [
-    { v: "true", t: "Var" },
-    { v: "false", t: "Yok" },
-    { v: "", t: "Bilinmiyor" },
+    { v: "true", t: words.yes },
+    { v: "false", t: words.no },
+    { v: "", t: words.unknown },
   ]
   return (
     <fieldset className="min-w-0">
@@ -100,8 +102,6 @@ export function TriStateField({ name, label, defaultValue, locked }: { name: str
     </fieldset>
   )
 }
-
-export const triValue = (v: boolean | null | undefined): "true" | "false" | "" => (v === true ? "true" : v === false ? "false" : "")
 
 /** Dokuz olanak alanı, ortak ızgara. `values`: alan → boolean|null; `locked`: kilitli alan adları. */
 export function AmenityGrid({ values, locked = [] }: { values: Partial<Record<string, boolean | null>>; locked?: string[] }) {
