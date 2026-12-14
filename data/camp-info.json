@@ -1,0 +1,317 @@
+{
+  "checkedAt": "2026-12-14",
+  "updates": [
+    {
+      "osm": "way/390191479",
+      "name": "Kaş Camping",
+      "sources": [
+        "https://www.kaskamping.com/karavan-yeri/",
+        "https://www.kaskamping.com/cadir-yeri/"
+      ],
+      "changes": {
+        "hasWater": true,
+        "hasElectricity": true,
+        "hasShower": true,
+        "hasToilet": true
+      }
+    },
+    {
+      "osm": "node/12271445901",
+      "name": "Harnup Camping",
+      "sources": [
+        "https://harnupcamping.com/hakkimizda.html",
+        "https://harnupcamping.com/hizmetlerimiz.html"
+      ],
+      "changes": {
+        "hasShower": true,
+        "hasToilet": true,
+        "tentsAllowed": true
+      }
+    },
+    {
+      "osm": "way/1095534351",
+      "name": "Olympos mocamp",
+      "sources": [
+        "https://kasolympos.com/"
+      ],
+      "changes": {
+        "tentsAllowed": true,
+        "caravansAllowed": true,
+        "phone": "+90 242 836 2252"
+      }
+    },
+    {
+      "osm": "way/1367424416",
+      "name": "Orange Beach Camp Karavan Club",
+      "sources": [
+        "https://obcamp.com/"
+      ],
+      "changes": {
+        "hasWater": true,
+        "hasElectricity": true
+      }
+    },
+    {
+      "osm": "node/9549199312",
+      "name": "Camp Geyik",
+      "sources": [
+        "https://www.campgeyik.com/",
+        "https://www.campgeyik.com/tents"
+      ],
+      "changes": {
+        "hasWater": true,
+        "tentsAllowed": true
+      }
+    },
+    {
+      "osm": "way/544622048",
+      "name": "Flying Goat Camp",
+      "sources": [
+        "https://www.flyinggoat.camp/our-camping",
+        "https://www.flyinggoat.camp/contact-us"
+      ],
+      "changes": {
+        "hasShower": true,
+        "hasToilet": true,
+        "tentsAllowed": true,
+        "phone": "+90 537 975 86 19"
+      }
+    },
+    {
+      "osm": "relation/16739331",
+      "name": "JOSITO Camping",
+      "sources": [
+        "https://www.josito.de/"
+      ],
+      "changes": {
+        "hasElectricity": true,
+        "hasToilet": true,
+        "feeNote": "Kişi başı gecelik 12 €, minibüs veya karavan için +5 € (kampın sitesi, Aralık 2026)"
+      }
+    },
+    {
+      "osm": "way/463069677",
+      "name": "Peak Camping",
+      "sources": [
+        "https://peakguesthouses.com/"
+      ],
+      "changes": {
+        "hasShower": true,
+        "hasToilet": true,
+        "tentsAllowed": true,
+        "fee": "PAID",
+        "openingHours": "Yıl boyu açık",
+        "feeNote": "Kendi çadırınla kişi başı gecelik 10 €; yer az, önceden sor (kampın sitesi, Aralık 2026)"
+      }
+    },
+    {
+      "osm": "node/11850592479",
+      "name": "Adrasan camping Karavan",
+      "sources": [
+        "https://www.adrasancamping.com/"
+      ],
+      "changes": {
+        "tentsAllowed": true,
+        "caravansAllowed": true
+      }
+    },
+    {
+      "osm": "way/956237785",
+      "name": "Antalya Bühüksehir Camping",
+      "sources": [
+        "https://www.haberturk.com/bir-gunluk-otel-fiyatina-bir-ay-tatil-3696299",
+        "https://www.ekonomist.com.tr/turizm/park-sorununa-cozum-karavan-park-kisin-da-dolu-67745"
+      ],
+      "changes": {
+        "name": "Antalya Büyükşehir Belediyesi Karavan Park",
+        "hasWater": true,
+        "hasElectricity": true,
+        "hasShower": true,
+        "hasToilet": true,
+        "caravansAllowed": true
+      }
+    },
+    {
+      "osm": "node/14091391901",
+      "name": "Mandalin camping",
+      "sources": [
+        "https://mandalincamping.com/kamp-alani",
+        "https://mandalincamping.com/kamp-kurallari"
+      ],
+      "changes": {
+        "hasElectricity": true,
+        "hasShower": true,
+        "hasToilet": true,
+        "petsAllowed": true,
+        "tentsAllowed": true,
+        "fee": "PAID"
+      }
+    },
+    {
+      "osm": "node/5130443128",
+      "name": "The Camp Bodrum",
+      "sources": [
+        "http://thecampbodrum.com/cadir-alani/",
+        "http://thecampbodrum.com/karavan-alani/"
+      ],
+      "changes": {
+        "hasWater": true,
+        "hasElectricity": true,
+        "hasShower": true,
+        "hasToilet": true,
+        "tentsAllowed": true,
+        "caravansAllowed": true,
+        "fee": "PAID",
+        "phone": "+90 542 646 08 27",
+        "feeNote": "Kendi çadırınla kişi başı 750 TL; karavan fiyatı sezona göre değişir (kampın sitesi, Aralık 2026)"
+      }
+    },
+    {
+      "osm": "way/864212320",
+      "name": "Akchabuk Camping",
+      "sources": [
+        "https://akcabukkamping.com/"
+      ],
+      "changes": {
+        "hasWater": true,
+        "hasElectricity": true,
+        "hasShower": true,
+        "hasToilet": true,
+        "tentsAllowed": true,
+        "caravansAllowed": true,
+        "feeNote": "Çadır 1.000-2.000 TL, karavan 2.100 TL gecelik; büyük karavan +500 TL, karavanda elektrik +100 TL (kampın sitesi, Aralık 2026)"
+      }
+    },
+    {
+      "osm": "node/7600040818",
+      "name": "Cennet Camping Fethiye",
+      "sources": [
+        "https://fethiyecennetkamp.weebly.com/"
+      ],
+      "changes": {
+        "tentsAllowed": true,
+        "fee": "PAID"
+      }
+    },
+    {
+      "osm": "way/1567595106",
+      "name": "Ekincik Kamping",
+      "sources": [
+        "https://www.ekincikkamping.com/konaklama-ve-fiyatlarimiz"
+      ],
+      "changes": {
+        "feeNote": "Sonbahar 2026: kendi çadırınla kahvaltı dahil kişi başı 950 TL, iki kişi karavan 1.800 TL"
+      }
+    },
+    {
+      "osm": "node/1536429347",
+      "name": "Marmaris Çubucak Orman Kampı",
+      "sources": [
+        "http://cubucakcamping.com/fiyat-listesi/",
+        "http://cubucakcamping.com/hakkimizda/"
+      ],
+      "changes": {
+        "hasWater": true,
+        "hasElectricity": true,
+        "hasShower": true,
+        "hasToilet": true,
+        "tentsAllowed": true,
+        "caravansAllowed": true,
+        "phone": "+90 850 377 08 48",
+        "feeNote": "2026: çadır 860 TL, karavan 1.285 TL/gün, 4 kişiye kadar"
+      }
+    },
+    {
+      "osm": "way/140231377",
+      "name": "Ekin Camping",
+      "sources": [
+        "https://ekinkirevi.com/camping/"
+      ],
+      "changes": {
+        "hasElectricity": true,
+        "hasToilet": true,
+        "tentsAllowed": true,
+        "phone": "+90 252 289 00 05"
+      }
+    }
+  ],
+  "hide": [
+    {
+      "osm": "node/10775586107",
+      "name": "sign: camping strictly forbidden",
+      "reason": "Kamp yasağı tabelası"
+    },
+    {
+      "osm": "node/11909304270",
+      "name": "sign: camping strictly forbidden",
+      "reason": "Kamp yasağı tabelası"
+    },
+    {
+      "osm": "node/10929273805",
+      "name": "geschlossen",
+      "reason": "Kapalı (OSM adı)"
+    },
+    {
+      "osm": "node/10139433117",
+      "name": "La Tortuga Camping(not working 05.25)",
+      "reason": "Çalışmıyor (OSM adı, 05.2025)"
+    }
+  ],
+  "deadWebsites": [
+    {
+      "osm": "node/10096093619",
+      "name": "Gökliman Camping",
+      "domain": "goklimankamp.com.tr"
+    },
+    {
+      "osm": "node/5113512123",
+      "name": "Lykia Camping & Café",
+      "domain": "lykiacamping.com"
+    },
+    {
+      "osm": "relation/16741748",
+      "name": "Kezban's Camping",
+      "domain": "rockclimbingantalya.com"
+    },
+    {
+      "osm": "node/7037005187",
+      "name": "Rido Camp",
+      "domain": "ridocamping.com"
+    },
+    {
+      "osm": "node/12677462201",
+      "name": "Haci Beach",
+      "domain": "hacibeach.com"
+    },
+    {
+      "osm": "node/8477092426",
+      "name": "Datça Base Camp",
+      "domain": "datcabasecamp.com"
+    },
+    {
+      "osm": "node/4358130990",
+      "name": "Adrenalin Village",
+      "domain": "adrenalinvillage.com"
+    },
+    {
+      "osm": "node/5953528585",
+      "name": "Rocas Roja",
+      "domain": "rocasrojacamping.com"
+    },
+    {
+      "osm": "node/3612765536",
+      "name": "Girdev Kamping",
+      "domain": "girdevcamp.com"
+    },
+    {
+      "osm": "node/14091391201",
+      "name": "Limonata",
+      "domain": "limonatabungalov.com"
+    },
+    {
+      "osm": "node/14091402601",
+      "name": "Limonata",
+      "domain": "limonatabungalov.com"
+    }
+  ]
+}

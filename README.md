@@ -77,6 +77,7 @@ Değerler `.env` dosyasında tutulur; depoya girmez. Şema ve doğrulama: `lib/e
 | `npm run import:osm` | OSM kamp alanları (`tourism=camp_site/caravan_site`) -> `Campsite` |
 | `npm run refresh:google-place-ids` | Eşleşmiş Google yer kimliklerini yenile (yalnızca `id` alanı, günlük limite sayılır; varsayılan KURU ÇALIŞTIRMA, yazmak için `-- --apply`; `--max=200 --older-than-days=30`) |
 | `npm run import:official` | `data/official-sites.json` -> `Campsite` (`source=OFFICIAL`) |
+| `npm run import:info` | `data/camp-info.json`: işletme sitelerinden derlenen bilgiler, gizlenecek kayıtlar, ölü web adresleri. Önizler; yazmak için `-- --uygula` |
 
 İçe aktarma sırası önemlidir: seed, sonra sınırlar, sonra kamp alanları. Ayrıntılar ve bayraklar aşağıda "Veri içe aktarma" bölümünde.
 

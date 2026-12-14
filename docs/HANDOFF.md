@@ -134,3 +134,4 @@ Kapsam yalnızca arayüz kalitesi/UX (yeni özellik yok). emil-design-eng + web-
 - Moderatör `/admin/duzeltmeler` ekranında alan alan seçip onaylar. Onay `applyCampsiteUpdate` ile işlenir: alan kilitlenir (OSM ezmez), denetime yazılır, üyeye bildirim gider.
 - Ad onaylanınca slug DEĞİŞMEZ (`isimsiz-kamp-alani-…` kalır).
 - Sıradaki: en çok aranan 100 kampın bilgisini resmî/işletme kaynaklarından doldurmak, "Burası benim işletmem" başvurusu, çerezsiz ziyaretçi ölçümü.
+- Kamp bilgisi 1. tur (Antalya/Muğla, 17 kamp) `data/camp-info.json`, komut `import:info` (önizler, `-- --uygula` yazar). Kaynağı olmayan bilgi EKLENMEZ. Akyaka Orman Kampı ve Aktur Datça fiyatı güvenilir kaynakta bulunamadı. Sıradaki: kendi sitesi olmayan işletmeler, sonra diğer iller.
