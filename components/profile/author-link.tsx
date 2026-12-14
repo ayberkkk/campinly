@@ -1,5 +1,6 @@
 import Link from "next/link"
 
+import { isTeamUsername } from "@/lib/content/team"
 import { cn } from "@/lib/utils"
 
 /** forum.ts'teki silinmiş üye yer tutucusu: bağlanmaz. */
@@ -16,4 +17,10 @@ export function AuthorName({ username, name, className }: { username: string; na
       {name}
     </Link>
   )
+}
+
+/** Campinly Ekibi hesabının iletilerinde, yazanın üye değil site olduğu açıkça görünsün. */
+export function TeamBadge({ username }: { username: string }) {
+  if (!isTeamUsername(username)) return null
+  return <span className="rounded-full bg-primary px-2 py-0.5 text-xs font-semibold text-primary-foreground">Resmî hesap</span>
 }

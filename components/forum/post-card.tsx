@@ -2,7 +2,7 @@ import { Suspense } from "react"
 import { Quote } from "lucide-react"
 
 import { initialOf } from "@/components/forum/format"
-import { AuthorName } from "@/components/profile/author-link"
+import { AuthorName, TeamBadge } from "@/components/profile/author-link"
 import { RelativeTime } from "@/components/forum/relative-time"
 import { Markdown } from "@/components/forum/markdown"
 import { PostActions } from "@/components/forum/post-actions"
@@ -47,6 +47,7 @@ export function PostCard({
           <p className="font-semibold break-words">
             <AuthorName username={post.author.username} name={name} />
           </p>
+          <TeamBadge username={post.author.username} />
           {isOp ? <span className="rounded-full bg-ember/35 px-2 py-0.5 text-xs font-semibold text-ember-foreground">Konuyu açan</span> : null}
           <p className="text-sm text-muted-foreground">
             <a href={`#g-${post.id}`} className="underline-offset-4 hover:underline">

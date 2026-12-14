@@ -22,3 +22,8 @@ Tarihli bilgiler (valilik yasakları 2025, DKMP 4 kat ceza Mart 2026, İstanbul 
 4. Kamp ocağı ve yemek (ekipman)
 
 Yayına çıkınca Search Console'daki gerçek sorgulara göre bu sırayı değiştir.
+
+## İkinci parti ve forum konuları (14 Aralık 2026)
+- 10 yeni yazı: Ankara, Bolu, Bursa, Çanakkale, Kapadokya, 750 kg altı karavan, panel/akü hesabı, buzdolabı, yoğuşma, mat R değeri.
+- Forum: `content/forum/*.md` (22 konu), `npm run db:seed:forum`; var olana dokunmaz. Tek resmî hesap `campinly`, "Resmî hesap" rozetiyle. Sahte üye ya da uydurma deneyim yazılmaz.
+- Her yıl bak: Uludağ kayıt ve ücretleri, Yedigöller yolu, Bozcaada yasağı, O1 karavan tescili. O1 muayene süresi resmî metinden doğrulanamadı.

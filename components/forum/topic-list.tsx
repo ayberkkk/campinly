@@ -4,7 +4,7 @@ import { Lock, MapPin, MessageCircle, Pin } from "lucide-react"
 import { CategoryTile } from "@/components/forum/category-tile"
 import { initialOf } from "@/components/forum/format"
 import { RelativeTime } from "@/components/forum/relative-time"
-import { AuthorName } from "@/components/profile/author-link"
+import { AuthorName, TeamBadge } from "@/components/profile/author-link"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import type { ForumTopicListItem } from "@/lib/services/forum"
 import { formatCount } from "@/lib/ui/campsite-format"
@@ -58,8 +58,9 @@ export function TopicList({ items, showCategory = false }: { items: ForumTopicLi
                     {t.categoryName}
                   </span>
                 ) : null}
-                <span className="relative z-10">
+                <span className="relative z-10 inline-flex items-center gap-1.5">
                   <AuthorName username={t.author.username} name={name} />
+                  <TeamBadge username={t.author.username} />
                 </span>
                 <span>
                   son ileti <RelativeTime iso={t.lastPostAt} />
