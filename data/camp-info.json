@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-14",
+  "checkedAt": "2026-12-15",
   "updates": [
     {
       "osm": "way/390191479",
@@ -233,6 +233,385 @@
         "tentsAllowed": true,
         "phone": "+90 252 289 00 05"
       }
+    },
+    {
+      "osm": "node/10179026763",
+      "name": "Bellerofon Caravan & Campıng",
+      "sources": [
+        "https://bellerofoncamping.com/kamp-alani/",
+        "https://bellerofoncamping.com/fiyatlar/"
+      ],
+      "changes": {
+        "hasWater": true,
+        "hasElectricity": true,
+        "hasShower": true,
+        "hasToilet": true,
+        "tentsAllowed": true,
+        "caravansAllowed": true,
+        "phone": "+90 506 882 5292",
+        "website": "https://bellerofoncamping.com/",
+        "feeNote": "2026: çadır kişi başı 1.000 TL; karavan iki kişi 2.500 TL, elektrik ve su dahil"
+      }
+    },
+    {
+      "osm": "way/1181278032",
+      "name": "Sarıgerme Kamp Alanı",
+      "sources": [
+        "https://www.ortaca.bel.tr/tr/iletisim"
+      ],
+      "changes": {
+        "phone": "+90 539 828 80 66"
+      }
+    },
+    {
+      "osm": "way/971687411",
+      "name": "Boğaz Motel Camping",
+      "sources": [
+        "https://www.promobil.de/stellplatz/bogaz-otel-camping-636bea9db1171400099d3d6c.html"
+      ],
+      "changes": {
+        "hasWater": true,
+        "hasElectricity": true
+      }
+    },
+    {
+      "osm": "node/4449049994",
+      "name": "Andriake Camping",
+      "sources": [
+        "https://www.campercontact.com/en/turkey/antalya/demre/77825/andriake-camping",
+        "https://www.openstreetmap.org/node/4449049994"
+      ],
+      "changes": {
+        "hasWater": true,
+        "hasElectricity": true,
+        "hasShower": true,
+        "hasToilet": true,
+        "petsAllowed": true,
+        "feeNote": "Bir kişi çadır 750 TL (harita notu, Ekim 2026); fiyatı önceden sor"
+      }
+    },
+    {
+      "osm": "node/10139102061",
+      "name": "Körsan Camping",
+      "sources": [
+        "https://www.openstreetmap.org/node/10139102061"
+      ],
+      "changes": {
+        "hasShower": true
+      }
+    },
+    {
+      "osm": "node/10794910988",
+      "name": "Muhtar's house",
+      "sources": [
+        "https://www.openstreetmap.org/node/10794910988"
+      ],
+      "changes": {
+        "hasWater": true,
+        "hasToilet": true,
+        "tentsAllowed": true
+      }
+    },
+    {
+      "osm": "node/11226739660",
+      "name": "İsimsiz kamp alanı",
+      "sources": [
+        "https://www.openstreetmap.org/node/11226739660"
+      ],
+      "changes": {
+        "hasShower": true
+      }
+    },
+    {
+      "osm": "node/11226739704",
+      "name": "Doga Camping",
+      "sources": [
+        "https://www.openstreetmap.org/node/11226739704"
+      ],
+      "changes": {
+        "hasShower": true,
+        "openingHours": "7/24 açık"
+      }
+    },
+    {
+      "osm": "node/11845240506",
+      "name": "Yildirim Camping",
+      "sources": [
+        "https://www.openstreetmap.org/node/11845240506"
+      ],
+      "changes": {
+        "fee": "PAID",
+        "feeNote": "400 TL (harita notu, 2026)"
+      }
+    },
+    {
+      "osm": "node/310989116",
+      "name": "Elif Camping",
+      "sources": [
+        "https://www.openstreetmap.org/node/310989116"
+      ],
+      "changes": {
+        "fee": "PAID",
+        "feeNote": "500 TL (harita notu, 2026)"
+      }
+    },
+    {
+      "osm": "node/14222614555",
+      "name": "İsimsiz kamp alanı",
+      "sources": [
+        "https://www.openstreetmap.org/node/14222614555"
+      ],
+      "changes": {
+        "fee": "PAID"
+      }
+    },
+    {
+      "osm": "node/13264897902",
+      "name": "Likya Garden Life",
+      "sources": [
+        "https://www.openstreetmap.org/node/13264897902"
+      ],
+      "changes": {
+        "hasElectricity": true,
+        "hasToilet": true,
+        "feeNote": "Çadır yeri iki kişi 1.000 TL (harita notu, Kasım 2026)"
+      }
+    },
+    {
+      "osm": "node/13953724100",
+      "name": "Yazgülü Murdala Camping",
+      "sources": [
+        "https://www.openstreetmap.org/node/13953724100"
+      ],
+      "changes": {
+        "hasShower": true,
+        "hasToilet": true,
+        "openingHours": "Aralık, ocak ve şubatta kapalı"
+      }
+    },
+    {
+      "osm": "node/14365358242",
+      "name": "Ikizler Camping",
+      "sources": [
+        "https://www.openstreetmap.org/node/14365358242"
+      ],
+      "changes": {
+        "hasToilet": true,
+        "tentsAllowed": true
+      }
+    },
+    {
+      "osm": "node/8588880719",
+      "name": "Körmen Camping",
+      "sources": [
+        "https://www.openstreetmap.org/node/8588880719"
+      ],
+      "changes": {
+        "hasElectricity": true,
+        "petsAllowed": true
+      }
+    },
+    {
+      "osm": "node/8633306669",
+      "name": "Sailor's House camp",
+      "sources": [
+        "https://www.openstreetmap.org/node/8633306669"
+      ],
+      "changes": {
+        "hasWater": true
+      }
+    },
+    {
+      "osm": "node/6534056485",
+      "name": "Kum Camping 500",
+      "sources": [
+        "https://www.openstreetmap.org/node/6534056485"
+      ],
+      "changes": {
+        "name": "Kum Camping",
+        "feeNote": ""
+      }
+    },
+    {
+      "osm": "node/13983466402",
+      "name": "Garden Camping - Kamp Alani 500 лир",
+      "sources": [
+        "https://www.openstreetmap.org/node/13983466402"
+      ],
+      "changes": {
+        "name": "Garden Camping",
+        "fee": "PAID"
+      }
+    },
+    {
+      "osm": "node/4417675663",
+      "name": "İsimsiz kamp alanı",
+      "sources": [
+        "https://www.openstreetmap.org/node/4417675663"
+      ],
+      "changes": {
+        "hasWater": true
+      }
+    },
+    {
+      "osm": "node/11329375069",
+      "name": "İsimsiz kamp alanı",
+      "sources": [
+        "https://www.openstreetmap.org/node/11329375069"
+      ],
+      "changes": {
+        "hasWater": false
+      }
+    },
+    {
+      "osm": "node/11330900469",
+      "name": "İsimsiz kamp alanı",
+      "sources": [
+        "https://www.openstreetmap.org/node/11330900469"
+      ],
+      "changes": {
+        "hasWater": false
+      }
+    },
+    {
+      "osm": "node/11331057669",
+      "name": "İsimsiz kamp alanı",
+      "sources": [
+        "https://www.openstreetmap.org/node/11331057669"
+      ],
+      "changes": {
+        "hasWater": false
+      }
+    },
+    {
+      "osm": "node/11331111469",
+      "name": "İsimsiz kamp alanı",
+      "sources": [
+        "https://www.openstreetmap.org/node/11331111469"
+      ],
+      "changes": {
+        "hasWater": false
+      }
+    },
+    {
+      "osm": "node/11335377269",
+      "name": "İsimsiz kamp alanı",
+      "sources": [
+        "https://www.openstreetmap.org/node/11335377269"
+      ],
+      "changes": {
+        "hasWater": false
+      }
+    },
+    {
+      "osm": "node/14353108659",
+      "name": "İsimsiz kamp alanı",
+      "sources": [
+        "https://www.openstreetmap.org/node/14353108659"
+      ],
+      "changes": {
+        "hasWater": false
+      }
+    },
+    {
+      "osm": "node/12302172714",
+      "name": "İsimsiz kamp alanı",
+      "sources": [
+        "https://www.openstreetmap.org/node/12302172714"
+      ],
+      "changes": {
+        "hasWater": false
+      }
+    },
+    {
+      "osm": "node/14256069138",
+      "name": "İsimsiz kamp alanı",
+      "sources": [
+        "https://www.openstreetmap.org/node/14256069138"
+      ],
+      "changes": {
+        "hasWater": false
+      }
+    },
+    {
+      "osm": "node/14256069139",
+      "name": "İsimsiz kamp alanı",
+      "sources": [
+        "https://www.openstreetmap.org/node/14256069139"
+      ],
+      "changes": {
+        "hasWater": false
+      }
+    },
+    {
+      "osm": "node/14256069140",
+      "name": "with bees",
+      "sources": [
+        "https://www.openstreetmap.org/node/14256069140"
+      ],
+      "changes": {
+        "hasWater": false
+      }
+    },
+    {
+      "osm": "node/14256069141",
+      "name": "İsimsiz kamp alanı",
+      "sources": [
+        "https://www.openstreetmap.org/node/14256069141"
+      ],
+      "changes": {
+        "hasWater": false
+      }
+    },
+    {
+      "osm": "node/14256069147",
+      "name": "İsimsiz kamp alanı",
+      "sources": [
+        "https://www.openstreetmap.org/node/14256069147"
+      ],
+      "changes": {
+        "hasWater": false
+      }
+    },
+    {
+      "osm": "node/14256069148",
+      "name": "İsimsiz kamp alanı",
+      "sources": [
+        "https://www.openstreetmap.org/node/14256069148"
+      ],
+      "changes": {
+        "hasWater": false
+      }
+    },
+    {
+      "osm": "node/14256069149",
+      "name": "İsimsiz kamp alanı",
+      "sources": [
+        "https://www.openstreetmap.org/node/14256069149"
+      ],
+      "changes": {
+        "hasWater": false
+      }
+    },
+    {
+      "osm": "node/8626619217",
+      "name": "Tents place",
+      "sources": [
+        "https://www.openstreetmap.org/node/8626619217"
+      ],
+      "changes": {
+        "hasWater": false
+      }
+    },
+    {
+      "osm": "node/10899140652",
+      "name": "İsimsiz kamp alanı",
+      "sources": [
+        "https://www.openstreetmap.org/node/10899140652"
+      ],
+      "changes": {
+        "hasWater": false
+      }
     }
   ],
   "hide": [
@@ -255,6 +634,16 @@
       "osm": "node/10139433117",
       "name": "La Tortuga Camping(not working 05.25)",
       "reason": "Çalışmıyor (OSM adı, 05.2025)"
+    },
+    {
+      "osm": "node/14003184901",
+      "name": "Dauerhaft geschlossen №###№#№###",
+      "reason": "Kalıcı olarak kapalı (OSM adı)"
+    },
+    {
+      "osm": "way/96155826",
+      "name": "Garden Camp",
+      "reason": "Kesinlikle kapalı (OSM notu)"
     }
   ],
   "deadWebsites": [
