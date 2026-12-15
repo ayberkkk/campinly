@@ -130,6 +130,19 @@ describe("searchCampsites: isim araması (Türkçe)", () => {
   it("küçük yazım hatası tolere edilir (kelime benzerliği)", async () => {
     expect(slugs(await searchCampsites({ q: "kabbak koyu" }))).toContain("kabak-koyu-kamp-alani")
   })
+  it("il ve ilçe adıyla da bulur; adında geçen önce gelir", async () => {
+    const il = await searchCampsites({ il: "mugla" })
+    const r = await searchCampsites({ q: "MUĞLA" })
+    expect(r.total).toBeGreaterThanOrEqual(il.total)
+    expect((await searchCampsites({ q: "mugla" })).total).toBe(r.total)
+    const d = (await searchCampsites({ il: "mugla", pageSize: 60 })).items.find((i) => i.district)!.district!
+    expect((await searchCampsites({ q: d.name, pageSize: 60 })).items.some((i) => i.district?.slug === d.slug)).toBe(true)
+    const konya = await searchCampsites({ q: "konya", pageSize: 60 })
+    const ilKonya = await searchCampsites({ il: "konya" })
+    expect(konya.items.slice(0, Math.min(ilKonya.total, 5)).every((i) => i.province?.slug === "konya")).toBe(true)
+    const k = await searchCampsites({ q: "kabak", pageSize: 60 })
+    expect(k.items[0].name.toLowerCase().startsWith("kabak")).toBe(true)
+  })
 })
 
 describe("searchCampsites: sayfalama ve sıralama", () => {

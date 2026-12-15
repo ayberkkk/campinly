@@ -111,8 +111,10 @@ function whereClause(n: Normalized, excludeId?: string): Prisma.Sql {
   if (n.minRating) w.push(Prisma.sql`c."ratingCount" > 0 AND c."ratingAvg" >= ${n.minRating}`)
   if (n.qFold) {
     const like = `%${likeEscape(n.qFold)}%`
-    // İçerir (trigram GIN ifade indeksi) VEYA kelime benzerliği (yazım hatası toleransı)
-    w.push(Prisma.sql`(${foldSql('c."name"')} LIKE ${like} OR ${n.qFold} <% ${foldSql('c."name"')})`)
+    // Ad içerir (trigram GIN ifade indeksi) VEYA kelime benzerliği (yazım hatası toleransı) VEYA il/ilçe adı ("konya")
+    w.push(
+      Prisma.sql`(${foldSql('c."name"')} LIKE ${like} OR ${n.qFold} <% ${foldSql('c."name"')} OR ${foldSql('p."name"')} LIKE ${like} OR ${foldSql('d."name"')} LIKE ${like})`,
+    )
   }
   if (n.bbox) {
     const [west, south, east, north] = n.bbox
@@ -150,7 +152,8 @@ function orderClause(n: Normalized): Prisma.Sql {
       // Adsız/çöp adlılar ekranda "Kemer'de kamp alanı" diye görünür; ham adlarıyla araya girmesin, sona gelsin.
       return Prisma.sql`${junkFlag()} ASC, ${foldSql('c."name"')} COLLATE "C" ASC, c."id" ASC`
     case "relevance":
-      return Prisma.sql`(${foldSql('c."name"')} LIKE ${likeEscape(n.qFold!) + "%"}) DESC, similarity(${foldSql('c."name"')}, ${n.qFold}) DESC, c."ratingCount" DESC, ${tail}`
+      // Adı aramayla başlayanlar, sonra il/ilçe adı birebir eşleşenler ("konya" → Konya, Konyaaltı'ndan önce)
+      return Prisma.sql`(${foldSql('c."name"')} LIKE ${likeEscape(n.qFold!) + "%"}) DESC, (${foldSql('p."name"')} = ${n.qFold}) DESC, (${foldSql('d."name"')} = ${n.qFold}) DESC, similarity(${foldSql('c."name"')}, ${n.qFold}) DESC, c."ratingCount" DESC, ${infoScore} DESC, ${tail}`
     default:
       return Prisma.sql`c."ratingAvg" DESC, c."ratingCount" DESC, c."reviewCount" DESC, ${junkFlag()} ASC, ${infoScore} DESC, ${tail}`
   }

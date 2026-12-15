@@ -240,6 +240,14 @@
     accent-color: var(--primary);
   }
 
+  /* Yapışkan başlıktaki öğe zaten görünür; 5rem pay odakta ve her tuşta sayfayı yukarı kaydırıyordu */
+  html:has(body > header :focus-within) {
+    scroll-padding-top: 0;
+  }
+  body > header * {
+    scroll-margin-top: -5rem;
+  }
+
   body {
     @apply bg-background text-foreground;
     text-rendering: optimizeLegibility;
