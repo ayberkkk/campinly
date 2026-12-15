@@ -50,7 +50,9 @@ export function LikeButton({ postId, initialOn, initialCount }: { postId: string
   return (
     <span className="inline-flex flex-wrap items-center gap-x-1">
       <button type="button" onClick={toggle} aria-disabled={pending || undefined} aria-pressed={on} className={cn(chip, "aria-disabled:opacity-60", on && "text-primary")}>
-        <ThumbsUp className="size-4" aria-hidden fill={on ? "currentColor" : "none"} />
+        <span key={on ? "on" : "off"} className="inline-flex animate-in duration-150 ease-out-strong fade-in zoom-in-95 motion-reduce:animate-none">
+          <ThumbsUp className="size-4" aria-hidden fill={on ? "currentColor" : "none"} />
+        </span>
         Beğen{count > 0 ? <span className="tabular-nums"> · {formatCount(count)}</span> : null}
       </button>
       {error ? (
@@ -103,7 +105,7 @@ export function EditPostButton({ postId, initialBody, initialTitle, photos }: { 
         Düzenle
       </button>
       {open ? (
-        <form ref={formRef} id={`${id}-form`} action={formAction} className="order-last mt-2 flex basis-full flex-col gap-4 rounded-xl border bg-card p-3.5">
+        <form ref={formRef} id={`${id}-form`} action={formAction} className="order-last mt-2 flex basis-full flex-col gap-4 rounded-xl border bg-card p-3.5 animate-in fade-in-0 slide-in-from-top-1 duration-200 ease-out-strong">
           <input type="hidden" name="postId" value={postId} />
           <FormMessage state={state} />
           {initialTitle !== undefined ? (

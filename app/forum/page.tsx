@@ -5,6 +5,7 @@ import { Suspense } from "react"
 import { Map as MapIcon, SquarePen } from "lucide-react"
 
 import { CategoryTile } from "@/components/forum/category-tile"
+import { ForumDusk } from "@/components/forum/forum-dusk"
 import { ForumEmpty } from "@/components/forum/empty"
 import { ForumFrame } from "@/components/forum/shell/forum-frame"
 import { ForumSkeleton } from "@/components/forum/skeleton"
@@ -32,7 +33,7 @@ export default function ForumIndexPage() {
     <>
       <section aria-labelledby="forum-baslik" className="forum-night relative isolate overflow-hidden">
         <Image src="/foto/gece.jpg" alt="" fill priority sizes="100vw" className="-z-20 object-cover object-[42%_66%] sm:object-[68%_66%]" />
-        <div aria-hidden="true" className="forum-dusk absolute inset-0 -z-10 bg-(--forum-ink) opacity-0" />
+        <ForumDusk />
         <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(to_bottom,var(--forum-ink),transparent_38%),linear-gradient(to_right,rgb(14_36_29/0.88),rgb(14_36_29/0.35)_55%,transparent)]" />
         <div className="px-safe mx-auto flex min-h-[27rem] sm:min-h-[21rem] max-w-[82rem] flex-col justify-end pt-16 pb-9 md:min-h-[26rem] md:pb-14">
           <h1 id="forum-baslik" className="max-w-[13ch] font-display text-[clamp(2.5rem,1.5rem+4.4vw,4.75rem)] leading-[0.98] font-bold tracking-tight text-balance">

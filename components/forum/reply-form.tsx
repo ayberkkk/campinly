@@ -54,7 +54,7 @@ export function ReplyForm({ topicId, totalPosts }: { topicId: string; totalPosts
       {quote ? <input type="hidden" name="quotedPostId" value={quote.id} /> : null}
       <FormMessage state={state} />
       {quote ? (
-        <div className="flex items-start gap-2 rounded-xl bg-accent/60 p-3">
+        <div key={quote.id} className="flex items-start gap-2 rounded-xl bg-accent/60 p-3 animate-in fade-in-0 zoom-in-95 duration-200 ease-out-strong">
           <Quote className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
           <p className="min-w-0 flex-1 text-sm">
             <span className="font-semibold">{quote.authorName}</span> adlı üyenin iletisini alıntılıyorsun

@@ -33,7 +33,6 @@ export function SelectedCard({
   const { title, unnamed } = campTitle({ name: point.name, kind: point.kind, district: item?.district, province: item?.province })
   return (
     <div
-      key={point.id}
       role="group"
       data-selected-card
       aria-label={`Seçili kamp alanı: ${title}`}

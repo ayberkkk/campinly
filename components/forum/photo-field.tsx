@@ -124,7 +124,7 @@ export function PhotoField({ initial, errors, ref }: { initial?: OwnPostPhoto[];
       {items.length > 0 ? (
         <ul className="flex flex-wrap gap-2.5">
           {items.map((it, n) => (
-            <li key={it.key} className="relative size-24 overflow-hidden rounded-xl bg-(--forum-ground)">
+            <li key={it.key} className="relative size-24 overflow-hidden rounded-xl bg-(--forum-ground) animate-in fade-in-0 zoom-in-95 duration-200 ease-out-strong">
               {/* eslint-disable-next-line @next/next/no-img-element -- yerel önizleme */}
               <img src={it.preview} alt={`Eklenecek fotoğraf ${n + 1}`} className={cn("size-full object-cover transition-opacity duration-150", it.state !== "ready" && "opacity-45")} />
               {it.state === "uploading" ? (

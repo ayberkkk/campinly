@@ -135,7 +135,7 @@ export function HeroSlider({ c, children }: { c: Carousel; children: React.React
       {/* Etiket: ihtiyaca bağlı süzülmüş listeye gider. Canlı bölge yalnızca otomatik geçiş yokken konuşur */}
       <div aria-live={paused ? "polite" : "off"} aria-atomic="true" className="pointer-events-none absolute inset-x-0 top-0 z-20">
         <div className="px-safe mx-auto max-w-6xl pt-[calc(env(safe-area-inset-top,0px)+5rem)] md:pt-24">
-          <div key={pos.index} className="hero-chip pointer-events-auto inline-flex items-stretch rounded-full bg-background text-foreground">
+          <div key={pos.index} data-manual={pos.manual || undefined} className="hero-chip pointer-events-auto inline-flex items-stretch rounded-full bg-background text-foreground">
             <Link
               href={active.href}
               className="group/chip flex h-10 items-center gap-2 rounded-full pr-3 pl-3.5 text-[0.9375rem] font-semibold outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
@@ -161,7 +161,7 @@ export function HeroSlider({ c, children }: { c: Carousel; children: React.React
               onClick={() => go(i)}
               className="group/dot relative flex h-11 w-8 items-center min-[22.5rem]:w-11 px-1 outline-none focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-white"
             >
-              <span className="relative block h-[3px] w-full overflow-hidden rounded-full bg-white/40 transition-[height] duration-150 group-hover/dot:h-[5px]">
+              <span className="relative block h-[3px] w-full overflow-hidden rounded-full bg-white/40 transition-[scale] duration-150 ease-out-strong group-hover/dot:scale-y-[1.67]">
                 {i === pos.index ? (
                   <span
                     key={pos.index}

@@ -150,7 +150,7 @@ export function buildMapStyle(base: StyleJSON, theme: MapTheme, pinTipOffset: nu
       paint: { "fill-color": p.primary, "fill-opacity": ["case", ["boolean", ["feature-state", "hover"], false], 0.14, 0.02] },
     },
     { id: "regions-line", type: "line", source: SRC_REGIONS, maxzoom: REGIONS_MAX_ZOOM, layout: round, paint: { "line-color": p.primary, "line-width": 1.4, "line-opacity": 0.5 } },
-    // Seçili alanın dışı soluklaşır, sınırı çizilir
+    // Seçili alanın dışı soluklaşır, sınırı çizilir (opaklık campsite-map.tsx MASK_OPACITY ile aynı; giriş solması orada)
     { id: "area-mask", type: "fill", source: SRC_AREA_MASK, paint: { "fill-color": p.paper, "fill-opacity": 0.62, "fill-antialias": false } },
     { id: "area-halo", type: "line", source: SRC_AREA, layout: round, paint: { "line-color": p.halo, "line-width": 6 } },
     { id: "area-line", type: "line", source: SRC_AREA, layout: round, paint: { "line-color": p.primary, "line-width": 2.5 } },

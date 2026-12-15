@@ -36,7 +36,7 @@ export function SubscribeButton({ topicId, initialOn }: { topicId: string; initi
   return (
     <span className="inline-flex flex-wrap items-center gap-x-1">
       <button type="button" onClick={toggle} aria-disabled={pending || undefined} aria-pressed={on} className={cn(chip, "border aria-disabled:opacity-60", on && "bg-accent text-primary")}>
-        <span key={on ? "on" : "off"} className="inline-flex animate-in duration-150 fade-in zoom-in-75 motion-reduce:animate-none">
+        <span key={on ? "on" : "off"} className="inline-flex animate-in duration-150 ease-out-strong fade-in zoom-in-95 motion-reduce:animate-none">
           <Icon className="size-4" aria-hidden />
         </span>
         {on ? "Takip ediliyor" : "Konuyu takip et"}

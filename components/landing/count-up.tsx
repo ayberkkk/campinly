@@ -13,10 +13,12 @@ const DURATION_MS = 1100
  */
 export function CountUp({ value }: { value: number }) {
   const ref = useRef<HTMLSpanElement>(null)
+  // Bir kez saydıysa (ya da sayım yarıda kaldıysa) sayfaya dönüşte (Activity yeniden gösterimi) baştan saymaz
+  const done = useRef(false)
 
   useEffect(() => {
     const el = ref.current
-    if (!el || !("IntersectionObserver" in window) || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+    if (!el || done.current || !("IntersectionObserver" in window) || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
     if (el.getBoundingClientRect().top < window.innerHeight) return
     el.textContent = "0"
     let frame = 0
@@ -24,6 +26,7 @@ export function CountUp({ value }: { value: number }) {
       ([e]) => {
         if (!e.isIntersecting) return
         io.disconnect()
+        done.current = true
         const start = performance.now()
         const tick = (now: number) => {
           const t = Math.min(1, Math.max(0, (now - start) / DURATION_MS))
@@ -44,8 +47,12 @@ export function CountUp({ value }: { value: number }) {
 
   return (
     <>
-      <span ref={ref} aria-hidden="true">
-        {formatCount(value)}
+      {/* Görünmez son değer genişliği tutar: sayarken sütun genişleyip yanındakileri kaydırmaz */}
+      <span aria-hidden="true" className="inline-grid">
+        <span className="invisible col-start-1 row-start-1">{formatCount(value)}</span>
+        <span ref={ref} className="col-start-1 row-start-1">
+          {formatCount(value)}
+        </span>
       </span>
       <span className="sr-only">{formatCount(value)}</span>
     </>

@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import { useActionState, useRef } from "react"
+import { useActionState, useEffect, useRef } from "react"
 import { CircleCheck } from "lucide-react"
 
 import { FormMessage, SubmitButton, TextField, fieldErrorsOf, useFocusFirstInvalid } from "@/components/auth/form-parts"
@@ -33,17 +33,7 @@ export function CampsiteInfoForm({ slug, current }: { slug: string; current: Rec
   const v: Record<string, string | undefined> = state.values ?? current
   const err = (k: string) => fieldErrorsOf(state, k)
 
-  if (state.ok)
-    return (
-      <div role="status" className="rounded-2xl bg-secondary/60 p-6 text-center sm:p-8">
-        <CircleCheck className="mx-auto size-10 text-primary" aria-hidden="true" />
-        <h2 className="mt-3 font-display text-xl font-semibold">Teşekkürler, bilgiler bize ulaştı</h2>
-        <p className="mx-auto mt-2 max-w-[48ch] text-muted-foreground">{state.message}</p>
-        <Link href={`/kamp/${slug}`} className={buttonVariants({ size: "lg", className: "mt-5" })}>
-          Kamp sayfasına dön
-        </Link>
-      </div>
-    )
+  if (state.ok) return <SuccessPanel slug={slug} message={state.message} />
 
   return (
     <form ref={formRef} action={action} noValidate className="flex flex-col gap-9">
@@ -94,5 +84,23 @@ export function CampsiteInfoForm({ slug, current }: { slug: string; current: Rec
         Bilgileri gönder
       </SubmitButton>
     </form>
+  )
+}
+
+/** Gönderim sonrası teşekkür. Uzun form kısa panele dönüşür: panel görüş alanına getirilir ve kısa bir girişle belirir. */
+function SuccessPanel({ slug, message }: { slug: string; message?: string }) {
+  const ref = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    ref.current?.scrollIntoView({ block: "center" })
+  }, [])
+  return (
+    <div ref={ref} role="status" className="rounded-2xl bg-secondary/60 p-6 text-center sm:p-8 animate-in fade-in-0 slide-in-from-bottom-2 duration-200 ease-out-strong">
+      <CircleCheck className="mx-auto size-10 text-primary" aria-hidden="true" />
+      <h2 className="mt-3 font-display text-xl font-semibold">Teşekkürler, bilgiler bize ulaştı</h2>
+      <p className="mx-auto mt-2 max-w-[48ch] text-muted-foreground">{message}</p>
+      <Link href={`/kamp/${slug}`} className={buttonVariants({ size: "lg", className: "mt-5" })}>
+        Kamp sayfasına dön
+      </Link>
+    </div>
   )
 }

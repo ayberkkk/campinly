@@ -79,6 +79,15 @@ type Props = {
  * MapLibre sarmalayıcı: stil çalışma zamanında Campinly paletine boyanır (lib/map/map-style.ts).
  * Küme/pin durumu tamamen harita içinde; React yalnızca veri, seçili kimlik ve konumu verir.
  */
+/**
+ * Kamera süreleri (ms) tek yerde. Seçim en sık iş: kısa tutulur.
+ * Hareket azaltılmışsa çağıranlar 0 verir.
+ */
+const CAMERA_MS = { select: 400, cluster: 450, fit: 600, restore: 600, area: 600, zoomStep: 250 } as const
+/** Seçili alanın dışını soluklaştıran maske: hedef opaklık (lib/map/map-style.ts "area-mask") ve giriş solması */
+const MASK_OPACITY = 0.62
+const MASK_FADE_MS = 200
+
 export function CampsiteMap({
   ref,
   data,
@@ -128,7 +137,7 @@ export function CampsiteMap({
         center: [lng, lat],
         zoom: Math.max(cur, Math.min(opts?.zoom ?? 11, cur + 3)),
         offset: [0, -(opts?.offsetY ?? 0)],
-        duration: reduce ? 0 : 700,
+        duration: reduce ? 0 : CAMERA_MS.select,
         essential: true,
       })
     },
@@ -141,7 +150,7 @@ export function CampsiteMap({
           [bbox[0], bbox[1]],
           [bbox[2], bbox[3]],
         ],
-        { padding: { top: 90, left: 40, right: 40, bottom: opts?.bottom ?? 40 }, maxZoom: opts?.maxZoom ?? 12, duration: reduce ? 0 : 800 }
+        { padding: { top: 90, left: 40, right: 40, bottom: opts?.bottom ?? 40 }, maxZoom: opts?.maxZoom ?? 12, duration: reduce ? 0 : CAMERA_MS.fit }
       )
     },
     getCamera: () => {
@@ -154,12 +163,12 @@ export function CampsiteMap({
       const map = mapRef.current
       if (!map) return
       const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches
-      map.easeTo({ center: [cam.lng, cam.lat], zoom: cam.zoom, duration: reduce ? 0 : 600, essential: true })
+      map.easeTo({ center: [cam.lng, cam.lat], zoom: cam.zoom, duration: reduce ? 0 : CAMERA_MS.restore, essential: true })
     },
     zoomBy: (delta) => {
       const map = mapRef.current
       if (!map) return
-      map.easeTo({ zoom: map.getZoom() + delta, duration: 250 })
+      map.easeTo({ zoom: map.getZoom() + delta, duration: CAMERA_MS.zoomStep })
     },
   }))
 
@@ -257,7 +266,7 @@ export function CampsiteMap({
             latest.current.onUserMove?.()
             try {
               const zoom = await src.getClusterExpansionZoom(f.properties.cluster_id as number)
-              map.easeTo({ center: (f.geometry as Point).coordinates as [number, number], zoom: zoom + 0.3, duration: 450 })
+              map.easeTo({ center: (f.geometry as Point).coordinates as [number, number], zoom: zoom + 0.3, duration: CAMERA_MS.cluster })
             } catch {
               map.easeTo({ center: e.lngLat, zoom: map.getZoom() + 2 })
             }
@@ -360,9 +369,14 @@ export function CampsiteMap({
     pushState(map, { data, selectedId, user })
   }, [data, selectedId, user, ready])
 
+  // Alan yokken seçilince dış maske bir anda kararmasın: kamera giderken kısa bir solmayla gelir
+  const hadArea = useRef(false)
   useEffect(() => {
     const map = mapRef.current
     if (!map || !ready) return
+    const appearing = Boolean(area) && !hadArea.current
+    hadArea.current = Boolean(area)
+    if (appearing) fadeInMask(map)
     pushAreas(map, { regions, area })
   }, [regions, area, ready])
 
@@ -375,29 +389,11 @@ export function CampsiteMap({
     map.fitBounds([[w, s], [e, n]], {
       padding: wide ? { top: 130, bottom: 48, left: 48, right: 72 } : { top: 124, bottom: 136, left: 16, right: 16 },
       maxZoom: 12,
-      duration: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 900,
+      duration: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : CAMERA_MS.area,
       essential: true,
     })
   }, [area, ready])
 
-  // Seçimde pinin "oturması": 180ms ölçek (hareket tercihine saygılı)
-  useEffect(() => {
-    const map = mapRef.current
-    if (!map || !ready || !selectedId) return
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
-    let raf = 0
-    const start = performance.now()
-    const tick = (now: number) => {
-      const t = Math.min(1, (now - start) / 220)
-      // easeOutBack: hafif aşım
-      const c1 = 1.4
-      const e = 1 + (c1 + 1) * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2)
-      if (map.getLayer(LYR_SELECTED)) map.setLayoutProperty(LYR_SELECTED, "icon-size", 0.6 + 0.4 * e)
-      if (t < 1) raf = requestAnimationFrame(tick)
-    }
-    raf = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(raf)
-  }, [selectedId, ready])
 
   return (
     <div className={cn("relative size-full overflow-hidden bg-secondary", className)}>
@@ -417,6 +413,20 @@ export function CampsiteMap({
         </div>
       ) : null}
     </div>
+  )
+}
+
+function fadeInMask(map: MapLibreMap) {
+  if (!map.getLayer("area-mask") || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+  map.setPaintProperty("area-mask", "fill-opacity-transition", { duration: 0, delay: 0 })
+  map.setPaintProperty("area-mask", "fill-opacity", 0)
+  // Opaklık 0 bir karede uygulansın, sonra hedefe geçiş başlasın
+  requestAnimationFrame(() =>
+    requestAnimationFrame(() => {
+      if (!map.getLayer("area-mask")) return
+      map.setPaintProperty("area-mask", "fill-opacity-transition", { duration: MASK_FADE_MS, delay: 0 })
+      map.setPaintProperty("area-mask", "fill-opacity", MASK_OPACITY)
+    })
   )
 }
 

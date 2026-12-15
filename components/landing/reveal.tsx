@@ -24,6 +24,8 @@ export function Reveal({
   useLayoutEffect(() => {
     const el = ref.current
     if (!el) return
+    // Activity yeniden gösterimi (cacheComponents, sayfaya geri dönüş): bir kez oynamış bölüm yeniden saklanmaz
+    if (el.dataset.reveal === "in" || el.dataset.reveal === "seen") return
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) {
       el.dataset.reveal = "seen"
       return

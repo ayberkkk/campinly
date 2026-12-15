@@ -73,11 +73,6 @@
   --ease-in-out-strong: cubic-bezier(0.77, 0, 0.175, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 
-  /* View Transitions Timing */
-  --duration-exit: 150ms;
-  --duration-enter: 210ms;
-  --duration-move: 400ms;
-
   --animate-contour-in: contour-in 900ms var(--ease-out-strong) both;
   @keyframes contour-in {
     from {
@@ -88,96 +83,6 @@
       opacity: 1;
       transform: scale(1);
     }
-  }
-
-  /* View Transition Keyframes */
-  @keyframes fade {
-    from { opacity: 0; }
-    to { opacity: 1; }
-  }
-
-  @keyframes slide {
-    from { translate: var(--slide-offset); }
-    to { translate: 0; }
-  }
-
-  @keyframes slide-y {
-    from { transform: translateY(var(--slide-y-offset, 10px)); }
-    to { transform: translateY(0); }
-  }
-}
-
-/* View Transition Styles */
-::view-transition-old(root) {
-  display: none;
-}
-::view-transition-new(root) {
-  animation: none;
-}
-
-::view-transition-old(.fade-out) {
-  animation: var(--duration-exit) ease-in fade reverse;
-}
-::view-transition-new(.fade-in) {
-  animation: var(--duration-enter) ease-out var(--duration-exit) both fade;
-}
-
-::view-transition-old(.slide-down) {
-  animation:
-    var(--duration-exit) ease-out both fade reverse,
-    var(--duration-exit) ease-out both slide-y reverse;
-}
-::view-transition-new(.slide-up) {
-  animation:
-    var(--duration-enter) ease-in var(--duration-exit) both fade,
-    var(--duration-move) ease-in both slide-y;
-}
-
-/* Directional Navigation */
-::view-transition-old(.nav-forward) {
-  --slide-offset: -60px;
-  animation:
-    var(--duration-exit) ease-in both fade reverse,
-    var(--duration-move) ease-in-out both slide reverse;
-}
-::view-transition-new(.nav-forward) {
-  --slide-offset: 60px;
-  animation:
-    var(--duration-enter) ease-out var(--duration-exit) both fade,
-    var(--duration-move) ease-in-out both slide;
-}
-
-::view-transition-old(.nav-back) {
-  --slide-offset: 60px;
-  animation:
-    var(--duration-exit) ease-in both fade reverse,
-    var(--duration-move) ease-in-out both slide reverse;
-}
-::view-transition-new(.nav-back) {
-  --slide-offset: -60px;
-  animation:
-    var(--duration-enter) ease-out var(--duration-exit) both fade,
-    var(--duration-move) ease-in-out both slide;
-}
-
-/* Shared Element Morph */
-::view-transition-group(.morph) {
-  animation-duration: var(--duration-move);
-}
-::view-transition-image-pair(.morph) {
-  animation-name: via-blur;
-}
-@keyframes via-blur {
-  30% { filter: blur(3px); }
-}
-
-/* Reduced Motion */
-@media (prefers-reduced-motion: reduce) {
-  ::view-transition-old(*),
-  ::view-transition-new(*),
-  ::view-transition-group(*) {
-    animation-duration: 0s !important;
-    animation-delay: 0s !important;
   }
 }
 
@@ -307,14 +212,22 @@
     outline-offset: 2px;
   }
 
+  /* Hareket azaltma: yer değiştirme ve ölçek kapanır; opaklık/renk geri bildirimi ve döner/nabız
+     bekleme göstergeleri kalır ("daha az ve yumuşak", sıfır değil). */
   @media (prefers-reduced-motion: reduce) {
     *,
     ::before,
     ::after {
-      animation-duration: 0.01ms !important;
-      animation-iteration-count: 1 !important;
-      transition-duration: 0.01ms !important;
+      transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, opacity, box-shadow !important;
       scroll-behavior: auto !important;
+      --tw-enter-translate-x: 0 !important;
+      --tw-enter-translate-y: 0 !important;
+      --tw-enter-scale: 1 !important;
+      --tw-enter-rotate: 0 !important;
+      --tw-exit-translate-x: 0 !important;
+      --tw-exit-translate-y: 0 !important;
+      --tw-exit-scale: 1 !important;
+      --tw-exit-rotate: 0 !important;
     }
   }
 }
@@ -435,8 +348,20 @@ body:has([data-fullbleed]:not([style*="display: none"], [style*="display: none"]
 /* Site başlığı. Ana sayfa: en üstteyken fotoğrafın üstünde saydam ve beyaz, kaydırınca cam hap */
 [data-header-inner] {
   transition:
-    background-color 220ms var(--ease-out-strong),
-    box-shadow 220ms var(--ease-out-strong);
+    background-color 220ms ease,
+    box-shadow 220ms ease,
+    -webkit-backdrop-filter 220ms ease,
+    backdrop-filter 220ms ease;
+}
+/* Kaydırınca beyaz ↔ koyu metin zeminle birlikte geçer (miras alan metin ve simgeler) */
+body > header {
+  transition: color 220ms ease;
+}
+/* Başlıktaki arama kahramanın araması kaybolunca kısa bir solmayla gelir (visibility gizlerken sona kadar bekler) */
+[data-header-search] {
+  transition:
+    opacity 150ms var(--ease-out-strong),
+    visibility 150ms;
 }
 body:has([data-landing]:not([style*="display: none"], [style*="display: none"] *)) > header {
   margin-bottom: calc(-4.5rem - env(safe-area-inset-top, 0px));
@@ -459,6 +384,7 @@ body:has([data-landing]:not([style*="display: none"], [style*="display: none"] *
 /* Kahramanın kendi araması görünürken başlıktaki arama ve dar ekran satırı gizli */
 body:has([data-landing]:not([style*="display: none"], [style*="display: none"] *)) > header:not([data-scrolled="true"]) [data-header-search] {
   visibility: hidden;
+  opacity: 0;
 }
 body:has([data-landing]:not([style*="display: none"], [style*="display: none"] *)) > [data-header-search],
 body:has(.atlas:not([style*="display: none"], [style*="display: none"] *)) > [data-header-search],
@@ -512,8 +438,9 @@ body:has([data-forum-page]:not([style*="display: none"], [style*="display: none"
   background-color: var(--background);
   color: var(--foreground);
 }
-/* Giriş sahnesi: gece fotoğrafı bir kez, lamba yanar gibi aydınlanır (yalnızca opaklık) */
-.forum-dusk {
+/* Giriş sahnesi: gece fotoğrafı sayfa yüklemesi başına bir kez, lamba yanar gibi aydınlanır (yalnızca opaklık).
+   Bitince <html data-forum-dusk="done"> olur; /forum'a dönüşte (Activity yeniden gösterimi dahil) tekrar oynamaz. */
+html:not([data-forum-dusk="done"]) .forum-dusk {
   animation: forum-dusk 1100ms var(--ease-out-strong) both;
 }
 @keyframes forum-dusk {
@@ -620,6 +547,10 @@ body:has([data-forum-page]:not([style*="display: none"], [style*="display: none"
   }
   .hero-chip {
     animation: rv-rise 560ms var(--ease-out-strong) 350ms backwards;
+  }
+  /* Elle (tık/klavye) geçişte etiket beklemez: yalnızca kısa bir solma */
+  .hero-chip[data-manual] {
+    animation: rv-fade 150ms ease-out backwards;
   }
   @keyframes hero-kb {
     from {
@@ -799,7 +730,7 @@ body:has([data-forum-page]:not([style*="display: none"], [style*="display: none"
     animation-delay: 1350ms;
   }
   .land-pin {
-    animation: land-pin 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: land-pin 520ms var(--ease-out-strong) both;
     animation-delay: calc(1650ms + var(--i, 0) * 170ms);
   }
   .land-fade {
@@ -820,7 +751,7 @@ body:has([data-forum-page]:not([style*="display: none"], [style*="display: none"
     animation-delay: 1050ms;
   }
   [data-reveal="in"] .land-pin {
-    animation: land-pin 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: land-pin 520ms var(--ease-out-strong) both;
     animation-delay: calc(1350ms + var(--i, 0) * 170ms);
   }
   [data-reveal="in"] .land-fade {

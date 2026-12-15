@@ -156,7 +156,7 @@ export function FormMessage({ state, className }: { state: ActionState; classNam
       ref={ref}
       role={ok ? "status" : "alert"}
       className={cn(
-        "flex scroll-mt-24 scroll-mb-24 items-start gap-2.5 rounded-lg border px-3.5 py-3 text-[0.9375rem] leading-snug",
+        "flex scroll-mt-24 scroll-mb-24 items-start gap-2.5 rounded-lg border px-3.5 py-3 text-[0.9375rem] leading-snug animate-in fade-in-0 slide-in-from-top-1 duration-200 ease-out-strong",
         ok ? "border-primary/30 bg-primary/10 text-foreground" : "border-destructive/40 bg-destructive/10 text-foreground",
         className
       )}

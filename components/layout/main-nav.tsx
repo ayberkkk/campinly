@@ -95,7 +95,7 @@ export function MainNav({ variant }: { variant: "tabs" | "inline" }) {
             <>
               <span
                 className={cn(
-                  "flex h-6 items-center justify-center transition-[scale] duration-150 ease-out-strong group-active/tab:scale-90"
+                  "flex h-6 items-center justify-center transition-[scale] duration-150 ease-out-strong group-active/tab:scale-[0.95]"
                 )}
               >
                 <Icon className="size-5" strokeWidth={active ? 2.4 : 1.9} aria-hidden="true" />

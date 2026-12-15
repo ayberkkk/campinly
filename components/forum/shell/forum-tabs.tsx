@@ -33,7 +33,7 @@ export function ForumTabsBar({ pathname }: { pathname: string | null }) {
               >
                 <span
                   className={cn(
-                    "grid h-7 w-12 place-items-center rounded-full transition-[background-color,scale] duration-150 ease-out-strong group-active/tab:scale-90",
+                    "grid h-7 w-12 place-items-center rounded-full transition-[background-color,scale] duration-150 ease-out-strong group-active/tab:scale-[0.95]",
                     primary ? "bg-ember text-ember-foreground" : active && "bg-accent"
                   )}
                 >

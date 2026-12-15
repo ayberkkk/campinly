@@ -21,7 +21,11 @@ export function FinalCta({ c }: { c: LandingContent["finalCta"] }) {
   return (
     <section aria-labelledby="son-baslik" className="relative isolate overflow-hidden bg-[#0e1a16] text-white">
       {ANSWERS.map((a, i) => (
-        <Image key={a.src} src={a.src} alt="" fill sizes="100vw" style={{ objectPosition: a.position }} className={cn("-z-20 object-cover transition-opacity duration-500 ease-out", i === active ? "opacity-100" : "opacity-0")} />
+        <Image key={a.src} src={a.src} alt="" fill sizes="100vw" style={{ objectPosition: a.position }} className={cn(
+            "object-cover transition-opacity",
+            // Gelen görsel üstte belirir; giden, geçiş bitene kadar altta dolu kalır (arada koyu zemin görünmez)
+            i === active ? "-z-15 opacity-100 duration-500 ease-out" : "-z-20 opacity-0 delay-500 duration-0"
+          )} />
       ))}
       <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-r from-black/80 via-black/60 to-black/25" />
       <div className="px-safe mx-auto flex min-h-[36rem] max-w-6xl flex-col justify-center py-16 md:min-h-[42rem] md:py-24">
