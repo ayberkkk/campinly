@@ -1,11 +1,11 @@
-import type { MetadataRoute } from "next"
+import "server-only"
 import { cacheLife, cacheTag } from "next/cache"
-import { connection } from "next/server"
 import { CAMP_SET_TAGS } from "@/lib/seo/tags"
 import { forumTags } from "@/lib/services/forum"
-import { loadSitemapEntries, staticSitemapEntries } from "@/lib/services/sitemap-data"
+import { loadSitemapEntries, staticSitemapEntries, type SitemapEntry } from "@/lib/services/sitemap-data"
 
-async function buildSitemap(): Promise<MetadataRoute.Sitemap> {
+/** Dizin ve tür dosyaları aynı önbellekli listeyi böler; veritabanı saatte bir kez okunur. */
+export async function cachedSitemapEntries(): Promise<SitemapEntry[]> {
   "use cache"
   // forum:index: konu açma/silme/yanıt/düzenleme tazeler (beğeni tazelemez); yeniden üretim yalnızca sonraki istekte (tembel).
   cacheTag(...CAMP_SET_TAGS, forumTags.index)
@@ -19,10 +19,4 @@ async function buildSitemap(): Promise<MetadataRoute.Sitemap> {
     if (process.env.NEXT_PHASE !== "phase-production-build") console.error("[sitemap] okunamadı, yalnızca statik girdiler", err)
     return staticSitemapEntries()
   }
-}
-
-export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  // Derlemede üretilmesin: imajda veritabanı yok; yeniden başlatmadan sonraki ilk istek 8 adreslik boş haritayı alıyordu.
-  await connection()
-  return buildSitemap()
 }
