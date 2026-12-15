@@ -612,6 +612,288 @@
       "changes": {
         "hasWater": false
       }
+    },
+    {
+      "osm": "node/10773706590",
+      "name": "Karavan Park Alani",
+      "sources": [
+        "https://www.openstreetmap.org/node/10773706590"
+      ],
+      "changes": {
+        "hasShower": true,
+        "hasToilet": true,
+        "fee": "PAID"
+      }
+    },
+    {
+      "osm": "node/5514944452",
+      "name": "İsimsiz kamp alanı",
+      "sources": [
+        "https://www.openstreetmap.org/node/5514944452"
+      ],
+      "changes": {
+        "fee": "FREE"
+      }
+    },
+    {
+      "osm": "node/3688361604",
+      "name": "Ahmet Ağa Çiftliği",
+      "sources": [
+        "https://www.openstreetmap.org/node/3688361604"
+      ],
+      "changes": {
+        "hasElectricity": false,
+        "hasShower": true,
+        "hasToilet": true
+      }
+    },
+    {
+      "osm": "node/12097658047",
+      "name": "İsimsiz kamp alanı",
+      "sources": [
+        "https://www.openstreetmap.org/node/12097658047"
+      ],
+      "changes": {
+        "fee": "FREE"
+      }
+    },
+    {
+      "osm": "node/10790320897",
+      "name": "Karavan Park",
+      "sources": [
+        "https://www.openstreetmap.org/node/10790320897"
+      ],
+      "changes": {
+        "fee": "FREE",
+        "hasElectricity": true,
+        "hasShower": true
+      }
+    },
+    {
+      "osm": "relation/14405250",
+      "name": "Panorama Camping",
+      "sources": [
+        "https://www.openstreetmap.org/relation/14405250"
+      ],
+      "changes": {
+        "hasElectricity": true,
+        "hasShower": true,
+        "hasToilet": true
+      }
+    },
+    {
+      "osm": "way/1534820884",
+      "name": "Bakap Karavan Parkı",
+      "sources": [
+        "https://www.ankara.bel.tr/proje/ataturk-tarimsal-arastirma-ciftligi-bakap-48"
+      ],
+      "changes": {
+        "petsAllowed": true,
+        "tentsAllowed": true,
+        "caravansAllowed": true
+      }
+    },
+    {
+      "osm": "node/6872676905",
+      "name": "Anatolia Restaurant Hotel Bungalow Camping",
+      "sources": [
+        "https://www.anatoliaturizm.com.tr/anatolia-camping/"
+      ],
+      "changes": {
+        "hasWater": true,
+        "hasElectricity": true,
+        "hasToilet": true
+      }
+    },
+    {
+      "osm": "node/26861216",
+      "name": "Altın Kamp",
+      "sources": [
+        "http://www.altincamp.com/tr/aboutus.html"
+      ],
+      "changes": {
+        "tentsAllowed": true,
+        "caravansAllowed": true
+      }
+    },
+    {
+      "osm": "node/12384312750",
+      "name": "Bozcaada Camping",
+      "sources": [
+        "http://campingbozcaada.com/",
+        "http://campingbozcaada.com/kamp-kurallari/"
+      ],
+      "changes": {
+        "hasElectricity": true,
+        "hasShower": true,
+        "hasToilet": true,
+        "petsAllowed": true,
+        "tentsAllowed": true,
+        "caravansAllowed": true,
+        "fee": "PAID"
+      }
+    },
+    {
+      "osm": "node/3672373486",
+      "name": "Troia Camping",
+      "sources": [
+        "http://www.troiapension.com/caravan-camping.html"
+      ],
+      "changes": {
+        "hasElectricity": true,
+        "hasShower": true,
+        "hasToilet": true,
+        "tentsAllowed": true,
+        "caravansAllowed": true
+      }
+    },
+    {
+      "osm": "node/4322875973",
+      "name": "Yıldızkoy Camping",
+      "sources": [
+        "https://www.yildizkoy.com/kamp"
+      ],
+      "changes": {
+        "hasShower": true,
+        "hasToilet": true,
+        "petsAllowed": true,
+        "tentsAllowed": true,
+        "caravansAllowed": true,
+        "fee": "PAID"
+      }
+    },
+    {
+      "osm": "way/1189684552",
+      "name": "Agora Sanat Köyü",
+      "sources": [
+        "https://sanatagora.com/"
+      ],
+      "changes": {
+        "hasShower": true,
+        "tentsAllowed": true,
+        "caravansAllowed": true
+      }
+    },
+    {
+      "osm": "way/1576512087",
+      "name": "Gökkuşağı Karavan & Kamp Parkı",
+      "sources": [
+        "https://gokkusagikaravankamp.com/hakk-m-zda"
+      ],
+      "changes": {
+        "hasWater": true,
+        "hasElectricity": true,
+        "hasShower": true,
+        "hasToilet": true,
+        "caravansAllowed": true
+      }
+    },
+    {
+      "osm": "node/5763646611",
+      "name": "Sahil Kamp İstanbul",
+      "sources": [
+        "https://www.sahilkampistanbul.com/"
+      ],
+      "changes": {
+        "tentsAllowed": true,
+        "caravansAllowed": true,
+        "fee": "PAID",
+        "feeNote": "Kendi çadırınla 500 TL, karavan parkı 800 TL (kampın sitesi, Aralık 2026)"
+      }
+    },
+    {
+      "osm": "node/13353974001",
+      "name": "Camp Rumelifeneri Karavan Kampi",
+      "sources": [
+        "https://www.camprumelifeneri.com/"
+      ],
+      "changes": {
+        "hasWater": true,
+        "hasElectricity": true,
+        "hasShower": true,
+        "hasToilet": true,
+        "caravansAllowed": true
+      }
+    },
+    {
+      "osm": "node/14442273740",
+      "name": "The Glen Karavan Park",
+      "sources": [
+        "https://theglenpark.com/"
+      ],
+      "changes": {
+        "feeNote": "Karavan gecelik 1.400 TL'den (kampın sitesi, Aralık 2026)"
+      }
+    },
+    {
+      "osm": "node/11123621721",
+      "name": "Elit Campingplatz/Zeltplatz",
+      "sources": [
+        "https://elitclubcesme.com/karavan-%26-kamp-alan%C4%B1"
+      ],
+      "changes": {
+        "hasElectricity": true,
+        "hasShower": true,
+        "hasToilet": true,
+        "petsAllowed": true,
+        "tentsAllowed": true,
+        "caravansAllowed": true
+      }
+    },
+    {
+      "osm": "node/11907088269",
+      "name": "Alanes Camping",
+      "sources": [
+        "https://www.alanescamping.com/"
+      ],
+      "changes": {
+        "hasElectricity": true,
+        "hasShower": true,
+        "hasToilet": true,
+        "tentsAllowed": true
+      }
+    },
+    {
+      "osm": "node/4418395089",
+      "name": "Baskonus Yaylasi Karavan Parki",
+      "sources": [
+        "https://www.baskonusyaylasi.com/detay/1009/cadir-karavan-kampi"
+      ],
+      "changes": {
+        "hasWater": true,
+        "hasElectricity": true,
+        "hasToilet": true,
+        "tentsAllowed": true,
+        "caravansAllowed": true,
+        "fee": "PAID",
+        "feeNote": "Kendi çadırınla çadır başı 900 TL, karavan 1.500 TL gecelik; elektrik, su ve WC dahil (tesisin sitesi, Aralık 2026)"
+      }
+    },
+    {
+      "osm": "node/14094182101",
+      "name": "Danzi Camping",
+      "sources": [
+        "https://danzicamping.com/"
+      ],
+      "changes": {
+        "hasShower": true,
+        "hasToilet": true,
+        "tentsAllowed": true,
+        "caravansAllowed": true
+      }
+    },
+    {
+      "osm": "node/10542646531",
+      "name": "Danzi Camping",
+      "sources": [
+        "https://danzicamping.com/"
+      ],
+      "changes": {
+        "hasShower": true,
+        "hasToilet": true,
+        "tentsAllowed": true,
+        "caravansAllowed": true
+      }
     }
   ],
   "hide": [
@@ -701,6 +983,56 @@
       "osm": "node/14091402601",
       "name": "Limonata",
       "domain": "limonatabungalov.com"
+    },
+    {
+      "osm": "node/8984501901",
+      "name": "Ağlayan Şelale Kamping",
+      "domain": "aglayanselale.com"
+    },
+    {
+      "osm": "node/6037731368",
+      "name": "Özgür Plaj Kamp",
+      "domain": "ozgurplajkamp.com"
+    },
+    {
+      "osm": "node/6092745217",
+      "name": "Baskent",
+      "domain": "baskentdemiralanotel.com"
+    },
+    {
+      "osm": "node/14120686401",
+      "name": "Melenagzi",
+      "domain": "tumisyeri.com.de"
+    },
+    {
+      "osm": "node/1519694410",
+      "name": "Orient Camping",
+      "domain": "orientcamping.com"
+    },
+    {
+      "osm": "node/26861213",
+      "name": "Akçakıl",
+      "domain": "akcakilcamping.com"
+    },
+    {
+      "osm": "node/13372077401",
+      "name": "Cayeli/Rize",
+      "domain": "limankoycafecamp.com.tr"
+    },
+    {
+      "osm": "node/6539882487",
+      "name": "Cevizli Bahçe Kahvaltı ve Kamp Alanı",
+      "domain": "kapilicinar.com"
+    },
+    {
+      "osm": "node/9021551718",
+      "name": "Troltunga Camping - Kazdağları",
+      "domain": "troltunga.com"
+    },
+    {
+      "osm": "node/4321079162",
+      "name": "Seyir Defteri",
+      "domain": "gokceadarehberim.com"
     }
   ]
 }
