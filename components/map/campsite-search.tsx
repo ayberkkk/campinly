@@ -67,7 +67,7 @@ export function CampsiteSearch({
     const t = setTimeout(async () => {
       setLoading(true)
       try {
-        const r = await fetchCampsites(new URLSearchParams({ q: trimmed, boyut: "6", sirala: "puan" }), ctl.signal)
+        const r = await fetchCampsites(new URLSearchParams({ q: trimmed, boyut: "6" }), ctl.signal)
         setCamps(r.items.slice(0, 6))
       } catch {
         if (!ctl.signal.aborted) setCamps([])
