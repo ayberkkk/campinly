@@ -138,6 +138,8 @@ enum NotificationType {
   SUGGESTION_REJECTED
   CAMPSITE_EDIT_APPROVED
   CAMPSITE_EDIT_REJECTED
+  CLAIM_APPROVED
+  CLAIM_REJECTED
 }
 
 enum ImportRunStatus {
@@ -200,6 +202,9 @@ model User {
   reviewedCampsites  Campsite[]          @relation("CampsiteReviewer")
   campsiteEdits      CampsiteEdit[]      @relation("CampsiteEditSubmitter")
   reviewedEdits      CampsiteEdit[]      @relation("CampsiteEditReviewer")
+  ownedCampsites     Campsite[]          @relation("CampsiteOwner")
+  campsiteClaims     CampsiteClaim[]     @relation("CampsiteClaimant")
+  reviewedClaims     CampsiteClaim[]     @relation("CampsiteClaimReviewer")
 
   @@index([role])
   @@index([status])
@@ -391,6 +396,9 @@ model Campsite {
   mergedFrom  Campsite[] @relation("CampsiteMerge")
   submittedBy User?      @relation("CampsiteSubmitter", fields: [submittedById], references: [id])
   reviewedBy  User?      @relation("CampsiteReviewer", fields: [reviewedById], references: [id])
+  /// Doğrulanmış işletmeci (en fazla bir). Kimliği herkese açık hiçbir yüzeyde gösterilmez.
+  ownerId     String?
+  owner       User?      @relation("CampsiteOwner", fields: [ownerId], references: [id], onDelete: SetNull)
 
   redirects   CampsiteRedirect[]
   reviews     Review[]
@@ -399,6 +407,7 @@ model Campsite {
   photos      Photo[]            @relation("CampsitePhotos")
   forumTopics ForumTopic[]
   edits       CampsiteEdit[]
+  claims      CampsiteClaim[]
 
   @@unique([osmType, osmId])
   @@index([location], type: Gist)
@@ -406,6 +415,7 @@ model Campsite {
   @@index([status, provinceId])
   @@index([status, ratingAvg])
   @@index([districtId])
+  @@index([ownerId])
 }
 
 /// "Farklı yerler": mükerrer aday çiftini kalıcı olarak gizler. (aId < bId) sıralı çift.
@@ -782,6 +792,45 @@ model CampsiteEdit {
   @@index([status, createdAt])
   @@index([campsiteId])
   @@index([submittedById, status])
+}
+
+enum CampsiteClaimStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  REVOKED
+}
+
+enum CampsiteClaimRole {
+  OWNER
+  MANAGER
+  STAFF
+}
+
+/// "Burası benim işletmem" başvurusu (moderatör elle doğrular). Kişisel veri: yalnızca yönetim ve başvuran görür.
+model CampsiteClaim {
+  id              String                @id @default(cuid())
+  campsiteId      String
+  userId          String
+  status          CampsiteClaimStatus   @default(PENDING)
+  contactName     String
+  role            CampsiteClaimRole
+  phone           String
+  /// Moderatöre not (≤500, bağlantısız).
+  note            String?
+  /// unverifiable | not_owner | duplicate | other | other_approved (lib/admin-labels.ts)
+  rejectionReason String?
+  reviewedById    String?
+  reviewedAt      DateTime?
+  createdAt       DateTime              @default(now())
+
+  campsite   Campsite @relation(fields: [campsiteId], references: [id], onDelete: Cascade)
+  user       User     @relation("CampsiteClaimant", fields: [userId], references: [id], onDelete: Cascade)
+  reviewedBy User?    @relation("CampsiteClaimReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+
+  @@index([status, createdAt])
+  @@index([campsiteId])
+  @@index([userId, status])
 }
 
 model Report {

@@ -11,6 +11,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { can } from "@/lib/authz"
 import { toAuthzUser } from "@/lib/auth/session-user"
 import { prisma } from "@/lib/db"
+import { isCampsiteOwner } from "@/lib/services/campsite-claim"
 import { hasPendingEdit } from "@/lib/services/campsite-edit"
 import { campTitle } from "@/lib/ui/display-name"
 
@@ -31,15 +32,18 @@ async function Content({ params }: { params: PageProps<"/kamp/[slug]/bilgi">["pa
   const { title, unnamed } = campTitle(camp)
   const allowed = can(user, "campsite.suggest")
   const pending = allowed && (await hasPendingEdit(camp.id, user.id))
+  const owner = allowed && await isCampsiteOwner(camp.slug, user.id)
 
   return (
     <>
       <Link href={`/kamp/${camp.slug}`} className="prose-link inline-flex min-h-11 items-center">
         ← {title}
       </Link>
-      <h1 className="mt-2 text-title font-bold text-primary">Bilgiyi tamamla</h1>
+      <h1 className="mt-2 text-title font-bold text-primary">{owner ? "Kampının bilgisini güncelle" : "Bilgiyi tamamla"}</h1>
       <p className="mt-2 max-w-[56ch] text-muted-foreground">
-        {title} hakkında bildiklerini işaretle. Emin olmadığını “Bilmiyorum” bırak; tek bir cevap bile işe yarar.
+        {owner
+          ? `${title} kampının işletmecisi olarak onaylandın. Burada yaptığın değişiklikler moderasyon beklemeden hemen yayına girer.`
+          : `${title} hakkında bildiklerini işaretle. Emin olmadığını “Bilmiyorum” bırak; tek bir cevap bile işe yarar.`}
       </p>
       {pending ? (
         <p role="status" className="mt-4 rounded-lg bg-secondary/60 px-4 py-3 text-[0.9375rem]">
@@ -50,6 +54,7 @@ async function Content({ params }: { params: PageProps<"/kamp/[slug]/bilgi">["pa
         {allowed ? (
           <CampsiteInfoForm
             slug={camp.slug}
+            owner={owner}
             current={{
               hasWater: triValue(camp.hasWater),
               hasElectricity: triValue(camp.hasElectricity),

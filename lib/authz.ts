@@ -54,9 +54,11 @@ export const ACTIONS = [
   "suggestion.review",
   "campsite.edit",
   "report.handle",
+  "campsite.claim.review",
   // Yalnızca admin
   "forum.category.manage",
   "campsite.merge",
+  "campsite.claim.revoke",
   "osm.import",
   "google.match",
   "role.assign",
@@ -124,11 +126,13 @@ const MODERATOR_ACTIONS = new Set<Action>([
   "suggestion.review",
   "campsite.edit",
   "report.handle",
+  "campsite.claim.review",
 ])
 
 const ADMIN_ACTIONS = new Set<Action>([
   "forum.category.manage",
   "campsite.merge",
+  "campsite.claim.revoke",
   "osm.import",
   "google.match",
   "role.assign",

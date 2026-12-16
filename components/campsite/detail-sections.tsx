@@ -3,6 +3,7 @@ import { Suspense } from "react"
 import { ArrowRight, Camera, Check, CircleHelp, ExternalLink, Minus, Phone } from "lucide-react"
 
 import { PhotoGallery, type GalleryPhoto } from "@/components/campsite/photo-gallery"
+import { OwnerLine } from "@/components/campsite/owner-line"
 import { RatingStamp } from "@/components/campsite/rating-stamp"
 import { ReplyActions, ReviewActions } from "@/components/campsite/review-social"
 import { HelpfulCount } from "@/components/campsite/review-social-buttons"
@@ -225,6 +226,7 @@ export function AmenitiesSection({ c }: { c: CampsiteDetail }) {
           {missing > 0 ? "Bilgiyi tamamla" : "Düzeltme gönder"}
         </Link>
       </div>
+      <OwnerLine slug={c.slug} verifiedOwner={c.verifiedOwner} />
     </section>
   )
 }

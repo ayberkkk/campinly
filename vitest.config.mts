@@ -17,7 +17,8 @@ export default defineConfig({
   test: {
     environment: "node",
     include: ["**/*.test.ts"],
-    exclude: ["node_modules/**", ".next/**", "lib/generated/**"],
+    // .claude/ (git worktree'leri kendi node_modules'üyle) toplanırsa paket testleri de koşar ve takılır.
+    exclude: ["**/node_modules/**", ".next/**", "lib/generated/**", ".claude/**"],
     // Entegrasyon testleri ortak dev DB'yi kullanır; dosyalar sırayla çalışsın.
     fileParallelism: false,
     testTimeout: 30000,

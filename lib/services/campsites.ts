@@ -480,6 +480,8 @@ export type CampsiteDetail = CampsiteListItem & {
   capacity: number | null
   feeNote: string | null
   source: "OSM" | "OFFICIAL" | "USER"
+  /** Kampın doğrulanmış işletmecisi var mı ("Doğrulanmış işletme" işareti). Kimlik hiçbir yerde açılmaz. */
+  verifiedOwner: boolean
   osmUrl: string | null
   /** Ortalama (1-5) ya da hiç oy yoksa null. */
   subRatings: { cleanliness: number | null; quiet: number | null; safety: number | null; scenery: number | null; access: number | null }
@@ -559,6 +561,7 @@ type DetailRow = ListRow & {
   coverPhotoId: string | null
   status: string
   mergedIntoId: string | null
+  hasOwner: boolean
   updatedAt: Date
 }
 
@@ -575,7 +578,7 @@ export async function loadCampsiteBySlug(slug: string): Promise<CampsiteLookup> 
       c."fee"::text AS "fee", c."hasWater", c."hasElectricity", c."hasShower", c."hasToilet", c."petsAllowed", c."nearSea", c."forested",
       c."tentsAllowed", c."caravansAllowed", c."ratingAvg", c."ratingCount", c."reviewCount", c."stayCount", c."photoCount", c."coverPhotoId",
       c."description", c."address", c."website", c."phone", c."openingHours", c."capacity", c."feeNote", c."source"::text AS "source",
-      c."osmType"::text AS "osmType", c."osmId", c."subRatingAvgs", c."updatedAt",
+      c."osmType"::text AS "osmType", c."osmId", c."subRatingAvgs", c."updatedAt", (c."ownerId" IS NOT NULL) AS "hasOwner",
       p."name" AS "provName", p."slug" AS "provSlug", d."name" AS "distName", d."slug" AS "distSlug"
     FROM "Campsite" c
     LEFT JOIN "Province" p ON p."id" = c."provinceId"
@@ -670,6 +673,7 @@ export async function loadCampsiteBySlug(slug: string): Promise<CampsiteLookup> 
       capacity: c.capacity,
       feeNote: c.feeNote,
       source: c.source,
+      verifiedOwner: c.hasOwner,
       osmUrl: c.osmType && c.osmId !== null ? `https://www.openstreetmap.org/${c.osmType}/${c.osmId}` : null,
       subRatings: { cleanliness: subNum("cleanliness"), quiet: subNum("quiet"), safety: subNum("safety"), scenery: subNum("scenery"), access: subNum("access") },
       ratingHistogram: histogram,

@@ -12,10 +12,12 @@ import { CamperCard } from "@/components/account/camper-card"
 import { NotificationPrefsForm } from "@/components/account/notification-prefs-form"
 import { AccountPageShell } from "@/components/account/page-shell"
 import { AccountPanel } from "@/components/account/panel"
+import { MyBusinesses } from "@/components/account/my-businesses"
 import { ProfileForm } from "@/components/account/profile-form"
 import { ReviewNudge } from "@/components/account/review-nudge"
 import { getLandingData } from "@/components/landing/data"
 import { prisma } from "@/lib/db"
+import { listMyClaims } from "@/lib/services/campsite-claim"
 import { BADGES, listUserBadges } from "@/lib/services/badges"
 import { getUserContributionCounts, listStayedWithoutReview } from "@/lib/services/campsites"
 import { loadVisitedMap } from "@/lib/services/profile"
@@ -54,13 +56,14 @@ async function AccountInfo() {
     : null
   if (!me) return <p className="text-muted-foreground">Oturum bulunamadı. Lütfen tekrar giriş yap.</p>
 
-  const [counts, unreviewed, earned, suggestionCount, map, { outline }] = await Promise.all([
+  const [counts, unreviewed, earned, suggestionCount, map, { outline }, businesses] = await Promise.all([
     getUserContributionCounts(me.id),
     listStayedWithoutReview(me.id, 50),
     listUserBadges(me.id),
     countOwnSuggestions(me.id),
     loadVisitedMap(me.id),
     getLandingData(),
+    listMyClaims(me.id),
   ])
   const initial = me.displayName.trim().charAt(0).toLocaleUpperCase("tr") || "?"
   const photo = avatarUrl(me)
@@ -108,6 +111,8 @@ async function AccountInfo() {
           />
         </div>
       </AccountPanel>
+
+      <MyBusinesses data={businesses} />
 
       <AccountPanel id="oneri-baslik" title="Haritada eksik bir yer mi var?" lead="Bildiğin kamp alanını öner, inceleyip haritaya ekleyelim.">
         <p className="flex flex-wrap gap-x-5 gap-y-2">

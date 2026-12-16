@@ -91,6 +91,8 @@ export type CampsiteDetail = CampsiteListItem & {
   capacity: number | null
   feeNote: string | null
   source: "OSM" | "OFFICIAL" | "USER"
+  /** Kampın doğrulanmış işletmecisi var mı (kimlik açılmaz). */
+  verifiedOwner: boolean
   osmUrl: string | null
   subRatings: SubRatings
   ratingHistogram: [number, number, number, number, number]

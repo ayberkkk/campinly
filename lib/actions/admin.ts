@@ -18,9 +18,10 @@ import { GoogleDisabledError, GoogleLimitError } from "@/lib/services/google-pla
 import { dismissDuplicate } from "@/lib/services/admin/duplicates"
 import { deleteCategory, moveTopic, saveCategory } from "@/lib/services/admin/forum"
 import { clearForumGateCache, forgetForumGate } from "@/lib/forum-gate"
-import { CampsiteUnavailableError, CategoryInUseError, CategoryNameError, EditSelectionError, MergeError, OutsideTurkeyError, SuggestionStateError } from "@/lib/services/admin/errors"
+import { CampsiteUnavailableError, CategoryInUseError, CategoryNameError, ClaimConflictError, ClaimSelfApprovalError, ClaimStateError, ClaimUserInactiveError, EditSelectionError, MergeError, OutsideTurkeyError, SuggestionStateError } from "@/lib/services/admin/errors"
 import { mergeCampsites } from "@/lib/services/admin/merge"
 import { approveCampsiteEdit, rejectCampsiteEdit } from "@/lib/services/admin/campsite-edits"
+import { approveCampsiteClaim, rejectCampsiteClaim, revokeCampsiteClaim } from "@/lib/services/admin/campsite-claims"
 import { approveSuggestion, rejectSuggestion } from "@/lib/services/admin/suggestions"
 import {
   LANDING_PAYLOAD_MAX,
@@ -50,6 +51,7 @@ import {
   unsuspendUserSchema,
   warnUserSchema,
 } from "@/lib/validation/admin"
+import { approveClaimSchema, rejectClaimSchema, revokeClaimSchema } from "@/lib/validation/campsite-claim"
 import { ContentConflictError, LandingValidationError, saveLandingContent } from "@/lib/services/site-content"
 import type { LandingErrors, LandingInput } from "@/lib/content/landing-fields"
 import { CAMP_SET_TAGS } from "@/lib/seo/tags"
@@ -121,6 +123,10 @@ function mapError(err: unknown, values?: Record<string, string>): ActionState {
   if (err instanceof CampsiteUnavailableError) return { ok: false, message: "Kamp bulunamadı ya da bu işlem artık uygulanamaz. Sayfayı yenile.", values }
   if (err instanceof OutsideTurkeyError) return { ok: false, fieldErrors: { lat: ["Konum Türkiye sınırları içinde olmalı."] }, values }
   if (err instanceof SuggestionStateError) return { ok: false, message: "Bu öneri artık bekleyenler arasında değil. Sayfayı yenile.", values }
+  if (err instanceof ClaimStateError) return { ok: false, message: "Bu başvuru artık bu işleme uygun değil. Sayfayı yenile.", values }
+  if (err instanceof ClaimConflictError) return { ok: false, message: "Bu kampın bu arada bir işletmecisi oldu. Sayfayı yenile; bu başvuru reddedilmiş olabilir.", values }
+  if (err instanceof ClaimSelfApprovalError) return { ok: false, message: "Kendi başvurunu onaylayamazsın; başka bir yönetici onaylamalı.", values }
+  if (err instanceof ClaimUserInactiveError) return { ok: false, message: "Başvuran üye artık aktif değil ya da e-postası doğrulanmamış; onaylanamaz. Başvuruyu reddedebilirsin.", values }
   if (err instanceof EditSelectionError) return { ok: false, message: "Uygulanacak en az bir bilgi seç ya da düzeltmeyi reddet.", values }
   if (err instanceof MergeError) {
     const m = { same: "Bir kamp kendisiyle birleştirilemez.", merged: "Kamplardan biri zaten birleştirilmiş.", status: "Reddedilmiş ya da onay bekleyen bir kamp birleştirilemez.", missing: "Kamp bulunamadı." }
@@ -604,6 +610,57 @@ export async function rejectCampsiteEditAction(_prev: ActionState, formData: For
     const res = await rejectCampsiteEdit(g.actor, { ...parsed.data, ip: await getClientIp() })
     refresh(res.tags)
     return { ok: true, message: "Düzeltme reddedildi." }
+  } catch (err) {
+    return mapError(err)
+  }
+}
+
+/** İşletme başvurusunu onayla (moderatör+). Alanlar: id. Aynı kampın diğer bekleyenleri otomatik reddedilir. */
+export async function approveClaimAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const g = await gate("campsite.claim.review")
+  if ("state" in g) return g.state
+  const parsed = approveClaimSchema.safeParse({ id: str(formData, "id") })
+  if (!parsed.success) return invalid(parsed.error)
+  const rl = await limited(g.actor)
+  if (rl) return rl
+  try {
+    const res = await approveCampsiteClaim(g.actor, { ...parsed.data, ip: await getClientIp() })
+    refresh(res.tags)
+    return { ok: true, message: "Başvuru onaylandı; üye artık bu kampın işletmecisi." }
+  } catch (err) {
+    return mapError(err)
+  }
+}
+
+/** İşletme başvurusunu reddet (moderatör+). Alanlar: id, reason (unverifiable|not_owner|duplicate|other). */
+export async function rejectClaimAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const g = await gate("campsite.claim.review")
+  if ("state" in g) return g.state
+  const parsed = rejectClaimSchema.safeParse({ id: str(formData, "id"), reason: str(formData, "reason") })
+  if (!parsed.success) return invalid(parsed.error)
+  const rl = await limited(g.actor)
+  if (rl) return rl
+  try {
+    const res = await rejectCampsiteClaim(g.actor, { ...parsed.data, ip: await getClientIp() })
+    refresh(res.tags)
+    return { ok: true, message: "Başvuru reddedildi." }
+  } catch (err) {
+    return mapError(err)
+  }
+}
+
+/** İşletme sahipliğini kaldır (yalnızca admin). Alanlar: id (onaylı başvurunun kimliği). */
+export async function revokeClaimAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const g = await gate("campsite.claim.revoke")
+  if ("state" in g) return g.state
+  const parsed = revokeClaimSchema.safeParse({ id: str(formData, "id") })
+  if (!parsed.success) return invalid(parsed.error)
+  const rl = await limited(g.actor)
+  if (rl) return rl
+  try {
+    const res = await revokeCampsiteClaim(g.actor, { ...parsed.data, ip: await getClientIp() })
+    refresh(res.tags)
+    return { ok: true, message: "Sahiplik kaldırıldı." }
   } catch (err) {
     return mapError(err)
   }

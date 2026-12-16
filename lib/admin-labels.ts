@@ -167,6 +167,18 @@ export const EDIT_REJECT_REASON_LABEL: Record<EditRejectReason, string> = {
   OTHER: "Diğer",
 }
 
+/** İşletme başvurusu reddi (başvurana bildirim olarak gider). `other_approved`: yalnızca sistem, aynı kampta başka başvuru onaylanınca. */
+export const CLAIM_REJECT_REASONS = ["unverifiable", "not_owner", "duplicate", "other"] as const
+export type ClaimRejectReason = (typeof CLAIM_REJECT_REASONS)[number]
+export const CLAIM_REJECT_REASON_LABEL: Record<ClaimRejectReason | "other_approved", string> = {
+  unverifiable: "Doğrulayamadık",
+  not_owner: "İşletmeyle ilgisi görünmüyor",
+  duplicate: "Aynı kamp için başka bir başvuru var",
+  other: "Diğer",
+  other_approved: "Bu kamp için başka bir başvuru onaylandı",
+}
+export const CLAIM_ROLE_LABEL = { OWNER: "Sahibi", MANAGER: "Yöneticisi", STAFF: "Çalışanı" } as const
+
 export const OSM_IMPORT_COMMAND = "npm run import:osm -- --save"
 
 Object.assign(AUDIT_ACTION_LABEL, {
@@ -183,4 +195,8 @@ Object.assign(AUDIT_ACTION_LABEL, {
   "suggestion.reject": "Kamp önerisi reddedildi",
   "campsite_edit.approve": "Bilgi düzeltmesi onaylandı",
   "campsite_edit.reject": "Bilgi düzeltmesi reddedildi",
+  "campsite.claim_approve": "İşletme başvurusu onaylandı",
+  "campsite.claim_reject": "İşletme başvurusu reddedildi",
+  "campsite.claim_revoke": "İşletme sahipliği kaldırıldı",
+  "campsite.owner_update": "İşletmeci kamp bilgisini güncelledi",
 })

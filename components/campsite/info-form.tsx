@@ -26,14 +26,14 @@ const ANSWERS = { yes: "Evet", no: "Hayır", unknown: "Bilmiyorum" }
 const tri = (v: string | undefined) => (v === "true" || v === "false" ? v : "")
 
 /** Kamp bilgisini tamamlama formu. `current`: kampın bugünkü değerleri (form metni olarak; bilinmeyen = ""). */
-export function CampsiteInfoForm({ slug, current }: { slug: string; current: Record<EditField, string> }) {
+export function CampsiteInfoForm({ slug, current, owner = false }: { slug: string; current: Record<EditField, string>; owner?: boolean }) {
   const [state, action] = useActionState(submitCampsiteEditAction, initialActionState)
   const formRef = useRef<HTMLFormElement>(null)
   useFocusFirstInvalid(formRef, state)
   const v: Record<string, string | undefined> = state.values ?? current
   const err = (k: string) => fieldErrorsOf(state, k)
 
-  if (state.ok) return <SuccessPanel slug={slug} message={state.message} />
+  if (state.ok) return <SuccessPanel slug={slug} message={state.message} applied={state.applied === true} />
 
   return (
     <form ref={formRef} action={action} noValidate className="flex flex-col gap-9">
@@ -81,14 +81,14 @@ export function CampsiteInfoForm({ slug, current }: { slug: string; current: Rec
       </section>
 
       <SubmitButton pendingLabel="Gönderiliyor…" className="sm:w-auto sm:self-start sm:px-8">
-        Bilgileri gönder
+        {owner ? "Güncelle" : "Bilgileri gönder"}
       </SubmitButton>
     </form>
   )
 }
 
 /** Gönderim sonrası teşekkür. Uzun form kısa panele dönüşür: panel görüş alanına getirilir ve kısa bir girişle belirir. */
-function SuccessPanel({ slug, message }: { slug: string; message?: string }) {
+function SuccessPanel({ slug, message, applied }: { slug: string; message?: string; applied: boolean }) {
   const ref = useRef<HTMLDivElement>(null)
   useEffect(() => {
     ref.current?.scrollIntoView({ block: "center" })
@@ -96,10 +96,10 @@ function SuccessPanel({ slug, message }: { slug: string; message?: string }) {
   return (
     <div ref={ref} role="status" className="rounded-2xl bg-secondary/60 p-6 text-center sm:p-8 animate-in fade-in-0 slide-in-from-bottom-2 duration-200 ease-out-strong">
       <CircleCheck className="mx-auto size-10 text-primary" aria-hidden="true" />
-      <h2 className="mt-3 font-display text-xl font-semibold">Teşekkürler, bilgiler bize ulaştı</h2>
+      <h2 className="mt-3 font-display text-xl font-semibold">{applied ? "Bilgilerin yayında" : "Teşekkürler, bilgiler bize ulaştı"}</h2>
       <p className="mx-auto mt-2 max-w-[48ch] text-muted-foreground">{message}</p>
       <Link href={`/kamp/${slug}`} className={buttonVariants({ size: "lg", className: "mt-5" })}>
-        Kamp sayfasına dön
+        {applied ? "Kamp sayfasında gör" : "Kamp sayfasına dön"}
       </Link>
     </div>
   )

@@ -1,5 +1,5 @@
 import "server-only"
-import { assertCan, type AuthzUser } from "@/lib/authz"
+import { assertCan, ForbiddenError, type AuthzUser } from "@/lib/authz"
 import {
   CAMPSITE_SOURCES,
   CAMPSITE_STATUSES,
@@ -292,13 +292,21 @@ export async function updateCampsite(actor: AuthzUser, input: CampsiteEditInput,
   return { changed: res.changed, tags: res.changed.length ? [campsiteTag(res.slug)] : [] }
 }
 
-/** Düzenlemenin işlem içi çekirdeği (yetki, satır kilidi, alan kilidi, denetim). Önbellek temizliği çağıranda, commit sonrası. */
-export async function applyCampsiteUpdate(tx: Tx, actor: AuthzUser, input: CampsiteEditInput, opts: { ip?: string | null } = {}): Promise<{ changed: string[]; slug: string }> {
+/**
+ * Düzenlemenin işlem içi çekirdeği (yetki, satır kilidi, alan kilidi, denetim). Önbellek temizliği çağıranda, commit sonrası.
+ * `opts.owner`: kampın doğrulanmış işletmecisi kendi bilgisini günceller (`campsite.edit` yerine `campsite.suggest` + kilitli satırda
+ * `ownerId === actor.id` denetimi; denetim eylemi `campsite.owner_update`). Alan kilidi ve OSM davranışı aynıdır.
+ */
+export async function applyCampsiteUpdate(tx: Tx, actor: AuthzUser, input: CampsiteEditInput, opts: { ip?: string | null; owner?: boolean } = {}): Promise<{ changed: string[]; slug: string }> {
   const { lat, lng } = input
-  await assertFreshCan(tx, actor, "campsite.edit")
+  await assertFreshCan(tx, actor, opts.owner ? "campsite.suggest" : "campsite.edit")
   await tx.$queryRaw`SELECT "id" FROM "Campsite" WHERE "id" = ${input.id} FOR UPDATE`
   const cur = await tx.campsite.findUnique({ where: { id: input.id } })
   if (!cur || cur.status === "MERGED") throw new CampsiteUnavailableError()
+  if (opts.owner) {
+    if (cur.ownerId !== actor.id) throw new ForbiddenError("campsite.edit")
+    if (cur.status !== "PUBLISHED") throw new CampsiteUnavailableError()
+  }
   const [curLoc] = await tx.$queryRaw<{ lat: number; lng: number }[]>`SELECT ST_Y("location"::geometry) AS lat, ST_X("location"::geometry) AS lng FROM "Campsite" WHERE "id" = ${input.id} AND "location" IS NOT NULL`
 
   const data: Record<string, unknown> = {}
@@ -343,7 +351,7 @@ export async function applyCampsiteUpdate(tx: Tx, actor: AuthzUser, input: Camps
   const lockedFields = [...new Set([...cur.lockedFields, ...changed])]
   await tx.campsite.update({ where: { id: cur.id }, data: { ...data, lockedFields } as Prisma.CampsiteUncheckedUpdateInput })
   if (moved) await setCampsiteLocation(cur.id, { lat: lat!, lng: lng! }, tx)
-  await writeAudit(tx, { actorId: actor.id, action: "campsite.edit", targetType: "CAMPSITE", targetId: cur.id, metadata: { fields: changed.join(","), ...meta }, ip: opts.ip })
+  await writeAudit(tx, { actorId: actor.id, action: opts.owner ? "campsite.owner_update" : "campsite.edit", targetType: "CAMPSITE", targetId: cur.id, metadata: { fields: changed.join(","), ...meta }, ip: opts.ip })
   return { changed, slug: cur.slug }
 }
 

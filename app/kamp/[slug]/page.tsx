@@ -22,6 +22,7 @@ import {
   SourceNote,
   TopicsSection,
 } from "@/components/campsite/detail-sections"
+import { VerifiedOwnerChip } from "@/components/campsite/owner-line"
 import { JsonLd } from "@/components/seo/json-ld"
 import { MiniMapLazy } from "@/components/campsite/mini-map-lazy"
 import { CampIcon } from "@/components/icons/camp-icons"
@@ -116,6 +117,7 @@ async function Detail({ params }: { params: Promise<{ slug: string }> }) {
               <CampIcon name={free ? "free" : "fee"} className="size-4" />
               {FEE_LABEL[c.fee]}
             </span>
+            {c.verifiedOwner ? <VerifiedOwnerChip /> : null}
           </div>
           <h1 className="mt-3 max-w-[22ch] text-[clamp(2.125rem,1.4rem+3.6vw,3.75rem)] leading-[1.04] font-bold tracking-tight text-primary">
             {campTitle(c).title}

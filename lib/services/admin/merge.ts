@@ -10,6 +10,7 @@ import { recomputeCampsiteStats } from "@/lib/services/reviews"
 import { campTitle } from "@/lib/ui/display-name"
 import { writeAudit } from "./audit"
 import { clearCampsiteCaches } from "./campsites"
+import { rejectOthersOnOwned } from "./campsite-claims"
 import { MergeError } from "./errors"
 import { assertFreshCan, recountPhotos } from "./shared"
 
@@ -200,6 +201,27 @@ export async function mergeCampsites(actor: AuthzUser, input: { keepId: string; 
 
       // --- Bekleyen bilgi düzeltmeleri ---
       await tx.campsiteEdit.updateMany({ where: { campsiteId: drop.id, status: "PENDING" }, data: { campsiteId: keep.id } })
+
+      // --- İşletme sahipliği ve başvurular ---
+      // Kalanın sahibi yoksa birleşenin sahibi ve onaylı başvurusu taşınır; ikisinin de sahibi varsa kalanınki kalır, öteki onaylı başvuru REVOKED.
+      let keepOwnerId = keep.ownerId
+      if (drop.ownerId) {
+        if (!keepOwnerId) {
+          keepOwnerId = drop.ownerId
+          await tx.campsiteClaim.updateMany({ where: { campsiteId: drop.id, status: "APPROVED", userId: drop.ownerId }, data: { campsiteId: keep.id } })
+        }
+        await tx.campsiteClaim.updateMany({ where: { campsiteId: drop.id, status: "APPROVED" }, data: { status: "REVOKED", reviewedById: actor.id, reviewedAt: new Date() } })
+        await tx.campsite.update({ where: { id: drop.id }, data: { ownerId: null } })
+        if (keepOwnerId !== keep.ownerId) await tx.campsite.update({ where: { id: keep.id }, data: { ownerId: keepOwnerId } })
+      }
+      // Bekleyen başvurular kalan kampa taşınır (aynı üyenin kalandaki bekleyeni varsa mükerrer olan silinir).
+      const keepPendingUsers = new Set((await tx.campsiteClaim.findMany({ where: { campsiteId: keep.id, status: "PENDING" }, select: { userId: true } })).map((c) => c.userId))
+      const dropPending = await tx.campsiteClaim.findMany({ where: { campsiteId: drop.id, status: "PENDING" }, select: { id: true, userId: true } })
+      const dupes = dropPending.filter((c) => keepPendingUsers.has(c.userId)).map((c) => c.id)
+      if (dupes.length) await tx.campsiteClaim.deleteMany({ where: { id: { in: dupes } } })
+      await tx.campsiteClaim.updateMany({ where: { campsiteId: drop.id, status: "PENDING" }, data: { campsiteId: keep.id } })
+      // Kalan sahipliyse bekleyenler düşer (other_approved).
+      if (keepOwnerId) await rejectOthersOnOwned(tx, keep.id, actor.id)
 
       // --- Boş alanları doldur (kilitli alanlar ezilmez) ---
       const filled: string[] = []

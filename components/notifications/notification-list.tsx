@@ -15,6 +15,8 @@ const ICONS: Record<NotificationItem["type"], LucideIcon> = {
   SUGGESTION_REJECTED: MapPinX,
   CAMPSITE_EDIT_APPROVED: MapPinCheck,
   CAMPSITE_EDIT_REJECTED: MapPinX,
+  CLAIM_APPROVED: MapPinCheck,
+  CLAIM_REJECTED: MapPinX,
 }
 
 /** İleti metni; kalın olan yalnızca kim. Silinmiş hedef: "Bu içerik kaldırıldı". */
@@ -51,6 +53,13 @@ function Sentence({ n }: { n: NotificationItem }) {
     return (
       <>
         {n.subject ? `“${n.subject}” için` : "Bir kamp için"} gönderdiğin bilgiler yayınlanmadı{n.message ? <>: {n.message}</> : null}
+      </>
+    )
+  if (n.type === "CLAIM_APPROVED") return <>{n.subject ? `“${n.subject}” kampının` : "Bir kampın"} işletmecisi olarak onaylandın.</>
+  if (n.type === "CLAIM_REJECTED")
+    return (
+      <>
+        {n.subject ? `“${n.subject}” için` : "Bir kamp için"} işletme başvurun onaylanmadı{n.message ? <>: {n.message}</> : null}
       </>
     )
   const who = <strong className="font-semibold">{n.actor?.displayName ?? "Silinmiş üye"}</strong>

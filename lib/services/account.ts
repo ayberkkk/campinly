@@ -131,7 +131,7 @@ export async function exportUserData(userId: string) {
   // Şifre özeti hiç okunmaz: yalnızca "var mı" bilgisi.
   const hasPassword = (await prisma.user.count({ where: { id: userId, passwordHash: { not: null } } })) > 0
 
-  const [consents, reviews, replies, topics, posts, subscriptions, favorites, stays, photos, notifications, badges, reports, helpfulVotes, postLikes, suggested, campsiteEdits] = await Promise.all([
+  const [consents, reviews, replies, topics, posts, subscriptions, favorites, stays, photos, notifications, badges, reports, helpfulVotes, postLikes, suggested, campsiteEdits, campsiteClaims] = await Promise.all([
     prisma.consentRecord.findMany({ where: { userId }, orderBy: { grantedAt: "asc" }, select: { type: true, version: true, grantedAt: true, revokedAt: true, ip: true } }),
     prisma.review.findMany({
       where: { authorId: userId },
@@ -156,6 +156,7 @@ export async function exportUserData(userId: string) {
     prisma.forumPostLike.findMany({ where: { userId }, select: { createdAt: true, postId: true } }),
     prisma.campsite.findMany({ where: { submittedById: userId }, select: { slug: true, name: true, status: true, createdAt: true } }),
     prisma.campsiteEdit.findMany({ where: { submittedById: userId }, orderBy: { createdAt: "asc" }, select: { changes: true, note: true, status: true, createdAt: true, campsite: { select: { slug: true, name: true } } } }),
+    prisma.campsiteClaim.findMany({ where: { userId }, orderBy: { createdAt: "asc" }, select: { contactName: true, role: true, phone: true, note: true, status: true, rejectionReason: true, createdAt: true, reviewedAt: true, campsite: { select: { slug: true, name: true } } } }),
   ])
 
   const postUrl = (t: { slug: string; category: { slug: string } }) => `/forum/${t.category.slug}/${t.slug}`
@@ -230,6 +231,8 @@ export async function exportUserData(userId: string) {
     reportsMade: reports.map((r) => ({ targetType: r.targetType, targetId: r.targetId, reason: r.reason, note: r.note, status: r.status, createdAt: r.createdAt.toISOString() })),
     suggestedCampsites: suggested.map((c) => ({ slug: c.slug, name: c.name, status: c.status, createdAt: c.createdAt.toISOString() })),
     campsiteEdits: campsiteEdits.map((e) => ({ campsite: e.campsite, changes: e.changes, note: e.note, status: e.status, createdAt: e.createdAt.toISOString() })),
+    /** İşletme başvuruları (telefon dahil; yalnızca sahibine). */
+    campsiteClaims: campsiteClaims.map((c) => ({ campsite: c.campsite, contactName: c.contactName, role: c.role, phone: c.phone, note: c.note, status: c.status, rejectionReason: c.rejectionReason, createdAt: c.createdAt.toISOString(), reviewedAt: iso(c.reviewedAt) })),
   }
 }
 
@@ -354,6 +357,10 @@ export async function deleteAccount(args: {
         await tx.userBadge.deleteMany({ where: { userId } })
         // Bilgi düzeltmeleri: onaylanan bilgi kampta kalır, gönderim kaydı (ve notu) silinir.
         await tx.campsiteEdit.deleteMany({ where: { submittedById: userId } })
+        // İşletme başvuruları (telefon, ad, not) silinir; sahip olunan kamplar sahipsiz kalır (olay AuditLog'da).
+        await tx.campsiteClaim.deleteMany({ where: { userId } })
+        for (const c of await tx.campsite.findMany({ where: { ownerId: userId }, select: { id: true } })) campIds.add(c.id)
+        await tx.campsite.updateMany({ where: { ownerId: userId }, data: { ownerId: null } })
 
         // --- Beğeniler: sayaçlar yeniden hesaplanır ---
         const likes = await tx.forumPostLike.findMany({ where: { userId }, select: { postId: true } })

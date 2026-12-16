@@ -136,3 +136,25 @@ Kapsam yalnızca arayüz kalitesi/UX (yeni özellik yok). emil-design-eng + web-
 - Sıradaki: en çok aranan 100 kampın bilgisini resmî/işletme kaynaklarından doldurmak, "Burası benim işletmem" başvurusu, çerezsiz ziyaretçi ölçümü.
 - Kamp bilgisi 1. tur (Antalya/Muğla, 17 kamp) `data/camp-info.json`, komut `import:info` (önizler, `-- --uygula` yazar). Kaynağı olmayan bilgi EKLENMEZ. Akyaka Orman Kampı ve Aktur Datça fiyatı güvenilir kaynakta bulunamadı. Sıradaki: kendi sitesi olmayan işletmeler, sonra diğer iller.
 - Kamp bilgisi 2. ve 3. paket (2026-12-15): Antalya/Muğla'da OSM notları ve işletme siteleri, diğer illerde web adresi olan kamplar ve OSM notları. Kendi sitesi ve notu olan kamplar büyük ölçüde işlendi; bundan sonrası üye katkısı (Bilgiyi tamamla). Mükerrer adayları: Danzi Camping (Rize, 2 kayıt), Panorama Camping (Nevşehir, node+relation), JOSITO/Rido/Mandalin/Limonata (Antalya/Muğla). Niğde'de tur şirketi web adresli 3 kayıt bilerek bırakıldı.
+
+## Animasyon cilası (2026-12-15, `3feb2a3`, canlıda)
+
+improve-animations denetimi (Emil Kowalski kuralları, 4 salt-okur alan denetimi); 13 bulgu + 4 eksik giriş uygulandı. Kurallar, yeni kodda da:
+- **Hareket azaltma** (`app/globals.css` base katmanı): süreleri sıfırlamaz; yalnızca `transform/translate/scale` geçişlerini listeden çıkarır ve tw-animate `--tw-enter/exit-*` kayma/ölçek değişkenlerini nötrler. Opaklık, renk, `animate-spin/pulse` çalışır.
+- **Harita kamerası:** süreler `components/map/campsite-map.tsx` `CAMERA_MS` (seçim 400, küme 450, sığdırma/geri dönüş/alan 600, yakınlaştır 250). Pin "oturma" zıplaması kaldırıldı. Seçili kart `key` almaz (pin değişince baştan kaymaz). Alan maskesi ilk seçimde 200ms solar (`fadeInMask`).
+- **Activity (cacheComponents) yeniden gösterimi:** sayfaya dönüşte effect'ler yeniden çalışır. Tek seferlik girişler bunu kontrol etmeli: `Reveal` `in/seen` ise çıkar, `CountUp` `done` ref'i, forum girişi `<html data-forum-dusk="done">` (`components/forum/forum-dusk.tsx`).
+- Açılır menü 150ms `ease-out-strong` / kapanış 100ms; basma ölçeği en az 0.95; kısa girişler `animate-in fade-in-0 slide-in-from-top-1 duration-200 ease-out-strong`.
+- Kullanılmayan view-transition CSS'i ve `--duration-*` token'ları silindi.
+- **Denenmedi:** gerçek telefon; alan maskesi solmasının kendisi (son durum doğrulandı); slider/kapanış görseli ve forum girişleri tarayıcıda açılmadı.
+- `npm test` artık `.claude/**` (git worktree'leri) toplamıyor (`vitest.config.mts`); veritabanı testleri Docker'ın açık olmasını ister.
+
+## Aşama (i) — "Burası benim işletmem" (2026-12-16, commit edilmedi)
+
+Sözleşme `docs/STAGE-I-CONTRACT.md`. Kullanıcı kararı: sahipliği moderatör elle doğrular; sahibin tek yetkisi kendi kampının bilgisini moderasyonsuz güncellemek (yorum yanıtı / ek rol yok).
+- **Veri:** `CampsiteClaim` (PENDING/APPROVED/REJECTED/REVOKED; ad, rol, telefon, not), `Campsite.ownerId`. Göç `20261216120000_campsite_claim`.
+- **Üye:** kamp detayında "Sahiplen" satırı → `/kamp/[slug]/isletme` (giriş gerekli, noindex, robots kapalı; tek bekleyen başvuru/kamp, en çok 3 bekleyen, 5/gün). Onaylı kampta "Doğrulanmış işletme" işareti; sahibe "Bu kamp senin — bilgiyi güncelle". Sahibin "Bilgiyi tamamla" gönderimi `applyCampsiteUpdate` (owner modu) ile hemen uygulanır, alanlar kilitlenir, denetim `campsite.owner_update`; notu yine moderatöre düşer. `/hesap` "İşletmelerim".
+- **Yönetim:** `/admin/isletmeler` (moderatör+; bekleyen/onaylı; başvuranın telefonu kampın kayıtlı telefon/web adresiyle yan yana; onay diyaloglu, red gerekçeli; sahipliği kaldırma yalnızca admin). Onay: kamp → başvuru → üye kilidi; diğer bekleyenler `other_approved` ile düşer; öz-onay ve doğrulanmamış e-postalı üye reddedilir. Bildirim `CLAIM_APPROVED`/`CLAIM_REJECTED`.
+- **Gizlilik:** ad/telefon/not yalnızca yönetimde ve başvurana; herkese açık okuma yalnızca `verifiedOwner` boolean. Hesap silme başvuruları siler, `ownerId` sıfırlar; birleştirme sahipliği taşır.
+- cd incelemesi: kritik/yüksek yok; orta/düşük 6 bulgu düzeltildi. 653 test.
+- **Tarayıcıda denendi:** başvuru (390px) → onay → bildirim → sahip güncellemesi (anında) → sahipliği kaldırma. **Denenmedi:** red akışı ve bildirimi, girişsiz yönlendirme tarayıcıda, yönetim ekranı mobilde, hareket azaltma. Bilinen teorik risk: aynı üyenin hesabı silinirken başvurusu onaylanırsa bir taraf deadlock ile iptal olur (veri tutarlı kalır).
+- **Canlıya alırken:** her zamanki `git pull` + `docker compose --profile app up -d --build` yeter; `migrate` servisi göçü (yeni tablo + enum değerleri) uygulamadan önce çalışır.

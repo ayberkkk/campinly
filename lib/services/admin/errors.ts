@@ -26,3 +26,11 @@ export class CategoryNameError extends Error {}
 export class SuggestionStateError extends Error {}
 /** Bilgi düzeltmesi onayında hiçbir alan seçilmedi. */
 export class EditSelectionError extends Error {}
+/** İşletme başvurusu artık beklemiyor / onaylı değil / kamp yayında değil ya da bulunamadı. */
+export class ClaimStateError extends Error {}
+/** Kampın bu arada sahibi oldu (eşzamanlı onay). */
+export class ClaimConflictError extends Error {}
+/** Moderatör kendi başvurusunu onaylayamaz. */
+export class ClaimSelfApprovalError extends Error {}
+/** Başvuran artık aktif bir üye değil. */
+export class ClaimUserInactiveError extends Error {}
