@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { BLOG_KEYWORDS } from "@/lib/seo/keywords"
 
 import { PostMosaic } from "@/components/blog/post-cards"
 import { TopicNav } from "@/components/blog/topic-nav"
@@ -15,6 +16,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: TITLE,
     description: DESCRIPTION,
+    keywords: BLOG_KEYWORDS,
     alternates: { canonical: "/blog" },
     openGraph: { type: "website", locale: "tr_TR", siteName: "Campinly", title: TITLE, description: DESCRIPTION, url: "/blog", images: [posts[0]?.coverUrl ?? SHARE_IMAGE] },
     robots: posts.length ? undefined : { index: false, follow: true },

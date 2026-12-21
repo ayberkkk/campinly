@@ -4,6 +4,7 @@ import Link from "next/link"
 import { notFound } from "next/navigation"
 import { Suspense } from "react"
 import { ArrowRight, ChevronDown } from "lucide-react"
+import { blogPostKeywords } from "@/lib/seo/keywords"
 
 import { BlogBody } from "@/components/blog/blog-body"
 import { formatBlogDay, PostTile } from "@/components/blog/post-cards"
@@ -32,6 +33,7 @@ export async function generateMetadata({ params }: PageProps<"/blog/[slug]">): P
     // Yazı başlıkları uzun; site eki arama sonucunda soruyu kestirmesin
     title: { absolute: post.title },
     description: post.excerpt,
+    keywords: blogPostKeywords(post.title, post.topic.name),
     alternates: { canonical: url },
     robots: { index: true, follow: true, "max-image-preview": "large" },
     openGraph: {

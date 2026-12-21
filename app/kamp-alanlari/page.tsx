@@ -4,6 +4,7 @@ import Link from "next/link"
 import { connection } from "next/server"
 import { Suspense } from "react"
 import { Map as MapIcon, Rows3, X } from "lucide-react"
+import { listKeywords } from "@/lib/seo/keywords"
 
 import { CampCard } from "@/components/campsite/camp-card"
 import { ListFilterButton, ListNearButton } from "@/components/campsite/list-controls"
@@ -74,6 +75,7 @@ export async function generateMetadata({ searchParams }: PageProps<"/kamp-alanla
   return {
     title,
     description,
+    keywords: listKeywords(il),
     alternates: { canonical },
     openGraph: { type: "website", locale: "tr_TR", siteName: "Campinly", title, description, url: canonical, images: [SHARE_IMAGE] },
     // Süzülmüş/sayfalanmış görünümler dizine girmez; il sayfası ve ana liste girer

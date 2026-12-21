@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
 import { Suspense } from "react"
+import { SITE_KEYWORDS } from "@/lib/seo/keywords"
 
 import { AccountDeletedNotice } from "@/components/landing/account-deleted-notice"
 import { BlogLatest } from "@/components/landing/blog-latest"
@@ -24,6 +25,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: { absolute: meta.title },
     description: meta.description,
+    keywords: SITE_KEYWORDS,
     alternates: { canonical: "/" },
     openGraph: { type: "website", locale: "tr_TR", siteName: "Campinly", title: meta.ogTitle, description: meta.ogDescription, url: "/" },
     twitter: { card: "summary", title: meta.ogTitle, description: meta.ogDescription },

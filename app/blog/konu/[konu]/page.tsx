@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
+import { blogTopicKeywords } from "@/lib/seo/keywords"
 
 import { PostMosaic } from "@/components/blog/post-cards"
 import { TopicNav } from "@/components/blog/topic-nav"
@@ -26,6 +27,7 @@ export async function generateMetadata({ params }: PageProps<"/blog/konu/[konu]"
   return {
     title,
     description: topic.lead,
+    keywords: blogTopicKeywords(topic.name),
     alternates: { canonical: url },
     openGraph: { type: "website", locale: "tr_TR", siteName: "Campinly", title, description: topic.lead, url, images: [posts[0].coverUrl] },
   }

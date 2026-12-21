@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
+import { placeKeywords } from "@/lib/seo/keywords"
 
 import { parsePlacePage, PLACE_PAGE_SIZE, PlaceView } from "@/components/places/place-page"
 import { SHARE_IMAGE } from "@/lib/seo/share-image"
@@ -27,6 +28,7 @@ export async function generateMetadata({ params, searchParams }: PageProps<"/kam
   return {
     title,
     description,
+    keywords: placeKeywords(name, data.summary),
     alternates: { canonical },
     openGraph: { type: "website", locale: "tr_TR", siteName: "Campinly", title, description, url: canonical, images: [SHARE_IMAGE] },
     robots: data.summary.total >= 1 && page <= pages ? { index: true, follow: true } : { index: false, follow: true },

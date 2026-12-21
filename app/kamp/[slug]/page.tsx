@@ -3,6 +3,7 @@ import Link from "next/link"
 import { notFound, permanentRedirect } from "next/navigation"
 import { cache, Suspense } from "react"
 import { MapPin, Navigation } from "lucide-react"
+import { campKeywords } from "@/lib/seo/keywords"
 
 import { CampActionBar } from "@/components/campsite/action-bar"
 import { CampCard } from "@/components/campsite/camp-card"
@@ -59,6 +60,7 @@ export async function generateMetadata({ params }: PageProps<"/kamp/[slug]">): P
   return {
     title,
     description: bits.join(" "),
+    keywords: campKeywords({ name, unnamed, kind, free: c.fee === "FREE", province: c.province, district: c.district }),
     alternates: { canonical: `/kamp/${c.slug}` },
     robots: isCampIndexable(c) ? undefined : { index: false, follow: true },
     openGraph: { type: "website", locale: "tr_TR", siteName: "Campinly", images: [SHARE_IMAGE], title: `${name} | Campinly`, description: bits.join(" "), url: `/kamp/${c.slug}` },

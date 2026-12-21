@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import { cacheLife } from "next/cache"
 import { Suspense } from "react"
+import { MAP_KEYWORDS } from "@/lib/seo/keywords"
 
 import { Explorer } from "@/components/map/explorer"
 import { ExplorerSkeleton } from "@/components/map/explorer-skeleton"
@@ -14,6 +15,7 @@ const DESCRIPTION = "Türkiye'deki kamp ve karavan alanlarını haritada keşfet
 export const metadata: Metadata = {
   title: "Kamp haritası",
   description: DESCRIPTION,
+  keywords: MAP_KEYWORDS,
   // Süzgeçler adreste durur (?il=…); hepsi tek harita sayfası sayılır.
   alternates: { canonical: "/harita" },
   openGraph: { type: "website", locale: "tr_TR", siteName: "Campinly", title: "Türkiye kamp haritası", description: DESCRIPTION, url: "/harita", images: [SHARE_IMAGE] },

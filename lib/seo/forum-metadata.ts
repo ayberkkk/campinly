@@ -15,6 +15,8 @@ export function forumMetadata(p: {
   absolute?: boolean
   article?: { publishedTime: string; modifiedTime?: string; section: string }
   noindex?: boolean
+  /** <meta name="keywords"> (lib/seo/keywords.ts). */
+  keywords?: string[]
   /** Paylaşım görseli (konunun ilk fotoğrafı); yoksa forumun genel görseli. */
   image?: { url: string; width: number; height: number; alt: string }
 }): Metadata {
@@ -24,6 +26,7 @@ export function forumMetadata(p: {
   return {
     title: p.absolute ? { absolute: p.title } : p.title,
     description: p.description,
+    ...(p.keywords?.length ? { keywords: p.keywords } : {}),
     alternates: { canonical: p.path },
     openGraph: p.article ? { type: "article", ...shared, ...p.article } : { type: "website", ...shared },
     twitter: { card: "summary_large_image", ...card, images: [image] },

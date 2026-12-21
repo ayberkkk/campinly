@@ -3,6 +3,7 @@ import Image from "next/image"
 import Link from "next/link"
 import { Suspense } from "react"
 import { Map as MapIcon, SquarePen } from "lucide-react"
+import { FORUM_KEYWORDS } from "@/lib/seo/keywords"
 
 import { CategoryTile } from "@/components/forum/category-tile"
 import { ForumDusk } from "@/components/forum/forum-dusk"
@@ -21,6 +22,7 @@ export async function generateMetadata(): Promise<Metadata> {
     title: "Kamp ve Karavan Forumu | Campinly",
     description: "Kampçıların forumu: rota ve gezi planı, çadır ve ekipman tavsiyesi, karavan, kamp izni soruları ve kamp arkadaşı arayanlar. Oku, sor, yanıtla.",
     path: "/forum",
+    keywords: FORUM_KEYWORDS,
     absolute: true,
     noindex: categories.length > 0 && categories.every((c) => c.topicCount === 0),
   })
