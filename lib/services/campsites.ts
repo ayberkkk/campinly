@@ -471,6 +471,12 @@ export type CampsitePhoto = {
   isCover: boolean
 }
 
+/**
+ * Kamp sayfasındaki "Yakındaki alanlar" arama yarıçapı. En yakın 6 kamp mesafeye göre gelir; geniş yarıçap,
+ * ıssız bölgedeki kampların da komşu kamplara bağlanmasını sağlar (iç link: Google derindeki kampları bu yolla bulur).
+ */
+export const NEARBY_RADIUS_KM = 100
+
 export type CampsiteDetail = CampsiteListItem & {
   description: string | null
   address: string | null
@@ -631,7 +637,7 @@ export async function loadCampsiteBySlug(slug: string): Promise<CampsiteLookup> 
       take: 5,
       select: { id: true, slug: true, title: true, postCount: true, lastPostAt: true, category: { select: { slug: true } } },
     }),
-    runSearch({ near: { lat, lng, radiusKm: 25 }, sort: "distance", pageSize: 6 }, { excludeId: c.id, skipCount: true }),
+    runSearch({ near: { lat, lng, radiusKm: NEARBY_RADIUS_KM }, sort: "distance", pageSize: 6 }, { excludeId: c.id, skipCount: true }),
   ])
 
   const histogram: [number, number, number, number, number] = [0, 0, 0, 0, 0]

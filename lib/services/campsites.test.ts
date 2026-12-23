@@ -9,6 +9,7 @@ import {
   getMapPointsSerialized,
   listDistricts,
   listProvincesWithCounts,
+  NEARBY_RADIUS_KM,
   parseCampsiteFilters,
   searchCampsites,
 } from "./campsites"
@@ -224,7 +225,7 @@ describe("loadCampsiteBySlug", () => {
     expect(c.ratingHistogram.reduce((a, b) => a + b, 0)).toBe(c.ratingCount)
     expect(c.recentReviews.length).toBeLessThanOrEqual(10)
     expect(c.nearby.length).toBeLessThanOrEqual(6)
-    expect(c.nearby.every((n) => n.id !== c.id && n.distanceKm! <= 25.05)).toBe(true)
+    expect(c.nearby.every((n) => n.id !== c.id && n.distanceKm! <= NEARBY_RADIUS_KM + 0.05)).toBe(true)
     expect(typeof c.updatedAt).toBe("string")
     expect(c.photos).toEqual([])
   })

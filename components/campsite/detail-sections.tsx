@@ -481,11 +481,13 @@ export function Breadcrumb({ c }: { c: CampsiteDetail }) {
             </li>
           </>
         ) : null}
-        {c.district ? (
+        {c.province && c.district ? (
           <>
             <li>{sep}</li>
-            <li aria-current="page" className="inline-flex min-h-9 items-center">
-              {c.district.name}
+            <li>
+              <Link href={`/kamp-alanlari/${c.province.slug}/${c.district.slug}`} className="inline-flex min-h-9 items-center underline-offset-4 hover:text-foreground hover:underline">
+                {c.district.name}
+              </Link>
             </li>
           </>
         ) : null}
