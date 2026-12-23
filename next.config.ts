@@ -112,7 +112,14 @@ const nextConfig: NextConfig = {
   // Yerel (native) modüller paketlenmez; çalışma zamanında node_modules'ten yüklenir.
   serverExternalPackages: ["@node-rs/argon2", "sharp", "pg", "@prisma/adapter-pg"],
   // Yerel MinIO (localhost) Next 16'da özel IP sayılıp 400 verir; izin yalnızca geliştirmede.
-  images: { remotePatterns, dangerouslyAllowLocalIP: !isProd },
+  images: {
+    remotePatterns,
+    dangerouslyAllowLocalIP: !isProd,
+    // AVIF destekleyen tarayıcıya AVIF (WebP'ten ~%20-30 küçük), diğerlerine WebP.
+    formats: ["image/avif", "image/webp"],
+    // Optimize edilmiş görsel 7 gün önbellekte kalır (varsayılan 4 saat); aynı adla değiştirilen görsel en geç 7 günde yenilenir.
+    minimumCacheTTL: 604800,
+  },
   turbopack: {
     // Üst dizinlerdeki başka lockfile’lar yanlış kök seçtirmesin.
     root: process.cwd(),
