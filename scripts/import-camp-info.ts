@@ -6,6 +6,7 @@ import { z } from "zod"
 import type { AuthzUser } from "@/lib/authz"
 import { prisma } from "@/lib/db"
 import { setCampsiteStatus, updateCampsite } from "@/lib/services/admin/campsites"
+import { mergeCampsites } from "@/lib/services/admin/merge"
 import { campsiteEditSchema } from "@/lib/validation/admin"
 
 /**
@@ -15,7 +16,8 @@ import { campsiteEditSchema } from "@/lib/validation/admin"
  *   npm run import:info -- --uygula     # yazar
  *
  * Kayıt OSM kimliğiyle bulunur. Kilitli alana (elle veya üye katkısıyla düzeltilmiş) dokunmaz; daha önce gizlenip geri
- * açılmış kaydı yeniden gizlemez. Tekrar çalıştırmak güvenlidir. Yönetim servisleri kullanılır: denetim kaydı düşer,
+ * açılmış kaydı yeniden gizlemez. `merges`: aynı yerin iki kaydı yönetimdeki birleştirmeyle birleşir (yorum, fotoğraf, favori
+ * taşınır; eski adres kalana yönlenir), ikisi de yayındaysa. Tekrar çalıştırmak güvenlidir. Yönetim servisleri kullanılır: denetim kaydı düşer,
  * alanlar kilitlenir. Çalışan sitenin önbelleği ayrı süreçte olduğundan ardından uygulamayı yeniden başlat.
  */
 const osm = z.string().regex(/^(node|way|relation)\/\d+$/)
@@ -25,6 +27,7 @@ const fileSchema = z.object({
   updates: z.array(z.object({ osm, name: z.string(), sources: z.array(z.url()).min(1), changes: z.record(z.string(), value) })),
   hide: z.array(z.object({ osm, name: z.string(), reason: z.string() })),
   deadWebsites: z.array(z.object({ osm, name: z.string(), domain: z.string() })),
+  merges: z.array(z.object({ keep: osm, drop: osm, name: z.string(), reason: z.string() })).default([]),
 })
 
 async function findCamp(ref: string) {
@@ -50,7 +53,16 @@ async function main() {
   // Önce hepsi doğrulanır; hatalı bir satır yarım yükleme bırakmasın
   for (const u of file.updates) parseEdit("dogrulamaicin", u.changes)
   const actor = await adminActor()
-  const count = { changed: 0, hidden: 0, websites: 0, skipped: 0 }
+  const count = { changed: 0, hidden: 0, websites: 0, skipped: 0, merged: 0 }
+
+  // Birleştirme önce: kaldırılan kaydın notları zaten dosyada yok, kalanınki ardından güncellenir
+  for (const m of file.merges) {
+    const [keep, drop] = await Promise.all([findCamp(m.keep), findCamp(m.drop)])
+    if (keep?.status !== "PUBLISHED" || drop?.status !== "PUBLISHED") continue
+    console.log(`birleştir: /kamp/${drop.slug} -> /kamp/${keep.slug} (${m.reason})`)
+    if (apply) await mergeCampsites(actor, { keepId: keep.id, dropId: drop.id, fillEmpty: true })
+    count.merged++
+  }
 
   const edit = async (ref: string, name: string, changes: Record<string, string | boolean>) => {
     const camp = await findCamp(ref)
@@ -93,7 +105,7 @@ async function main() {
     count.hidden++
   }
 
-  console.log(`\n${apply ? "UYGULANDI" : "ÖNİZLEME (hiçbir şey yazılmadı; yazmak için: -- --uygula)"}: ${count.changed} kampın bilgisi, ${count.websites} ölü adres, ${count.hidden} gizleme, ${count.skipped} atlanan`)
+  console.log(`\n${apply ? "UYGULANDI" : "ÖNİZLEME (hiçbir şey yazılmadı; yazmak için: -- --uygula)"}: ${count.changed} kampın bilgisi, ${count.websites} ölü adres, ${count.hidden} gizleme, ${count.merged} birleştirme, ${count.skipped} atlanan`)
 }
 
 main()

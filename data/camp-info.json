@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-15",
+  "checkedAt": "2026-12-24",
   "updates": [
     {
       "osm": "way/390191479",
@@ -894,6 +894,2176 @@
         "tentsAllowed": true,
         "caravansAllowed": true
       }
+    },
+    {
+      "osm": "way/443433402",
+      "name": "Acar Kamping",
+      "sources": [
+        "https://www.enuygun.com/bilgi/foca-nin-en-guzel-kamp-alanlari/"
+      ],
+      "changes": {
+        "description": "• Foça merkezine yaklaşık 10 km; İsmetpaşa minibüsü, araç ya da taksiyle 15 dakikada ulaşabilirsin.\n• Doğrudan kumsal kenarında; kıyı çakıl-kum karışık, deniz ayakkabısı getir.\n• Deniz manzaralı, ağaçlık ve gölgeli alanlar var; elektrik için en az 20 m uzatma kablosu getirmen öneriliyor.\n• Ateş yalnızca belirlenmiş alanlarda yakılabiliyor; sivrisinek kovucu ve nakit getirmen öneriliyor.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (enuygun.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/3299415693",
+      "name": "Ada Camping",
+      "sources": [
+        "https://www.enuygun.com/bilgi/ayvalik-in-en-iyi-kamp-alanlari/",
+        "https://www.enuygun.com/bilgi/balikesir-in-en-guzel-kamp-alanlari/"
+      ],
+      "changes": {
+        "description": "• Kamp Cunda Adası'nın batı ucunda, denize sıfır; Ayvalık merkeze 11 km, Cunda merkeze 3 km.\n• Çadır alanı kızılçam ve zeytin ağaçlarının arasında; alanda bungalovlar da var.\n• Ortak mutfak, bulaşık alanı ve market bulunduğu için temel ihtiyaçlarını kamp içinde karşılayabilirsin.\n• Ayvalık ve Cunda minibüsleriyle, taksiyle ya da tekneyle ulaşabilirsin.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (enuygun.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/8228841717",
+      "name": "Ada camping Demircili",
+      "sources": [
+        "https://www.beachatlas.com/demircili-plaj",
+        "https://www.enuygun.com/bilgi/urla-plajlari/",
+        "https://www.yeniasir.com.tr/pazar/2018/08/19/cocuklarla-cadirda-bir-gece"
+      ],
+      "changes": {
+        "description": "• Urla Demircili Plajı'nın içinde ayrılmış özel bir kamp alanı; denize sıfır.\n• Plaja inen yol zorlu; araçla gitmen öneriliyor.\n• Kahvaltı ve restoran hizmeti var; şemsiye ve mangal kiralanabiliyor.\n• Deniz çakıllı ve serin; kıyıda mangal yapabileceğin gölgelikli çardaklar bulunuyor.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (beachatlas.com, enuygun.com, yeniasir.com.tr). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "way/279962859",
+      "name": "Ada Camping",
+      "sources": [
+        "https://www.camping.info/en/campsite/ada-camping-2",
+        "https://yandex.com.tr/maps/org/ada_camping/1351251854/"
+      ],
+      "changes": {
+        "description": "• Kamp Avanos'ta, Kızılırmak'ın hemen kıyısında; ilçe merkezine yaklaşık 1 km.\n• Sezon 15 Nisan–15 Kasım arası; kışın kapalı.\n• Alanın içinde market ve su parkı ile geniş yeşil alanlar var.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (camping.info, yandex.com.tr). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/7176811687",
+      "name": "Adam kayalar",
+      "sources": [
+        "https://www.hurriyetdailynews.com/amp/antalyas-adam-kayalar-rocks-offer-fantastic-view-148338"
+      ],
+      "changes": {
+        "description": "• Köprülü Kanyon Milli Parkı'nda, Selge antik kenti yakınında ve St. Paul Yolu üzerinde.\n• İnsan siluetine benzeyen konglomera kaya oluşumları; yürüyüşçüler özellikle sonbahar ve kış aylarını tercih ediyor.\n• Selge ve Köprülü Kanyon turları da buraya uğruyor, gündüz saatlerinde kalabalık olabilir.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (hurriyetdailynews.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/8151184917",
+      "name": "Adrasan Kıyı Camping",
+      "sources": [
+        "https://park4night.com/en/place/650553",
+        "https://www.enuygun.com/bilgi/adrasan-in-en-guzel-kamp-alanlari/"
+      ],
+      "changes": {
+        "description": "• Adrasan Deniz Caddesi'nde, plaja neredeyse sıfır küçük bir alan; çadır yerlerinin üstü örtülü.\n• Temiz tuvalet, sıcak duş, ortak mutfak alanı ve elektrik bağlantısı var; kış dahil yıl boyu açık olarak listeleniyor.\n• Çadır ve bungalov kiralanabiliyor, kendi çadırını da kurabilirsin; alanda kafe ve market hizmeti var.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (park4night.com, enuygun.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/9733433917",
+      "name": "Adrasan koreli glamping camp",
+      "sources": [
+        "http://www.adrasanglamping.com/"
+      ],
+      "changes": {
+        "description": "• Adrasan Sahil Caddesi'nde, denize yaklaşık 3 dakika yürüme mesafesinde.\n• Konaklama yataklı glamping çadırlarında, her çadırın kendi verandası var; yer ayırtmak için sitedeki rezervasyon bölümünü kullanman gerekiyor.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (adrasanglamping.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/8984501901",
+      "name": "Ağlayan Şelale Kamping",
+      "sources": [
+        "https://www.enuygun.com/bilgi/balikesir-in-en-guzel-kamp-alanlari/",
+        "https://www.habergazetesi.com.tr/edremit-kamp-alanlari",
+        "https://yolcu360.com/blog/edremit-gezilecek-yerler/"
+      ],
+      "changes": {
+        "description": "• Kamp Güre'de, Pınarbaşı yolu üzerinde; Kaz Dağları'nda bir şelale ve göletin çevresinde kurulu.\n• Güre minibüsleri saatte bir çalışıyor; denize girmek istersen Güre ve Akçay sahilleri yakın.\n• Bölgedeki şelaleler hafta sonları çok kalabalıklaşıyor; mümkünse hafta içi ve sabah erken saatte git.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (enuygun.com, habergazetesi.com.tr, yolcu360.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "way/1189684552",
+      "name": "Agora Sanat Köyü",
+      "sources": [
+        "https://www.cumhuriyet.com.tr/kultur-sanat/agora-bestecilik-kampi-ikinci-kez-canakkale-de-genc-besteciler-usta-isimlerle-bir-araya-geliyor-2523299"
+      ],
+      "changes": {
+        "description": "• Ezine’de Tavaklı İskelesi’nde, deniz kıyısında 2003’ten beri sanat ve konaklama alanı olarak çalışıyor.\n• Ağustosta caz, fiziksel tiyatro ve bestecilik kampları düzenleniyor; bu dönemde alanın etkinlik katılımcılarıyla dolu olabileceğini hesaba kat.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (cumhuriyet.com.tr). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/26861213",
+      "name": "Akçakıl",
+      "sources": [
+        "https://www.enuygun.com/bilgi/mersin-in-en-iyi-kamp-alanlari/",
+        "https://www.beachatlas.com/ru/silifke",
+        "https://www.campercontact.com/en/md/27327",
+        "https://park4night.com/fr/place/224600",
+        "https://pincamp.com/campings/akcakil-camping"
+      ],
+      "changes": {
+        "description": "• Taşucu'nda Akçakıl Koyu kenarında, plaja sıfır bir kamp; plaj çam ormanının kenarında ve çakıllı.\n• Deniz hızla derinleşiyor; çocuklu aileler ve iyi yüzemeyenlerin dikkatli olması öneriliyor.\n• Orman alanında olduğu için mangal yakmana izin verilmiyor.\n• Taşucu'ndaki Kıbrıs feribot iskelesine yakın.\n• Taşucu merkezine yaklaşık 3 km; yaklaşık 35 çadır yeri, 20 karavan yeri ve 10 bungalov var, yıl boyu açık olarak listeleniyor.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (enuygun.com, beachatlas.com, campercontact.com, park4night.com, pincamp.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/6708172787",
+      "name": "Akkonak Plajı",
+      "sources": [
+        "https://www.enuygun.com/bilgi/amasra-plajlari/",
+        "https://sandee.com/turkey/bartin/akkonak/akkonak-koyu-plaj%C4%B1"
+      ],
+      "changes": {
+        "description": "• Akkonak Plajı Amasra merkezine yaklaşık 26 km; kıyısı kayalık ve çevresi yeşil.\n• Plaj çevresinde kamp kurmaya uygun alanlar var; sakinlik arayanlar için tercih ediliyor.\n• Plaja köpek kabul edilmediği belirtiliyor; evcil hayvanınla gideceksen buna göre plan yap.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (enuygun.com, sandee.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/26861215",
+      "name": "Aktur Datça Camping",
+      "sources": [
+        "https://www.campercontact.com/en/turkey/mugla/datca/52900/aktur-camping.md",
+        "https://park4night.com/en/place/106792",
+        "https://www.campercontact.com/en/turkey/mugla/datca/52900/aktur-camping"
+      ],
+      "changes": {
+        "description": "• Marmaris–Datça yolu üzerinde, iki koya yakın ve denize sıfır, ağaçlık bir alanda.\n• Parseller çim zeminli ve çam ağaçlarının gölgesinde.\n• Market, eczane ve restoranlar tesisin hemen dışında; kamp ateşine izin verilmiyor.\n• Açılış dönemi listelerde net değil; gitmeden açık olduğunu teyit etmen iyi olur.\n• 2023–2025 yorumlarına göre rezervasyonsuz gelenler kapıdan çevrilebiliyor; yaz sezonunda yer bulmak zor, önceden yer ayırt.\n• Listeye göre mayıs–ekim arası açık; parsellerde elektrik ve su var, köpek kabul ediliyor.\n• 2025 yorumlarında gri su boşaltma noktası bulunamadığı, yalnızca kimyasal tuvaletin boşaltılabildiği yazıyor.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (campercontact.com, park4night.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/11907088269",
+      "name": "Alanes Camping",
+      "sources": [
+        "https://www.alanescamping.com/"
+      ],
+      "changes": {
+        "description": "• Karaburun'da, Mordoğan ile Karaburun arasındaki Akburun Koyu'nda; ESHOT 761 ile Akburun durağına gelebilirsin.\n• Denize merdivenle yaklaşık 2 dakikada iniliyor; kıyı çakıl ve kaya, kum plajı yok, deniz ayakkabısı getir.\n• Çadırlar zeytin ağaçlarının altında kuruluyor; ayrıca gölgelikli bir ortak alan var.\n• Nisan–Ekim arası açık; yerin WhatsApp üzerinden onaylandığında kesinleşiyor.\n• Elektrik ve Wi-Fi ortak alanda; ortak mutfak 22.00'de kapanıyor.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (alanescamping.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/6882096585",
+      "name": "Alican Sakli Bahce",
+      "sources": [
+        "https://park4night.com/en/place/589491"
+      ],
+      "changes": {
+        "description": "• Çıralı Yolu üzerinde, denize yaklaşık 100 m; çevrede çok sayıda restoran var.\n• Giriş pazar yerinin otoparkından bir ara sokakla; 3 m yükseklik sınırı olduğu için yüksek araçla dikkat et.\n• İçme suyu, tuvalet ve elektrik erişimi listelenmiş.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (park4night.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/12074840656",
+      "name": "Almalı Doğal Yaşam Çiftliği (Adoyaçi Kamping)",
+      "sources": [
+        "https://park4night.com/en/place/325016",
+        "https://www.anwbcamping.nl/campings/almali-dogal-yasam-ciftligi-adoyaci-camping",
+        "https://park4night.com/en/place/522286",
+        "https://park4night.com/it/place/522286"
+      ],
+      "changes": {
+        "description": "• Malkara'nın Elmalı Mahallesi'nde, aile işletmesi bir çiftliğin içinde kamp ve karavan alanı.\n• İçme suyu, çöp konteyneri, tuvalet ve duş var; köpek kabul ediliyor.\n• Engelli kullanımına uygun sıhhi kabin bulunmuyor.\n• 1 Nisan–15 Aralık arası açık; kış ortasında gitmeyi planlama.\n• 24 saat sıcak su, wifi, ortak mutfak, buzdolabı ve çamaşır makinesi var; gri ve siyah su boşaltılabiliyor.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (park4night.com, anwbcamping.nl). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/14122351704",
+      "name": "Alman Kampı",
+      "sources": [
+        "https://park4night.com/en/place/336767",
+        "https://www.campercontact.com/en/turkey/van/tusba/195571/alman-kampi.md"
+      ],
+      "changes": {
+        "description": "• Tuşba'da Van Gölü kıyısında bir yarımadada; Çopla mezrasından geçip toprak ve çakıl yolla ulaşıyorsun, köyde mavi oklar yolu gösteriyor.\n• Özel bir plajı var ve gölde yüzülebiliyor; yaklaşık 1.700 m rakımda olduğu için geceler serin.\n• 2026 yorumlarında plajda sinek, küçük böcekler ve sert rüzgâr bildirildi; 2023'te yoğun sivrisinek şikâyeti de var.\n• Açık olup olmadığı dönem dönem değişiyor, Eylül 2026'da kapı kilitli bulundu; gitmeden mutlaka sor.\n• Yorumlara göre restoranda kahvaltı ve akşam yemeği verilebiliyor.\n• Parseller yer yer engebeli; düz bir yer için seçici ol.\n• Duş, sıcak su ve elektrik konusunda yorumlar çelişkili; bunların olmadığını bildirenler de var, kendi su ve enerjine güven.\n• Yemekli paket ve çay ikramlarının ücretini baştan netleştir; sonradan ücret çıkmasından şikâyet eden yorumlar var.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (park4night.com, campercontact.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/26861216",
+      "name": "Altın Kamp",
+      "sources": [
+        "https://www.enuygun.com/bilgi/balikesir-in-en-guzel-kamp-alanlari/",
+        "https://www.camping.info/en/campsite/altincamp/reviews",
+        "https://www.anwbcamping.nl/campings/altin-camp"
+      ],
+      "changes": {
+        "description": "• Kamp Burhaniye'nin Ören tarafında, Burhaniye'ye yaklaşık 5 km; meyve ağaçları arasında yaklaşık 35.000 m²'lik bir çadır alanı var.\n• Önündeki deniz ince kumlu ve sığ; Edremit Körfezi kıyısında.\n• Balıkesir Otogarı'ndan Burhaniye minibüsleriyle yaklaşık 1,5 saatte ulaşabilirsin.\n• Kamp dışında 50–100 m mesafede küçük bir market, yaklaşık 1 km uzakta daha büyük bir süpermarket bulunduğu belirtiliyor.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (enuygun.com, camping.info, anwbcamping.nl). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/2881737650",
+      "name": "Altınkum",
+      "sources": [
+        "https://www.lonelyplanet.com/points-of-interest/altinkum-beach/1080555",
+        "https://turkeytravelplanner.com/camping-in-turkey-egirdir-lake",
+        "https://park4night.com/en/place/20163"
+      ],
+      "changes": {
+        "description": "• Altınkum Plajı Eğirdir merkezinin yaklaşık 3,5 km kuzeybatısında, çakıllı bir plaj; girişi ücretli.\n• Yaz aylarında Eğirdir otogarının önünden yaklaşık 15 dakikada bir dolmuş kalkıyor.\n• Plajın yanında çadır kurulabilen resmî bir kamp alanı bulunuyor.\n• Kamp alanına yakın birkaç süpermarket var, alışverişini yerinde yapabilirsin.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (lonelyplanet.com, turkeytravelplanner.com, park4night.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "way/1137050266",
+      "name": "Ant Camping",
+      "sources": [
+        "https://www.camping.info/en/campsite/camping-ant",
+        "https://www.habergazetesi.com.tr/erdekte-kamp-alanlari",
+        "https://www.camping.info/en/campsite/camping-ant/reviews"
+      ],
+      "changes": {
+        "description": "• Kamp Erdek Körfezi kıyısında, Erdek'e yaklaşık 6 km; kumsal plajın hemen önünde ve çam gölgesi var.\n• Sezon mayıs ortasından eylül ortasına kadar sürüyor; kış aylarında açık değil.\n• Çadır ve karavan için elektrik, su, duş ve tuvalet var; içerideki küçük büfeden su ve temel ihtiyaçları alabilirsin.\n• Erdek'teki kamp alanları yaz aylarında kalabalıklaşıyor; önceden yer ayırtman öneriliyor.\n• Kamp önündeki kumsal küçük; geniş bir plaj bekleme.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (camping.info, habergazetesi.com.tr). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "way/956237785",
+      "name": "Antalya Büyükşehir Belediyesi Karavan Park",
+      "sources": [
+        "https://www.ekonomist.com.tr/turizm/park-sorununa-cozum-karavan-park-kisin-da-dolu-67745",
+        "https://park4night.com/en/place/451272"
+      ],
+      "changes": {
+        "description": "• Konyaaltı Arapsuyu Mahallesi'nde, Konyaaltı Sahili'ne çok yakın, 4.144 m²'lik 70 araçlık bir park; 2023'te açıldı.\n• 50 araçlık bölümde en fazla bir hafta, 20 araçlık bölümde aylık konaklama yapılabiliyor.\n• Elektrik, tuvalet, banyo, çamaşırhane, mutfak ve gri su gideri var.\n• Kış aylarında da doluluk yüksek; 2025 yazında yaklaşık 8 bin karavancı konakladı, gitmeden yer durumunu sor.\n• Yol trafiği ve geceleri uçak sesi sık bildiriliyor; hafif uyuyorsan kulak tıkacı al.\n• Rezervasyon alınmıyor ve öğleden sonra dolabiliyor; sabah saatlerinde varman öneriliyor, karşısında süpermarket var.\n• Giriş yüksekliği yaklaşık 3,8 m; daha yüksek araçların giremediği bildirildi, zemin parke taşı ve yapay çim, gölge az.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (ekonomist.com.tr, park4night.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "way/1207235724",
+      "name": "Antique Lodge",
+      "sources": [
+        "https://www.enuygun.com/bilgi/kusadasi-kamp-alanlari/",
+        "https://park4night.com/en/place/631125"
+      ],
+      "changes": {
+        "description": "• Alan Bayraklıdede'de, Kuşadası merkezine yaklaşık 7 km; Kuştur Plajı yürüme mesafesinde.\n• Yaklaşık 19 dönümlük yeşil bir arazi üzerinde ve 12 ay açık.\n• Havuz, market, manav ve çamaşır odası var; Bayraklıdede ve Kuştur minibüsleriyle gidebilirsin.\n• Parseller 80–100 m² ve her birinde elektrik, temiz su ve gri su çıkışı var.\n• Alanda gölge az olduğu ve köpeklerle tavukların serbest dolaştığı yorumlarda geçiyor.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (enuygun.com, park4night.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/8223979625",
+      "name": "Arif's camp site",
+      "sources": [
+        "https://park4night.com/en/place/243104"
+      ],
+      "changes": {
+        "description": "• Demre'nin yukarısında, kasaba ve deniz manzaralı bir alan; kasabaya yürüyerek ya da bisikletle inmek pratik değil.\n• İçme suyu, tuvalet ve duş var, olanaklar basit; kabin duşlarında sıcak su varken diğer duşlar soğuk olabiliyor.\n• Kış kampına da açık olarak listeleniyor.\n• Alanda wifi ve çamaşır makinesi var; çadır yerlerinin yanında çift kişilik iki bungalov da bulunuyor.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (park4night.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/12860324516",
+      "name": "Aygır Gölü Kamp Alanı",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Lake_Ayg%C4%B1r",
+        "https://kureansiklopedi.com/tr/detay/aygir-golu-66d68"
+      ],
+      "changes": {
+        "description": "• Aygır Gölü, Süphan Dağı'nın güney eteğinde yaklaşık 1.942 m rakımda bir maar gölü; Adilcevaz merkezine 6–8 km.\n• Süphan'a tırmanan dağcıların kamp ve buluşma noktası olarak kullanılıyor; yazın kamp yapılıp yüzülebiliyor.\n• Göl, Cumhurbaşkanlığı kararıyla sıkı korunacak hassas alan ilan edildi; çöpünü geri götür, iz bırakma.\n• Kışın göl yüzeyi donuyor ve buz üzerinde olta balıkçılığı yapılıyor; kış kampı düşünüyorsan ağır soğuğa hazırlıklı ol.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (en.wikipedia.org, kureansiklopedi.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/11999351969",
+      "name": "Ayıkayası Kamp Yeri",
+      "sources": [
+        "https://wanderlog.com/place/details/301963/yedigöller-ayıkayası-tabiat-parkı-çadir-kamp-ve-karavan-konaklama-alanı"
+      ],
+      "changes": {
+        "description": "• Alan Yedigöller yolu üzerinde; Bolu'dan çıktıktan sonra yolun bazı kısımlarında derin çukurlar olduğu bildiriliyor.\n• Yakında market yok; erzakını ve yedek yiyeceğini Bolu'dan alıp gelmen öneriliyor.\n• Karavanlar için elektrik ve su bağlantısı, tuvalet ve lavabo var; telefon çekimi zaman zaman kesiliyor.\n• Listede alan geçici olarak kapalı görünüyor; yola çıkmadan açık olup olmadığını teyit et.\n• Yorumlarda alana giden tabelaların yetersiz olduğu ve alanı bulmakta zorlanıldığı belirtiliyor; konumu yola çıkmadan haritana kaydet.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (wanderlog.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/7928521485",
+      "name": "Bag Camp",
+      "sources": [
+        "https://uk.hotels.com/ho865679904/bag-kamp-fethiye-turkey",
+        "https://sk.airbnb.com/rooms/34172451"
+      ],
+      "changes": {
+        "description": "• Faralya'da Kabak Caddesi üzerinde; Kabak Plajı'na yürüyerek 15–20 dakika (yaklaşık 1,3 km).\n• Fethiye'den Kabak'a otobüs var; son 200 m toprak yol ama normal araçla geçilebiliyor.\n• Evcil hayvan kabul edilmiyor.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (uk.hotels.com, sk.airbnb.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/3790568608",
+      "name": "Bağbaşı Yaylası Çadırlı Kamp Alanı",
+      "sources": [
+        "https://denizli.ktb.gov.tr/EN-251439/plateau-tourism.html",
+        "https://www.tatilbudur.com/denizli-bagbasi-yaylasi-bungalow-evleri"
+      ],
+      "changes": {
+        "description": "• Yaylaya Denizli teleferiğiyle çıkılıyor; teleferik şehir merkezine yaklaşık 10 dakika.\n• Yaylada bungalovlar, restoran, kıl çadır ve piknik alanı bulunuyor; bungalov ya da çadırda konaklanabiliyor.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (denizli.ktb.gov.tr, tatilbudur.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/13002773469",
+      "name": "Bağırganlı Kamp Alanı",
+      "sources": [
+        "https://www.enuygun.com/bilgi/kerpe-rehberi/"
+      ],
+      "changes": {
+        "description": "• Bağırganlı Koyu, Kandıra merkezine 11 km, Kocaeli merkezine 60 km uzaklıkta.\n• Koyun ince kumlu, mavi bayraklı bir plajı var.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (enuygun.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/8646725317",
+      "name": "Bahabey Çamlığı",
+      "sources": [
+        "https://corum.ktb.gov.tr/EN-61552/natural-beauties-and-historical-sites.html"
+      ],
+      "changes": {
+        "description": "• Çorum merkezde, Devlet Hastanesi’nin yanında ormanlık bir mesire alanı.\n• Daha çok piknik ve günübirlik kullanım için tercih ediliyor; gece konaklama olanakları resmî kaynakta belirtilmiyor.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (corum.ktb.gov.tr). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "way/1534820884",
+      "name": "Bakap Karavan Parkı",
+      "sources": [
+        "https://www.ankara.bel.tr/proje/ataturk-tarimsal-arastirma-ciftligi-bakap-48",
+        "https://www.yeniankara.com.tr/ankara/ankarada-kamp-tutkunlarina-mujde-ata-ciftliginde-kapasite-artiyor-174930",
+        "https://eksisozluk.com/bakap--6616364"
+      ],
+      "changes": {
+        "description": "• Gölbaşı Karaoğlan Mevkii'ndeki Atatürk Tarımsal Araştırma Çiftliği içinde; 28 araçlık karavan parkı, 30 glamping çadırı ve 18.000 m² çadır alanı var.\n• Temmuz 2026'da karavan alanına 43 yeni park noktası eklenmesi kararlaştırıldı, toplam kapasitenin 71 karavana çıkarılması hedefleniyor.\n• Çiftlik içinde 39 km yürüyüş yolu, 19 km bisiklet yolu, lavanta bahçesi ve 3 ekolojik gölet bulunuyor.\n• Ağaçlar henüz büyümediği için alan genel olarak gölgesiz; yaz sıcağında gidiyorsan gölgelik ve tente getir.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (ankara.bel.tr, yeniankara.com.tr, eksisozluk.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/6964946585",
+      "name": "Balıkçı Koyu",
+      "sources": [
+        "https://www.beachatlas.com/balkc-koyu"
+      ],
+      "changes": {
+        "description": "• Adrasan kıyısında, çadır kuranların sık kullandığı bir koy; tuvalet ve yer yer gölgelik alan var.\n• Ziyaretçiler çöp, kötü koku ve kalabalıktan şikâyet ediyor; çöpünü geri götürmeye hazırlıklı git.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (beachatlas.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/4418395089",
+      "name": "Baskonus Yaylasi Karavan Parki",
+      "sources": [
+        "https://www.baskonusyaylasi.com/",
+        "https://park4night.com/en/place/239315"
+      ],
+      "changes": {
+        "description": "• Kahramanmaraş–Andırın yolunun 55. kilometresinde, Onikişubat sınırları içinde.\n• Kışın da açık; kar motoru ve kızak gibi kış etkinlikleri sunuluyor.\n• Rezervasyon her gün 08.00–20.00 arası telefonla ya da WhatsApp'tan alınıyor.\n• Karavan ve çadırlar çayıra değil belirli park alanlarına yönlendiriliyor; zemin her yerde düz değil.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (baskonusyaylasi.com, park4night.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/10973550205",
+      "name": "Bedre Plaji",
+      "sources": [
+        "https://www.lonelyplanet.com/points-of-interest/bedre-beach/1080551"
+      ],
+      "changes": {
+        "description": "• Eğirdir merkezine yaklaşık 11 km, Barla yolu üzerinde; yaklaşık 1,5 km uzunluğunda kumsal.\n• Düzenli toplu taşıma bilgisi yok; yürüyerek, bisikletle ya da taksiyle gidebilirsin.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (lonelyplanet.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/4920472922",
+      "name": "Belediye Halk Plajı",
+      "sources": [
+        "https://yolcu360.com/blog/salda-golu-hakkinda/"
+      ],
+      "changes": {
+        "description": "• Salda Gölü'ndeki Yeşilova Belediyesi Halk Plajı'nda mesire alanı, kafeterya ve duş/soyunma kabinleri bulunuyor.\n• Çadırını yalnızca belirlenmiş kamp bölümüne kurabilirsin; kıyıda çadır, mangal ve nargile yasak.\n• Beyaz kumlu hassas bölgelerde ahşap yolların dışına çıkmaman, kum ya da taş almaman gerekiyor; idari para cezası uygulanıyor.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (yolcu360.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/10179026763",
+      "name": "Bellerofon Caravan & Campıng",
+      "sources": [
+        "https://bellerofoncamping.com/",
+        "https://obilet.com/en/hotel/bellerofon-camping-cirali"
+      ],
+      "changes": {
+        "description": "• Çıralı'da, Ulupınar köyü adresinde; Çıralı plajına birkaç dakikalık yürüme mesafesinde.\n• Hem karavan/mobil ev hem çadır kamp alanı seçeneği sunuyor; listelerde tesis bilgileri birbirini tutmadığı için gitmeden sorman iyi olur.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (bellerofoncamping.com, obilet.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "way/1335100978",
+      "name": "Bergama Caravan Camping",
+      "sources": [
+        "https://www.campercontact.com/en/turkey/izmir/bergama/18545/caravan-camping",
+        "https://en.camping.info/en/campsite/caravan-camping-4",
+        "https://extensionembed.wanderlog.com/place/details/8702564",
+        "https://www.anwbcamping.nl/campings/caravan-camping-bergama"
+      ],
+      "changes": {
+        "description": "• Bergama'da İzmir yolu üzerinde, şehir dışında; Pergamon kalıntıları ve müzeye arabayla yaklaşık 5 dakika.\n• Yıl boyu açık olarak listeleniyor.\n• Alan gölgeli ve bakımlı çim zeminli; restoran her zaman açık olmayabiliyor.\n• Engelli kullanımına uygun tuvalet-duş bulunmuyor.\n• Alan yaklaşık 1,5 hektar ve 50 civarı turist parselinden oluşuyor; parseller yaşlı zeytin ağaçlarının arasındaki bir tarlada.\n• Köpek kabul edildiği belirtiliyor.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (campercontact.com, en.camping.info, extensionembed.wanderlog.com, anwbcamping.nl). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/5679172223",
+      "name": "Bodrum Ecofarm Kamp & Hostel",
+      "sources": [
+        "https://au.hotels.com/ho1139573856/bodrum-ecofarm-camp-hostel-bodrum-turkey",
+        "https://expedia.com.au/Bodrum-Hotels-Bodrum-Ecofarm-Camp-Hostel.h35580433.Hotel-Information",
+        "https://www.hostelworld.com/hostels/p/87884/bodrum-ecohostel/"
+      ],
+      "changes": {
+        "description": "• Gümüşlük Caddesi üzerinde; Turgutreis D-Marin yaklaşık 3,5 km, Sunset Beach yaklaşık 2,5 km uzaklıkta.\n• Tesis yoğun bir yol kenarında ve kaldırım yok, yürüyerek gelip gitmek zor olabilir.\n• Bahçe, piknik alanı ve mangal var; evcil hayvan kabul edilmiyor.\n• Bodrum otogarına yaklaşık 16 km; Kadıkalesi minibüsüne binip şoföre Ecofarm Camp'e gideceğini söylersen kapıda iniyorsun.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (au.hotels.com, expedia.com.au, hostelworld.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "way/971687411",
+      "name": "Boğaz Motel Camping",
+      "sources": [
+        "https://www.campercontact.com/en/md/26840",
+        "https://antalya.tc/explore/campgrounds/manavgat-municipality-camping-area",
+        "https://www.camping.info/en/campsite/bogaz-camping"
+      ],
+      "changes": {
+        "description": "• Sorgun–Boğaz mevkiinde, Boğaz Otel'in yanında, deniz ile Manavgat Irmağı arasında; Manavgat merkezine yaklaşık 6 km.\n• Manavgat merkezden araçla ya da minibüsle ulaşılabiliyor.\n• Manavgat Belediyesi kamp alanı olarak da geçiyor, yaklaşık 70 yer var.\n• Yorumlarda gece geç saatlere kadar arabalardaki gençlerden kaynaklı gürültü ve nemli hava şikâyeti var.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (campercontact.com, antalya.tc, camping.info). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/12384312750",
+      "name": "Bozcaada Camping",
+      "sources": [
+        "https://campertunity.com/listings/campgrounds/bozcaada-camping-bozcaada-canakkale",
+        "https://www.etstur.com/Bozcaada-Camping"
+      ],
+      "changes": {
+        "description": "• Eskikule mevkiinde; ada merkezine yaklaşık 5 km, denize yaklaşık 200 m, Ayazma Plajı’na yaklaşık 300 m mesafede.\n• Tesisin kendi otoparkı yok; aracınla gideceksen park yerini önceden düşün.\n• Evcil hayvan kabul ediliyor.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (campertunity.com, etstur.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/5837075686",
+      "name": "Bozcaarmut Kamp",
+      "sources": [
+        "https://yolcu360.com/blog/bozcaarmut-goleti/",
+        "https://www.turna.com/blog/bozcaarmut-goleti?swcfpc=1",
+        "https://cnnturk.com/turkiye/son-dakika-bin-200-metre-rakimdaki-dogal-guzellik-1556814"
+      ],
+      "changes": {
+        "description": "• Gölet Bozcaarmut köyünde; Bilecik merkez–Pazaryeri yaklaşık 30 km, Pazaryeri–köy 8–10 km ve son kısma toplu taşıma yok.\n• Gölet çevresinde büfe, market ya da tesis yok; suyunu, yiyeceğini ve çöp poşetini yanında getir.\n• Kamp için ayrılmış bir alan yok; göl çevresinde düz bir yer seçip çadırını kuruyorsun.\n• Son kısım asfalt ama yer yer daralıyor; yağışlı havada dikkatli sür. Yaz aylarında su seviyesi düşüyor.\n• Hafta sonları kalabalık oluyor, hafta içi daha sakin.\n• Gölet yaklaşık 1.200 m rakımda; yazın ve kışın ziyaret ediliyor, buna göre sıcak tutan ekipman al.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (yolcu360.com, turna.com, cnnturk.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/5755870921",
+      "name": "Cagdas camping",
+      "sources": [
+        "https://campertunity.com/listings/campgrounds/cagdas-kamping-ayvacik-canakkale",
+        "https://beaches-searcher.com/en/beach/792201103/akliman-beach"
+      ],
+      "changes": {
+        "description": "• Babakale yakınındaki Akliman Plajı’nda; Babakale merkezine yaklaşık 3,5–4 km.\n• Akliman yaklaşık 900 m uzunluğunda kumsal ve denize giriş yavaş yavaş derinleşiyor; çocuklu aileler için rahat.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (campertunity.com, beaches-searcher.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/6440199452",
+      "name": "Çam Kamping",
+      "sources": [
+        "https://www.enuygun.com/bilgi/dikili-nin-en-guzel-kamp-alanlari/",
+        "https://park4night.com/en/place/450124"
+      ],
+      "changes": {
+        "description": "• Dikili Bademli'de, merkeze yaklaşık 8 km; denize sıfır, çam ormanı ve zeytin ağaçları arasında.\n• Çadır alanının yanında karavan parkı ve ahşap bungalovlar da var.\n• Bademli minibüsleri saatte bir geçiyor; tekneyle de ulaşılabiliyor.\n• Çocuklu ailelerin ve acemi yüzücülerin denizde dikkatli olması, sivrisinek kovucu getirmesi öneriliyor.\n• Son yaklaşık 3 km dar ve bozuk; girişi yaklaşık 2,35 m genişlikte ve dallar araca sürtebiliyor, uzun karavanla gitme.\n• Plaj kum-çakıl karışık; denize ahşap iskeleden giriliyor, karşıda Midilli manzarası var.\n• 2024–2026 yorumlarında lavabolarda yalnızca soğuk su olduğu ve elektriğin zaman zaman kesildiği bildiriliyor.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (enuygun.com, park4night.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/9549199312",
+      "name": "Camp Geyik",
+      "sources": [
+        "https://www.campgeyik.com/"
+      ],
+      "changes": {
+        "description": "• Geyikbayırı'nda, Antalya'ya yaklaşık 25 km; 1000'den fazla rotası olan Türkiye'nin en büyük spor tırmanış bölgesinin içinde.\n• Çadır yerleri orman içinde, tırmanış rotalarına ve ana yola yakın.\n• Ortak mutfakta içilebilir musluk suyu var; 4 duş ve 4 tuvalet, güneş enerjili 24 saat sıcak su sağlanıyor.\n• Kışın çevre dağlarda kayak turu rotaları var, kamp bu dönem için rehber ve ekipman sunuyor.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (campgeyik.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/13353974001",
+      "name": "Camp Rumelifeneri Karavan Kampi",
+      "sources": [
+        "https://www.enuygun.com/bilgi/istanbul-daki-kamp-alanlari/",
+        "https://camping.info/en/campsite/camp-rumelifeneri-caravan-and-tent-camping"
+      ],
+      "changes": {
+        "description": "• Sarıyer'in kuzeyinde, Rumelifeneri köyünde; deniz ile orman arasında, Karadeniz kıyısına çok yakın bir alan.\n• Alanın çevresinde ve iç bahçede meyve ağaçları var; çocuk oyun alanı, mangal ve ateş noktaları bulunuyor.\n• Alan demir çitle çevrili ve güvenlik hizmeti var; gece aydınlatması otomatik açılıyor.\n• Odun, su ve tüp ayrıca ücretlendiriliyor; ihtiyacını buna göre planla.\n• Wi-Fi resepsiyon ve restoran çevresinde çekiyor.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (enuygun.com, camping.info). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/3254418465",
+      "name": "Camping Damlacık",
+      "sources": [
+        "https://www.campercontact.com/en/md/160919",
+        "https://www.campercontact.com/en/turkey/adyaman/160919/camping-damlacik"
+      ],
+      "changes": {
+        "description": "• Damlacık köyünde, Kâhta merkezine yaklaşık 20 km uzaklıkta, 6 yerlik küçük bir bahçe-teras alanı.\n• Google Haritalar konumu tam doğru değil; kamp köyün bir ucundaki evde, varınca köyde sorman işini kolaylaştırır.\n• Su alma, atık su ve kimyasal tuvalet boşaltma imkânı listelenmiş.\n• Nemrut Dağı yaklaşık 16 km uzakta; Arsameia ve Eski Kâhta da yakın çevrede.\n• İşletmeci konukları kendi aracıyla Nemrut Dağı, Arsameia ve Eski Kâhta'ya götürebiliyor; gezi planını varınca konuşabilirsin.\n• Alanda restoran var, kahvaltı ve akşam yemeği alabiliyorsun; listede yıl boyu açık görünüyor.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (campercontact.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/6059576102",
+      "name": "Camping Paradies",
+      "sources": [
+        "https://www.anwbcamping.nl/campings/camping-paradies"
+      ],
+      "changes": {
+        "description": "• D400 üzerinde, Anamur'un yaklaşık 6 km doğusunda Bozdoğan'da ve doğrudan plajda.\n• Küçük market ve büfe yaklaşık 500 m, süpermarket ise 6 km uzakta.\n• Karavanlar için gri su ve kimyasal tuvalet boşaltma var ama tam servis noktası yok.\n• Hareket kısıtlı kişilere uygun sanitasyon tesisi bulunmuyor.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (anwbcamping.nl). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/10134435998",
+      "name": "Can Garan Organic House Camping Caravan Park / 2",
+      "sources": [
+        "https://park4night.com/nl/place/304430",
+        "https://skyscanner.co.za/hotels/turkiye-turkey/antalya-hotels/can-garan-organic-naturel-house/ht-191535321",
+        "https://park4night.com/en/place/304430"
+      ],
+      "changes": {
+        "description": "• Korkuteli'nin Mamatlar köyünde, aile evinin yanındaki gölgeli bir bahçede.\n• Antalya merkezine yaklaşık 71 km, yani sahilden uzak bir iç bölge durağı.\n• Ortak banyo ve duşlar, mangal ve piknik alanı var.\n• Google Haritalar yerine işletmenin verdiği yol tarifini kullanman ve gelmeden WhatsApp'tan yer durumunu sorman öneriliyor.\n• Tuvalet ve duşlar aile evinin içinde; yazın serin ve sessiz, ama kışın kar nedeniyle kapalı olabiliyor.\n• Kahvaltı ve akşam yemeği alınabiliyor; ücretsiz bisiklet ve çevrede bisiklet rotaları var.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (park4night.com, skyscanner.co.za). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/5485650143",
+      "name": "Carpe Diem Çadır Kamp ve Piknik Alanı",
+      "sources": [
+        "https://yolcu360.com/blog/kiyikoy/",
+        "https://www.flypgs.com/blog/istanbul-cevresinde-kamp-yapilacak-yerler-ii-kiyikoy-sile-agva/"
+      ],
+      "changes": {
+        "description": "• Kıyıköy'de Aya Nikola Manastırı yolu üzerinde (Manastır mevkii), Pabuç Deresi kenarında ve ağaçların altında.\n• Tatlı su kaynağına yakın; alanda su, elektrik, tuvalet ve duş var.\n• Konfor arayan kampçılar ve çocuklu aileler için uygun bir seçenek olarak anılıyor.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (yolcu360.com, flypgs.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/8037730885",
+      "name": "Çetiören",
+      "sources": [
+        "https://visitkarabuk.com/en/place/cetioren-promenade"
+      ],
+      "changes": {
+        "description": "• Eskipazar ilçe merkezine yaklaşık 10 km, asfalt yolla ulaşılan ormanlık bir mesire alanı.\n• Masa-bank, ocak, çeşme, tuvalet ve otopark var; Orman İşletmesi'ne ait bir misafirhane de bulunuyor.\n• Alan su kaynakları, yoğun bitki örtüsü ve yaban hayatıyla biliniyor.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (visitkarabuk.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/12736588402",
+      "name": "Çeyrek Camping&Bungalows",
+      "sources": [
+        "https://tw.hotels.com/en/ho1147822880/ceyrek-camping-bungalows-kas-turkey"
+      ],
+      "changes": {
+        "description": "• Patara'ya bağlı Gelemiş'te; Patara Plajı ve antik kente araçla yaklaşık 10 dakika.\n• Bungalovlar 3 kişilik; tesiste restoran ve bahçe var, havuz yok.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (tw.hotels.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/6134956396",
+      "name": "Çobankaya Camping",
+      "sources": [
+        "https://www.bursahakimiyet.com.tr/bursa/bursa-uludag-da-cadir-ve-karavan-sezonu-basliyor-2026-ucretleri-ve-basvuru-tarihleri-aciklandi-1622882",
+        "https://www.bursa.com.tr/en/mekan/uludag-cobankaya-82/"
+      ],
+      "changes": {
+        "description": "• Çobankaya, Uludağ Milli Parkı içinde, Bursa merkeze yaklaşık 35 km ve yaklaşık 1.740 m rakımda.\n• Çadır ve karavan alanlarını Uludağ Milli Park Müdürlüğü işletiyor; 2026'da sezonluk kayıtlar 1–10 Haziran, kısa süreli kayıtlar 11 Haziran'dan itibaren alındı.\n• Başvuru milli park müdürlüğünde yüz yüze yapılıyor; Kamp Kayıt Belgesi almadan konaklamak kaçak kamp sayılıyor.\n• 30 günden kısa konaklamalarda elektrik verilmiyor; kısa kalacaksan enerji ihtiyacını kendin karşıla.\n• Sarıalan'daki teleferik istasyonunun yanından kalkan telesiyejle 3 km ötedeki Çobankaya'ya çıkabilirsin.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (bursahakimiyet.com.tr, bursa.com.tr). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/10941594305",
+      "name": "Cunda Mocamp",
+      "sources": [
+        "https://www.enuygun.com/bilgi/ayvalik-in-en-iyi-kamp-alanlari/"
+      ],
+      "changes": {
+        "description": "• Kamp Cunda Adası'nda plaja sıfır konumda, Ayvalık merkeze yaklaşık 11 km.\n• Çadır alanlarının yanında deniz manzaralı ahşap bungalovlar ve kamp ateşi alanı var.\n• Cunda minibüsleriyle ya da taksiyle ulaşabilirsin; tesis 1990'dan beri hizmet veriyor.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (enuygun.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/10542646531",
+      "name": "Danzi Camping",
+      "sources": [
+        "https://danzicamping.com/"
+      ],
+      "changes": {
+        "description": "• Ardeşen'de Fırtına Deresi kıyısında, Ayder yolu üzerinde; çadır alanı, karavan parkı ve tiny house'lar bir arada.\n• Ortak mutfak, kadın-erkek ayrı tuvalet ve duşlar ile ortak alanda ateş yakma yeri var; çadırın yoksa kiralama imkânı sunuluyor.\n• Ayder Yaylası, Zilkale ve Fırtına Vadisi gezileri için yol üzerinde bir üs olarak kullanabilirsin.\n• Rezervasyon işletmenin sitesindeki çevrimiçi sayfadan yapılıyor.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (danzicamping.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/14094182101",
+      "name": "Danzi Camping",
+      "sources": [
+        "https://danzicamping.com/"
+      ],
+      "changes": {
+        "description": "• Ardeşen'de Fırtına Deresi kıyısında, Ayder yolu üzerinde; çadır alanı, karavan parkı ve tiny house'lar bir arada.\n• Ortak mutfak, kadın-erkek ayrı tuvalet ve duşlar ile ortak alanda ateş yakma yeri var; çadırın yoksa kiralama imkânı sunuluyor.\n• Ayder Yaylası, Zilkale ve Fırtına Vadisi gezileri için yol üzerinde bir üs olarak kullanabilirsin.\n• Rezervasyon işletmenin sitesindeki çevrimiçi sayfadan yapılıyor.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (danzicamping.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "way/207843173",
+      "name": "demirkollar camping",
+      "sources": [
+        "https://www.enuygun.com/bilgi/sinop-kamp-alanlari/",
+        "https://archive.sinopale.org/sinop/sightseeing-places-2/",
+        "https://nz.trip.com/hotels/sinop-merkez-hotel-detail-9871352/hamsilos-apart-hotel"
+      ],
+      "changes": {
+        "description": "• Sinop'ta Akliman mevkiinde, Hamsilos Tabiat Parkı'nın hemen yakınında.\n• 50 yılı aşkın süredir işletilen bir aile kampı; elektrik, internet, tuvalet, duş ve piknik alanları bulunuyor.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (enuygun.com, archive.sinopale.org, nz.trip.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/6440200652",
+      "name": "Deniz Çadır Kamp",
+      "sources": [
+        "https://www.enuygun.com/bilgi/dikili-nin-en-guzel-kamp-alanlari/",
+        "https://www.yeniasir.com.tr/izmir/2026/11/10/doganin-kucaginda-huzur-dolu-bir-kacis-izmirin-cennet-kosesi-5-kamp-rotasi"
+      ],
+      "changes": {
+        "description": "• Dikili Bademli kıyısında, merkeze yaklaşık 10 km; zeytin ve çam ağaçları arasında, denize sıfır.\n• Restoran, market, ortak mutfak, buzdolabı ve 24 saat sıcak su var; evcil hayvan kabul ediliyor.\n• Bademli minibüsleri saatte bir geçiyor; uzatma kablosu ve nakit getirmen öneriliyor.\n• Akıntı olabildiği için çocukların ve acemi yüzücülerin denizde dikkatli olması öneriliyor.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (enuygun.com, yeniasir.com.tr). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "way/1420194421",
+      "name": "Dereli Motel & Camping",
+      "sources": [
+        "https://www.campercontact.com/en/turkey/izmir/selcuk/18908/dereli-camping-motel.md",
+        "https://www-eur.cvent.com/venues/tr-TR/selcuk/hotel/dereli-pamucak-turistik-tesisleri/venue-7c7ad89a-2935-49f7-a1d9-97399daf04e5",
+        "https://www.camping.info/en/campsite/camping-dereli",
+        "https://www.campercontact.com/en/md/157679"
+      ],
+      "changes": {
+        "description": "• Pamucak'ta doğrudan kumsal kenarında; Selçuk'tan Kuşadası yönüne 5 km gidip tabelalardan Pamucak'a sapıyorsun.\n• Kamp alanı okaliptüs ağaçlarıyla gölgeli; restoran ve küçük market var.\n• Sezonluk çalışıyor; açılış 1 Nisan, kapanış ekim-kasım arasında, gitmeden açık olduğunu teyit et.\n• Efes antik kenti yakında; Pamucak plajından Efes'e yaklaşık 7 km'lik bisiklet yolu var.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (campercontact.com, www-eur.cvent.com, camping.info). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/10876943721",
+      "name": "Dharma Karavan Camping",
+      "sources": [
+        "https://www.campercontact.com/en/turkey/istanbul/catalca/102705/dharma-karavan-kamp.md",
+        "https://park4night.com/nl/place/285942",
+        "https://www.campercontact.com/en/md/102705"
+      ],
+      "changes": {
+        "description": "• Çatalca–Ortaköy yolu üzerinde; karavan yerleri çakıl zeminli, her birinin yanında küçük bir yeşil alan var.\n• İçme suyu, gri ve siyah su boşaltımı, çöp kutusu ve tuvalet bulunuyor; kışın da karavanla kalınabiliyor.\n• Alanda çoğunlukla kalıcı olarak park edilmiş karavanlar bulunuyor.\n• Online rezervasyon yok; gitmeden önce yer olup olmadığını sor.\n• 12 m'ye kadar karavan kabul ediliyor, alan yaklaşık 50 araç alıyor.\n• Çamaşır ve kurutma makinesi var; evcil hayvan kabul ediliyor.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (campercontact.com, park4night.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/3934438254",
+      "name": "Dilberdüzü Camp",
+      "sources": [
+        "https://www.ktb.gov.tr/EN-99387/artvin-highlands.html"
+      ],
+      "changes": {
+        "description": "• Kamp alanına araçla değil, yaklaşık 10 km'lik dar bir patikadan yürüyerek ulaşıyorsun.\n• Alanda hiçbir tesis yok; su bol ve buz gibi, geri kalan her şeyi yanında getirmen gerekiyor.\n• Dilberdüzü'nden yukarısına rehbersiz çıkmak tehlikeli sayılıyor; zirveye gideceksen rehberle planla.\n• Erzak ve yük hayvanını Yaylalar köyünden temin edebilirsin; köyde küçük bir market, fırın ve lokanta var.\n• Yusufeli'den Sarıgöl'e 20 km çakıl, Sarıgöl'den Yaylalar'a 33 km toprak yol var; son kısım için kendi aracın ya da kiralık araç gerekiyor.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (ktb.gov.tr). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/14426369401",
+      "name": "Doganbaba Plaji",
+      "sources": [
+        "https://yolcu360.com/blog/salda-golu-hakkinda/"
+      ],
+      "changes": {
+        "description": "• Doğanbaba tarafındaki özel kamping alanları özellikle karavancıların tercih ettiği bölge; burada suya giriş sınırlı da olsa serbest.\n• Salda tabiat parkı içinde kaçak kamp yasak; yalnızca resmî olarak belirlenmiş bölümlerde konaklayabilirsin.\n• Gölde ateş yakmak ve mangal çoğu bölgede yasak; çöpünü geri götürmen bekleniyor.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (yolcu360.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "way/1547454662",
+      "name": "Dolmuş Camping Geyikli",
+      "sources": [
+        "https://park4night.com/es/place/126771",
+        "https://Www.Wikipedia.org/wiki/Geyikli"
+      ],
+      "changes": {
+        "description": "• Küçük bir alan ve ağırlıklı olarak çadırcılara uygun; küçük karavanlar için en fazla 5–6 yer olduğu, büyük karavanlara uygun olmadığı belirtiliyor.\n• Denize yakın, sakin bir yer ve içinde küçük bir restoran var.\n• Bozcaada feribotu Geyikli’den kalkıyor; adaya geçmeden önce konaklamak için elverişli.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (park4night.com, Www.Wikipedia.org). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/10674568905",
+      "name": "Dolungaz Koyu",
+      "sources": [
+        "https://en.tourturka.com/informations/lu-ying-qu/dolungaz-camping-alani",
+        "https://onedio.com/haber/izmir-de-nerede-kamp-yapilir-doganin-icinde-huzur-bulacaginiz-deniz-ve-gol-kenarindaki-izmir-kamp-alanlari-1228545",
+        "https://www.enuygun.com/bilgi/izmir-in-en-iyi-13-kamp-alani/",
+        "https://eksisozluk.com/entry/61874042"
+      ],
+      "changes": {
+        "description": "• Karaburun merkezine yaklaşık 8 km; arabayla yaklaşık 15 dakika sürüyor.\n• Toplu taşımayla İzmir'den Karaburun dolmuşuna, oradan Yeni Liman dolmuşuyla Dolungaz sapağına gidebilirsin.\n• Çadır yerleri ağaç gölgesinde; alan çadır ve karavan için uygun.\n• Tuvalet, duş, elektrik ve market ihtiyacını kamp işletmesinden ücret karşılığı karşılayabiliyorsun.\n• Koya inen yol epey virajlı; karavanla gidiyorsan yavaş ve dikkatli sür.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (en.tourturka.com, onedio.com, enuygun.com, eksisozluk.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/6059807714",
+      "name": "Dragon Motel Camping",
+      "sources": [
+        "https://www.anwbcamping.nl/campings/camping-dragon-motel",
+        "https://www.enuygun.com/bilgi/mersin-in-en-iyi-kamp-alanlari/",
+        "https://www.camping.info/en/campsite/20507/reviews",
+        "https://www.camping.info/en/campsite/dragon-camping",
+        "https://park4night.com/en/place/217016",
+        "https://pincamp.com/campings/camping-dragon-motel"
+      ],
+      "changes": {
+        "description": "• Anamur'un yaklaşık 6 km doğusunda, Bozdoğan'da; Mamure Kalesi'ni geçince yaklaşık 200 m ileride.\n• Kamp okaliptüs ağaçlarının gölgesinde, kumsala kısa yürüme mesafesinde; kumsal deniz kaplumbağalarının yuvalama alanı.\n• Çocuklu ailelerin denizdeki akıntılara dikkat etmesi öneriliyor.\n• Wi-Fi yalnızca resepsiyon ve restoran çevresinde çekiyor.\n• Yaklaşık 1,5 hektarlık alanda 100 kadar turist parseli var; kamp doğrudan kumsalda.\n• Kamp yaz sezonu dışında kış döneminde de açık olarak listeleniyor.\n• Evcil hayvan kabulü kaynaklarda çelişkili; hayvanınla gideceksen önceden sor.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (anwbcamping.nl, enuygun.com, camping.info, park4night.com, pincamp.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/4959766921",
+      "name": "Duman kamping",
+      "sources": [
+        "https://www.enuygun.com/bilgi/kusadasi-kamp-alanlari/"
+      ],
+      "changes": {
+        "description": "• Kamp Güzelçamlı'da, Kuşadası merkezine yaklaşık 25 km.\n• Güzelçamlı Plajı kısa yürüme mesafesinde; plajın kumu ince.\n• Meyve, zeytin ve çam ağaçlarının altında gölgelik alanlar var; ortak mutfak ve mangal alanı bulunuyor.\n• Kuşadası otogarından her saat kalkan Güzelçamlı minibüsleriyle ulaşabilirsin.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (enuygun.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/8927315649",
+      "name": "Edilli Kamp",
+      "sources": [
+        "https://www.turna.com/blog/?p=21095"
+      ],
+      "changes": {
+        "description": "• Edilli Ağzı Plajı Akçakoca’ya yaklaşık 5 km.\n• Plajda özel bir işletme duş, tuvalet ve soyunma kabini hizmeti veriyor; kamp ve piknik yapılabiliyor.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (turna.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/4405765390",
+      "name": "Eğriova Göleti Kamp Alanı",
+      "sources": [
+        "https://visitkarabuk.com/en/blog/egriova-pond-campground-karabuk-campgrounds/16",
+        "https://cultureroutesinturkey.com/?p=23417"
+      ],
+      "changes": {
+        "description": "• Karabük merkezine yaklaşık 24 km; Keltepe'ye 1 km kala sağdaki toprak yola sapıp 5–10 dakikada gölete varıyorsun.\n• Yolun son 5 km'si toprak; yağmurlu havada binek araçlar zorlanabiliyor.\n• Alanda hiçbir tesis ve telefon çekimi yok; tüm ihtiyaçlarını yanında getir.\n• Keltepe, Sorgun ve Belen yaylalarına yürüyüş rotaları var; çok günlük Yenice Ormanları rotasında konaklama noktası.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (visitkarabuk.com, cultureroutesinturkey.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "way/140231377",
+      "name": "Ekin Camping",
+      "sources": [
+        "https://ekinkirevi.com/camping/",
+        "https://park4night.com/en/place/255614"
+      ],
+      "changes": {
+        "description": "• Kamp Dalyan'da İztuzu yolu üzerinde, Sulungur Gölü kıyısında; yaklaşık 10 çadır ve 5 karavanlık küçük bir alan.\n• İztuzu plajı yaklaşık 5,5 km, Dalyan'daki kaya mezarları yaklaşık 7 km uzakta; plaja dolmuşla gidebilirsin.\n• Yerler meyve ağaçlarının gölgesinde; rüzgârsız akşamlarda sivrisinek çıktığı için kovucu getir.\n• Sürekli açık girişte asmalar yüzünden yaklaşık 2,6–2,7 m yükseklik sınırı var; büyük karavanla girmek zor.\n• Karşısında market var; çok yağmurlu günlerde alanı su bastığı bildirilmiş.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (ekinkirevi.com, park4night.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "way/1567595106",
+      "name": "Ekincik Kamping",
+      "sources": [
+        "https://www.ekincikkamping.com/",
+        "https://www.ekincikkamping.com/ulasim",
+        "https://park4night.com/it/place/250932"
+      ],
+      "changes": {
+        "description": "• Kamp Ekincik Koyu'nda, çam ormanlı dağların arasında ve denize sıfır konumda.\n• Köyceğiz'e yaklaşık 35 km, Dalaman Havalimanı'na arabayla yaklaşık 1 saat 15 dakika uzaklıkta.\n• Dalyan tarafından geliyorsan Denizkızı feribotunu kullanmak öneriliyor; yol Köyceğiz Gölü'nü dolanıp Ekincik plajında bitiyor.\n• Araçsız gideceksen Köyceğiz'den sabah 09.30'da kalkan dolmuşa göre plan yap.\n• Kampın kendi plajı iri taneli, koyu renkli kumdan oluşuyor.\n• Çadır ve karavan bölümleri ayrı; parseller küçük ve sıkışık, en yakın market yaklaşık 1,5 km.\n• Sezon ekim ortası civarında bitiyor; 2022 ve 2025'te bu dönemden sonra kapalı bulunmuş, temmuz-ağustos dışında alan sakin.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (ekincikkamping.com, park4night.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/6417328885",
+      "name": "Elevit yaylası",
+      "sources": [
+        "https://www.milliyet.com.tr/tatil/elevit-yaylasi-rize-ilinde-nerededir-ve-nasil-gidilir-rakim-bilgileri-ve-ozellikleri-6315527",
+        "https://kureansiklopedi.com/detay/elevit-yaylasi-3b7d6"
+      ],
+      "changes": {
+        "description": "• Çamlıhemşin çıkışında yol ikiye ayrılıyor; Ayder'e değil sağdaki Zilkale yoluna giriyorsun, yayla ilçeye yaklaşık 17 km.\n• Yayla yaklaşık 1.800–1.900 m rakımda; çok yüksek olmadığı için her yaştan kampçının rahatça gidebildiği belirtiliyor.\n• Yaylaya stabilize yolla çıkılıyor; yol yazın açık, kışın kar nedeniyle genellikle kapalı oluyor.\n• Yayla Kaçkar Dağları Milli Parkı sınırına çok yakın ve çevresel koruma kısıtlamalarına tabi; kamp kurmadan önce kuralları yerel yönetimden öğren.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (milliyet.com.tr, kureansiklopedi.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "way/232581771",
+      "name": "Emli Vadisi",
+      "sources": [
+        "https://www.memurlar.net/haber/947447/dagcilarin-merkezi-emli-vadisi.html",
+        "https://blog.komoot.de/guide/161832/hiking-around-aladaglar-milli-parki"
+      ],
+      "changes": {
+        "description": "• Çamardı'dan Aladağlar Milli Parkı tabelalarını izleyip Çukurbağ köyünde Emli Vadisi tabelasına sapıyorsun; vadiye toplu taşıma yok, özel araç ya da Çamardı'dan taksi gerekiyor.\n• Çevrede odun bulmak neredeyse imkânsız; ateş yakacaksan yakıtını yanında getir.\n• En yakın market Çamardı ilçe merkezinde, yaklaşık 20 dakika uzaklıkta; alışverişini önceden yap.\n• Emli Vadisi'nden başlayan yaklaşık 7,9 km'lik, orta zorlukta bir yürüyüş döngüsü var.\n• Kamp alanında içme suyu ihtiyacın için çeşmeler bulunduğu belirtiliyor.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (memurlar.net, blog.komoot.de). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "way/750600747",
+      "name": "Eos Camping",
+      "sources": [
+        "https://www.enuygun.com/bilgi/dikili-nin-en-guzel-kamp-alanlari/"
+      ],
+      "changes": {
+        "description": "• Dikili'nin Denizköy mahallesinde, merkeze yaklaşık 19 km; Denizköy minibüsleri saatte bir geçiyor.\n• Çadır alanları zeytin ağaçları arasında; kamp ateşi, piknik ve mangal alanları var.\n• Bisiklet turları düzenleniyor; uzatma kablosu, deniz ayakkabısı ve kaymaz ayakkabı getirmen öneriliyor.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (enuygun.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/13036727309",
+      "name": "Erdemli Çamlığı (Talat Göktepe) Tabiat Parkı Kamp Yeri",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Erdemli_Pine_Groove",
+        "https://cnnturk.com/seyahat/camlarin-arasinda-5-yildiz-otel-konforunda-tatil-tatilin-yeni-trendi-glamping-ve-bungalov-evler-2026109"
+      ],
+      "changes": {
+        "description": "• Erdemli Çamlığı, D400 karayolu ile Akdeniz arasında uzanan yaklaşık 26 hektarlık bir koru; deniz tarafı kumsal ve kum tepeleri, arka kısmı ağaçlık.\n• Alan 1962'de mesire yeri, 2011'de tabiat parkı ilan edilmiş.\n• Alanda restoran, fırın, market ve çocuk oyun alanı bulunuyor.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (en.wikipedia.org, cnnturk.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "way/588200672",
+      "name": "Evcan Caravan Camping",
+      "sources": [
+        "https://park4night.com/en/place/155528"
+      ],
+      "changes": {
+        "description": "• Kamp Hisarönü'nde, kumlu plajın hemen kenarında; denizde deniz kestanesi olabileceği için deniz ayakkabısı al.\n• Yaklaşık 15 yerlik küçük bir alan; yazın dolabiliyor ve büyük karavanlar ile motokaravanlar için manevra zor.\n• Yaklaşık 200 m'de market, hemen yanında restoran ve plaj barı var.\n• Sezon 1 Mayıs–1 Kasım arası olarak belirtiliyor.\n• Gölge çoğunlukla bez tentelerle sağlanıyor.\n• Duşlarda sıcak su olmadığını bildiren birden fazla yorum var; soğuk duşa hazırlıklı ol.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (park4night.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/11179104517",
+      "name": "Eynif Ovasi",
+      "sources": [
+        "https://www.gazetebirlik.com/yasam/toroslarin-zirvesinde-osmanli-mirasi-eynif-ovasinin-efsanevi-yilki-atlari-objektiflere-yansidi/1005469",
+        "https://cnnturk.com/yasam/yilki-atlarinin-toroslarin-yesil-cayirlarinda-gorsel-soleni-2015516"
+      ],
+      "changes": {
+        "description": "• İbradı'da Toros Dağları'nın eteğinde yaklaşık 90 bin dekarlık geniş bir ova.\n• Ovada sayısı yaklaşık 1.200 olan yılkı atları serbest dolaşıyor; onları uzaktan izle.\n• Ulaşımın kolaylaşmasıyla son dönemde ziyaretçi sayısı artmış.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (gazetebirlik.com, cnnturk.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/8244977517",
+      "name": "Fatma kadın koyu",
+      "sources": [
+        "https://beaches-searcher.com/en/beach/792201381/fatma-kadin-beach",
+        "https://en.tourturka.com/discover/fatma-kadin-beach",
+        "https://park4night.com/en/place/254064",
+        "https://www.beachatlas.com/fatma-kadn-plaj",
+        "https://sandee.com/turkey/canakkale/guneyli/fatma-kadın-plajı"
+      ],
+      "changes": {
+        "description": "• En yakın yerleşim Güneyli; köy merkezine yaklaşık 1,5 km.\n• Sakin ve berrak suyu nedeniyle ailelerin tercih ettiği bir koy; olanaklar sınırlı, ihtiyaçlarını yanında getir.\n• Koy yazın, özellikle hafta sonları çok kalabalık oluyor; sakin bir kamp için hafta içini seç.\n• Tuvalet ve duş olup olmadığı kaynaklarda çelişkili; bu olanaklara güvenmeden git.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (beaches-searcher.com, en.tourturka.com, park4night.com, beachatlas.com, sandee.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "way/508165493",
+      "name": "Florya Özürlüler Yaz Kampı",
+      "sources": [
+        "https://www.cumhuriyet.com.tr/yerel-yonetimler/istanbul-buyuksehir-belediyesinden-engellilere-yaz-kis-tatil-imkani-2317270"
+      ],
+      "changes": {
+        "description": "• Herkese açık bir kamp alanı değil; İBB'nin en az %40 engelli raporu ya da ÇÖZGER'i olan İstanbullular ve yakınları için işlettiği tesis.\n• 55 adet 1+1 yaşam ünitesi var, 4-5 kişilik aileler kalabiliyor; konaklama ve günde dört öğün yemek sağlanıyor.\n• Tesiste amfi tiyatro, mini golf, çocuk parkı, basketbol sahası, fitness salonu ve kafeterya var.\n• Hizmeti İBB Engelliler Şube Müdürlüğü yürütüyor; dönem ve başvuru bilgisini oradan öğrenmelisin.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (cumhuriyet.com.tr). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "way/544622048",
+      "name": "Flying Goat Camp",
+      "sources": [
+        "https://www.flyinggoat.camp/"
+      ],
+      "changes": {
+        "description": "• Geyikbayırı'nın ana sektörü Sarkıt'a 5 dakika yürüme mesafesinde; diğer sektörlere yaklaşım 5–20 dakika.\n• Sezon sonbaharda havalar serinleyince açılıyor, yazın kamp sakinleşiyor.\n• Konyaaltı sahili ile Geyikbayırı arasında 521C otobüsü her yönde günde 6 sefer yapıyor, ana yoldan el kaldırarak binebilirsin.\n• 10 basit bungalov, 8 yataklı yatakhane ve az sayıda çadır yeri var; ortak mutfak ve şömineli salon bulunuyor.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (flyinggoat.camp). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/12793934201",
+      "name": "Forest Lake Caravan Camping",
+      "sources": [
+        "https://www.campercontact.com/en/turkey/sakarya/adapazarı/103124/forest-lake-caravan-camping.md",
+        "https://campertunity.com/listings/campgrounds/forest-lake-caravan-camping-poyrazlar-provincia-de-sakarya-t.md",
+        "https://www.campercontact.com/en/md/103124"
+      ],
+      "changes": {
+        "description": "• Adapazarı'nda Poyrazlar mevkiinde, doğa içinde sakin bir konumda yeni düzenlenmiş bir karavan alanı.\n• Her parselde su ve gri su boşaltma bağlantısı var; ortak mutfak ve tuvalet bloğu bulunuyor.\n• Çevrede balık tutma, bisiklet ve yürüyüş imkânı var.\n• Çevrimiçi rezervasyon yok; yer için doğrudan işletmeye ulaşman gerekiyor.\n• Parseller sert kaplama ve çim zeminli; en fazla 8 m karavan sığıyor, toplam 32 araçlık yer var.\n• Elektrik (25A) ücrete dahil, wifi var; çamaşır ücretli ve köpek kabul ediliyor.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (campercontact.com, campertunity.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/9199142097",
+      "name": "Gazipaşa Belediyesi Karavan Parkı",
+      "sources": [
+        "https://park4night.com/en/place/258703"
+      ],
+      "changes": {
+        "description": "• Gazipaşa Cumhuriyet Caddesi'nde deniz kenarında, 12 yerlik düz asfalt bir alan; mini market yaklaşık 400 m uzakta.\n• İçme suyu, tuvalet, soğuk duş, gri/siyah su boşaltma noktası ve piknik masaları var.\n• 2023–2026 yorumlarında uzun süre kalan karavanlar yüzünden alan sık sık dolu; doluysa yol ve sahil boyunca ek park yeri bulunuyor.\n• Ağustos 2026 yorumuna göre kaplumbağa yuvalama döneminde bitişik plajda kamp yapılmıyor.\n• Kıyı çoğunlukla kaya ve taş levhalardan oluşuyor; kum plajı bekleme, balıkçılar burayı sık kullanıyor.\n• Duşlar 2023–2025 yorumlarında çoğunlukla soğuk; akşamları yüksek sesle müzik çalan araçların geçtiği bildiriliyor.\n• Gri suyun doğrudan denize aktığı belirtiliyor; atık suyunu alanın kimyasal tuvalet boşaltma noktasına dök.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (park4night.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/4294211997",
+      "name": "Gelgelanun Düzi",
+      "sources": [
+        "https://it.wikiloc.com/percorsi-escursionismo/kackarlar-14451742"
+      ],
+      "changes": {
+        "description": "• Yukarı Kavrun'dan Kaçkar ana zirvesine giden yol üzerindeki geniş, düz bir alan; Yukarı Kavrun'dan yaklaşık 3 km yürüyerek ulaşıyorsun.\n• Rotada kayalık bölümler var; sağlam yürüyüş ayakkabısıyla git.\n• Yukarı Kavrun'dan rota yaklaşık 2,6 km ve 90 m civarı tırmanışla kolay sayılıyor; düzlük Kaçkar ana zirvesini görmek için iyi bir bakış noktası.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (it.wikiloc.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/13390913619",
+      "name": "Gideros Camping",
+      "sources": [
+        "https://kureansiklopedi.com/detay/gideros-koyu-7eeaa",
+        "https://en.tourturka.com/informations/lu-ying-qu/gideros-cove"
+      ],
+      "changes": {
+        "description": "• Gideros Koyu, Cide merkezine yaklaşık 11 km uzakta; koya karadan da denizden de ulaşabiliyorsun.\n• Koy birinci derece doğal sit ve ikinci derece arkeolojik sit alanı, bu yüzden çevresi büyük ölçüde yapılaşmadan korunmuş.\n• Koyda yerel balık restoranları ve küçük konaklama tesisleri var.\n• En kalabalık dönem yaz ve hafta sonları; ilkbahar ve sonbaharda göçmen kuşların konakladığını görebilirsin.\n• Kamp alanlarının yakınında içme ve yemek için kullanılan tatlı su kaynakları ve geniş bir otopark var.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (kureansiklopedi.com, en.tourturka.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/3612765536",
+      "name": "Girdev Kamping",
+      "sources": [
+        "https://dangerousroads.org/europe/turkey/4786-girdev-lake.html",
+        "https://camping.info/en/campsite/girdev-camp"
+      ],
+      "changes": {
+        "description": "• Girdev Gölü yaklaşık 1.880 m rakımda, Muğla–Antalya sınırında ve mevsimlik bir göl; yaz sonunda suyu azalabilir.\n• Gömbe'den Temel'e uzanan 33,6 km'lik yol tamamen toprak; derin çukur, su birikintisi ve keskin taşlar nedeniyle 4x4 araç öneriliyor.\n• Kamp listelerinde sezon Nisan–Ekim arası olarak geçiyor; alandaki yolların çoğu toprak.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (dangerousroads.org, camping.info). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/6482303685",
+      "name": "Girlevik",
+      "sources": [
+        "https://cnnturk.com/seyahat/doga-harikasi-girlevik-selalesine-hayat-veren-gozeler-dogaseverlerin-ugrak-yeri-oldu-2004839",
+        "https://cnnturk.com/seyahat/girlevik-selalesinde-hafta-sonu-yogunlugu-1796664",
+        "https://www.milliyet.com.tr/yerel-haberler/erzincan/merkez/girlevik-selalesi-dondu-dev-sarkitlar-olustu-7725435"
+      ],
+      "changes": {
+        "description": "• Girlevik Şelalesi Çağlayan beldesinde, Erzincan merkezine yaklaşık 30 km.\n• Munzur Dağı’ndan gelen buz gibi su yaklaşık 40 m yükseklikten dökülüyor; gözeler çevresinde piknik, kamp ve yürüyüş yapılıyor.\n• Sıcak aylarda ve hafta sonlarında yoğunluk oluyor; kışın şelale donabiliyor, soğuğa hazırlıklı ol.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (cnnturk.com, milliyet.com.tr). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "way/545407888",
+      "name": "Gizem Doğan Yaşayarak Öğrenme Merkezi",
+      "sources": [
+        "https://www.jotform.com/form/200581694335962"
+      ],
+      "changes": {
+        "description": "• Gaziantep Büyükşehir Belediyesi’ne bağlı bir doğa sporları, kamp ve eğitim merkezi; katılım etkinlik başvuru formuyla yapılıyor.\n• Yüksek ip parkuru, okçuluk, bisiklet, oryantiring ve yüzme gibi etkinlikler var; fiziksel efor gerektirdiği için kronik sağlık sorunu olanlara önerilmiyor.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (jotform.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/14351472601",
+      "name": "Gizli Vadi Camping & Pansiyon",
+      "sources": [
+        "https://trekopedia.com/?p=18554",
+        "https://www.obilet.com/en/hotel/gizli-vadi",
+        "https://www.pitchup.com/en-au/campsites/turkey/mediterranean/antalya/kas/gizli_vadi_kamping/",
+        "https://pitchup.com/campsites/turkey/mediterranean/antalya/kas/gizli_vadi_kamping"
+      ],
+      "changes": {
+        "description": "• Kaş Andifli Mahallesi Büyükçakıl Caddesi'nde, Likya Yolu'nun doğrudan üzerinde.\n• Büyük Çakıl Plajı'na yaklaşık 350 m, Kaş merkezine yaklaşık 15 dakika yürüme; alan gölgelik.\n• Hem pansiyon odaları hem kamp alanı olarak hizmet veriyor.\n• Köpek dahil evcil hayvan kabul ediliyor.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (trekopedia.com, obilet.com, pitchup.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/2385170887",
+      "name": "Gökçetepe Tabiat Parkı",
+      "sources": [
+        "https://www.enuygun.com/bilgi/edirne-kamp-alanlari/",
+        "https://www.gokcetepetabiatparki.com/en/frequently-asked-questions.html",
+        "https://www.enuygun.com/bilgi/turkiye-nin-en-iyi-kamp-yerleri/"
+      ],
+      "changes": {
+        "description": "• Saros Körfezi kıyısında; yazın Tekirdağ ve İstanbul’dan gelenlerle kalabalık oluyor, ancak alan geniş olduğu için sıkışık hissettirmiyor.\n• Duş, sıcak su, kafeterya, plaj alanı ve yürüyüş parkuru var; çadır, karavan ya da bungalovda kalabilirsin.\n• Park yıl boyu açık ve kış kampına da uygun olduğunu belirtiyor.\n• Keşan’dan Gökçetepe otobüsleriyle ulaşım mümkün.\n• Yoğun dönemlerde tuvalet ve duşlarda kuyruk oluşabiliyor; yaz için aylar önceden rezervasyon yapman öneriliyor.\n• Kamp alanının yanında market var.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (enuygun.com, gokcetepetabiatparki.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "way/1576512087",
+      "name": "Gökkuşağı Karavan & Kamp Parkı",
+      "sources": [
+        "https://gokkusagikaravankamp.com/"
+      ],
+      "changes": {
+        "description": "• Karavan yerlerinin yanında ortak alanlar ve çocuk oyun alanı var; ücretsiz Wi-Fi sunuluyor.\n• Alan 24 saat kamerayla izleniyor.\n• İşletmenin sitesinde adres ve yol tarifi yok; gitmeden önce iletişim formundan konum ve yer durumunu sor.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (gokkusagikaravankamp.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/10096093619",
+      "name": "Gökliman Camping",
+      "sources": [
+        "https://www.beachatlas.com/de/gokliman-plaj",
+        "https://antalya.com.tr/en/discovery/nature/bays-beaches/gokliman-beach",
+        "https://www.enuygun.com/bilgi/finike-de-gezilecek-yerler/"
+      ],
+      "changes": {
+        "description": "• Gökliman Koyu'nda, Finike merkezine yaklaşık 3 km.\n• Plajdaki kamp alanında çadır ve karavan yerleri, tuvalet, duş ve elektrik var.\n• Plaj girişi ücretli; şezlong ve şemsiye bu ücrete dahil.\n• Koy berrak denizi nedeniyle şnorkel için uygun.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (beachatlas.com, antalya.com.tr, enuygun.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/4428806214",
+      "name": "Gökova Orman Kampi",
+      "sources": [
+        "https://www.gazetevatan.com/galeri/karavan-cadir-tas-ev-8-yildir-ayni-yerden-vazgecmiyorlar-2294321",
+        "https://www.birgun.net/haber/muglada-akyaka-orman-kampi-isletme-sozlesmesinin-iptali-icin-dava-acildi-616992"
+      ],
+      "changes": {
+        "description": "• Kamp Akyaka merkezinde, plajın hemen üstündeki çamlık tepede ve deniz manzaralı.\n• Küçük ve büyük çadır yerleri, karavan parselleri ve taş evler var.\n• Alandaki genişletme çalışmaları nedeniyle çevre dernekleri dava açtı; gitmeden alanın güncel durumuna bak.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (gazetevatan.com, birgun.net). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/4258250897",
+      "name": "Green Park Camping",
+      "sources": [
+        "https://www.campercontact.com/en/turkey/istanbul/sile/81804/agva-green-park-camping.md",
+        "https://www.enuygun.com/bilgi/agva-nin-en-guzel-kamp-alanlari/"
+      ],
+      "changes": {
+        "description": "• Ağva merkezine yaklaşık 3 km, kumsalın hemen kenarında; çadır alanı yaklaşık 3.000 m².\n• Karavan yerleri çim zeminli; elektrik restoranın prizinden veriliyor ve oldukça sınırlı.\n• Atık su için düzgün bir boşaltım noktası yok; gri suyu kovayla boşaltman gerekiyor.\n• Mangal ve ateş yalnızca belirlenmiş alanlarda yakılabiliyor; uzatma kablosu ve deniz ayakkabısı getirmen öneriliyor.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (campercontact.com, enuygun.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "way/851962923",
+      "name": "Güneşkaya Piknik ve Kamp Alanı",
+      "sources": [
+        "https://www.milligazete.com.tr/haber/20297530/tekirdagdaki-en-iyi-8-kamp-alani",
+        "https://www.Wikipedia.org/wiki/Saray,_Tekirda%C4%9F"
+      ],
+      "changes": {
+        "description": "• Saray'da Istranca eteklerinde; yaz aylarında yoğun ilgi görüyor, hafta sonu gideceksen erken git.\n• Elektrik, sıcak-soğuk su, internet, ateş yakma yeri ve büfe bulunuyor; çadır temin edilebiliyor.\n• Bölgedeki Güneşkaya mağaralarında taş devrine ait kalıntılar bulunmuş.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (milligazete.com.tr, Wikipedia.org). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/5571404085",
+      "name": "Güngörmez Kanara Kanyonu Kamp Alanı",
+      "sources": [
+        "https://www.timeturk.com/gezi/kamp-karavan-macera-sevenler-icin-kanara-kanyonu/haber-1742545",
+        "https://www.milligazete.com.tr/haber/20297530/tekirdagdaki-en-iyi-8-kamp-alani"
+      ],
+      "changes": {
+        "description": "• Saray'da Galata Deresi yakınında; gürgen, kayın ve kızılcık ağaçları arasında çadır kurulabiliyor, karavanla gelenler de var.\n• Alanda elektrik ve tuvalet yok; suyunu ve ihtiyaçlarını yanında getir.\n• Yaklaşık 40 m uzunluğundaki Güngörmez Mağarası 2019'da doğal sit alanı ilan edildi; çevrede tarih öncesi kaya sığınakları da var.\n• Özellikle hafta sonları piknikçilerle kalabalıklaşıyor.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (timeturk.com, milligazete.com.tr). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/12677462201",
+      "name": "Haci Beach",
+      "sources": [
+        "https://park4night.com/en/place/647992"
+      ],
+      "changes": {
+        "description": "• Kumluca'da doğrudan kumsal üzerinde, yaklaşık 10 araçlık basit bir konaklama yeri; uzun ve temiz bir sahili var, yıl boyu açık listeleniyor.\n• Sıcak duş, tuvalet, çamaşır makinesi ve plaj barı var; tuvalet temizliği konusunda yorumlar karışık.\n• Bölge kaplumbağa koruma alanında; 2026'da jandarmanın sahildeki bazı karavanları çıkardığı bildirildi, gitmeden güncel durumu sor.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (park4night.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/14133559501",
+      "name": "Hakkâri Camping",
+      "sources": [
+        "https://en.wikivoyage.org/wiki/Hakk%C3%A2ri"
+      ],
+      "changes": {
+        "description": "• Merzan’da, şehrin yaklaşık 3 km batısında; dağcılar ve tırmanışçılar için iyi bir üs olarak anılıyor.\n• Van’dan saat başı dolmuş var; şehirde otobüs ve dolmuşlar Hastane Caddesi’nde duruyor.\n• Patikalara erişim mevsime göre değişiyor; yürüyüşe çıkmadan önce hangi rotaların güvenli olduğunu yerelden öğren.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (en.wikivoyage.org). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/12271445901",
+      "name": "Harnup Camping",
+      "sources": [
+        "https://harnupcamping.com/",
+        "https://www.enuygun.com/bilgi/kas-in-en-guzel-kamp-alanlari/"
+      ],
+      "changes": {
+        "description": "• Kamp, Kaş'ın Andifli tarafında Büyük Çakıl Plajı'nın hemen yanında; denize yaklaşık 60 m, merkeze yürüyerek 15 dakika (yaklaşık 1,5 km) uzaklıkta.\n• Çadır alanları çam, meyve ve çiçek bahçeleri arasında; kendi çadırını getirebilir ya da yerinde kiralayabilirsin.\n• Yanına uzatma kablosu, nakit ve deniz ayakkabısı almanı öneriyorlar; market ve manav yakında.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (harnupcamping.com, enuygun.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/10855566543",
+      "name": "Helen camping",
+      "sources": [
+        "https://www.enuygun.com/bilgi/assos-un-en-guzel-kamp-alanlari/"
+      ],
+      "changes": {
+        "description": "• Ayvacık’ın Nusratlı köyünde, Assos merkezine yaklaşık 22 km, denize sıfır.\n• Yaklaşık 3.500 m² zeytinlik içinde gölgeli çadır alanları ve karavan yerleri var.\n• Nusratlı köyü minibüsleriyle ya da aracınla ulaşabilirsin.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (enuygun.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/26861223",
+      "name": "HippoCamp",
+      "sources": [
+        "https://www.yeniasir.com.tr/izmir/2026/11/10/doganin-kucaginda-huzur-dolu-bir-kacis-izmirin-cennet-kosesi-5-kamp-rotasi",
+        "https://www.jollytur.com/blog/izmirde-kamp-yapilacak-en-guzel-yerler/",
+        "https://camping.info/en/campsite/hipocamp",
+        "https://www.pincamp.com/campings/denizat-hipocamp"
+      ],
+      "changes": {
+        "description": "• Gümüldür'de Meryemana Caddesi üzerinde; kumsala doğrudan çıkışı olan geniş bir alan.\n• Çam ağaçlarının arasında; çadır ve karavan yerlerinde elektrik ve su altyapısı var.\n• Mangal yalnızca kumsalda yapılabiliyor.\n• Alanda büfe ve bakkal var, süpermarket yaklaşık 2 km; Wi-Fi alanın yalnızca bir kısmında ve resepsiyon-restoran çevresinde çekiyor.\n• Tam karavan servis noktası yok, yalnızca portatif tuvalet ve atık su boşaltılabiliyor.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (yeniasir.com.tr, jollytur.com, camping.info, pincamp.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "way/687025164",
+      "name": "Huzur Kamping",
+      "sources": [
+        "https://www.enuygun.com/bilgi/dikili-nin-en-guzel-kamp-alanlari/"
+      ],
+      "changes": {
+        "description": "• Dikili Bademli'de, merkeze yaklaşık 11 km; Bademli minibüsleri saatte bir, taksi 24 saat çalışıyor.\n• Çam ve zeytin ağaçlarıyla gölgeli; ince kumlu plaja kısa bir yürüme mesafesinde.\n• Restoran, market, mangal alanı ve duş var; sivrisinek kovucu, deniz ayakkabısı ve uzatma kablosu getir.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (enuygun.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "way/588200729",
+      "name": "İliman Camping",
+      "sources": [
+        "https://www.turna.com/blog/?p=21030",
+        "https://onedio.com/haber/mavi-ve-yesilin-bulustugu-marmaris-te-kamp-yapabileceginiz-en-iyi-koylar-ve-yerler-1155572"
+      ],
+      "changes": {
+        "description": "• Kamp Hisarönü'nde, denize sıfır konumda; yaklaşık 30 karavan ve çadır yeri var.\n• Alan okaliptüs ağaçlarının gölgesinde; buzdolabı ve çadır kiralanabiliyor.\n• Yer ayırtmak için önceden telefonla aramak gerekiyor.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (turna.com, onedio.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "relation/16739331",
+      "name": "JOSITO Camping",
+      "sources": [
+        "https://www.josito.de/"
+      ],
+      "changes": {
+        "description": "• Kamp, Konyaaltı'na bağlı Geyikbayırı'nda, asfalt yoldan uzak ve tırmanış bölgesinin tam ortasında; kayalara 1-15 dakika yürüme mesafesi.\n• Yaklaşık 20.000 m²'lik alanda çadırlar ahşap platformlara kuruluyor, büyük ağaçlar gölge sağlıyor; ortak mutfak ve sıcak duş var.\n• Tırmanış sezonu eylül ortasından mayıs sonuna kadar; yazın hava sıcak ve nemli.\n• Çadır için önceden e-postayla rezervasyon şart, en az 5 gece kalış isteniyor; kart geçmiyor, nakit al.\n• Toplu taşımayla Konyaaltı'na TK521c otobüsü işliyor, havalimanı transferi de ayarlanabiliyor.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (josito.de). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/7885201201",
+      "name": "Kabatepe Orman Kampı Plajı",
+      "sources": [
+        "https://www.campercontact.com/en/md/18675",
+        "https://www.trip.com/travel-guide/gokceada/kabatepe-orman-camp-56032719/",
+        "https://turkeytravelplanner.com/go/ThraceMarmara/gallipoli/kabatepe.html"
+      ],
+      "changes": {
+        "description": "• Eceabat’a yaklaşık 10 km; Eceabat feribot iskelesinden minibüsle ya da aracınla ulaşılıyor, Gökçeada feribotunun kalktığı Kabatepe iskelesine yakın.\n• Ağaç gölgeli bir alan ve kumsalı var; yaz sonu ve hafta sonları kalabalık olduğu için erken gitmen öneriliyor.\n• Bazı ziyaretçiler denizde yosun kokusundan ve kafede yavaş servisten bahsediyor.\n• Gece konaklamaya izin olup olmadığı kaynaklarda çelişkili; bazıları yalnızca günübirlik kullanım olduğunu söylüyor, gitmeden teyit et.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (campercontact.com, trip.com, turkeytravelplanner.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/8046289768",
+      "name": "Kanarya Camping",
+      "sources": [
+        "https://www.campercontact.com/en/turkey/samsun/atakum/27546/camping-kanarya.md"
+      ],
+      "changes": {
+        "description": "• Atakum'da, şehrin batısında doğrudan deniz kıyısında.\n• Sıhhi tesisler basit; su, elektrik ve atık su ile kimyasal tuvalet boşaltma imkânı var, köpek kabul ediliyor.\n• Çevrimiçi rezervasyon yok; gitmeden işletmeyle görüşmen gerekiyor.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (campercontact.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/14264874114",
+      "name": "Karagöl Kamp Alanı",
+      "sources": [
+        "https://www.memurlar.net/haber/921878",
+        "https://en.wikipedia.com/wiki/Karag%C3%B6l,_Toros"
+      ],
+      "changes": {
+        "description": "• Göl Bolkar Dağları'nda yaklaşık 2.650 m rakımda; Darboğaz ya da Alihoca köyü üzerinden Meydan Yaylası'na çıkılıyor, köylerden sonra asfalt yok.\n• Göle yakın noktaya yalnızca 4x4 araçla gidilebiliyor; aksi halde Meydan Yaylası'nın sonundan 30–50 dakikalık patika yürüyüşü gerekiyor.\n• Çevrede market, lavabo ve ağaç yok; kamp ocağını ve tüm ihtiyaçlarını yanında getir.\n• Geceler Ulukışla'ya göre yaklaşık 10 derece daha soğuk ve rüzgâr sert; yazın bile polar ve rüzgârlık al.\n• Karagöl'den 10–15 dakikalık patikayla, araçla ulaşılamayan Çinili Göl'e yürüyebilirsin.\n• Göl kıyısındaki patikada birkaç dakika yürüyünce içilebilir soğuk bir pınar var; Meydan Yaylası'nda da kaynak suyu ve tuvalet bulunuyor.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (memurlar.net, en.wikipedia.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/7276483792",
+      "name": "Karatay Karavan Parky",
+      "sources": [
+        "https://www.thekonyanews.com/en/travel/detay/karatay-caravan-park-welcomes-travelers-4330",
+        "https://park4night.com/en/place/72856"
+      ],
+      "changes": {
+        "description": "• Şehir merkezine yakın, Karatay Kent Parkı ve Karatay Belediyesi Hayvanat Bahçesi'nin yanında.\n• Tuvalet, lavabo, duş, elektrik ve su var.\n• Yıl boyu açık olarak listeleniyor; en yoğun ilgiyi yaz aylarında görüyor.\n• Yalnızca ruhsatlı karavan ve kamper kabul ediliyor; girişteki güvenlik noktasında kimlikle kayıt yaptırman gerekiyor.\n• Ana yolun yanında olduğu için gece trafik gürültüsü çok sık bildiriliyor; kulak tıkacı al, gölge de yok denecek kadar az.\n• Duşlar güneş enerjili, kışın ve bulutlu günlerde sıcak su çoğunlukla yok; Karşehir tramvay durağı yaklaşık 500 m, tramvay Mevlana Müzesi'ne gidiyor.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (thekonyanews.com, park4night.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "way/390191479",
+      "name": "Kaş Camping",
+      "sources": [
+        "https://kaskamping.com/",
+        "https://www.enuygun.com/bilgi/kas-in-en-guzel-kamp-alanlari/"
+      ],
+      "changes": {
+        "description": "• Kamp, Kaş'ın Andifli Mahallesi'nde, denize sıfır ve merkeze yaklaşık 500-700 m; antik tiyatro tam karşısında, merkeze yürüyerek gidebilirsin.\n• Yaklaşık 16.000 m²'lik alanda çadır ve karavan yerlerinin yanı sıra bungalov ve oda seçenekleri de var.\n• Önündeki deniz caretta caretta yuvalama alanı; denize girişler kayalık olduğundan kaymaz ayakkabı al, çocuklu ailelerin dikkatli olması öneriliyor.\n• Yanına uzatma kablosu ve nakit para almanı tavsiye ediyorlar.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (kaskamping.com, enuygun.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/7952855485",
+      "name": "Kaş Evren Camping",
+      "sources": [
+        "https://www.enuygun.com/bilgi/kas-in-en-guzel-kamp-alanlari/"
+      ],
+      "changes": {
+        "description": "• Kamp, Kaş Setur Marina'nın yanında, denize sıfır ve merkeze yaklaşık 1 km mesafede; restoran ve kafeler yürüme mesafesinde.\n• Marinadan Kekova batık şehir turları, koy gezileri ve dalış seçenekleri var.\n• Ateş yalnızca belirlenmiş alanlarda yakılabiliyor; yürüyüşe çıkacaksan kaymaz ayakkabı, sinek kovucu ve su al.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (enuygun.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/13050533102",
+      "name": "Kas Kasmarin Camping",
+      "sources": [
+        "https://www.enuygun.com/bilgi/kas-in-en-guzel-kamp-alanlari/"
+      ],
+      "changes": {
+        "description": "• Kamp, Kaş Setur Marina'ya yaklaşık 5 dakika yürüme mesafesinde, denize bakan bir tepede; merkeze yaklaşık 2,5 km.\n• Çadırlar deniz manzaralı teraslara ve çim bahçeye kuruluyor; alanda havuz ve çocuk oyun alanı da var.\n• Çocuklu ya da kalabalık geliyorsan merkeze ulaşım için araç kiralaman öneriliyor.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (enuygun.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/7972551485",
+      "name": "Kaş naos kemping",
+      "sources": [
+        "https://www.enuygun.com/bilgi/kas-in-en-guzel-kamp-alanlari/"
+      ],
+      "changes": {
+        "description": "• Kamp, Büyük Çakıl Plajı'na yaklaşık 5 dakika yürüme mesafesinde, Kaş merkezine yaklaşık 2 km uzaklıkta; arkası orman, önü deniz.\n• Büyük Çakıl'da şezlong ve şemsiye ile kano, yelken gibi su sporları seçenekleri var.\n• Kamp ateşi yalnızca izin verilen alanlarda yakılabiliyor; ateşi tamamen söndürmeden ayrılma.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (enuygun.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/6776896585",
+      "name": "Kavrun Kamp Alanı",
+      "sources": [
+        "https://www.haber7.com/seyahat/haber/3004011-izole-tatil-rotalari-kavrun-yaylasi",
+        "https://www.milligazete.com.tr/yaylanin-yollari-tastan",
+        "https://ktb.gov.tr/EN-99416/rize---kackar-mountain-range.html"
+      ],
+      "changes": {
+        "description": "• Kavrun Yaylası yaklaşık 2.300 m rakımda ve Kaçkar zirve tırmanışlarının en sık kullanılan başlangıç noktalarından biri.\n• Ayder'den sonra asfalt bitiyor; yayla yolu stabilize taş ve toprak, birçok ziyaretçi yukarı minibüsle çıkıyor.\n• Yaylada hava sürekli değişiyor; yağmura ve soğuğa karşı hazırlıklı git.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (haber7.com, milligazete.com.tr, ktb.gov.tr). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "way/79459025",
+      "name": "Kaya Camping",
+      "sources": [
+        "https://park4night.com/en/place/16914",
+        "https://www.campercontact.com/en/turkey/nevsehir/urgup/21538/kaya-camping-caravaning.md",
+        "https://www.anwbcamping.nl/campings/camping-caravaning-kaya"
+      ],
+      "changes": {
+        "description": "• Ortahisar tarafında, Göreme Müze Yolu üzerinde vadiye bakan bir yamaçta; sabahları balonların kalkışını alandan izleyebiliyorsun.\n• Göreme merkezine yaklaşık 2–2,5 km; dönüş yolu dik yokuş olduğu için birçok kampçı taksi ya da scooter kullanıyor.\n• Yaklaşık 40 parsel var, çoğu düz ve elektrik-su bağlantılı; 2025 yorumlarında zeminin ve bahçenin çok tozlu olduğu belirtiliyor.\n• Havuz bazı yıllarda boş ya da kısmen dolu bildirildi, kışın su ve hizmetlerin kısıtlı olabildiği yazılıyor; gitmeden durumunu sor.\n• Çevrimiçi rezervasyon yok; yer için doğrudan işletmeyle iletişime geçmen gerekiyor.\n• Çamaşır makinesi var; ancak varışta ya da gece görevli bulmanın zor olduğu birden çok yorumda geçiyor.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (park4night.com, campercontact.com, anwbcamping.nl). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/10957999506",
+      "name": "Kekova camping",
+      "sources": [
+        "https://www.campercontact.com/en/turkey/antalya/demre/105034/kekova-kamp.md"
+      ],
+      "changes": {
+        "description": "• Küçük bir kamp; marina ve merkeze yaklaşık 500 m, market ve restoran yakında.\n• Zemin çim ve kısmen sert; karavanlar için en fazla 6 m uzunluk ve birkaç yer var, birden fazla karavan gelince kalabalık hissediliyor.\n• Online rezervasyon yok; sıcak duş ve tuvalet var, elektrik ve çamaşır makinesi ayrıca ücretli.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (campercontact.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "relation/16741748",
+      "name": "Kezban's Camping",
+      "sources": [
+        "https://trekopedia.com/kezbans-guesthouse-camping-in-geyikbayiri-734-ce1537/",
+        "https://onecoolthingeveryweekend.com/2018/04/18/guide-to-climbing-in-geyikbayiri-turkey/"
+      ],
+      "changes": {
+        "description": "• Geyikbayırı yakınında, doğrudan Likya Yolu üzerinde küçük bir pansiyon-kamp; bungalovların yanında çadır yerleri de var.\n• Ortak mutfak ve gün boyu sıcak su var; çadırın yoksa yerinde kiralayabilirsin.\n• Sıcak aylarda gün boyu gölgede kalan Trebenna sektörüne yakın olduğu için yaz tırmanışında tercih ediliyor.\n• Asıl yoğun dönem ekim–nisan tırmanış sezonu; bu aylarda yerini önceden ayırt.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (trekopedia.com, onecoolthingeveryweekend.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/7734754187",
+      "name": "Killik Koyu Kamp",
+      "sources": [
+        "https://www.enuygun.com/bilgi/dikili-nin-en-guzel-kamp-alanlari/"
+      ],
+      "changes": {
+        "description": "• Dikili Bademli'de, merkeze yaklaşık 11 km; rüzgâr ve dalgaya kapalı küçük bir koyda, denize sıfır.\n• Dikili Yat Limanı'ndan kalkan teknelerle ya da Bademli minibüsleriyle gidebilirsin.\n• Soyunma kabini, ateş alanı ve yürüyüş yolu var; yakında küçük bir büfe bulunuyor.\n• Yeterince yiyecek-içecek, uzatma kablosu, el feneri, powerbank ve nakit getirmen öneriliyor.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (enuygun.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/5485650141",
+      "name": "Kıyıköy Mehmet Genç Piknik ve Kamp Alanı",
+      "sources": [
+        "https://yolcu360.com/blog/kiyikoy/",
+        "https://www.flypgs.com/blog/istanbul-cevresinde-kamp-yapilacak-yerler-ii-kiyikoy-sile-agva/"
+      ],
+      "changes": {
+        "description": "• Kıyıköy'ün Manastır mevkiinde, dere kenarında bir piknik ve kamp alanı.\n• Gün boyu kiralanabilen piknik masaları var ve yemeğini kendin pişirebiliyorsun.\n• Alanın kendi büfesi var; temel ihtiyaçlarını buradan karşılayabilirsin.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (yolcu360.com, flypgs.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "way/1311690393",
+      "name": "Kocaeli B.B. Geçici Karavan Park Alanı",
+      "sources": [
+        "https://www.istiklal.com.tr/genel/o-ilcelerde-karavan-park-yasagi-basliyor-845632h",
+        "https://openvan.camp/en/news/opening/kamp-ve-karavan-tutkunlari-kartepede-bulusuyor",
+        "https://openvan.camp/en/news/opening/kartepede-karavan-park-alani-olusturuldu"
+      ],
+      "changes": {
+        "description": "• Ağustos 2024'te belediye ana binasının arkasındaki otoparkta J7–J11 numaralı alanlar geçici karavan parkı olarak ayrıldı.\n• Aynı dönemde İzmit, Darıca, Kartepe, Gölcük ve Karamürsel'de karavan park etmek yasaklandı; bu alanların dışında park etmemen gerekiyor.\n• Kasım 2025'te Kartepe'de 210 araçlık kalıcı bir karavan parkı açıldı; uzun kalış için oraya bakabilirsin.\n• Kartepe'deki kalıcı karavan parkı Dumlupınar'da, yaklaşık 11.500 m²; aydınlatma ve 24 saat güvenlik var.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (istiklal.com.tr, openvan.camp). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/5365744821",
+      "name": "Kök kamping",
+      "sources": [
+        "https://www.enuygun.com/bilgi/fethiye-nin-en-guzel-kamp-alanlari-en-populer-30-kamp-alani-sirali-liste/",
+        "https://www.expedia.com.au/Fethiye-Hotels-Kok-Kamp.h114404841.Hotel-Information"
+      ],
+      "changes": {
+        "description": "• Kamp Faralya yakınındaki Kabak Koyu'nda; koya kısa bir yürüyüşle iniyorsun.\n• Çadır alanı ve bungalovlar koyu yukarıdan gören konumda.\n• Kabak plajına yaklaşık 2 km, yürüyerek 15-20 dakika uzaklıkta.\n• Ortak havuz sezonluk, 1 Mayıs–15 Ekim arası açık.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (enuygun.com, expedia.com.au). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/6961547998",
+      "name": "Kolak Gölü",
+      "sources": [
+        "https://www.ntv.com.tr/yerel-haberler/galeri-kurakliga-teslim-olmustu-doga-harikasi-yeniden-canlandi-1717221",
+        "https://www.haberkenti.com/kolak-golu-yenilenen-yuzuyle-gelecek-sezonu-bekliyor"
+      ],
+      "changes": {
+        "description": "• Göl kuraklıkta tamamen kurumuştu; DSİ temizlik çalışmaları ve yağışlarla 2026 baharında yeniden doldu.\n• Belediye göl çevresindeki kamp ve karavan alanlarını yenileyip piknik alanları oluşturacağını açıkladı; gitmeden güncel durumu sor.\n• Denizli merkezine yaklaşık 120 km; yazın ve kışın ziyaretçi alıyor.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (ntv.com.tr, haberkenti.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/5775290654",
+      "name": "Komur Limani",
+      "sources": [
+        "https://yolcu360.com/blog/gelibolu-gezilecek-yerler/",
+        "https://en.wikivoyage.org/wiki/Gelibolu"
+      ],
+      "changes": {
+        "description": "• Saros Körfezi’nde, Gelibolu merkezine yaklaşık 21 km; yolun büyük kısmı toprak, aracını buna göre hazırla.\n• Berrak suyuyla dalgıçların ve kampçıların uğrak yeri; Despot Limanı’na yakın.\n• Toplu taşımayla gideceksen Gelibolu merkezden kalkan Değirmendüzü minibüslerini kullanabilirsin.\n• Koyun kıyısı taşlık; deniz ayakkabısı getirmen işine yarar.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (yolcu360.com, en.wikivoyage.org). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/10575938147",
+      "name": "Körfez Kamping",
+      "sources": [
+        "https://www.enuygun.com/bilgi/ayvalik-in-en-iyi-kamp-alanlari/"
+      ],
+      "changes": {
+        "description": "• Kamp Ayvalık ilçe merkezinde, Abdi İpekçi Caddesi üzerinde; merkeze yürüyerek gidebilirsin.\n• İğdeli Plajı yaklaşık 2 dakikalık yürüme mesafesinde.\n• Çadır alanlarının yanında aile odaları da var; aile işletmesi 1970'ten beri açık.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (enuygun.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/12396409939",
+      "name": "Korsan Camping",
+      "sources": [
+        "https://trekopedia.com/korsan-camping-between-karao%CC%88z-gelidonya-lighthouse-1071-ce2625/"
+      ],
+      "changes": {
+        "description": "• Kamp, Gelidonya Yarımadası'nda, Korsan Koyu'nun biraz güneyinde, Karaöz ile Gelidonya Feneri arasında; Likya Yolu konaklama listesinde yer alıyor.\n• Çadır yerleri gölgeli ve her birinde priz ile lamba var; çadırın yoksa kiralayabilirsin.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (trekopedia.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "way/443435376",
+      "name": "Kosova Kamping",
+      "sources": [
+        "https://www.enuygun.com/bilgi/foca-nin-en-guzel-kamp-alanlari/"
+      ],
+      "changes": {
+        "description": "• Foça merkezine yaklaşık 7 km; İsmetpaşa minibüsü, araç ya da taksiyle 10 dakikada ulaşabilirsin.\n• Çam ve zeytin ağaçları arasında, doğrudan deniz kenarında.\n• Restoran, market, duş ve WC var; şezlong ve şemsiye kiralanabiliyor.\n• Deniz zaman zaman dalgalı olabiliyor; çocuklu ailelerin ve acemi yüzücülerin dikkatli olması öneriliyor.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (enuygun.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "way/1534827434",
+      "name": "Kurtboğazı Karavan Kamp Alanı",
+      "sources": [
+        "https://www.ankara.bel.tr/haberler/kurtbogazi-baraji-karavan-parki-ziyaretci-akinina-ugruyor-15604",
+        "https://www.yeniankara.com.tr/ankara/ankarada-kamp-tutkunlarina-mujde-ata-ciftliginde-kapasite-artiyor-174930",
+        "https://park4night.com/it/place/292057"
+      ],
+      "changes": {
+        "description": "• Kurtboğazı Barajı yakınında orman içinde, yaklaşık 6.500 m² alanda 16 karavanlık bir park; Ağustos 2021'de açıldı.\n• Her parselde yeşil alan, piknik masası ve barbekü var; temiz su, elektrik, lavabo, gri su gideri, otopark ve güvenlik sağlanıyor.\n• Ankara Büyükşehir Belediyesi Temmuz 2026'da alanda hizmetin sürdüğünü ve altyapının güçlendirildiğini açıkladı.\n• Birçok yorumda parsellerin önemli kısmının uzun süre kalan sabit karavanlarca tutulduğu belirtiliyor; özellikle hafta sonu yer bulmak zor, gitmeden yer olup olmadığını sor.\n• Birden çok yorumda duş olmadığı, tuvaletlerin alt parsellerden uzakta kaldığı ve zaman zaman susuz olduğu bildiriliyor.\n• Gece köpek havlaması sık geçiyor; girişteki bariyer alçak, yüksek araçla geliyorsan görevliden alternatif giriş iste.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (ankara.bel.tr, yeniankara.com.tr, park4night.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/8228962018",
+      "name": "Kurubük koyu",
+      "sources": [
+        "https://www.bizevdeyokuz.com/datca-koylar-plajlar/",
+        "https://www.turna.com/blog/?p=18665"
+      ],
+      "changes": {
+        "description": "• Koyda hiçbir işletme yok; şemsiye, sandalye, su ve yiyeceğini yanında getirmen gerekiyor.\n• Plaj küçük ve çakıllı; yol plajın hemen yanından geçtiği için araç sesi duyulabiliyor.\n• Koy, Ovabükü'nü birkaç km geçince Palamutbükü yolu üzerinde; en yakın hizmetler Datça ya da Palamutbükü'nde.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (bizevdeyokuz.com, turna.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/5113512123",
+      "name": "Lykia Camping & Café",
+      "sources": [
+        "https://trekopedia.com/lykia-camping-cafe-in-bog%cc%86azcik/",
+        "https://www.komoot.com/highlight/342241"
+      ],
+      "changes": {
+        "description": "• Kamp, Kaş'a bağlı Boğazcık'ta, doğrudan Likya Yolu üzerinde; batıdan geliyorsan sağ tarafında kalıyor.\n• Kafe-restoranın yanında ocak kartuşu dahil bazı yürüyüş malzemelerini de bulabiliyorsun.\n• Kampın hemen yanında bir çeşme var; suyunu buradan doldurabilirsin.\n• Boğazcık'tan Üçağız'a giden etapta su kaynağı az; yola çıkmadan tüm etabı karşılayacak kadar su al.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (trekopedia.com, komoot.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/14091391901",
+      "name": "Mandalin camping",
+      "sources": [
+        "https://mandalincamping.com/"
+      ],
+      "changes": {
+        "description": "• Kamp Bodrum Gölköy'de, Göltürkbükü sahiline yaklaşık 50 metre uzaklıkta.\n• Yaklaşık 2.000 m²'lik alanda çadırlar mandalina ağaçlarının arasına kuruluyor.\n• Ortak mutfak, buzdolabı ve ocak var; yakında fırın, market, kasap ve dolmuş durağı bulunuyor.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (mandalincamping.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/13479190201",
+      "name": "Manisa Kırkağaç Şehzadeler Gençlik Kampı",
+      "sources": [
+        "https://www.sondakika.com/guncel/haber-genclik-kamplari-basladi-12164681/",
+        "https://koln.meb.gov.tr/meb_iys_dosyalar/2025_03/19154344_kolneabasvuruformu.pdf"
+      ],
+      "changes": {
+        "description": "• Gençlik ve Spor Bakanlığı'na bağlı bir gençlik kampı; programlara genclikkamplari.gsb.gov.tr üzerinden başvurarak katılabiliyorsun.\n• Konaklama 4 kişilik bungalov ve yatakhanelerde; havuz, toplantı salonu ve etkinlik alanları var.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (sondakika.com, koln.meb.gov.tr). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "way/1297449373",
+      "name": "Manzara camping",
+      "sources": [
+        "https://www.campercontact.com/en/md/41983",
+        "https://www.campercontact.com/en/turkey/denizli/pamukkale/41983/manzara-restaurant-camping.md"
+      ],
+      "changes": {
+        "description": "• Pamukkale’de Mehmet Akif Ersoy Bulvarı üzerinde, travertenlere bakan basit bir kamp alanı.\n• Alanda su ve elektrik bağlantısı, tuvalet, duş ve havuz bulunuyor.\n• Sezonun ilk günlerinde havuz henüz doldurulmamış olabiliyor; tuvalet ve duşlar birden fazla yorumda basit olarak anılıyor.\n• Yol tarifi her zaman tutmuyor; bulmakta zorlanırsan tesisi otel-restoran adıyla aratman işe yarıyor.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (campercontact.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/10284504155",
+      "name": "Mardin Karavan Parkı",
+      "sources": [
+        "https://park4night.com/en/place/371106"
+      ],
+      "changes": {
+        "description": "• Eski şehre yokuş yukarı merdivenlerle yürüyerek 10–20 dakika; yakından minibüs ve dolmuş geçiyor.\n• Zemin düz ve asfalt, gölge az; araçlar birbirine yakın park ediyor.\n• Yanındaki yoğun yol ve yakındaki caminin sabah ezanı nedeniyle gürültü olabiliyor.\n• Duş, tuvalet, çamaşır makinesi, gri ve siyah su boşaltma var; musluk suyunu içmemen öneriliyor.\n• Yoğun dönemlerde araçlar çok yakın park ediliyor; tente açacak yer bulamayabilirsin.\n• Alan otopark düzeninde ve çadır için uygun görülmüyor; daha çok karavan ve kamp aracına göre.\n• Gece bekçi bulunuyor; kışın duştan önce şofbenin açılması gerekiyor.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (park4night.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/1536429347",
+      "name": "Marmaris Çubucak Orman Kampı",
+      "sources": [
+        "http://www.cubucakcamping.com/"
+      ],
+      "changes": {
+        "description": "• Kamp Marmaris–Datça yolunun yaklaşık 20–23. km'sinde, Hisarönü Körfezi kıyısında; sahil şeridi yaklaşık 1.000 metre.\n• Alan çam ağaçlarıyla kaplı; deniz tarafında sığ ve korunaklı koylar var, çocuklu aileler için rahat.\n• Çadırla ya da karavanla kalabilirsin, günübirlik giriş de yapılıyor; yıl boyu açık olduğu belirtiliyor.\n• İşletme, gelmeden önce rezervasyon yaptırmanı öneriyor; mangal yalnızca izin verilen alanlarda yapılıyor.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (cubucakcamping.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/4401406289",
+      "name": "Martı Camping",
+      "sources": [
+        "https://www.camping.info/en/campsite/marti-camping-caravaning",
+        "https://www.pincamp.com/campings/mart-camping-caravaning",
+        "https://archive.sinopale.org/sinop/sightseeing-places-2/"
+      ],
+      "changes": {
+        "description": "• Sinop merkeze yakın Akliman mevkiinde, Hamsilos yolu üzerinde ve doğrudan deniz kenarında; alan yaklaşık 3 hektar.\n• Yıl boyu açık olarak listeleniyor; havuz yok.\n• Evcil hayvan kabul edilmediği belirtiliyor; köpeğinle gideceksen önceden sor.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (camping.info, pincamp.com, archive.sinopale.org). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "way/1534822239",
+      "name": "Mavigöl Karavan Kamp Alanı",
+      "sources": [
+        "https://www.yeniankara.com.tr/ankara/ankarada-kamp-tutkunlarina-mujde-ata-ciftliginde-kapasite-artiyor-174930",
+        "https://wanderlog.com/place/details/8414277/mavi-göl"
+      ],
+      "changes": {
+        "description": "• Ankara Büyükşehir Belediyesi'nin işlettiği alan; Temmuz 2026 açıklamasına göre çadır ve karavan kampçıları için altyapısı güçlendirildi.\n• Alan, şehir merkezinin hemen dışında Bayındır Barajı çevresindeki geniş Mavi Göl parkında yer alıyor.\n• Park hafta sonları gün ilerledikçe kalabalıklaşıyor; erken saatte gitmen öneriliyor.\n• Mangal kullanımı araç başına ayrıca ücretlendiriliyor.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (yeniankara.com.tr, wanderlog.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/14120686401",
+      "name": "Melenagzi",
+      "sources": [
+        "https://www.enuygun.com/bilgi/akcakoca-plajlari/",
+        "https://www.beachatlas.com/melenagz-plaj"
+      ],
+      "changes": {
+        "description": "• Melenağzı Plajı’nda çadır kurmaya uygun geniş alanlar var; duş, tuvalet ve soyunma kabini mevcut, giriş ücretsiz.\n• Deniz bazı yerlerde aniden derinleşebiliyor; yüzme bilmeyenler dikkatli olmalı.\n• Akçakoca merkezine 13–17 km; plaja düzenli toplu taşıma olmadığından kendi aracınla gitmen gerekiyor.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (enuygun.com, beachatlas.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/9537095529",
+      "name": "Murat Camping & Restaurant",
+      "sources": [
+        "https://www.campercontact.com/en/turkey/agr/dogubayazt/73377/murat-camping",
+        "https://park4night.com/en/place/255905"
+      ],
+      "changes": {
+        "description": "• İshak Paşa Sarayı'nın hemen altında, Doğubayazıt merkezinden yaklaşık 7 km yokuş yukarı; saraya yürüyerek yaklaşık 10 dakika.\n• 2024–2025 yorumlarına göre alan artık Royal Castle Hotel & Restaurant adıyla hizmet veriyor; tabelada bu adı arayabilirsin.\n• Araçlar restoranın önündeki çakıllı ve yer yer engebeli alanda duruyor; 2025 yorumlarına göre gölge yok.\n• Tuvalet ve duş otel binasının içinde, sıcak su durumu ziyaretten ziyarete değişmiş; terastan vadi manzarası var.\n• Yıl boyu açık olarak listeleniyor, yaklaşık 10 araçlık yer var.\n• 2025 yorumlarına göre ödeme yalnızca nakit alınıyor; yanında nakit bulundur.\n• 2024 yorumlarına göre yol ve park alanı büyük karavanlar için uygun; akşam günübirlik ziyaretçiler gidince alan sessizleşiyor.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (campercontact.com, park4night.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/8618898717",
+      "name": "Murat Reis Camping",
+      "sources": [
+        "https://www.enuygun.com/bilgi/ayvalik-in-en-iyi-kamp-alanlari/"
+      ],
+      "changes": {
+        "description": "• Kamp Küçükköy'de, Sefa Çamlık yakınında rüzgâr ve dalgadan korunan bir koyda; deniz genelde sakin.\n• Ayvalık merkeze yaklaşık 7 km; Sefa Çamlık minibüsleri saatte bir kalkıyor.\n• Çam ormanıyla çevrili denize sıfır çadır alanının yanında donanımlı bir karavan parkı ve çamaşırhane var.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (enuygun.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/10008182478",
+      "name": "Neverland Camp",
+      "sources": [
+        "https://www.enuygun.com/bilgi/assos-un-en-guzel-kamp-alanlari/"
+      ],
+      "changes": {
+        "description": "• Yarımadanın batı ucunda, Bademli köyü plajında; Assos merkezine yaklaşık 23 km.\n• Çadır alanları zeytin, meyve ve çam ağaçlarının altında, çimenlik zeminde.\n• Bademli minibüsleriyle yaklaşık yarım saatte ulaşabilirsin.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (enuygun.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/3331760465",
+      "name": "Niksar Kamping",
+      "sources": [
+        "https://park4night.com/en/place/170696",
+        "https://www.campercontact.com/en/turkey/tokat/niksar/26839/niksar-camping.md",
+        "https://Www.Wikipedia.org/wiki/%C3%87ami%C3%A7i_High_Plateau",
+        "https://halktv.com.tr/turkiye/karavan-cadir-veya-otelde-kaliyorlar-gordukleri-manzara-soluduklari-hava-karsisinda-buyuleniyorlar-852873h"
+      ],
+      "changes": {
+        "description": "• Niksar'a yaklaşık 15 km uzaklıktaki Çamiçi Yaylası'nda, belediyeye ait bir alan.\n• Yaklaşık 28–30 yer var; parseller çim ve kısmen taş döşeli, bazıları hafif eğimli, en fazla 8 m araç sığıyor.\n• Yükseklik nedeniyle akşamlar serin geçiyor; yanına sıcak giysi al.\n• Duş ve tuvalet sayısı az; 2026 yorumlarında sıcak suyun yalnızca sabah olduğu belirtiliyor.\n• Sezon dışında kapı kapalı bulunabiliyor; gitmeden belediyeye ulaşman iyi olur.\n• Çamiçi'ndeki alan yaklaşık 1.350 m rakımda, 60 dönüm; 25 karavan ve 100 çadır yeri, kafeterya, market ve 10 ahşap ev var.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (park4night.com, campercontact.com, Www.Wikipedia.org, halktv.com.tr). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/12453002385",
+      "name": "Nissibi Köprüsü Karavan Kamp Alanı",
+      "sources": [
+        "https://park4night.com/es/place/273349",
+        "https://guest.park4night.com/fr/place/273349",
+        "https://en.Wikipedia.com/wiki/Nissibi_Euphrates_Bridge",
+        "https://www.t24.com.tr/index.php/gundem/siverekte-davullu-zurnali-tekne-gezisi,722951"
+      ],
+      "changes": {
+        "description": "• Atatürk Barajı üzerinde Siverek ile Kahta'yı bağlayan Nissibi Köprüsü'nün yakınında.\n• Yaklaşık 20 araçlık, yıl boyu açık bir alan; içme suyu, siyah su boşaltma, tuvalet ve çöp kutusu listeleniyor.\n• Siverek Belediyesi vadide 55 bin m²'lik bir mesire alanı yaptı ve belediye tekneleriyle göl turu düzenleniyor.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (park4night.com, guest.park4night.com, en.Wikipedia.com, t24.com.tr). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/7251418485",
+      "name": "Nusret Kaya Tırmanış Alanı",
+      "sources": [
+        "https://www.thecrag.com/en/climbing/turkey/area/1020488988",
+        "https://www.gazetebirlik.com/spor/zirve-tutkunlari-balikesirde-bulustu-400-sporcu-dogayla-butunlesti/981710"
+      ],
+      "changes": {
+        "description": "• Nusret kayalığında 5 ile 9- arasında derecelendirilmiş yaklaşık 60 spor tırmanış rotası var.\n• Kayalığa tren istasyonundan demiryolunu takip edip Kille Çayı üzerindeki köprüyü geçerek ulaşıyorsun.\n• Alan, Balıkesir'in kaya tırmanış şenliğine ev sahipliği yapıyor; 2026'da şenlik 24–26 Nisan'da kamp etkinlikleriyle birlikte yapıldı, bu tarihlerde kalabalık bekle.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (thecrag.com, gazetebirlik.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/4074066515",
+      "name": "Odayeri Kamp Alanı",
+      "sources": [
+        "https://kureansiklopedi.com/tr/detay/odayeri-yaylasi-26822",
+        "https://www.qsl.net/ta2lg/duzce/tur/yayla.htm",
+        "https://www.turna.com/blog/?p=20519"
+      ],
+      "changes": {
+        "description": "• Çınardüzü köyü sınırlarında, Düzce merkezine yaklaşık 28 km ve yaklaşık 1.200 m rakımda bir yayla.\n• Konaklama çadırla yapılıyor; yayla uzun süredir izcilerin kamp alanı olarak kullanılıyor.\n• Torkul ve Odayeri yaylaları arasında yaklaşık 6 km’lik bir yürüyüş rotası var.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (kureansiklopedi.com, qsl.net, turna.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/12367623382",
+      "name": "Oli Kamping",
+      "sources": [
+        "https://www.campercontact.com/en/turkey/balkesir/yaylaonu/160643/oli-camping-bungalows",
+        "https://www.hotels.com/ho3566167872/oli-camping-bungalows"
+      ],
+      "changes": {
+        "description": "• Tesis Edremit'te, Yaylaönü merkezine yaklaşık 2 km uzaklıkta, Kaz Dağları eteklerinde.\n• Kamp alanının yanında bahçe ya da dağ manzaralı bungalovlar, piknik alanı ve restoran bulunuyor.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (campercontact.com, hotels.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/11255980237",
+      "name": "Olivia Karavan Kamp Alanı",
+      "sources": [
+        "https://park4night.com/en/place/453409"
+      ],
+      "changes": {
+        "description": "• Urla'da Çeşme–Urla asfaltı üzerinde; karavan yerleri zeytin ağaçlarının altında.\n• Elektrik, su, gri ve siyah su boşaltımı var; sıcak sulu duş ve WC 7/24 kullanılabiliyor.\n• Yıl boyunca açık olarak listeleniyor.\n• Urla merkezine ve sahile arabayla 10–20 dakika; aracın yoksa ulaşımını önceden planla.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (park4night.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/5098425125",
+      "name": "Ölüdeniz Doğa Kamp",
+      "sources": [
+        "https://www.enuygun.com/bilgi/fethiye-nin-en-guzel-kamp-alanlari-en-populer-30-kamp-alani-sirali-liste/",
+        "https://park4night.com/en/place/169069",
+        "https://camping.info/en/campsite/oludeniz-doga-kamp"
+      ],
+      "changes": {
+        "description": "• Kamp Babadağ'ın çam ormanı ile deniz arasında; çadır yerleri çam ve zeytin ağaçlarının altında.\n• Erişim yolu uzun ve dar, uzun karavanlarla gitmek zor olabilir.\n• Plaja yürüyerek gitmek isteyenlere uzak gelebiliyor; alan aynı zamanda yürüyüş rotalarına başlangıç noktası.\n• Sezonluk çalışıyor, 1 Mayıs–31 Ekim arası açık; yaklaşık 100 parseli var ve denize mesafesi 1 km civarında.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (enuygun.com, park4night.com, camping.info). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "way/1095534351",
+      "name": "Olympos mocamp",
+      "sources": [
+        "https://www.beachatlas.com/olympos-mocamp-plaj",
+        "https://www.enuygun.com/bilgi/kas-in-en-guzel-kamp-alanlari/"
+      ],
+      "changes": {
+        "description": "• Kamp, Kaş-Kalkan yolu üzerinde, Kaş merkezine yaklaşık 2-2,5 km; merkeze dolmuş ya da taksiyle 10 dakikada gidebilirsin.\n• Önündeki plaj geniş ve uzun bir kumsal; sığ girişi sayesinde çocuklu aileler için uygun, genelde kalabalık olmuyor.\n• İşletme tozu azaltmak için araç girişini kısıtlıyor, otopark sınırlı.\n• En az 20 m uzatma kablosu, deniz ayakkabısı ve sinek kovucu almanı öneriyorlar.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (beachatlas.com, enuygun.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/26861211",
+      "name": "Önder Camping",
+      "sources": [
+        "https://www.enuygun.com/bilgi/kusadasi-kamp-alanlari/",
+        "https://www.camping.info/en/campsite/camping-onder",
+        "https://park4night.com/en/place/362077",
+        "https://campertunity.com/place/ChIJWy8jCTWpvhQR1LkFkfwiF3o"
+      ],
+      "changes": {
+        "description": "• Kamp Kuşadası merkezinde, Atatürk Bulvarı üzerinde; Yat Limanı'na 2 dakikalık yürüme mesafesinde.\n• Yıl boyu açık olarak listeleniyor; karavan, bungalov ve çadır seçenekleri var.\n• Alanda açık yüzme havuzu, market ve restoran bulunuyor; Wi-Fi olmadığı belirtiliyor.\n• Birden fazla yorumda tuvalet ve duşların eskidiği, bakıma ihtiyaç duyduğu belirtiliyor; merkezî ve limana yakın konumu öne çıkıyor.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (enuygun.com, camping.info, park4night.com, campertunity.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "way/1367424416",
+      "name": "Orange Beach Camp Karavan Club",
+      "sources": [
+        "https://obcamp.com/",
+        "https://park4night.com/en/place/331383"
+      ],
+      "changes": {
+        "description": "• Kamp, Kemer'in Göynük Mahallesi'nde; plaja yaklaşık 7 dakika yürüme mesafesinde.\n• Karavanlar için elektrik ve su bağlantılı ayrı park yerleri var; çadır yeri ve hazır kurulu çadır seçenekleri de sunuluyor.\n• Rezervasyonu web sitesinden online yapabilirsin; ofis 09.00-20.00 arası açık.\n• Alan portakal ve mandalina bahçesinin içinde; tavuk, horoz ve tavus kuşları olduğu için sabah çok erken saatte horoz sesine hazırlıklı ol.\n• Ortak mutfak, çamaşır makineleri ve havuz var; 2022'de gölge azdı, sonraki yorumlarda tenteli parseller eklendiği belirtiliyor.\n• Karavan parsellerinde elektrik, su ve gri su gideri var; sıcak su bazı ziyaretlerde yetersiz kalmış.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (obcamp.com, park4night.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/1519694410",
+      "name": "Orient Camping",
+      "sources": [
+        "https://www.camping.info/en/campsite/orient-camping",
+        "https://www.campercontact.com/en/turkey/hatay/konacık/24767/orient-camping.md"
+      ],
+      "changes": {
+        "description": "• Konacık köyünde, Arsuz’a yaklaşık 9 km.\n• Yıl boyu açık; yaklaşık 30 misafir parseli var, wifi mevcut.\n• Köpek kabul ediliyor; en yakın market yaklaşık 400 m.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (camping.info, campercontact.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/7282104734",
+      "name": "Ormanika Kamp ve Kahvaltı Tesisleri",
+      "sources": [
+        "https://sufitrail.com/ahmet-yigit/",
+        "https://www.komoot.com/highlight/6117965",
+        "https://sufitrail.com/caravan-of-love/"
+      ],
+      "changes": {
+        "description": "• Yalova Model Ormanı içinde, Kurtköy köyünün biraz ilerisinde, yaklaşık 180 m rakımda.\n• Sufi Trail yürüyüş rotasının resmî damga noktalarından; yürüyüşçüler ve bisikletçiler burada mola veriyor.\n• Temiz tuvalet, sıcak duş ve gözleme yapılan bir restoran var; alanın yakınından bir dere geçiyor.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (sufitrail.com, komoot.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/12110477507",
+      "name": "Ormanya",
+      "sources": [
+        "https://yolcu360.com/blog/ormanya/"
+      ],
+      "changes": {
+        "description": "• Ormanya, Kartepe'de D100 karayolu üzerinde, İzmit ile Sapanca arasında.\n• Kamp alanı 42 çadır ve 23 karavan kapasiteli; tuvalet, duş, elektrik ve su var.\n• Park kışın 09:00–17:00, yazın 09:00–20:00 saatleri arasında açık.\n• Parkta dört renkli rotadan oluşan yaklaşık 26 km'lik yürüyüş ve bisiklet parkuru bulunuyor.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (yolcu360.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/655339815",
+      "name": "Osay Camping",
+      "sources": [
+        "https://www.campercontact.com/en/md/27353"
+      ],
+      "changes": {
+        "description": "• Manavgat'ta D400 kenarında, denize sıfır bir kamp; zemin çim, alan bol ağaçlı ve gölgeli.\n• Yaklaşık 30 yer var; büyük araçlar için uygun olmadığı belirtiliyor, daha çok çadırcılar tercih ediyor.\n• Sıcak su güneş enerjisiyle sağlanıyor, her zaman sıcak duş bulamayabilirsin; elektrik bağlantıları zayıf.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (campercontact.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/6037731368",
+      "name": "Özgür Plaj Kamp",
+      "sources": [
+        "https://www.enuygun.com/bilgi/assos-un-en-guzel-kamp-alanlari/"
+      ],
+      "changes": {
+        "description": "• Assos merkezine yaklaşık 22 km; denize yaklaşık 2 dakikalık yürüme mesafesinde.\n• Çadır alanları deniz manzaralı, arkası ormanlık; alanda market, duş ve elektrik var.\n• Yeşilyurt minibüsleri, taksi ya da kendi aracınla ulaşabilirsin.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (enuygun.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/3129627055",
+      "name": "Panorama Camping",
+      "sources": [
+        "https://park4night.com/en/place/93113",
+        "https://www.pitchup.com/campsites/turkey/central_anatolia/nevsehir/goereme/panorama_camping",
+        "https://www.pitchup.com/sv/campsites/turkey/central_anatolia/nevsehir/goereme/panorama_camping"
+      ],
+      "changes": {
+        "description": "• Göreme'nin üstündeki tepede, Adnan Menderes Caddesi'nde; parseller düz çakıl teraslarda ve elektrik-su bağlantılı.\n• Göreme merkezine yürüyerek 10–20 dakika, dönüşü yokuş; Beyaz Vadi ve Aşk Vadisi yürüyüşleri alanın hemen arkasından başlıyor.\n• Manzaralı üst teras parselleri en az 2–3 gece kalanlara ayrılıyor; alt parsellerde ağaç gölgesi var ama manzarayı kapatabiliyor.\n• Giriş yolu dar ve dik, 8 metreden uzun araçlarla zorlandığını yazanlar var; gri su boşaltma noktası olmadığı bildiriliyor.\n• 2026 yorumlarında yakındaki bir etkinlik mekânından gece geç saatlere kadar müzik sesi geldiği belirtiliyor.\n• Alanda yüzme havuzu ve küçük bir market var.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (park4night.com, pitchup.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "way/463069677",
+      "name": "Peak Camping",
+      "sources": [
+        "https://peakguesthouses.com/"
+      ],
+      "changes": {
+        "description": "• Geyikbayırı köyünde, Antalya'ya yaklaşık 25 km; en yakın tırmanış kayası 70 m, 3 km içinde 51 sektör var.\n• Çadır yeri sayısı az, gelmeden önce yer olup olmadığını sor; duş ve tuvaletler çadır alanına yakın, ortak mutfak var.\n• Yıl boyu açık; ana tırmanış sezonu sonbahardan ilkbahara kadar, yazlar sıcak geçiyor.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (peakguesthouses.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "way/183704906",
+      "name": "Phaselis EKOPark Camper Park",
+      "sources": [
+        "https://park4night.com/en/place/528790",
+        "https://www.laterooms.com/en-us/hotel/kemer/phaselis-park-camping"
+      ],
+      "changes": {
+        "description": "• Kemer'e bağlı Tekirova tarafında, Phaselis plajına 1 km'den az mesafede; yaklaşık 30 yerlik, yıl boyu açık bir kamp ve karavan alanı.\n• Karavanlar için içme suyu, gri/siyah su boşaltma ve elektrik var; kış karavancılığına da uygun olarak listeleniyor.\n• Bostanlık sahiline yaklaşık 500 m; bisiklet ve araç kiralama imkânı var.\n• Evcil hayvan kabul ediliyor; alanda ortak mutfak ve açık hava şömine alanı da var.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (park4night.com, laterooms.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/12018183369",
+      "name": "Poyrazlar Caravan Camping",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Lake_Poyrazlar_Nature_Park",
+        "https://www.anwbcamping.nl/campings/poyrazlar-camping",
+        "https://www.pincamp.com/campings/poyrazlar-camping"
+      ],
+      "changes": {
+        "description": "• Adapazarı'nın yaklaşık 8 km kuzeydoğusundaki Poyrazlar Gölü kıyısında; göl 2011'den beri tabiat parkı.\n• Tabiat parkında 154 kuş türü kaydedilmiş; dürbününü yanına almak iyi fikir.\n• Yaklaşık 0,7 hektarlık alanda 40 kadar turist parseli var.\n• Evcil hayvan kabulü konusunda listeler çelişkili; köpeğinle gideceksen önceden sor.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (en.wikipedia.org, anwbcamping.nl, pincamp.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/4526787293",
+      "name": "Pullu Tabiat Parkı Ve Kamp Alanı",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Pullu_I_Nature_Park",
+        "https://www.enuygun.com/bilgi/mersin-in-en-iyi-kamp-alanlari/",
+        "https://park4night.com/en/place/245614"
+      ],
+      "changes": {
+        "description": "• Pullu Tabiat Parkı, Anamur'a 7 km, Mersin'e 220 km uzaklıkta; D400 karayolu ile deniz arasında yaklaşık 10 hektarlık bir alan.\n• Parkta 180 çadır ve 30 karavan kapasiteli kamp alanının yanı sıra kiralık bungalovlar var.\n• Kumsal, Caretta caretta deniz kaplumbağalarının yuva yaptığı bir alan.\n• Kamp çam ve meşe ağaçları arasında; restoran, market, sıcak su ve duş bulunuyor.\n• Alan D400'ün hemen yanında; 2022–2023 yorumlarında gece boyunca yol trafiğinin duyulduğu belirtiliyor.\n• Musluk suyu hafif tuzlu; içme suyunu satın alman gerekiyor.\n• Kamp alanından denize yaklaşık 50 m'lik dik bir patikayla iniliyor; sezon dışında tesisteki market kapalı olabiliyor, erzakını önceden al.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (en.wikipedia.org, enuygun.com, park4night.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/8725199028",
+      "name": "Reflections camping",
+      "sources": [
+        "https://www.enuygun.com/bilgi/fethiye-nin-en-guzel-kamp-alanlari-en-populer-30-kamp-alani-sirali-liste/",
+        "https://www.laterooms.com/hotel/faralya/reflections-camp/",
+        "https://reflections-camp.hotelrunner.com/en-US/pages/about"
+      ],
+      "changes": {
+        "description": "• Kamp Uzunyurt'ta, Kabak Koyu'na bakan yamaçta ve birinci derece koruma alanının içinde.\n• Koruma alanı olduğu için kamp ateşi ve mangal yasak.\n• Kendi çadırınla kalabilir ya da kiralık çadır, bungalov veya ağaç ev seçebilirsin.\n• Kabak plajına yaklaşık 600 m, yürüyerek 7–8 dakika; diğer kamp kümelerinden en az 100 m uzakta.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (enuygun.com, laterooms.com, reflections-camp.hotelrunner.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/7037005187",
+      "name": "Rido Camp",
+      "sources": [
+        "https://park4night.com/en/place/18000"
+      ],
+      "changes": {
+        "description": "• Geyikbayırı'nda, toprak yolla ulaşılan bir kamp; yol bozuk, aracının geçip geçemeyeceğini önceden düşün.\n• Markete uzak, erzakını önceden alman öneriliyor; alanda havuz ve ortak mutfak var.\n• İlkbahar ve sonbaharda açık olarak listeleniyor; tırmanıcıların tercih ettiği sakin bir yer, yakında dere ve kanyon var.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (park4night.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/5763646611",
+      "name": "Sahil Kamp İstanbul",
+      "sources": [
+        "https://www.sahilkampistanbul.com/",
+        "https://www.enuygun.com/bilgi/istanbul-daki-kamp-alanlari/",
+        "https://www.enuygun.com/bilgi/sile-kamp-alanlari/"
+      ],
+      "changes": {
+        "description": "• Şile Sahilköy'de; bir yanı deniz, bir yanı yaklaşık 35 hektarlık orman olan alanda çadır yerleri denize sıfır.\n• Bazı bölümler çam ağaçlarıyla gölgeli; orman içinde yürüyüş parkurları var.\n• Çadır alanlarında elektrik ve internet yok; şarj için ortak alanlardaki prizleri kullanman gerekiyor.\n• Üsküdar'dan kalkan 139S otobüsüyle kamp girişine kadar gelebilirsin; özel araçlar için ücretsiz otopark var.\n• Kalabalık günlerde ortak alanlardaki hijyen malzemeleri bitebiliyor; kendi malzemeni yanında getir.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (sahilkampistanbul.com, enuygun.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/6833446332",
+      "name": "Salaş Cafe Camp ve Piknik Alanı",
+      "sources": [
+        "https://yolcu360.com/blog/kiyikoy/"
+      ],
+      "changes": {
+        "description": "• Kıyıköy'de Papuç Deresi kıyısında, bölgenin en eski kamp işletmelerinden biri.\n• Kendi çadırını kurabilir ya da yerinde çadır kiralayabilirsin; mangal alanları ve restoranı var.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (yolcu360.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/5760003921",
+      "name": "Salda Yeşilova Belediye Kamping",
+      "sources": [
+        "https://yolcu360.com/blog/salda-golu-hakkinda/"
+      ],
+      "changes": {
+        "description": "• Salda'da belirlenmiş kamp alanları Yeşilova Belediyesi Halk Plajı'nda; göl kıyısına ya da beyaz kumlara rastgele çadır kurmak yasak ve ağır cezası var.\n• Göle toplu taşıma doğrudan ulaşmıyor; özel araçlar sahile yaklaşamıyor, aracını ana otoparka bırakıp elektrikli servisle ilerliyorsun.\n• En kalabalık dönem haziran sonu ile temmuz ortası (lavanta sezonu); hafta içi ve sabah 09.00'dan önce gitmen öneriliyor.\n• Halk Plajı'nda suya yalnızca belirlenen kum şeridinden girmelisin; sabun ve şampuanla göle girmek yasak.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (yolcu360.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/5073352725",
+      "name": "Samsun Büyükşehir Belediyesi Miliç Camping",
+      "sources": [
+        "https://www.habergazetesi.com.tr/en-iyi-samsun-terme-kamp-alani-secenekleri-ve-gezi-rehberi",
+        "https://haberkenti.com/karadenizin-guzellikleriyle-bulusan-milic-kadinlar-plaji-ve-havuzu-acildi"
+      ],
+      "changes": {
+        "description": "• Terme'de Miliç sahilinde, önü kumsal arkası çamlık bir alanda; çadır ve karavan için ayrı düzenlenmiş yerler var.\n• Samsun Büyükşehir Belediyesi işletiyor; elektrik, su, duş ve tuvalet hizmeti sunuluyor.\n• Miliç sahilinde kadınlara özel bir plaj ve havuz da hizmete açıldı.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (habergazetesi.com.tr, haberkenti.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/10034672583",
+      "name": "Samsun Karavan Kampı",
+      "sources": [
+        "https://www.campercontact.com/en/turkey/samsun/canik/25490/samsun-municipality-kampi.md",
+        "https://park4night.com/en/place/30523",
+        "https://www.enuygun.com/bilgi/samsun-kamp-alanlari/"
+      ],
+      "changes": {
+        "description": "• Canik'te Sahil Yolu üzerinde, deniz kıyısında; Samsun Büyükşehir Belediyesi işletiyor ve özellikle yaz aylarında yoğun.\n• Parseller yol tarafı ve deniz tarafı olarak ikiye ayrılıyor; parsellerde elektrik var.\n• Köpek kabul ediliyor.\n• Yaklaşık 18 parseli var ve yıl boyu açık; parseller küçük ve asfalt zeminli.\n• Deniz hemen yanında ama bu noktada denize girmek yasak; şehir merkezine yakın olduğu için ulaşım kolay.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (campercontact.com, park4night.com, enuygun.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "way/445920830",
+      "name": "Santral Park",
+      "sources": [
+        "https://www.enuygun.com/bilgi/eskisehir-kamp-alanlari/"
+      ],
+      "changes": {
+        "description": "• Gölge ağaçlı geniş çimen alanlar, piknik masaları, mangal yerleri, spor sahaları ve ahşap bungalovlar var.\n• Eskişehir’den aracınla ya da saat başı kalkan toplu taşımayla yaklaşık 30 dakikada ulaşılıyor.\n• Yaz aylarında ve hafta sonlarında yerli ziyaretçilerle kalabalık oluyor.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (enuygun.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/5030238621",
+      "name": "Sardala",
+      "sources": [
+        "https://www.enuygun.com/bilgi/agva-nin-en-guzel-kamp-alanlari/"
+      ],
+      "changes": {
+        "description": "• Sardala Koyu, Ağva merkezine yaklaşık 15 km uzakta, Zeus Koyu ile Diriliş Koyu arasında; saat başı Pınarlı minibüsüyle de gidebilirsin.\n• Koyda işletme ya da tesis yok; yeterli yiyecek, su, el feneri, powerbank ve kaymaz ayakkabı götürmen öneriliyor.\n• Kamp ateşi yakarsan tamamen söndürdüğünden emin ol.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (enuygun.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/4365935000",
+      "name": "Sardala Koyu Kamp Alanı",
+      "sources": [
+        "https://www.enuygun.com/bilgi/agva-nin-en-guzel-kamp-alanlari/",
+        "https://blog.baruthotels.com/en/gallery/camping-sites-near-istanbul-48/218"
+      ],
+      "changes": {
+        "description": "• Sardala Koyu, Ağva merkezine yaklaşık 15 km uzakta, Zeus Koyu ile Diriliş Koyu arasında; saat başı Pınarlı minibüsüyle de gidebilirsin.\n• Koyda işletme ya da tesis yok; yeterli yiyecek, su, el feneri, powerbank ve kaymaz ayakkabı götürmen öneriliyor.\n• Koyda bir yürüyüş parkuru var; çevredeki kayalar rüzgâr ve dalgayla şekillenmiş, kaymaz ayakkabı işine yarar.\n• Kamp ateşi yakarsan tamamen söndürdüğünden emin ol.\n• Koy hafta sonları hafta içine göre belirgin şekilde kalabalık oluyor.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (enuygun.com, blog.baruthotels.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/11234424945",
+      "name": "sardala koyu ücretsiz , free camp alanı. no water",
+      "sources": [
+        "https://www.enuygun.com/bilgi/agva-nin-en-guzel-kamp-alanlari/"
+      ],
+      "changes": {
+        "description": "• Sardala Koyu, Ağva merkezine yaklaşık 15 km uzakta, Zeus Koyu ile Diriliş Koyu arasında; saat başı Pınarlı minibüsüyle de gidebilirsin.\n• Koyda işletme ya da tesis yok; suyunu, yiyeceğini, el fenerini ve powerbank'ini yanında getirmen gerekiyor.\n• Kamp ateşi yakarsan tamamen söndürdüğünden emin ol.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (enuygun.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "way/1181278032",
+      "name": "Sarıgerme Kamp Alanı",
+      "sources": [
+        "https://wanderlog.com/place/details/10304059/ortaca-municipality-sarıgerme-camping",
+        "https://en.wikipedia.com/wiki/Sarigerme"
+      ],
+      "changes": {
+        "description": "• Alan Ortaca Belediyesi'ne ait; çadır, glamping ve karavan seçenekleri var, duş, tuvalet ve soyunma kabinleri bulunuyor.\n• Sarıgerme plajının yanında ve Dalaman Havalimanı'na yaklaşık 12 km uzaklıkta.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (wanderlog.com, en.wikipedia.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "way/443434237",
+      "name": "Sazlıca Kamping",
+      "sources": [
+        "https://www.enuygun.com/bilgi/foca-nin-en-guzel-kamp-alanlari/",
+        "https://www.beachatlas.com/no/sazlca-plaj",
+        "https://camping.info/en/campsite/camping-sazlica-plajlari"
+      ],
+      "changes": {
+        "description": "• Yeni Foça ile Kosova Plajı arasında, ilçeye yaklaşık 14 km; Sazlıca ve Fatih minibüsleriyle gidebilirsin.\n• Meyve, çam ve zeytin ağaçları arasında gölgeli çadır yerleri var.\n• Plaj çakıllı ve rüzgâra, dalgaya kapalı küçük bir koyda; deniz ayakkabısı getir.\n• Yaz hafta sonları günübirlikçilerle kalabalık oluyor; yiyecek ihtiyacını yakındaki küçük işletmelerden karşılayabilirsin.\n• Birden fazla kaynakta tuvalet ve soyunma kabinlerinin temizliğinden şikâyet ediliyor; kendi temizlik malzemeni almak işine yarar.\n• Günübirlik giriş ücretli; otopark, tuvalet ve duş bu ücrete dahil, ücret sezona göre değişiyor.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (enuygun.com, beachatlas.com, camping.info). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/6699298986",
+      "name": "Seferoğulları Kamping",
+      "sources": [
+        "https://www.enuygun.com/bilgi/agva-nin-en-guzel-kamp-alanlari/",
+        "https://iticket.com.tr/en/venues/agva-seferogullari-camping",
+        "https://ae.trip.com/hotels/sile-hotel-detail-122436118/agva-seferogullari-camping-karavan"
+      ],
+      "changes": {
+        "description": "• Ağva merkezine yaklaşık 2 km, Kurfallı plajının yanında, yaklaşık 10.000 m²'lik yeşil bir alanda.\n• Merkezden yürüyerek, minibüsle ya da taksiyle ulaşabilirsin.\n• Elektrik noktasına uzak kalabileceğin için en az 20 m uzatma kablosu getirmen öneriliyor.\n• Bu kıyıda dalga ve akıntı olabiliyor; denize girerken dikkatli ol.\n• Alan dere kenarında ve yeşillik içinde; çevrede kano, yürüyüş ve bisiklet yapabilirsin.\n• Alanda mangal, piknik alanı ve ateş çukuru listeleniyor.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (enuygun.com, iticket.com.tr, ae.trip.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/5107045232",
+      "name": "Semizkum Mocamp",
+      "sources": [
+        "https://www.anwbcamping.nl/campings/semizkum-mocamp",
+        "https://park4night.com/nl/place/122416",
+        "https://park4night.com/en/place/122416"
+      ],
+      "changes": {
+        "description": "• Silivri Semizkumlar'da, doğrudan kumsal kenarında bir kamp alanı.\n• Restoran ve ekmek servisi var; köpek kabul ediliyor.\n• Hareket kısıtlılığı olanlara uygun tuvalet-duş bulunmuyor.\n• Yoğun dönemlerde alanın çok kalabalık olduğu bildiriliyor.\n• İlk iki sıranın gerisindeki parsellerde deniz manzarası ve gölge az; bazı parseller kumda ya da ağaç ve palmiye altında.\n• Yazın şezlong ve şemsiye var, kışın kaldırılıyor; alanda küçük market, büfe ve plaj barı bulunuyor.\n• Wi-Fi ofisten uzaklaştıkça zayıflıyor; cumartesi pazar kurulduğunda batı yönündeki yol kapanıyor.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (anwbcamping.nl, park4night.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/11055011406",
+      "name": "Serenity Kamp",
+      "sources": [
+        "https://www.enuygun.com/bilgi/assos-un-en-guzel-kamp-alanlari/"
+      ],
+      "changes": {
+        "description": "• Behram ile Ayvacık arasındaki sahil yolunda, Assos merkezine yaklaşık 22 km.\n• Denize sıfır, ahşap iskeleli; sahil kum-çakıl karışık, çadır alanları zeytin ağaçlarının altında.\n• Ayvacık minibüsleri, taksi ya da aracınla yaklaşık 30 dakikada ulaşılıyor.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (enuygun.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/8228961617",
+      "name": "Şirin Baba Kamp Alanı",
+      "sources": [
+        "https://www.etstur.com/letsgo/karaburunda-gezilecek-yerler/",
+        "https://www.enuygun.com/bilgi/karaburun-plajlari/",
+        "https://en.tourturka.com/informations/lu-ying-qu/dolungaz-camping-alani",
+        "https://beaches-searcher.com/en/beach/792609299/dolungaz-camping-beach",
+        "https://www.enuygun.com/bilgi/karaburun-koylari/",
+        "https://www.haberturk.com/htgastro/seyahat/karaburun-da-tatil-yapilacak-koylar-3114613"
+      ],
+      "changes": {
+        "description": "• Karaburun'daki Dolungaz Koyu'nda yer alıyor; koy Şirin Baba Koyu adıyla da biliniyor.\n• Karaburun merkezine yaklaşık 8 km; toplu taşımayla Yeni Liman dolmuşuyla Dolungaz sapağına inebilirsin.\n• Plaj yaklaşık 80 m uzunluğunda ve taşlık; suda biraz ilerleyince zemin kuma dönüyor.\n• Koyda telefon çekmeyebiliyor; erzakını ve suyunu yanında getirmen öneriliyor.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (etstur.com, enuygun.com, en.tourturka.com, beaches-searcher.com, haberturk.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/5196743523",
+      "name": "Son çare Camping",
+      "sources": [
+        "https://park4night.com/en/place/270928"
+      ],
+      "changes": {
+        "description": "• Kumluca'da ormanın içinde sakin bir kamp; plaja yürüyerek yaklaşık 2-3 dakika, koy şnorkel için uygun.\n• Giriş yolu dar, dik ve asfaltsız; yağmurda 4x4 olmadan geçilemeyebileceği bildirilmiş.\n• Yer sayısı çok az ve alan daha çok çadıra uygun; büyük karavanlar için doğru düzenlenmiş yer yok.\n• Hafta sonları koy kalabalıklaşıyor; tesis daha çok yaz tatil döneminde açık.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (park4night.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/9847593784",
+      "name": "Star Beach Park Caming",
+      "sources": [
+        "https://park4night.com/en/place/537265"
+      ],
+      "changes": {
+        "description": "• Manavgat Çenger'de, kampçılara şezlong sunulan özel plajı olan basit bir kamp; küçük menülü bir restoranı var.\n• Alan çadıra daha uygun, karavan otoparkında gölge az; büyük karavanlar için uygun bulunmadığı yorumlar var.\n• Yakındaki yoldan gelen gürültü ve plajdaki gece yarısına kadar süren müzik yorumlarda geçiyor; elektrik ayrıca ücretli.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (park4night.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/3778304935",
+      "name": "Star Beach Park Camping",
+      "sources": [
+        "https://park4night.com/en/place/537265",
+        "https://www.laterooms.com/en-us/hotel/manavgat/star-beach-park"
+      ],
+      "changes": {
+        "description": "• Manavgat Çenger'de, kampçılara şezlong sunulan özel plajı olan basit bir kamp; küçük menülü bir restoranı var.\n• Alan çadıra daha uygun, karavan otoparkında gölge az; büyük karavanlar için uygun bulunmadığı yorumlar var.\n• Yakındaki yoldan gelen gürültü ve plajdaki gece yarısına kadar süren müzik yorumlarda geçiyor; elektrik ayrıca ücretli.\n• Evcil hayvan kabul ediliyor.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (park4night.com, laterooms.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/9976133588",
+      "name": "Sultaniye Camping",
+      "sources": [
+        "https://www.lonelyplanet.fr/poi/sources-chaudes-de-sultaniye",
+        "https://onedio.com/haber/okaliptus-ve-cinar-agaclari-altinda-koycegiz-de-kamp-yapilacak-en-iyi-10-yer-1154528"
+      ],
+      "changes": {
+        "description": "• Sultaniye, Köyceğiz Gölü'nün güneybatı kıyısında; kaplıcaları ve çamur banyolarıyla bilinen bölge Köyceğiz'e yaklaşık 25 km.\n• Bölgeye Köyceğiz'den karayoluyla ya da Dalyan ve Köyceğiz'den tekneyle ulaşabilirsin.\n• Kamp alanı çınar ve palmiye ağaçlarının gölgesinde; gitmeden telefonla yer ayırtman öneriliyor.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (lonelyplanet.fr, onedio.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/4263133890",
+      "name": "Tepe Camping",
+      "sources": [
+        "https://www.expedia.co.nz/Pamukkale-Hotels-Tepe-Camping.h39566871.Hotel-Information",
+        "https://uk.hotels.com/ho1267139872/tepe-camping-pamukkale-turkey",
+        "https://www.camping.info/en/campsite/tepe-camping/reviews",
+        "https://www.campercontact.com/en/turkey/denizli/pamukkale/161573/tempe-camping-"
+      ],
+      "changes": {
+        "description": "• Pamukkale’de, Hierapolis ve travertenlere yürüme mesafesinde.\n• Açık havuz ve çocuk havuzu var; yakındaki Karahayıt kırmızı travertenleri de gezilebilir.\n• Evcil hayvan kabul ediliyor, ancak tek hayvanla sınırlı.\n• Kamp yaklaşık 780 m rakımda bir tepede; Denizli'ye kadar ovayı gören bir manzarası var.\n• Giriş yolu dik; yorumlarda alanın çekme karavandan çok çadıra uygun olduğu belirtiliyor.\n• Hafta sonları kalabalıklaştığı yorumlarda geçiyor.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (expedia.co.nz, uk.hotels.com, camping.info, campercontact.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/5130443128",
+      "name": "The Camp Bodrum",
+      "sources": [
+        "http://www.thecampbodrum.com/"
+      ],
+      "changes": {
+        "description": "• Kamp Bodrum'da Gümüşlük Caddesi üzerinde, yaklaşık 1.500 ağaç dikilmiş 5.000 m²'lik bir bahçede.\n• Ayrı çadır ve karavan alanı var; çadırın yoksa kiralayabilirsin.\n• Ortak mutfak, tüp ocak, çamaşır makinesi ve paylaşımlı buzdolapları bulunuyor; denize yaklaşık 5 dakika.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (thecampbodrum.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "way/1128301496",
+      "name": "The XanyoN",
+      "sources": [
+        "https://park4night.com/en/place/377363"
+      ],
+      "changes": {
+        "description": "• Kamp, Saklıkent Kanyonu girişine yaklaşık 400 m, nehir kenarında; kanyona yürüyerek gidebilirsin.\n• Son 400 m toprak/çakıl yol, yağmurdan sonra çamurlanıyor; yol en çok 13.00-16.00 arası rafting ve safari araçlarıyla yoğun.\n• Alan çam ağaçlarıyla gölgeli, yaklaşık 20 yer var; rüzgârlı havada tozlu olabiliyor.\n• Musluk suyu içilebilir değil, içme suyunu şişe olarak alman gerekiyor.\n• Kanyon otoparkındaki görevli seni başka yere yönlendirebiliyor; kampa geldiğini söyleyip otoparkı geç, nehir boyunca çakıllı yoldan devam et.\n• Birçok parselde masa ve ahşap platform var; alanda tavuk, ördek ve köpekler dolaşıyor.\n• 2026 yorumlarında alanın sel sonrası temizlik nedeniyle hâlâ düzenlendiği ve sıcak suyun zaman zaman kesildiği belirtiliyor.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (park4night.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/8729307663",
+      "name": "Toros",
+      "sources": [
+        "https://www.enuygun.com/bilgi/fethiye-nin-en-guzel-kamp-alanlari-en-populer-30-kamp-alani-sirali-liste/"
+      ],
+      "changes": {
+        "description": "• Kamp Uzunyurt'ta, Kabak Koyu'nun üstündeki tepede; koya yaklaşık 5 dakikada iniyorsun.\n• Çadır yerleri ve ahşap bungalovlar var; evcil hayvan kabul ediliyor.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (enuygun.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/3672373486",
+      "name": "Troia Camping",
+      "sources": [
+        "https://www.camping.info/en/campsite/camping-pension-troia",
+        "https://www.campercontact.com/en/md/18560",
+        "https://www.pincamp.com/campings/troia-pension-camping",
+        "https://app.ioverlander.com/places/5461-troia-pension-and-camping",
+        "https://www.campercontact.com/en/turkey/canakkale/tevfikiye/18560/troia-pension-en-camping",
+        "https://park4night.com/es/place/16913"
+      ],
+      "changes": {
+        "description": "• Tevfikiye köyünde, Troya ören yerine yaklaşık 800 m; antik kenti yürüyerek gezmek için elverişli.\n• Restoranı ve ekmek servisi olduğu belirtiliyor; havuz yok.\n• Hareket kısıtlı misafirler için düzenlenmiş olanak bulunmuyor.\n• Troya ören yeri otoparkında gece kalmaya izin verilmediği bildiriliyor; geceyi kampta geçirmen gerekiyor.\n• Çim zeminli alanda sıcak duş ve çamaşır makinesi var; köyde küçük bir market bulunuyor.\n• Evcil hayvan kabulü kaynaklarda çelişkili; hayvanınla gideceksen önceden sor.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (camping.info, campercontact.com, pincamp.com, app.ioverlander.com, park4night.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/14408653401",
+      "name": "Tuz Gölü",
+      "sources": [
+        "https://www.flypgs.com/blog/tuz-golunde-yildiz-altinda-bir-gece-kamp-yapmak-yasak-mi-nerede-kalinir/",
+        "https://www.flypgs.com/blog/?p=26831",
+        "https://park4night.com/en/place/333791"
+      ],
+      "changes": {
+        "description": "• Şereflikoçhisar, gölü ziyaret etmek için en hareketli nokta; Tuz Gölü Tesisleri burada ve Ankara merkezinden yaklaşık 135 km, 1,5–2 saat sürüyor.\n• Göl koruma altında; göl yatağının içine çadır kurma, çevresinde ateş yakma, yemek için kamp ocağı kullan.\n• Çadırlı ve tuz odalı belediye kamp alanı gölün Eskil (Aksaray) tarafında bulunuyor.\n• Şereflikoçhisar'da D750 üzerindeki dinlenme alanında geceleyen karavancılardan bazılarına 2023–2024'te polis alanı terk etmelerini söylemiş; gecelemeyi garanti sayma.\n• Aynı alanda yol gürültüsü sık bildiriliyor, gölge yok; göle yürüyüşün başı çamurlu olduğu için ziyaretçi merkezinden girmen öneriliyor.\n• İnce su tabakasını görmek için ilkbahar ve yaz başını seç; yaz sonunda göl yer yer kuruyup tuz düzlüğüne dönüşüyor.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (flypgs.com, park4night.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/5963350186",
+      "name": "Uğurlu Kamp Alanı",
+      "sources": [
+        "https://www.enuygun.com/bilgi/gokceada-kamp-yerleri/"
+      ],
+      "changes": {
+        "description": "• Adanın batı tarafında, köy havasında sakin bir kamp alanı.\n• Alışveriş için Uğurlu köyüne yürüyerek gidebilirsin; köyün sonunda balıkçı barınağı yakınında Gizli Liman da var.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (enuygun.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/6417713785",
+      "name": "Uluburun",
+      "sources": [
+        "https://www.turna.com/blog/?p=21059"
+      ],
+      "changes": {
+        "description": "• Keşap’ın Değirmenağzı mevkiinde; tesiste kamp yapılabiliyor, tuvalet ve duş var.\n• Elektrik için yanına uzatma kablosu almalısın; telefon çekimi zayıf.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (turna.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/5870513041",
+      "name": "Ünal Camping",
+      "sources": [
+        "https://www.campercontact.com/en/turkey/tekirdag/marmaraereglisi/22543/unal-camping.md",
+        "https://park4night.com/en/place/361139"
+      ],
+      "changes": {
+        "description": "• Marmaraereğlisi'nde Tekirdağ–İstanbul yolunun kenarında, küçük bir kumsala inen yamaçta basit bir kamp.\n• Tuvalet, duş, elektrik, su ve atık boşaltma var; köpek kabul ediliyor.\n• Yorumlarda yol gürültüsü ve tesislerin eski olduğu öne çıkıyor.\n• Çevrimiçi rezervasyon yok.\n• Musluk suyu içilebilir değil, yalnızca bulaşık için kullanılıyor; içme suyunu yanında getir.\n• Plaja onarım gerektiren taş bir merdivenle iniliyor; düz parsel sayısı az.\n• Kasım ayında gelen bir kampçı alanda hiç su olmadığını bildirmiş; sezon dışında suyu önceden sor. Kapı gece kilitleniyor ve alanda kamera var.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (campercontact.com, park4night.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/6624714285",
+      "name": "Uzungöl karestel yamacı",
+      "sources": [
+        "https://www.enuygun.com/bilgi/trabzon-kamp-alanlari/",
+        "https://www.trip.com/hotels/uzungol-karester-yaylas/hotels-c53133m12594969/"
+      ],
+      "changes": {
+        "description": "• Uzungöl'ün üstündeki Karester Yaylası'nda, yaklaşık 2.200–2.270 m rakımda; gölü geçtikten sonra bir süre tırmanman gerekiyor.\n• Alanda tuvalet ve su musluğu yok; yürüme mesafesindeki cami ve restoranların tuvaletleri kullanılabiliyor.\n• Yol asfalt ama dar ve virajlı; karavanla çıkmaya uygun bir yol olmadığı belirtiliyor.\n• Kamp istemezsen yaylada pansiyon ve otel seçenekleri de var.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (enuygun.com, trip.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/5175919165",
+      "name": "Woddyville Camp Alanı",
+      "sources": [
+        "https://www.enuygun.com/bilgi/sile-kamp-alanlari/",
+        "https://www.enuygun.com/bilgi/agva-nin-en-guzel-kamp-alanlari/"
+      ],
+      "changes": {
+        "description": "• Şile'ye bağlı Akçakese köyünde, Şile merkezine yaklaşık 18 km uzaklıkta, denize yakın.\n• Çadır, ahşap bungalov ve pansiyon seçenekleri var; havuz bungalov konuklarına açık.\n• İmrenli minibüsleri saatte bir geçiyor; deniz dalgalıyken havuzu kullanman öneriliyor.\n• Alanda bağımsız festivaller de düzenleniyor; uzatma kablosu ve deniz ayakkabısı getirmen öneriliyor.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (enuygun.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/26861232",
+      "name": "Yat Camping",
+      "sources": [
+        "https://www.enuygun.com/bilgi/kusadasi-kamp-alanlari/",
+        "https://camping.info/en/campsite/camping-yat"
+      ],
+      "changes": {
+        "description": "• Kamp Atatürk Bulvarı üzerinde, Yat Limanı'nın tam karşısında; Kuşadası merkezine yaklaşık 500 m.\n• Çadır ve karavan alanları zeytin ağaçlarının arasında; alan yaklaşık 1,5 hektar.\n• Havuz, market ve çamaşırhane var; Wi-Fi yalnızca resepsiyon ve restoran çevresinde çekiyor.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (enuygun.com, camping.info). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "way/232242523",
+      "name": "Yedi Göller Camp",
+      "sources": [
+        "https://aile.gov.tr/nigde/haberler/bolkarlar-ve-aladaglar/"
+      ],
+      "changes": {
+        "description": "• Yedigöller, büyük bir buzul çanağındaki yedi gölden oluşuyor; altısı yazın kuruyor, yalnızca yaklaşık 75 m çapındaki Büyük Göl yıl boyu su tutuyor.\n• Aladağlar'da yürüyüş ve tırmanış için en uygun aylar haziran, temmuz ve ağustos; derin vadilerde haziran ortasına kadar kar kalabiliyor.\n• Milli parkta su kaynağı yalnızca belli noktalarda var; suyunu buna göre planla.\n• Bölgede güneş çok sert; açık renkli, pamuklu giysi ve güneş korunması götürmen öneriliyor.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (aile.gov.tr). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/4418503599",
+      "name": "Yedigöller Kamp Alanı",
+      "sources": [
+        "https://www.enuygun.com/bilgi/bolu-nun-en-guzel-kamp-alanlari/",
+        "https://yolcu360.com/blog/yedigoller/"
+      ],
+      "changes": {
+        "description": "• Alan Bolu merkeze yaklaşık 43 km uzaklıkta; Merkeşler minibüsleriyle ya da kendi aracınla gidebilirsin.\n• Kamp yeri göl kenarındaki gölgelik çam ormanının içinde; büfe, temiz su, kır lokantası ve ücretsiz otopark var.\n• Nazlı Göl kısa bir yürüyüş mesafesinde; Atmaca ve Kapankaya seyir teraslarına da uğrayabilirsin.\n• Yaz gecelerinde bile sıcaklık 10 °C'nin altına düşebiliyor; sıcak tutan bir uyku tulumu ve kat kat giysi al.\n• Sonbahar ve kış aylarında yol koşulları zorlaşıyor; bu dönemde dikkatli sür ve hava durumunu kontrol et.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (enuygun.com, yolcu360.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "way/942700674",
+      "name": "Yerdeniz",
+      "sources": [
+        "https://www.enuygun.com/bilgi/fethiye-nin-en-guzel-kamp-alanlari-en-populer-30-kamp-alani-sirali-liste/"
+      ],
+      "changes": {
+        "description": "• Kamp Kabak Koyu'nda, Babadağ'ın çam ormanı ile deniz arasında; çam ve zeytin ağaçlarıyla çevrili.\n• İnce kumlu plaja kısa bir yürüyüşle ulaşıyorsun.\n• Kendi çadırını kurabilir ya da çadır kiralayabilirsin; alanda ortak mutfak ve market var.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (enuygun.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "way/365065601",
+      "name": "Yeşil Vadi Doğa Kampı",
+      "sources": [
+        "https://www.memurlar.net/haber/937694/fethiye-de-serin-bir-yer-yesil-vadi.html?amp=1",
+        "https://www.enuygun.com/bilgi/fethiye-nin-en-guzel-kamp-alanlari-en-populer-30-kamp-alani-sirali-liste/",
+        "https://www.tripoto.com/turkey/places-to-visit/yesil-vadi",
+        "https://www.hurriyet.com.tr/yerel-haberler/mugla/agac-dalinda-kamp-cadirina-ilgi-37304304"
+      ],
+      "changes": {
+        "description": "• Kamp Fethiye'nin Yanıklar mevkiinde, merkeze yaklaşık 19 km, Göcek'e yaklaşık 25 km uzaklıkta.\n• Dağlardan inen çayın kenarında; su çok soğuk, bentlerle oluşmuş doğal havuzlarda serinleyebilirsin.\n• Günlüklü ve Katrancı koyları yaklaşık 9 km uzakta.\n• Alanda kamp ateşi ve mangal yasak; elektrik kesintisine karşı yanına fener al.\n• Fethiye'den saat başı kalkan otobüsle yaklaşık 40 dakikada ulaşabiliyorsun; ücretsiz otopark var.\n• Yerdeki çadırların yanında ağaçlara 3–10 m yükseklikte asılı ahşap platformlu çadırlar da bulunuyor.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (memurlar.net, enuygun.com, tripoto.com, hurriyet.com.tr). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/7609172855",
+      "name": "Yeşilçam Bungalov & Camping",
+      "sources": [
+        "https://www.jollytur.com/yesilcam-bungalow-kamping",
+        "https://www.otelz.com/en/hotel/yesilcam-bungalow-camping"
+      ],
+      "changes": {
+        "description": "• Karaburun'a bağlı Mordoğan'ın merkezinde; denize yaklaşık 1 km uzaklıkta.\n• 10 bungalov ve taş evlerden oluşan küçük bir tesis; giriş 14.00'ten sonra yapılıyor.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (jollytur.com, otelz.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/3784822000",
+      "name": "Yesilyuva",
+      "sources": [
+        "https://park4night.com/en/place/142365"
+      ],
+      "changes": {
+        "description": "• Abana Yeşilyuva Tabiat Parkı çam ormanı içinde; plaj yaklaşık 150 m uzakta ve bazı çadır yerleri deniz manzaralı.\n• Yalnızca yaz sezonunda açık olarak listeleniyor.\n• Tuvaletler alaturka, duşların soğuk ya da ılık olduğu bildiriliyor.\n• Masalı ateş yerleri ve bir restoran var.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (park4night.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/4322875973",
+      "name": "Yıldızkoy Camping",
+      "sources": [
+        "https://www.gzt.com/seyahat/gokceada-rehberi-doga-koyler-ve-gezi-duraklari-4209192",
+        "https://blog.turkishairlines.com/en/campsites-in-canakkale/"
+      ],
+      "changes": {
+        "description": "• Yıldız Koyu adanın en kuzeydeki koyu ve sualtı milli parkı içinde yer alıyor.\n• Deniz tabanı kayalık; yüzerken dikkatli ol, deniz ayakkabısı işine yarar.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (gzt.com, blog.turkishairlines.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/11055046815",
+      "name": "Zaytun Bongalow",
+      "sources": [
+        "https://neredekal.com/zytun-bungalows-fiyatlari/"
+      ],
+      "changes": {
+        "description": "• Ayvacık Arıklı köyü sınırında, Kadınbağı mevkiinde; Behramkale ve Assos limanına yakın.\n• Behramkale köy yolundan yürüyerek Athena Tapınağı’na yaklaşık 25 dakikada ulaşabilirsin.\n• Bungalovlar zeytin ağaçlarının gölgesinde; tesiste restoran ve doğa yürüyüşü imkânı var.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (neredekal.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "way/148388332",
+      "name": "Zetas",
+      "sources": [
+        "https://pincamp.com/campings/camping-zetas",
+        "https://park4night.com/en/place/29349"
+      ],
+      "changes": {
+        "description": "• Kamp Gümbet'te, yol ile deniz arasında; yaklaşık 250 m'lik kumlu plaj birkaç adım ötede.\n• Parseller düz ve yüksek ağaçların sık gölgesinde.\n• Merkezde olduğu için diskoların sesi alana kadar geliyor; erken yatacaksan buna hazırlıklı ol.\n• Son kısımda dar bir köy geçişi var; yaklaşık 300 m'de süpermarket, 200 m'de toplu taşıma durağı bulunuyor.\n• 2023–2026 yorumlarında gri su boşaltacak bir nokta bulunamadığı bildiriliyor; karavanla gideceksen buna göre plan yap.\n• Tesisler birçok yorumda eski ve bakımsız olarak anılıyor; sıcak su ise genellikle var.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (pincamp.com, park4night.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
+    },
+    {
+      "osm": "node/7734771185",
+      "name": "Zindancık Koyu",
+      "sources": [
+        "https://www.enuygun.com/bilgi/dikili-nin-en-guzel-kamp-alanlari/",
+        "https://www.enuygun.com/bilgi/dikili-koylari/"
+      ],
+      "changes": {
+        "description": "• Bademli'de, Killik Koyu'nun yanında yarımadanın kuzey ucunda; Dikili merkezine yaklaşık 11 km.\n• Bademli'de Killik Koyu tabelalarını takip et; Killik'ten koya kısa bir patikayla geçiliyor.\n• Alanda tesis yok, yalnızca yürüyüş yolu ve ateş alanı var; yiyecek, su, el feneri ve sivrisinek kovucu getir.\n\nBu notları Aralık 2026'da herkese açık kaynaklardan derledik (enuygun.com). Koşullar değişebilir; gitmeden kampla teyit et."
+      }
     }
   ],
   "hide": [
@@ -1033,6 +3203,116 @@
       "osm": "node/4321079162",
       "name": "Seyir Defteri",
       "domain": "gokceadarehberim.com"
+    }
+  ],
+  "merges": [
+    {
+      "keep": "node/8223979625",
+      "drop": "way/884318433",
+      "name": "Arif's camp site",
+      "reason": "aynı yerin iki kaydı: /kamp/arif-s-camp-site-antalya"
+    },
+    {
+      "keep": "node/3129627055",
+      "drop": "relation/14405250",
+      "name": "Panorama Camping",
+      "reason": "aynı yerin iki kaydı: /kamp/panorama-camping-nevsehir"
+    },
+    {
+      "keep": "way/1565405693",
+      "drop": "node/14230295973",
+      "name": "Kocaali Karavan Parkı",
+      "reason": "aynı yerin iki kaydı: /kamp/kocaali-karavan-parki"
+    },
+    {
+      "keep": "node/14122351704",
+      "drop": "node/14124562801",
+      "name": "Alman Kampı",
+      "reason": "aynı yerin iki kaydı: /kamp/alman-kampi-van"
+    },
+    {
+      "keep": "node/4401406289",
+      "drop": "node/6542325055",
+      "name": "Martı Camping",
+      "reason": "aynı yerin iki kaydı: /kamp/marti-camping-sinop"
+    },
+    {
+      "keep": "node/1519694410",
+      "drop": "node/1519694407",
+      "name": "Orient Camping",
+      "reason": "aynı yerin iki kaydı: /kamp/orient-camping"
+    },
+    {
+      "keep": "node/7037005187",
+      "drop": "way/462395164",
+      "name": "Rido Camp",
+      "reason": "aynı yerin iki kaydı: /kamp/rido-camp-antalya"
+    },
+    {
+      "keep": "node/14091391901",
+      "drop": "node/14091402701",
+      "name": "Mandalin camping",
+      "reason": "aynı yerin iki kaydı: /kamp/mandalin"
+    },
+    {
+      "keep": "node/14091395701",
+      "drop": "node/14091402602",
+      "name": "Göl Bahçe",
+      "reason": "aynı yerin iki kaydı: /kamp/gol-bahce-mugla"
+    },
+    {
+      "keep": "node/10542646531",
+      "drop": "node/10696848278",
+      "name": "Danzi Camping",
+      "reason": "aynı yerin iki kaydı: /kamp/danzi-camping-rize"
+    },
+    {
+      "keep": "relation/16739331",
+      "drop": "relation/16738594",
+      "name": "JOSITO Camping",
+      "reason": "aynı yerin iki kaydı: /kamp/josito-camping"
+    },
+    {
+      "keep": "node/14091391201",
+      "drop": "node/14091402601",
+      "name": "Limonata",
+      "reason": "aynı yerin iki kaydı: /kamp/limonata-mugla"
+    },
+    {
+      "keep": "node/5775290654",
+      "drop": "way/380778126",
+      "name": "Komur Limani",
+      "reason": "aynı yerin iki kaydı: /kamp/komur-limani-canakkale"
+    },
+    {
+      "keep": "node/7282104734",
+      "drop": "node/9132906454",
+      "name": "Ormanika Kamp ve Kahvaltı Tesisleri",
+      "reason": "aynı yerin iki kaydı: /kamp/sufi-trail-campsite-by-ahmet-yigit"
+    },
+    {
+      "keep": "node/9719229317",
+      "drop": "node/9719229417",
+      "name": "Tolga’nın Durağı",
+      "reason": "aynı yerin iki kaydı: /kamp/tolga-s"
+    },
+    {
+      "keep": "node/4418395089",
+      "drop": "node/4418360891",
+      "name": "Baskonus Yaylasi Karavan Parki",
+      "reason": "aynı yerin iki kaydı: /kamp/baskonus-yaylasi-kamp-alani"
+    },
+    {
+      "keep": "node/13982971857",
+      "drop": "way/1534262991",
+      "name": "Çeltikçi Kamp Alanı",
+      "reason": "aynı yerin iki kaydı: /kamp/celtikci-karavan-kamp-alani"
+    },
+    {
+      "keep": "node/13208392301",
+      "drop": "node/13208392401",
+      "name": "1 tent, not very good",
+      "reason": "aynı yerin iki kaydı: /kamp/1-tent-not-very-good-antalya"
     }
   ]
 }
