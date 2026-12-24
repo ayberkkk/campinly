@@ -8,6 +8,7 @@ import { AMENITY_ICON, CampIcon } from "@/components/icons/camp-icons"
 import { apiParams, fetchCampsites } from "@/components/map/campsite-api"
 import { Button } from "@/components/ui/button"
 import { REGIONS, regionBySlug, regionOfProvince } from "@/lib/geo/regions"
+import { MONTH_NAMES } from "@/lib/open-months"
 import { AMENITY_META, AMENITY_ORDER, formatCount } from "@/lib/ui/campsite-format"
 import type { Amenity, Bbox, ProvinceCount } from "@/lib/ui/campsite-types"
 import { activeFilterCount, EMPTY_FILTERS, type FilterState } from "@/lib/ui/filter-params"
@@ -237,6 +238,12 @@ function FilterForm({ value, onApply, provinces, bbox }: { value: FilterState; o
               </Tile>
             ))}
           </div>
+        </Section>
+
+        <Section legend="Sezon" hint="Yalnızca açık olduğu aylar bilinen alanlar listelenir; çoğu alanın sezon bilgisi henüz yok.">
+          <Tile type="checkbox" checked={!!draft.openMonth} onChange={() => set({ openMonth: draft.openMonth ? undefined : "now" })}>
+            {typeof draft.openMonth === "number" ? `${MONTH_NAMES[draft.openMonth - 1]} ayında açık olduğu bilinenler` : "Bu ay açık olduğu bilinenler"}
+          </Tile>
         </Section>
 
         <Section legend="Olanaklar" hint="Seçtiklerinin hepsi olan alanlar listelenir.">

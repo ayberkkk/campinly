@@ -15,6 +15,7 @@ export type FilterState = {
   caravans?: boolean
   amenities: Amenity[]
   minRating?: 1 | 2 | 3 | 4 | 5
+  openMonth?: number | "now"
   q?: string
   sort?: SortKey
 }
@@ -33,6 +34,7 @@ export function toServerFilters(f: FilterState): CampsiteFilters {
   if (f.caravans) out.caravans = true
   if (f.amenities.length) out.amenities = f.amenities
   if (f.minRating) out.minRating = f.minRating
+  if (f.openMonth) out.openMonth = f.openMonth
   if (f.q) out.q = f.q
   if (f.sort) out.sort = f.sort
   return out
@@ -48,6 +50,7 @@ export function fromServerFilters(s: CampsiteFilters): FilterState {
     caravans: s.caravans,
     amenities: s.amenities ?? [],
     minRating: s.minRating,
+    openMonth: s.openMonth,
     q: s.q,
     sort: s.sort,
   }
@@ -66,7 +69,7 @@ export function filtersToParams(f: FilterState, opts: { includeSort?: boolean } 
 /** Kaç farklı filtre etkin (sıralama sayılmaz). */
 export function activeFilterCount(f: FilterState): number {
   return (
-    (f.il || f.region ? 1 : 0) + (f.fee ? 1 : 0) + (f.tents ? 1 : 0) + (f.caravans ? 1 : 0) + f.amenities.length + (f.minRating ? 1 : 0) + (f.q ? 1 : 0)
+    (f.il || f.region ? 1 : 0) + (f.fee ? 1 : 0) + (f.tents ? 1 : 0) + (f.caravans ? 1 : 0) + f.amenities.length + (f.minRating ? 1 : 0) + (f.openMonth ? 1 : 0) + (f.q ? 1 : 0)
   )
 }
 

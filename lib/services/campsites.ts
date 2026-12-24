@@ -5,6 +5,7 @@ import { cacheLife, cacheTag } from "next/cache"
 import type { FeatureCollection, Point } from "geojson"
 import { Prisma, prisma } from "@/lib/db"
 import { DELETED_AUTHOR } from "@/lib/content/deleted-author"
+import { currentMonthInIstanbul } from "@/lib/open-months"
 import { publicUrl } from "@/lib/storage/url"
 import { avatarUrl } from "@/lib/ui/avatar"
 import { campTitle } from "@/lib/ui/display-name"
@@ -61,6 +62,7 @@ type Normalized = {
   caravans?: boolean
   amenities: Amenity[]
   minRating?: number
+  openMonth?: number
   qFold?: string
   bbox?: [number, number, number, number]
   near?: { lat: number; lng: number; radiusM: number }
@@ -89,6 +91,7 @@ function normalize(f: CampsiteFilters): Normalized {
     caravans: f.caravans,
     amenities: f.amenities?.filter((a) => AMENITIES.includes(a)) ?? [],
     minRating: f.minRating,
+    openMonth: f.openMonth === "now" ? currentMonthInIstanbul() : f.openMonth,
     qFold: qFold || undefined,
     bbox: f.bbox,
     near,
@@ -109,6 +112,7 @@ function whereClause(n: Normalized, excludeId?: string): Prisma.Sql {
   if (n.caravans) w.push(Prisma.sql`c."caravansAllowed" = true`)
   for (const a of n.amenities) w.push(Prisma.sql`c.${Prisma.raw(`"${AMENITY_COLUMN[a]}"`)} = true`)
   if (n.minRating) w.push(Prisma.sql`c."ratingCount" > 0 AND c."ratingAvg" >= ${n.minRating}`)
+  if (n.openMonth) w.push(Prisma.sql`${n.openMonth}::int = ANY(c."openMonths")`)
   if (n.qFold) {
     const like = `%${likeEscape(n.qFold)}%`
     // Ad içerir (trigram GIN ifade indeksi) VEYA kelime benzerliği (yazım hatası toleransı) VEYA il/ilçe adı ("konya")
@@ -159,7 +163,7 @@ function orderClause(n: Normalized): Prisma.Sql {
   }
 }
 
-type ListRow = {
+export type ListRow = {
   id: string
   slug: string
   name: string
@@ -202,7 +206,7 @@ function photoUrlOf(storageKey: string, variants: unknown, prefer: string[] = ["
   return publicUrl(storageKey)
 }
 
-function toListItem(r: ListRow): CampsiteListItem {
+export function toListItem(r: ListRow): CampsiteListItem {
   const item: CampsiteListItem = {
     id: r.id,
     slug: r.slug,
@@ -238,13 +242,13 @@ function toListItem(r: ListRow): CampsiteListItem {
  * Kapak fotoğrafı: önce Campsite.coverPhotoId (resmî/yönetici seçimi), yoksa en yeni YAYINDAKİ üye fotoğrafı.
  * Fotoğrafı olmayan kamplarda (çoğunluk) LATERAL hiç çalışmaz.
  */
-const COVER_LATERAL = Prisma.sql`LEFT JOIN LATERAL (
+export const COVER_LATERAL = Prisma.sql`LEFT JOIN LATERAL (
     SELECT x."storageKey", x."variants" FROM "Photo" x
     WHERE (c."coverPhotoId" IS NOT NULL OR c."photoCount" > 0) AND x."status" = 'PUBLISHED'
       AND (x."id" = c."coverPhotoId" OR (x."campsiteId" = c."id" AND x."source" = 'USER'))
     ORDER BY (x."id" = c."coverPhotoId") DESC NULLS LAST, x."createdAt" DESC LIMIT 1) ph ON true`
 
-const FROM = Prisma.sql`FROM "Campsite" c
+export const FROM = Prisma.sql`FROM "Campsite" c
   LEFT JOIN "Province" p ON p."id" = c."provinceId"
   LEFT JOIN "District" d ON d."id" = c."districtId"`
 
@@ -483,6 +487,8 @@ export type CampsiteDetail = CampsiteListItem & {
   website: string | null
   phone: string | null
   openingHours: string | null
+  /** Açık olduğu bilinen aylar (1-12); boş = bilinmiyor. */
+  openMonths: number[]
   capacity: number | null
   feeNote: string | null
   source: "OSM" | "OFFICIAL" | "USER"
@@ -557,6 +563,7 @@ type DetailRow = ListRow & {
   website: string | null
   phone: string | null
   openingHours: string | null
+  openMonths: number[]
   capacity: number | null
   feeNote: string | null
   source: "OSM" | "OFFICIAL" | "USER"
@@ -583,7 +590,7 @@ export async function loadCampsiteBySlug(slug: string): Promise<CampsiteLookup> 
       ST_Y(c."location"::geometry) AS lat, ST_X(c."location"::geometry) AS lng,
       c."fee"::text AS "fee", c."hasWater", c."hasElectricity", c."hasShower", c."hasToilet", c."petsAllowed", c."nearSea", c."forested",
       c."tentsAllowed", c."caravansAllowed", c."ratingAvg", c."ratingCount", c."reviewCount", c."stayCount", c."photoCount", c."coverPhotoId",
-      c."description", c."address", c."website", c."phone", c."openingHours", c."capacity", c."feeNote", c."source"::text AS "source",
+      c."description", c."address", c."website", c."phone", c."openingHours", c."openMonths", c."capacity", c."feeNote", c."source"::text AS "source",
       c."osmType"::text AS "osmType", c."osmId", c."subRatingAvgs", c."updatedAt", (c."ownerId" IS NOT NULL) AS "hasOwner",
       p."name" AS "provName", p."slug" AS "provSlug", d."name" AS "distName", d."slug" AS "distSlug"
     FROM "Campsite" c
@@ -676,6 +683,7 @@ export async function loadCampsiteBySlug(slug: string): Promise<CampsiteLookup> 
       website: c.website,
       phone: c.phone,
       openingHours: c.openingHours,
+      openMonths: c.openMonths,
       capacity: c.capacity,
       feeNote: c.feeNote,
       source: c.source,

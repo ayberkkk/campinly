@@ -88,6 +88,7 @@ export type CampsiteDetail = CampsiteListItem & {
   website: string | null
   phone: string | null
   openingHours: string | null
+  openMonths: number[]
   capacity: number | null
   feeNote: string | null
   source: "OSM" | "OFFICIAL" | "USER"

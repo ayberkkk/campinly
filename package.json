@@ -26,7 +26,8 @@
     "import:osm": "tsx scripts/import-osm.ts",
     "import:boundaries": "tsx scripts/import-boundaries.ts",
     "import:official": "tsx scripts/import-official.ts",
-    "import:info": "tsx --conditions=react-server scripts/import-camp-info.ts"
+    "import:info": "tsx --conditions=react-server scripts/import-camp-info.ts",
+    "derive:months": "tsx --conditions=react-server scripts/derive-open-months.ts"
   },
   "dependencies": {
     "@auth/prisma-adapter": "^2.11.3",

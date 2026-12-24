@@ -1,5 +1,5 @@
 import Link from "next/link"
-import { Suspense } from "react"
+import { Suspense, type ReactNode } from "react"
 import { Map as MapIcon, SlidersHorizontal } from "lucide-react"
 
 import { CampCard, CampCardSkeleton } from "@/components/campsite/camp-card"
@@ -41,6 +41,8 @@ export type PlaceViewProps = {
   related: Links
   relatedTitle: string
   searchParams: Promise<Record<string, string | string[] | undefined>>
+  /** İlçe bağlantıları ile kamp listesi arasına giren ek bölüm */
+  featured?: ReactNode
 }
 
 export function PlaceView(p: PlaceViewProps) {
@@ -124,6 +126,8 @@ export function PlaceView(p: PlaceViewProps) {
           </ul>
         </nav>
       ) : null}
+
+      {p.featured}
 
       <Suspense fallback={<ListFallback />}>
         <PlaceList path={p.path} il={p.provinceSlug} ilce={p.districtSlug} searchParams={p.searchParams} />

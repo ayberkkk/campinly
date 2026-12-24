@@ -22,6 +22,7 @@ const TOP = 16
 const FIND = [
   { href: "/harita", label: "Türkiye kamp haritası" },
   { href: "/kamp-alanlari", label: "Tüm kamp alanları" },
+  { href: "/rota", label: "Rota üzerinde kamp" },
   { href: "/blog", label: "Kamp blogu" },
   { href: "/kamp-oner", label: "Kamp alanı öner" },
   { href: "/kayit", label: "Ücretsiz üye ol" },

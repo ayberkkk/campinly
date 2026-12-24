@@ -20,6 +20,7 @@ import { DISTRICT_INDEX_MIN, getDistrictPage, getProvincePage } from "@/lib/serv
 import { AMENITY_META, formatCount, SORT_LABEL } from "@/lib/ui/campsite-format"
 import type { ProvinceCount, SortKey } from "@/lib/ui/campsite-types"
 import { regionBySlug } from "@/lib/geo/regions"
+import { MONTH_NAMES } from "@/lib/open-months"
 import { activeFilterCount, filtersFromSearch, filtersToParams } from "@/lib/ui/filter-params"
 import { cn } from "@/lib/utils"
 
@@ -114,6 +115,7 @@ async function ListContent({ searchParams }: { searchParams: Promise<SP> }) {
   if (ui.fee) chips.push({ label: ui.fee === "free" ? "Ücretsiz" : "Ücretli", drop: (f) => ({ ...f, fee: undefined }) })
   for (const a of ui.amenities) chips.push({ label: AMENITY_META[a].label, drop: (f) => ({ ...f, amenities: (f.amenities ?? []).filter((x) => x !== a) }) })
   if (ui.minRating) chips.push({ label: `${ui.minRating}+ puan`, drop: (f) => ({ ...f, minRating: undefined }) })
+  if (ui.openMonth) chips.push({ label: ui.openMonth === "now" ? "Bu ay açık" : `${MONTH_NAMES[ui.openMonth - 1]} ayında açık`, drop: (f) => ({ ...f, openMonth: undefined }) })
   if (ui.q) chips.push({ label: `“${ui.q}”`, drop: (f) => ({ ...f, q: undefined }) })
 
   const mapQs = filtersToParams(ui).toString()

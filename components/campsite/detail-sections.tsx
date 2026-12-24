@@ -10,6 +10,7 @@ import { HelpfulCount } from "@/components/campsite/review-social-buttons"
 import { AMENITY_ICON, CampIcon } from "@/components/icons/camp-icons"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { buttonVariants } from "@/components/ui/button"
+import { formatOpenMonths } from "@/lib/open-months"
 import { AMENITY_META, AMENITY_ORDER, formatCount, formatRating, placeLabel } from "@/lib/ui/campsite-format"
 import type { CampsiteDetail, CampsiteReview, CampsiteReviewReply } from "@/lib/ui/campsite-types"
 import { AuthorName } from "@/components/profile/author-link"
@@ -276,6 +277,8 @@ export function InfoCard({ c }: { c: CampsiteDetail }) {
     })
   }
   if (c.openingHours) rows.push({ label: "Açık olduğu zamanlar", value: <span className="font-mono text-sm">{c.openingHours}</span> })
+  const openMonths = formatOpenMonths(c.openMonths)
+  if (openMonths) rows.push({ label: "Açık olduğu aylar", value: openMonths })
   if (c.capacity) rows.push({ label: "Kapasite", value: `${formatCount(c.capacity)} kişi / birim` })
   if (c.feeNote) rows.push({ label: "Ücret notu", value: c.feeNote })
   return (

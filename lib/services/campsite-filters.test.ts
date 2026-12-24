@@ -95,3 +95,15 @@ describe("foldTr", () => {
     expect(foldTr("Iğdır")).toBe("igdir")
   })
 })
+
+describe("acik (açık olunan ay)", () => {
+  it("1-12 ve bu-ay ayrıştırılır, gidip gelir", () => {
+    expect(parseCampsiteFilters({ acik: "bu-ay" })).toEqual({ openMonth: "now" })
+    expect(parseCampsiteFilters({ acik: "12" })).toEqual({ openMonth: 12 })
+    expect(serializeCampsiteFilters({ openMonth: "now" }).toString()).toBe("acik=bu-ay")
+    expect(roundTrip({ openMonth: 1 })).toEqual({ openMonth: 1 })
+  })
+  it("geçersiz değer yok sayılır", () => {
+    for (const acik of ["0", "13", "-1", "01", "1.5", "yaz"]) expect(parseCampsiteFilters({ acik })).toEqual({})
+  })
+})

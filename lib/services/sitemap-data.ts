@@ -16,6 +16,7 @@ export const STATIC_PATHS = [
   "/",
   "/harita",
   "/kamp-alanlari",
+  "/rota",
   "/hakkimizda",
   "/yasal/aydinlatma-metni",
   "/yasal/acik-riza",

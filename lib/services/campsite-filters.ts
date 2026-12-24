@@ -8,7 +8,7 @@ import { regionBySlug, type RegionSlug } from "@/lib/geo/regions"
  *
  * URL parametreleri (Türkçe, paylaşılabilir):
  *   bolge (7 coğrafi bölge), il, ilce, ucret=ucretsiz|ucretli, cadir=1, karavan=1, olanak=su,elektrik,dus,wc,evcil,deniz,orman,
- *   puan=1..5, q, bbox=lng,lat,lng,lat, yakin=lat,lng, yaricap=km, sirala=puan|mesafe|yorum|ad,
+ *   puan=1..5, acik=1..12|bu-ay (o ay açık olduğu bilinenler), q, bbox=lng,lat,lng,lat, yakin=lat,lng, yaricap=km, sirala=puan|mesafe|yorum|ad,
  *   sayfa, boyut (sayfa boyutu; sözleşme dışı ek)
  */
 
@@ -26,6 +26,8 @@ export type CampsiteFilters = {
   caravans?: boolean
   amenities?: Amenity[]
   minRating?: 1 | 2 | 3 | 4 | 5
+  /** 1-12 ya da "now" (Türkiye saatiyle içinde bulunulan ay; URL'de "bu-ay"). */
+  openMonth?: number | "now"
   q?: string
   bbox?: [number, number, number, number] // [minLng, minLat, maxLng, maxLat]
   near?: { lat: number; lng: number; radiusKm?: number }
@@ -100,6 +102,10 @@ export function parseCampsiteFilters(sp: SearchParamsInput): CampsiteFilters {
   const puan = first(sp, "puan")
   if (puan && /^[1-5]$/.test(puan.trim())) f.minRating = Number(puan.trim()) as CampsiteFilters["minRating"]
 
+  const acik = first(sp, "acik")?.trim()
+  if (acik === "bu-ay") f.openMonth = "now"
+  else if (acik && /^(?:[1-9]|1[0-2])$/.test(acik)) f.openMonth = Number(acik)
+
   const q = first(sp, "q")?.replace(/\s+/g, " ").trim().slice(0, MAX_Q_LENGTH)
   if (q) f.q = q
 
@@ -159,6 +165,7 @@ export function serializeCampsiteFilters(f: CampsiteFilters): URLSearchParams {
     if (codes.length) sp.set("olanak", codes.join(","))
   }
   if (f.minRating) sp.set("puan", String(f.minRating))
+  if (f.openMonth) sp.set("acik", f.openMonth === "now" ? "bu-ay" : String(f.openMonth))
   if (f.q) sp.set("q", f.q)
   if (f.bbox) sp.set("bbox", f.bbox.map(trimNum).join(","))
   if (f.near) {

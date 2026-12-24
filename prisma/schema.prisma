@@ -362,6 +362,8 @@ model Campsite {
   phone        String?
   openingHours String?
   capacity     Int?
+  /// Açık olduğu aylar (1-12); boş = bilinmiyor. `npm run derive:months` kendi verimizden doldurur.
+  openMonths   Int[]   @default([])
 
   /// Elle düzeltilen alanlar; OSM içe aktarma bunları ezmez.
   lockedFields String[]

@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { BookOpen, Compass, List, MessagesSquare, User } from "lucide-react"
+import { BookOpen, Compass, List, MessagesSquare, Route, User } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 
@@ -21,6 +21,7 @@ type NavItem = {
 const NAV_ITEMS: NavItem[] = [
   { href: "/harita", label: "Keşfet", wide: "Harita", icon: Compass, ready: true },
   { href: "/kamp-alanlari", label: "Liste", wide: "Kamp alanları", icon: List, ready: true },
+  { href: "/rota", label: "Rota", icon: Route, ready: true, wideOnly: true },
   { href: "/forum", label: "Forum", icon: MessagesSquare, ready: true },
   { href: "/blog", label: "Blog", icon: BookOpen, ready: true, wideOnly: true },
   { href: "/hesap", label: "Hesabım", icon: User, ready: true },
@@ -53,7 +54,7 @@ export function MainNav({ variant }: { variant: "tabs" | "inline" }) {
                     href={item.href}
                     aria-current={active ? "page" : undefined}
                     className={cn(
-                      "inline-flex h-11 items-center rounded-full px-3.5 text-[0.9375rem] font-semibold whitespace-nowrap transition-colors duration-150 hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none",
+                      "inline-flex h-11 items-center rounded-full px-2.5 text-[0.9375rem] font-semibold whitespace-nowrap lg:px-2 xl:px-3.5 transition-colors duration-150 hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none",
                       active ? "bg-accent text-accent-foreground" : "text-foreground/85"
                     )}
                   >

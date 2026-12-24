@@ -10,7 +10,7 @@ import { PLACES_TAG } from "@/lib/seo/tags"
  * Girdi slug'ları önce doğrulanır; rastgele dizilerle önbellek şişirilemez.
  */
 
-export type PlaceSummary = { total: number; free: number; caravan: number; rated: number } & Partial<Record<"sea" | "forest" | "power" | "shower", number>>
+export type PlaceSummary = { total: number; free: number; caravan: number; rated: number } & Partial<Record<"sea" | "forest" | "power" | "shower" | "paid" | "parks", number>>
 export type ProvincePage = {
   province: { name: string; slug: string; plateCode: number }
   summary: PlaceSummary
@@ -35,7 +35,7 @@ const validSlug = (s: string) => s.length > 0 && s.length <= 100 && SLUG_RE.test
 const byCountThenName = (a: { name: string; count: number }, b: { name: string; count: number }) =>
   b.count - a.count || a.name.localeCompare(b.name, "tr")
 
-type SummaryRow = { total: bigint; free: bigint; caravan: bigint; rated: bigint; sea: bigint; forest: bigint; power: bigint; shower: bigint }
+type SummaryRow = { total: bigint; free: bigint; caravan: bigint; rated: bigint; sea: bigint; forest: bigint; power: bigint; shower: bigint; paid: bigint; parks: bigint }
 const toSummary = (r: SummaryRow | undefined): PlaceSummary => ({
   total: Number(r?.total ?? 0),
   free: Number(r?.free ?? 0),
@@ -45,6 +45,8 @@ const toSummary = (r: SummaryRow | undefined): PlaceSummary => ({
   forest: Number(r?.forest ?? 0),
   power: Number(r?.power ?? 0),
   shower: Number(r?.shower ?? 0),
+  paid: Number(r?.paid ?? 0),
+  parks: Number(r?.parks ?? 0),
 })
 
 export async function getProvincePage(slug: string): Promise<ProvincePage | null> {
@@ -64,7 +66,9 @@ export async function getProvincePage(slug: string): Promise<ProvincePage | null
              count(*) FILTER (WHERE c."nearSea" = true) AS sea,
              count(*) FILTER (WHERE c."forested" = true) AS forest,
              count(*) FILTER (WHERE c."hasElectricity" = true) AS power,
-             count(*) FILTER (WHERE c."hasShower" = true) AS shower
+             count(*) FILTER (WHERE c."hasShower" = true) AS shower,
+             count(*) FILTER (WHERE c."fee" = 'PAID') AS paid,
+             count(*) FILTER (WHERE c."kind" = 'CARAVAN_SITE') AS parks
       FROM "Campsite" c
       WHERE c."provinceId" = ${province.id} AND c."status" = 'PUBLISHED' AND c."location" IS NOT NULL`,
     prisma.$queryRaw<{ name: string; slug: string; count: bigint }[]>`
@@ -102,7 +106,9 @@ export async function getDistrictPage(il: string, ilce: string): Promise<Distric
              count(*) FILTER (WHERE c."nearSea" = true) AS sea,
              count(*) FILTER (WHERE c."forested" = true) AS forest,
              count(*) FILTER (WHERE c."hasElectricity" = true) AS power,
-             count(*) FILTER (WHERE c."hasShower" = true) AS shower
+             count(*) FILTER (WHERE c."hasShower" = true) AS shower,
+             count(*) FILTER (WHERE c."fee" = 'PAID') AS paid,
+             count(*) FILTER (WHERE c."kind" = 'CARAVAN_SITE') AS parks
       FROM "Campsite" c
       WHERE c."districtId" = ${district.id} AND c."status" = 'PUBLISHED' AND c."location" IS NOT NULL`,
     prisma.$queryRaw<{ name: string; slug: string; count: bigint }[]>`
@@ -118,6 +124,49 @@ export async function getDistrictPage(il: string, ilce: string): Promise<Distric
     summary: toSummary(summaryRows[0]),
     siblings: siblingRows.map((r) => ({ name: r.name, slug: r.slug, count: Number(r.count) })).filter((x) => x.count > 0).sort(byCountThenName),
   }
+}
+
+export type FeaturedCamp = {
+  slug: string
+  name: string
+  kind: "CAMP_SITE" | "CARAVAN_SITE"
+  district: string | null
+  province: string
+  notes: string[]
+}
+export const FEATURED_LIMIT = 6
+
+/** Açıklamadaki "•" maddelerinin ilk `max` tanesi (işaretsiz). Sondaki kaynak notu madde değildir, alınmaz. */
+export function bulletNotes(description: string, max = 2): string[] {
+  return description
+    .split("\n")
+    .map((l) => l.trim())
+    .filter((l) => l.startsWith("•"))
+    .map((l) => l.slice(1).trim())
+    .filter(Boolean)
+    .slice(0, max)
+}
+
+/** İlde kaynaklı editör notu ("•" ile başlayan açıklama) olan alanlar: önce puan sayısı, sonra not uzunluğu. Önbelleksiz (testli). */
+export async function loadFeaturedCamps(slug: string): Promise<FeaturedCamp[]> {
+  const s = slug.trim().toLowerCase()
+  if (!validSlug(s)) return []
+  const rows = await prisma.$queryRaw<(Omit<FeaturedCamp, "notes"> & { description: string })[]>`
+    SELECT c."slug", c."name", c."kind"::text AS kind, c."description", d."name" AS district, p."name" AS province
+    FROM "Campsite" c
+    JOIN "Province" p ON p."id" = c."provinceId"
+    LEFT JOIN "District" d ON d."id" = c."districtId"
+    WHERE p."slug" = ${s} AND c."status" = 'PUBLISHED' AND c."location" IS NOT NULL AND c."description" LIKE '•%'
+    ORDER BY c."ratingCount" DESC, length(c."description") DESC, c."slug"
+    LIMIT ${FEATURED_LIMIT}`
+  return rows.map(({ description, ...r }) => ({ ...r, notes: bulletNotes(description) })).filter((r) => r.notes.length > 0)
+}
+
+export async function getFeaturedCamps(slug: string): Promise<FeaturedCamp[]> {
+  "use cache"
+  cacheLife("hours")
+  cacheTag(PLACES_TAG)
+  return loadFeaturedCamps(slug)
 }
 
 /** Site haritası için: indekslenebilir il (≥1) ve ilçe (≥3) slug'ları. Önbelleksiz; hata fırlatır (testli). */
@@ -222,5 +271,56 @@ export function placeMetaDescription(summary: string, detail: string, max = 160)
   for (const part of detail.split(/(?<=\.)\s/)) {
     if (part && out.length + 1 + part.length <= max) out += ` ${part}`
   }
+  return out
+}
+
+export type FaqItem = { q: string; a: string }
+
+/** "A (3), B (2) ve C (1)" */
+const joinTr = (xs: string[]) => (xs.length < 2 ? (xs[0] ?? "") : `${xs.slice(0, -1).join(", ")} ve ${xs[xs.length - 1]}`)
+
+/**
+ * İl sayfasının sık sorulan soruları. Her cevap yalnızca kayıtlı veriden; verisi olmayan soru hiç sorulmaz,
+ * "bilinmiyor" sayıları açıkça yazılır. Görünen metin ve FAQPage JSON-LD aynı diziden üretilir.
+ */
+export function placeFaq(name: string, s: PlaceSummary, districts: { name: string; count: number }[] = []): FaqItem[] {
+  if (s.total <= 0) return []
+  const loc = provinceLocative(name)
+  const n = formatCount
+  const out: FaqItem[] = []
+
+  const parks = s.parks ?? 0
+  const kinds = [s.total > parks ? `${n(s.total - parks)} kamp alanı` : "", parks ? `${n(parks)} karavan alanı` : ""].filter(Boolean).join(", ")
+  const caravan = s.caravan ? ` ${n(s.caravan)} alanda karavana izin olduğu kayıtlı.` : ""
+  out.push({ q: `${loc} kaç kamp ve karavan alanı var?`, a: `${loc} ${n(s.total)} kayıtlı alan var: ${kinds}.${caravan}` })
+
+  const paid = s.paid ?? 0
+  if (s.free + paid > 0) {
+    const unknown = s.total - s.free - paid
+    const parts = [
+      s.free ? `Evet, ${n(s.free)} alan ücretsiz olarak kayıtlı.` : "Ücretsiz olarak kayıtlı alan yok.",
+      paid ? `${n(paid)} alan ücretli.` : "",
+      unknown > 0 ? `${n(unknown)} alanın ücret bilgisi bilinmiyor.` : "",
+    ]
+    out.push({ q: `${loc} ücretsiz kamp alanı var mı?`, a: parts.filter(Boolean).join(" ") })
+  }
+
+  if (districts.length >= 2) {
+    const top = districts.slice(0, 3).map((d) => `${d.name} (${n(d.count)})`)
+    out.push({ q: `${loc} en çok kamp alanı hangi ilçelerde?`, a: `En çok kayıtlı alan ${joinTr(top)} ilçelerinde.` })
+  }
+
+  if (s.sea || s.forest) {
+    const where = [s.sea ? "deniz kıyısında" : "", s.forest ? "orman içinde" : ""].filter(Boolean).join(" ya da ")
+    const counts = [s.sea ? `${n(s.sea)} alan deniz kıyısında` : "", s.forest ? `${n(s.forest)} alan orman içinde` : ""].filter(Boolean).join(", ")
+    out.push({ q: `${loc} ${where} kamp alanı var mı?`, a: `Evet, ${counts} olarak kayıtlı. Bu bilgi her alan için girilmiş değil.` })
+  }
+
+  if (s.shower || s.power) {
+    const what = [s.shower ? "duş" : "", s.power ? "elektrik" : ""].filter(Boolean).join(" ya da ")
+    const counts = [s.shower ? `${n(s.shower)} alanda duş` : "", s.power ? `${n(s.power)} alanda elektrik` : ""].filter(Boolean).join(", ")
+    out.push({ q: `${loc} ${what} olan kamp alanı var mı?`, a: `Evet, ${counts} olduğu biliniyor. Diğer alanlarda bu olanak olmayabilir ya da bilgisi girilmemiş olabilir.` })
+  }
+
   return out
 }

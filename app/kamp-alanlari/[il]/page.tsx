@@ -3,11 +3,13 @@ import Link from "next/link"
 import { notFound } from "next/navigation"
 import { placeKeywords } from "@/lib/seo/keywords"
 
+import { FeaturedCamps } from "@/components/places/featured-camps"
+import { PlaceFaq } from "@/components/places/place-faq"
 import { parsePlacePage, PLACE_PAGE_SIZE, PlaceView } from "@/components/places/place-page"
 import { SHARE_IMAGE } from "@/lib/seo/share-image"
 import { listBlogPostsByProvince } from "@/lib/services/blog"
 import { listTopicsByProvince } from "@/lib/services/forum"
-import { getProvincePage, placeDetailSentence, placeMetaDescription, placeSummarySentence, provinceLocative } from "@/lib/services/places"
+import { getFeaturedCamps, getProvincePage, placeDetailSentence, placeFaq, placeMetaDescription, placeSummarySentence, provinceLocative } from "@/lib/services/places"
 import { formatCount } from "@/lib/ui/campsite-format"
 
 /** Bilinmeyen il/ilçe için gerçek 404 (params üstte await edilir); bu yüzden rota bilinçli olarak engelleyici. */
@@ -40,7 +42,13 @@ export default async function ProvincePage({ params, searchParams }: PageProps<"
   const data = await getProvincePage(il)
   if (!data) notFound()
   const { province, summary, districts } = data
-  const [topics, posts] = await Promise.all([listTopicsByProvince(province.slug, 5), listBlogPostsByProvince(province.slug)])
+  // Ek bölümler yalnızca ilk sayfada: sayfalanmış adreslerde aynı içerik tekrarlanmasın
+  const firstPage = parsePlacePage((await searchParams).sayfa) === 1
+  const [topics, posts, featured] = await Promise.all([
+    listTopicsByProvince(province.slug, 5),
+    listBlogPostsByProvince(province.slug),
+    firstPage ? getFeaturedCamps(province.slug) : [],
+  ])
   return (
     <>
       <PlaceView
@@ -55,7 +63,9 @@ export default async function ProvincePage({ params, searchParams }: PageProps<"
         related={districts}
         relatedTitle="İlçeye göre göz at"
         searchParams={searchParams}
+        featured={<FeaturedCamps camps={featured} />}
       />
+      {firstPage ? <PlaceFaq items={placeFaq(province.name, summary, districts)} /> : null}
       {topics.length > 0 ? (
         <section aria-labelledby="forumda-bu-il" className="px-safe mx-auto w-full max-w-6xl pb-10">
           <h2 id="forumda-bu-il" className="text-[0.9375rem] font-semibold text-muted-foreground">

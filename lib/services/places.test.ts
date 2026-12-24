@@ -1,5 +1,7 @@
-import { describe, expect, it } from "vitest"
-import { formatCount, numberPossessive, placeDetailSentence, placeMetaDescription, placeSummarySentence, provinceLocative } from "./places"
+/** loadFeaturedCamps testleri entegrasyon testidir: notlu verisi olan dev DB gerekir. */
+import { afterAll, describe, expect, it } from "vitest"
+import { prisma } from "@/lib/db"
+import { bulletNotes, FEATURED_LIMIT, formatCount, loadFeaturedCamps, numberPossessive, placeFaq, placeDetailSentence, placeMetaDescription, placeSummarySentence, provinceLocative } from "./places"
 
 describe("provinceLocative", () => {
   it.each([
@@ -70,5 +72,53 @@ describe("placeDetailSentence / placeMetaDescription", () => {
     expect(placeMetaDescription("Kars'ta 5 alan var. Fazlası.", "")).toBe("Kars'ta 5 alan var.")
     const out = placeMetaDescription("Kars'ta 5 alan var.", `${"a".repeat(150)}. Kısa.`)
     expect(out).toBe("Kars'ta 5 alan var. Kısa.")
+  })
+})
+
+afterAll(() => prisma.$disconnect())
+
+describe("bulletNotes", () => {
+  it("yalnızca ilk maddeleri alır, kaynak notunu atlar", () => {
+    expect(bulletNotes("• Bir.\n• İki.\n• Üç.\n\nBu notları derledik.")).toEqual(["Bir.", "İki."])
+    expect(bulletNotes("• Tek.\r\n\r\nBu notları derledik.")).toEqual(["Tek."])
+    expect(bulletNotes("Düz açıklama")).toEqual([])
+  })
+})
+
+describe("placeFaq", () => {
+  const base = { total: 10, free: 3, caravan: 2, rated: 0, paid: 1, parks: 4, sea: 0, forest: 0, power: 0, shower: 0 }
+  const answer = (items: { q: string; a: string }[], word: string) => items.find((i) => i.q.includes(word))?.a
+
+  it("ücretsiz/ücretli/bilinmiyor sayıları ve tür dağılımı", () => {
+    const f = placeFaq("Bolu", base)
+    expect(answer(f, "kaç")).toBe("Bolu'da 10 kayıtlı alan var: 6 kamp alanı, 4 karavan alanı. 2 alanda karavana izin olduğu kayıtlı.")
+    expect(answer(f, "ücretsiz")).toBe("Evet, 3 alan ücretsiz olarak kayıtlı. 1 alan ücretli. 6 alanın ücret bilgisi bilinmiyor.")
+    expect(f).toHaveLength(2)
+  })
+  it("verisi olmayan soru sorulmaz", () => {
+    expect(placeFaq("Bolu", { ...base, total: 0 })).toEqual([])
+    expect(placeFaq("Bolu", { ...base, free: 0, paid: 0 })).toHaveLength(1)
+    expect(answer(placeFaq("Bolu", { ...base, free: 0 }), "ücretsiz")).toBe("Ücretsiz olarak kayıtlı alan yok. 1 alan ücretli. 9 alanın ücret bilgisi bilinmiyor.")
+  })
+  it("ilçe, konum ve olanak soruları", () => {
+    const f = placeFaq("Bolu", { ...base, sea: 2, shower: 5 }, [{ name: "Mudurnu", count: 6 }, { name: "Gerede", count: 4 }])
+    expect(answer(f, "ilçelerde")).toBe("En çok kayıtlı alan Mudurnu (6) ve Gerede (4) ilçelerinde.")
+    expect(f.map((i) => i.q)).toContain("Bolu'da deniz kıyısında kamp alanı var mı?")
+    expect(f.map((i) => i.q)).toContain("Bolu'da duş olan kamp alanı var mı?")
+  })
+})
+
+describe("loadFeaturedCamps", () => {
+  it("yalnızca o ilin notlu, yayındaki alanlarını döner", async () => {
+    const out = await loadFeaturedCamps("antalya")
+    expect(out.length).toBeGreaterThan(0)
+    expect(out.length).toBeLessThanOrEqual(FEATURED_LIMIT)
+    expect(out.every((c) => c.province === "Antalya" && c.notes.length >= 1 && c.notes.length <= 2)).toBe(true)
+    const rows = await prisma.campsite.findMany({ where: { slug: { in: out.map((c) => c.slug) } }, select: { status: true, description: true } })
+    expect(rows.every((r) => r.status === "PUBLISHED" && r.description?.startsWith("•"))).toBe(true)
+  })
+  it("geçersiz ya da bilinmeyen slug boş döner", async () => {
+    expect(await loadFeaturedCamps("a'; drop table")).toEqual([])
+    expect(await loadFeaturedCamps("yok-boyle-il")).toEqual([])
   })
 })
