@@ -10,10 +10,11 @@ import { HelpfulCount } from "@/components/campsite/review-social-buttons"
 import { AMENITY_ICON, CampIcon } from "@/components/icons/camp-icons"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { buttonVariants } from "@/components/ui/button"
-import { AMENITY_META, AMENITY_ORDER, formatCount, formatRating } from "@/lib/ui/campsite-format"
+import { AMENITY_META, AMENITY_ORDER, formatCount, formatRating, placeLabel } from "@/lib/ui/campsite-format"
 import type { CampsiteDetail, CampsiteReview, CampsiteReviewReply } from "@/lib/ui/campsite-types"
 import { AuthorName } from "@/components/profile/author-link"
 import { campTitle } from "@/lib/ui/display-name"
+import { reviewSearchLinks } from "@/lib/ui/directions"
 import { safeHttpUrl } from "@/lib/url"
 import { cn } from "@/lib/utils"
 
@@ -107,6 +108,28 @@ function Ruler({ value, max, label }: { value: number | null; max: number; label
   )
 }
 
+/** Adı olan kamplarda Google ve Yandex'teki kaydına bağlantı: oradaki yorumlar orada okunur, buraya kopyalanmaz. */
+function ElsewhereReviews({ c }: { c: CampsiteDetail }) {
+  const { title, unnamed } = campTitle(c)
+  if (unnamed) return null
+  const links = reviewSearchLinks({ lat: c.lat, lng: c.lng, name: title, place: placeLabel(c) || undefined })
+  return (
+    <p className="mt-3 flex flex-wrap items-center gap-x-1 text-[0.9375rem] text-muted-foreground">
+      <span>Başka sitelerdeki yorumlar:</span>
+      {links.map((l, i) => (
+        <span key={l.id} className="inline-flex items-center gap-1">
+          {i > 0 ? <span aria-hidden="true">·</span> : null}
+          <a href={l.href} target="_blank" rel="noopener noreferrer" className="prose-link inline-flex min-h-11 items-center gap-1 px-1">
+            {l.label}
+            <ExternalLink aria-hidden="true" className="size-3.5" />
+            <span className="sr-only"> (yeni sekmede açılır)</span>
+          </a>
+        </span>
+      ))}
+    </p>
+  )
+}
+
 export function RatingSection({ c }: { c: CampsiteDetail }) {
   const hist = c.ratingHistogram
   const total = hist.reduce((a, b) => a + b, 0)
@@ -172,6 +195,7 @@ export function RatingSection({ c }: { c: CampsiteDetail }) {
           </div>
         </div>
       )}
+      <ElsewhereReviews c={c} />
     </section>
   )
 }

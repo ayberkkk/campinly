@@ -381,10 +381,23 @@ body:has([data-landing]:not([style*="display: none"], [style*="display: none"] *
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
-/* Kahramanın kendi araması görünürken başlıktaki arama ve dar ekran satırı gizli */
+/* Şeffaf başlıkta arama da görünür; beyaza çevrilen renkler yerine sayfanın kendi renklerini kullanır */
+html {
+  --page-foreground: var(--foreground);
+  --page-primary: var(--primary);
+  --page-primary-foreground: var(--primary-foreground);
+  --page-accent: var(--accent);
+  --page-accent-foreground: var(--accent-foreground);
+  --page-muted: var(--muted);
+}
 body:has([data-landing]:not([style*="display: none"], [style*="display: none"] *)) > header:not([data-scrolled="true"]) [data-header-search] {
-  visibility: hidden;
-  opacity: 0;
+  --foreground: var(--page-foreground);
+  --primary: var(--page-primary);
+  --primary-foreground: var(--page-primary-foreground);
+  --accent: var(--page-accent);
+  --accent-foreground: var(--page-accent-foreground);
+  --muted: var(--page-muted);
+  color: var(--foreground);
 }
 body:has([data-landing]:not([style*="display: none"], [style*="display: none"] *)) > [data-header-search],
 body:has(.atlas:not([style*="display: none"], [style*="display: none"] *)) > [data-header-search],

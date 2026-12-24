@@ -31,3 +31,12 @@ export function directionsLinks(t: DirectionsTarget): DirectionsLink[] {
     { id: "yandex", label: "Yandex Haritalar", href: yandexMapsUrl(t) },
   ]
 }
+
+/** Kampın Google ve Yandex Haritalar'daki kaydını adıyla arar; oradaki yorumları okumak için. Adsız kamplarda kullanılmaz. */
+export function reviewSearchLinks({ lat, lng, name, place }: DirectionsTarget & { name: string; place?: string }): DirectionsLink[] {
+  const q = place ? `${name}, ${place}` : name
+  return [
+    { id: "google", label: "Google Haritalar", href: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}` },
+    { id: "yandex", label: "Yandex Haritalar", href: `https://yandex.com.tr/harita/?text=${encodeURIComponent(name)}&ll=${fmt(lng)},${fmt(lat)}&z=14` },
+  ]
+}
