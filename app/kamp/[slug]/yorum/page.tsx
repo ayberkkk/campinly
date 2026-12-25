@@ -15,7 +15,7 @@ import { campTitle } from "@/lib/ui/display-name"
 
 export const metadata: Metadata = { title: "Yorum yaz", robots: { index: false } }
 
-async function Content({ params }: { params: PageProps<"/kamp/[slug]/yorum">["params"] }) {
+async function Content({ params, searchParams }: PageProps<"/kamp/[slug]/yorum">) {
   await connection()
   const { slug } = await params
   const camp = await prisma.campsite.findFirst({
@@ -44,7 +44,7 @@ async function Content({ params }: { params: PageProps<"/kamp/[slug]/yorum">["pa
       <div className="mt-8">
         {allowed ? (
           <>
-            <ReviewForm slug={camp.slug} own={own} />
+            <ReviewForm slug={camp.slug} own={own} initial={await searchParams} />
             {own ? (
               <div className="mt-8">
                 <DeleteReviewForm slug={camp.slug} />
@@ -62,11 +62,11 @@ async function Content({ params }: { params: PageProps<"/kamp/[slug]/yorum">["pa
   )
 }
 
-export default function ReviewPage({ params }: PageProps<"/kamp/[slug]/yorum">) {
+export default function ReviewPage({ params, searchParams }: PageProps<"/kamp/[slug]/yorum">) {
   return (
     <div className="px-safe mx-auto w-full max-w-2xl flex-1 py-6 md:py-10">
       <Suspense fallback={<Skeleton className="h-96 rounded-xl" />}>
-        <Content params={params} />
+        <Content params={params} searchParams={searchParams} />
       </Suspense>
     </div>
   )

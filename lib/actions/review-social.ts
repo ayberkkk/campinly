@@ -5,7 +5,7 @@ import { revalidateTag, updateTag } from "next/cache"
 import { auth } from "@/auth"
 import { can } from "@/lib/authz"
 import { toAuthzUser } from "@/lib/auth/session-user"
-import { prisma } from "@/lib/db"
+import { trustedPostCount } from "@/lib/services/trust"
 import { getEnv } from "@/lib/env"
 import { enforceRateLimit } from "@/lib/rate-limit"
 import { campsiteTag } from "@/lib/services/campsites"
@@ -71,9 +71,8 @@ export async function replyAction(_prev: ActionState, formData: FormData): Promi
   try {
     const review = await findPublishedReview(reviewId)
     if (!review) return { message: "Yorum bulunamadı.", values }
-    const dbUser = await prisma.user.findUnique({ where: { id: user.id }, select: { approvedPostCount: true } })
     // Kayıt bulunamazsa yeni üye say (kuralı atlama)
-    const isNewUser = (dbUser?.approvedPostCount ?? 0) < getEnv().NEW_USER_LINK_THRESHOLD
+    const isNewUser = (await trustedPostCount(user.id)) < getEnv().NEW_USER_LINK_THRESHOLD
     if (isNewUser && containsLink(parsed.data.body)) {
       return { fieldErrors: { body: ["Yeni üyelerin yanıtlarında bağlantı olamaz. Birkaç katkı sonra bu sınır kalkar."] }, values }
     }

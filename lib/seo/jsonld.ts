@@ -68,7 +68,7 @@ export function campgroundJsonLd(c: CampsiteDetail): object {
     out.aggregateRating = {
       "@type": "AggregateRating",
       ratingValue: Math.round(c.ratingAvg * 10) / 10,
-      reviewCount: c.ratingCount,
+      ratingCount: c.ratingCount,
       bestRating: 5,
       worstRating: 1,
     }

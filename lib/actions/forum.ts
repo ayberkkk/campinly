@@ -6,7 +6,7 @@ import { revalidateTag, updateTag } from "next/cache"
 import { auth } from "@/auth"
 import { can, isModerator, type AuthzUser } from "@/lib/authz"
 import { toAuthzUser } from "@/lib/auth/session-user"
-import { prisma } from "@/lib/db"
+import { trustedPostCount } from "@/lib/services/trust"
 import { getEnv } from "@/lib/env"
 import { forgetForumGate } from "@/lib/forum-gate"
 import { enforceRateLimit } from "@/lib/rate-limit"
@@ -69,8 +69,7 @@ async function currentUser(): Promise<AuthzUser | null> {
 /** Yeni üye (kayıt yoksa da yeni üye sayılır) gövdesinde bağlantı yazamaz. */
 async function linkBlocked(userId: string, ...texts: string[]): Promise<boolean> {
   if (!texts.some((t) => containsLink(t))) return false
-  const dbUser = await prisma.user.findUnique({ where: { id: userId }, select: { approvedPostCount: true } })
-  return (dbUser?.approvedPostCount ?? 0) < getEnv().NEW_USER_LINK_THRESHOLD
+  return (await trustedPostCount(userId)) < getEnv().NEW_USER_LINK_THRESHOLD
 }
 
 function fieldErrorsOf(issues: { path: PropertyKey[]; message: string }[]): Record<string, string[]> {

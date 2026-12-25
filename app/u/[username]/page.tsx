@@ -134,10 +134,10 @@ async function Profile({ params }: { params: Promise<{ username: string }> }) {
                 <li key={r.id} className="relative flex items-start gap-3 p-3.5 transition-colors duration-150 hover:bg-accent/40 active:bg-accent/70">
                   <RatingStamp avg={r.overall} size="sm" />
                   <div className="min-w-0 flex-1">
-                    <Link href={`/kamp/${r.campsite.slug}#yorum-baslik`} className="font-semibold break-words outline-none underline-offset-4 after:absolute after:inset-0 hover:underline focus-visible:after:ring-3 focus-visible:after:ring-ring/50 focus-visible:after:ring-inset">
+                    <Link href={`/kamp/${r.campsite.slug}#${r.excerpt ? "yorum-baslik" : "puan-baslik"}`} className="font-semibold break-words outline-none underline-offset-4 after:absolute after:inset-0 hover:underline focus-visible:after:ring-3 focus-visible:after:ring-ring/50 focus-visible:after:ring-inset">
                       {r.campsite.name}
                     </Link>
-                    {r.excerpt ? <p className="mt-0.5 max-w-[64ch] break-words text-[0.9375rem] text-muted-foreground">{r.excerpt}</p> : null}
+                    <p className="mt-0.5 max-w-[64ch] break-words text-[0.9375rem] text-muted-foreground">{r.excerpt || "Yalnızca puan verdi."}</p>
                     <time dateTime={r.createdAt} className="mt-1 block text-sm text-muted-foreground">
                       {formatDay(r.createdAt)}
                     </time>

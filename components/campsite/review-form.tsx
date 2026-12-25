@@ -75,12 +75,26 @@ function thisMonth() {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`
 }
 
-export function ReviewForm({ slug, own }: { slug: string; own: OwnReview | null }) {
+export function ReviewForm({
+  slug,
+  own,
+  initial,
+}: {
+  slug: string
+  own: OwnReview | null
+  /** Hızlı puan kutusundan taşınan seçimler (URL sorgusu); yalnızca yeni yorumda. Geçersiz değer hiçbir alanı seçmez. */
+  initial?: Record<string, string | string[] | undefined>
+}) {
   const [state, action] = useActionState(saveReviewAction, initialActionState)
   const formRef = useRef<HTMLFormElement>(null)
   useFocusFirstInvalid(formRef, state)
   const v = state.values
-  const pick = (k: string, fallback?: string | number | null) => v?.[k] ?? (fallback == null ? undefined : String(fallback))
+  const pick = (k: string, fallback?: string | number | null) => {
+    const carried = own ? undefined : initial?.[k]
+    return v?.[k] ?? (fallback == null ? (typeof carried === "string" ? carried : undefined) : String(fallback))
+  }
+  // Yazılı yorum boş metne çevrilemez (sunucu da reddeder).
+  const hasText = Boolean(own?.body)
   const [len, setLen] = useState((pick("body", own?.body) ?? "").length)
 
   const bodyErrors = fieldErrorsOf(state, "body")
@@ -114,7 +128,7 @@ export function ReviewForm({ slug, own }: { slug: string; own: OwnReview | null 
             name="visitedOn"
             required
             max={thisMonth()}
-            defaultValue={pick("visitedOn", own?.visitedMonth) ?? thisMonth()}
+            defaultValue={pick("visitedOn", own?.visitedMonth)}
             aria-invalid={fieldErrorsOf(state, "visitedOn") ? true : undefined}
             className="h-11 w-full rounded-lg border border-input bg-card px-3 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
           />
@@ -155,13 +169,13 @@ export function ReviewForm({ slug, own }: { slug: string; own: OwnReview | null 
 
       <div className="flex flex-col gap-1.5">
         <label htmlFor="body" className="text-[0.9375rem] font-medium">
-          Deneyimini anlat
+          Deneyimini anlat {hasText ? null : <span className="font-normal text-muted-foreground">(isteğe bağlı)</span>}
         </label>
         <Textarea
           id="body"
           name="body"
           rows={7}
-          required
+          required={hasText}
           minLength={BODY_MIN}
           maxLength={BODY_MAX}
           defaultValue={pick("body", own?.body)}
@@ -172,7 +186,7 @@ export function ReviewForm({ slug, own }: { slug: string; own: OwnReview | null 
           className="min-h-40 text-base"
         />
         <p id="body-hint" className="flex justify-between gap-3 text-sm text-muted-foreground">
-          <span>En az {BODY_MIN} karakter. Kişisel bilgi (telefon, plaka) yazma.</span>
+          <span>{hasText ? `En az ${BODY_MIN} karakter.` : `Boş bırakırsan yalnızca puanın görünür. Yazarsan en az ${BODY_MIN} karakter.`} Kişisel bilgi (telefon, plaka) yazma.</span>
           <span className="tabular-nums">
             {len}/{BODY_MAX}
           </span>
@@ -184,7 +198,7 @@ export function ReviewForm({ slug, own }: { slug: string; own: OwnReview | null 
         ) : null}
       </div>
 
-      <SubmitButton pendingLabel="Kaydediliyor…">{own ? "Değişiklikleri kaydet" : "Yorumu yayınla"}</SubmitButton>
+      <SubmitButton pendingLabel="Kaydediliyor…">{own ? "Değişiklikleri kaydet" : "Yayınla"}</SubmitButton>
     </form>
   )
 }

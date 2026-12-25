@@ -4,6 +4,8 @@ import { connection } from "next/server"
 import { LogOut } from "lucide-react"
 
 import { auth } from "@/auth"
+import { can } from "@/lib/authz"
+import { toAuthzUser } from "@/lib/auth/session-user"
 import { signOutAction } from "@/lib/actions/auth"
 import { Button } from "@/components/ui/button"
 import { AvatarEditor } from "@/components/account/avatar-editor"
@@ -31,7 +33,11 @@ const ROLE_LABELS = { MEMBER: null, MODERATOR: "Moderatör", ADMIN: "Yönetici" 
 async function AccountInfo() {
   // Oturum çözümü istek zamanında yapılır (Cache Components: statik kabuğa girmez)
   await connection()
-  const id = (await auth())?.user?.id
+  const sessionUser = (await auth())?.user
+  const id = sessionUser?.id
+  // Puan veremeyen üyeye (doğrulanmamış, askıda, onay bekleyen) bekleyen listesi gösterilmez.
+  const authzUser = toAuthzUser(sessionUser)
+  const canReview = authzUser !== null && can(authzUser, "review.create")
   // Kendi profil ve tercih değerleri (kişiye özel, önbelleğe girmez)
   const me = id
     ? await prisma.user.findUnique({
@@ -58,7 +64,7 @@ async function AccountInfo() {
 
   const [counts, unreviewed, earned, suggestionCount, map, { outline }, businesses] = await Promise.all([
     getUserContributionCounts(me.id),
-    listStayedWithoutReview(me.id, 50),
+    listStayedWithoutReview(me.id, 10),
     listUserBadges(me.id),
     countOwnSuggestions(me.id),
     loadVisitedMap(me.id),
@@ -82,7 +88,7 @@ async function AccountInfo() {
         outline={outline}
       />
 
-      <ReviewNudge camps={unreviewed} />
+      <ReviewNudge camps={canReview ? unreviewed : []} />
 
       <AccountPanel
         id="rozet-baslik"

@@ -40,7 +40,12 @@ export function earnedCodes(c: Pick<UserContributionCounts, "reviews" | "photos"
  */
 export async function evaluateBadges(userId: string): Promise<BadgeCode[]> {
   try {
-    const codes = earnedCodes(await getUserContributionCounts(userId))
+    const [counts, written] = await Promise.all([
+      getUserContributionCounts(userId),
+      // Yorum rozetleri yalnızca yazılı yorumları sayar (yalnızca puan sayılmaz).
+      prisma.review.count({ where: { authorId: userId, status: "PUBLISHED", body: { not: "" } } }),
+    ])
+    const codes = earnedCodes({ ...counts, reviews: written })
     if (codes.length === 0) return []
     const [badges, have] = await Promise.all([
       prisma.badge.findMany({ where: { code: { in: codes } }, select: { id: true, code: true } }),

@@ -125,7 +125,7 @@ async function loadBriefs(targets: { type: AdminReportTarget; id: string }[]): P
 
   const stateOf = (s: string): ContentState => (s === "PUBLISHED" || s === "HIDDEN" || s === "DELETED" || s === "PENDING" ? s : "PUBLISHED")
   for (const r of reviews) {
-    put("REVIEW", r.id, { state: stateOf(r.status), title: campDisplayName(r.campsite), excerpt: squash(r.body), imageUrl: null, author: authorOf(r.author), authorRole: r.author.role, contextHref: `/kamp/${r.campsite.slug}#y-${r.id}` })
+    put("REVIEW", r.id, { state: stateOf(r.status), title: campDisplayName(r.campsite), excerpt: squash(r.body) || "Yalnızca puan verdi.", imageUrl: null, author: authorOf(r.author), authorRole: r.author.role, contextHref: `/kamp/${r.campsite.slug}#y-${r.id}` })
   }
   for (const r of replies) {
     put("REVIEW_REPLY", r.id, { state: stateOf(r.status), title: campDisplayName(r.review.campsite), excerpt: squash(r.body), imageUrl: null, author: authorOf(r.author), authorRole: r.author.role, contextHref: `/kamp/${r.review.campsite.slug}#y-${r.reviewId}` })

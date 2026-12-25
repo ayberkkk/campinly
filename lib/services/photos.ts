@@ -1,5 +1,6 @@
 import "server-only"
 
+import { trustedPostCount } from "@/lib/services/trust"
 import { prisma } from "@/lib/db"
 import { evaluateBadges } from "@/lib/services/badges"
 import { getEnv } from "@/lib/env"
@@ -23,8 +24,7 @@ export async function uploadUserPhoto(args: { campsiteId: string; userId: string
   const mine = await prisma.photo.count({ where: { campsiteId, uploaderId: userId, source: "USER", status: { not: "DELETED" } } })
   if (mine >= MAX_PHOTOS_PER_USER_PER_CAMP) throw new PhotoLimitError(`Bir kamp alanına en çok ${MAX_PHOTOS_PER_USER_PER_CAMP} fotoğraf ekleyebilirsin.`)
 
-  const user = await prisma.user.findUnique({ where: { id: userId }, select: { approvedPostCount: true } })
-  const status = (user?.approvedPostCount ?? 0) >= getEnv().NEW_USER_LINK_THRESHOLD ? "PUBLISHED" : "PENDING"
+  const status = (await trustedPostCount(userId)) >= getEnv().NEW_USER_LINK_THRESHOLD ? "PUBLISHED" : "PENDING"
 
   const stored = await storeImage(input, `campsites/${campsiteId}`)
   let result: UploadResult

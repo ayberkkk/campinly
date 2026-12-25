@@ -1,4 +1,5 @@
 import "server-only"
+import { trustedPostCount } from "@/lib/services/trust"
 import { prisma } from "@/lib/db"
 import { getEnv } from "@/lib/env"
 import type { Prisma } from "@/lib/generated/prisma/client"
@@ -101,8 +102,7 @@ export async function attachPostPhotos(tx: Tx, args: { userId: string; postId: s
   if (ids.length === 0) return { pending: 0 }
   const already = await tx.photo.count({ where: { forumPostId: args.postId, status: { not: "DELETED" } } })
   if (already + ids.length > MAX_PHOTOS_PER_POST) throw new PostPhotoError(`Bir iletiye en çok ${MAX_PHOTOS_PER_POST} fotoğraf ekleyebilirsin.`)
-  const user = await tx.user.findUnique({ where: { id: args.userId }, select: { approvedPostCount: true } })
-  const status = (user?.approvedPostCount ?? 0) >= getEnv().NEW_USER_LINK_THRESHOLD ? "PUBLISHED" : "PENDING"
+  const status = (await trustedPostCount(args.userId, tx)) >= getEnv().NEW_USER_LINK_THRESHOLD ? "PUBLISHED" : "PENDING"
   const res = await tx.photo.updateMany({ where: { AND: [DRAFT_PHOTO_WHERE, { id: { in: ids }, uploaderId: args.userId, status: "PENDING" }] }, data: { forumPostId: args.postId, status } })
   if (res.count !== ids.length) throw new PostPhotoError("Fotoğraflardan biri artık yok. Kaldırıp yeniden ekle.")
   return { pending: status === "PENDING" ? ids.length : 0 }

@@ -498,6 +498,8 @@ export type CampsiteDetail = CampsiteListItem & {
   /** Ortalama (1-5) ya da hiç oy yoksa null. */
   subRatings: { cleanliness: number | null; quiet: number | null; safety: number | null; scenery: number | null; access: number | null }
   ratingHistogram: [number, number, number, number, number]
+  /** Metni olan yayındaki yorum sayısı (reviewCount yalnızca puanları da içerir). */
+  writtenReviewCount: number
   recentReviews: Array<{
     id: string
     /** Yalnızca sunucu bileşenlerinde "senin mi?" denetimi için; istemciye geçirme. */
@@ -612,9 +614,11 @@ export async function loadCampsiteBySlug(slug: string): Promise<CampsiteLookup> 
   if (c.status !== "PUBLISHED" || c.lat === null || c.lng === null) return { type: "notFound" }
   const { lat, lng } = c
 
-  const [reviews, histogramRows, photoRows, topics, nearby] = await Promise.all([
+  // Listede yalnızca yazılı yorumlar: yalnızca puanlar ortalama ve dağılıma girer ama yazılı yorumları aşağı itmez.
+  const written = { campsiteId: c.id, status: "PUBLISHED", body: { not: "" } } as const
+  const [reviews, writtenReviewCount, histogramRows, photoRows, topics, nearby] = await Promise.all([
     prisma.review.findMany({
-      where: { campsiteId: c.id, status: "PUBLISHED" },
+      where: written,
       orderBy: { createdAt: "desc" },
       take: 10,
       select: {
@@ -629,6 +633,7 @@ export async function loadCampsiteBySlug(slug: string): Promise<CampsiteLookup> 
         _count: { select: { replies: { where: { status: "PUBLISHED" } } } },
       },
     }),
+    prisma.review.count({ where: written }),
     prisma.review.groupBy({ by: ["overall"], where: { campsiteId: c.id, status: "PUBLISHED" }, _count: { _all: true } }),
     c.photoCount > 0 || c.coverPhotoId
       ? prisma.photo.findMany({
@@ -691,6 +696,7 @@ export async function loadCampsiteBySlug(slug: string): Promise<CampsiteLookup> 
       osmUrl: c.osmType && c.osmId !== null ? `https://www.openstreetmap.org/${c.osmType}/${c.osmId}` : null,
       subRatings: { cleanliness: subNum("cleanliness"), quiet: subNum("quiet"), safety: subNum("safety"), scenery: subNum("scenery"), access: subNum("access") },
       ratingHistogram: histogram,
+      writtenReviewCount,
       recentReviews: reviews.map((r) => ({
         id: r.id,
         authorId: r.authorId,
@@ -771,7 +777,7 @@ export async function listStayedWithoutReview(userId: string, limit = 5): Promis
     LEFT JOIN "Province" p ON p."id" = c."provinceId"
     LEFT JOIN "District" d ON d."id" = c."districtId"
     WHERE m."userId" = ${userId}
-      AND NOT EXISTS (SELECT 1 FROM "Review" r WHERE r."campsiteId" = c."id" AND r."authorId" = ${userId} AND r."status" = 'PUBLISHED')
+      AND NOT EXISTS (SELECT 1 FROM "Review" r WHERE r."campsiteId" = c."id" AND r."authorId" = ${userId} AND r."status" <> 'DELETED')
     ORDER BY m."createdAt" DESC, c."id" ASC
     LIMIT ${Math.max(1, Math.min(Math.trunc(limit) || 5, 50))}`
   return rows.map((r) => ({

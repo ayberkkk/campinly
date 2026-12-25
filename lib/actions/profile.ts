@@ -5,6 +5,7 @@ import { updateTag } from "next/cache"
 import { auth } from "@/auth"
 import { can } from "@/lib/authz"
 import { toAuthzUser } from "@/lib/auth/session-user"
+import { trustedPostCount } from "@/lib/services/trust"
 import { prisma } from "@/lib/db"
 import { getEnv } from "@/lib/env"
 import { enforceRateLimit } from "@/lib/rate-limit"
@@ -45,8 +46,7 @@ export async function updateProfileAction(_prev: ActionState, formData: FormData
 
   try {
     if (parsed.data.bio && containsLinkStrict(parsed.data.bio)) {
-      const dbUser = await prisma.user.findUnique({ where: { id: user.id }, select: { approvedPostCount: true } })
-      if ((dbUser?.approvedPostCount ?? 0) < getEnv().NEW_USER_LINK_THRESHOLD) {
+      if ((await trustedPostCount(user.id)) < getEnv().NEW_USER_LINK_THRESHOLD) {
         return { fieldErrors: { bio: ["Yeni üyelerin profilinde bağlantı olamaz. Birkaç katkı sonra bu sınır kalkar."] }, values }
       }
     }

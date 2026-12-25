@@ -7,7 +7,10 @@ import { toggleFavoriteAction, toggleStayAction } from "@/lib/actions/camp-statu
 import { initialActionState } from "@/lib/actions/types"
 import { cn } from "@/lib/utils"
 
-function useToggle(slug: string, initial: boolean, action: typeof toggleFavoriteAction) {
+/** "Burada kamp yaptım" kaydedilince yayınlanır; hızlı puan kutusu (quick-rate-form) dinler. */
+export const STAYED_EVENT = "campinly:stayed"
+
+function useToggle(slug: string, initial: boolean, action: typeof toggleFavoriteAction, onSaved?: (on: boolean) => void) {
   const [on, setOn] = useState(initial)
   const [error, setError] = useState<string | null>(null)
   const [pending, startTransition] = useTransition()
@@ -24,7 +27,7 @@ function useToggle(slug: string, initial: boolean, action: typeof toggleFavorite
       if (!res.ok) {
         setOn(!next)
         setError(res.message ?? "Kaydedilemedi.")
-      }
+      } else onSaved?.(next)
     })
   }
   return { on, error, pending, toggle }
@@ -100,7 +103,9 @@ function Toggle({
 }
 
 export function CampStatusButtons({ slug, favorite, stayed }: { slug: string; favorite: boolean; stayed: boolean }) {
-  const stay = useToggle(slug, stayed, toggleStayAction)
+  const stay = useToggle(slug, stayed, toggleStayAction, (on) => {
+    if (on) window.dispatchEvent(new Event(STAYED_EVENT))
+  })
   const fav = useFavorite(favorite)
   return (
     <div className="flex flex-wrap gap-2">

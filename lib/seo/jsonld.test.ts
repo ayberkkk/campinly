@@ -79,7 +79,7 @@ describe("campgroundJsonLd", () => {
       { "@type": "LocationFeatureSpecification", name: "Su", value: true },
       { "@type": "LocationFeatureSpecification", name: "Elektrik", value: false },
     ])
-    expect(j.aggregateRating).toEqual({ "@type": "AggregateRating", ratingValue: 4.3, reviewCount: 3, bestRating: 5, worstRating: 1 })
+    expect(j.aggregateRating).toEqual({ "@type": "AggregateRating", ratingValue: 4.3, ratingCount: 3, bestRating: 5, worstRating: 1 })
     expect(j.image).toEqual(["https://ornek.test/img/a.jpg"])
     expect(j.description).toBe("Güzel")
     expect(j.sameAs).toEqual(["https://tesis.test"])

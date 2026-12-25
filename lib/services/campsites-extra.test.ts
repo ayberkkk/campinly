@@ -70,5 +70,12 @@ describe("üye katkı sayıları", () => {
     await prisma.review.create({ data: { campsiteId: a, authorId: userId, overall: 4, body: "Güzel yerdi, tekrar gideriz.", visitedOn: new Date("2026-06-01"), stayType: "TENT" } })
     expect((await getUserContributionCounts(userId)).reviews).toBe(1)
     expect((await listStayedWithoutReview(userId)).map((x) => x.slug)).toEqual([`${tag}-b`])
+    // Gizlenen yorum hâlâ "puanlanmış" sayılır (kutu da çıkmaz); silinen yorumun kampı listeye döner.
+    await prisma.review.updateMany({ where: { campsiteId: a, authorId: userId }, data: { status: "HIDDEN" } })
+    expect((await listStayedWithoutReview(userId)).map((x) => x.slug)).toEqual([`${tag}-b`])
+    await prisma.review.updateMany({ where: { campsiteId: a, authorId: userId }, data: { status: "DELETED" } })
+    await prisma.campsiteStay.update({ where: { campsiteId_userId: { campsiteId: a, userId } }, data: { createdAt: new Date(Date.now() + 60_000) } })
+    expect((await listStayedWithoutReview(userId)).map((x) => x.slug)).toEqual([`${tag}-a`, `${tag}-b`])
+    expect((await listStayedWithoutReview(userId, 1)).map((x) => x.slug)).toEqual([`${tag}-a`])
   })
 })

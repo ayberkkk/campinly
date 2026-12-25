@@ -1,7 +1,12 @@
 /** Entegrasyon testi: seed edilmiş dev DB gerekir. Kendi kamp/kullanıcısını oluşturup temizler. */
 import { afterAll, beforeAll, describe, expect, it } from "vitest"
 import { prisma } from "@/lib/db"
-import { deleteReview, getOwnReview, saveReview } from "./reviews"
+import { deleteReview, getOwnReview, saveReview, WrittenReviewError } from "./reviews"
+import { loadCampsiteBySlug } from "./campsites"
+import { createSuggestion, SuggestLinkError } from "./suggest"
+import { getEnv } from "@/lib/env"
+import { suggestSchema } from "@/lib/validation/suggest"
+import { trustedPostCount } from "./trust"
 
 
 const tag = `rvtest-${Date.now()}`
@@ -73,6 +78,63 @@ describe("reviews servisi", () => {
     expect(again.created).toBe(true)
     c = await prisma.campsite.findUniqueOrThrow({ where: { id: campsiteId } })
     expect(c.ratingCount).toBe(2)
+  })
+
+  it("yalnızca puan (boş metin) kaydedilir, ortalamaya girer ve yeni üye eşiğine sayılmaz", async () => {
+    const u = await prisma.user.create({ data: { email: `${tag}-p@test.local`, username: `rv${Date.now().toString(36)}p`, displayName: "Test p", emailVerified: new Date() } })
+    userIds.push(u.id)
+    const before = await prisma.campsite.findUniqueOrThrow({ where: { id: campsiteId } })
+    const r = await saveReview({ campsiteId, userId: u.id, input: input(1, { body: "" }) })
+    expect(r.created).toBe(true)
+    expect((await getOwnReview(campsiteId, u.id))?.body).toBe("")
+    const after = await prisma.campsite.findUniqueOrThrow({ where: { id: campsiteId } })
+    expect(after.ratingCount).toBe(before.ratingCount + 1)
+    expect(after.ratingAvg).toBeLessThan(before.ratingAvg)
+    expect((await prisma.user.findUniqueOrThrow({ where: { id: u.id } })).approvedPostCount).toBe(1)
+    expect(await trustedPostCount(u.id)).toBe(0)
+    await saveReview({ campsiteId, userId: u.id, input: input(1) })
+    expect(await trustedPostCount(u.id)).toBe(1)
+  })
+
+  it("yazılı yorum boş metinle ezilemez; yorum ve puan aynen kalır", async () => {
+    const before = await prisma.review.findFirstOrThrow({ where: { campsiteId, authorId: userIds[0] } })
+    await expect(saveReview({ campsiteId, userId: userIds[0], input: input(2, { body: "" }) })).rejects.toBeInstanceOf(WrittenReviewError)
+    const after = await prisma.review.findFirstOrThrow({ where: { campsiteId, authorId: userIds[0] } })
+    expect(after).toMatchObject({ body: before.body, overall: before.overall })
+  })
+
+  it("yalnızca puan yorum rozeti vermez ve listeye girmez; metin eklenince ikisi de olur", async () => {
+    const u = await prisma.user.create({ data: { email: `${tag}-r@test.local`, username: `rv${Date.now().toString(36)}r`, displayName: "Test r", emailVerified: new Date() } })
+    userIds.push(u.id)
+    const badge = () => prisma.userBadge.count({ where: { userId: u.id, badge: { code: "FIRST_REVIEW" } } })
+    const listed = async () => {
+      const found = await loadCampsiteBySlug(tag)
+      if (found.type !== "found") throw new Error("kamp yok")
+      return found.campsite
+    }
+    // Detay yüklemesi konum ister.
+    await prisma.$executeRaw`UPDATE "Campsite" SET "location" = ST_SetSRID(ST_MakePoint(30.5, 36.8), 4326)::geography WHERE "id" = ${campsiteId}`
+    const { reviewId } = await saveReview({ campsiteId, userId: u.id, input: input(4, { body: "" }) })
+    expect(await badge()).toBe(0)
+    let c = await listed()
+    expect(c.recentReviews.some((r) => r.id === reviewId)).toBe(false)
+    expect(c.reviewCount).toBe(c.writtenReviewCount + 1)
+
+    await saveReview({ campsiteId, userId: u.id, input: input(4) })
+    expect(await badge()).toBe(1)
+    c = await listed()
+    expect(c.recentReviews.some((r) => r.id === reviewId)).toBe(true)
+  })
+
+  it("yalnızca puanlar yeni üyenin bağlantı sınırını kaldırmaz", async () => {
+    const threshold = getEnv().NEW_USER_LINK_THRESHOLD
+    const u = await prisma.user.create({ data: { email: `${tag}-t@test.local`, username: `rv${Date.now().toString(36)}t`, displayName: "Test t", emailVerified: new Date(), approvedPostCount: threshold - 1 } })
+    userIds.push(u.id)
+    await saveReview({ campsiteId, userId: u.id, input: input(5, { body: "" }) })
+    expect((await prisma.user.findUniqueOrThrow({ where: { id: u.id } })).approvedPostCount).toBe(threshold)
+    const actor = { id: u.id, role: "MEMBER" as const, status: "ACTIVE" as const, emailVerified: true, needsConsent: false, suspendedUntil: null }
+    const suggestion = suggestSchema.parse({ name: "Deneme Alanı", kind: "CAMP_SITE", lat: "36.8", lng: "30.5", hasWater: "", hasElectricity: "", hasShower: "", hasToilet: "", petsAllowed: "", tentsAllowed: "", caravansAllowed: "", nearSea: "", forested: "", fee: "UNKNOWN", feeNote: "", description: "", website: "https://ornek.com", phone: "", note: "" })
+    await expect(createSuggestion(actor, suggestion)).rejects.toBeInstanceOf(SuggestLinkError)
   })
 
   it("moderatörün gizlediği yorum düzenlemeyle yayına dönmez", async () => {

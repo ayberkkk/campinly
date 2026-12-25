@@ -51,7 +51,13 @@ export const reviewSchema = z.object({
   body: z
     .string()
     .transform((s) => s.replace(/\r\n/g, "\n").trim())
-    .pipe(z.string().min(BODY_MIN, `Yorumun en az ${BODY_MIN} karakter olmalı.`).max(BODY_MAX, `Yorumun en çok ${BODY_MAX} karakter olabilir.`)),
+    // Boş metin = yalnızca puan; yazıldıysa en az BODY_MIN karakter.
+    .pipe(
+      z
+        .string()
+        .refine((s) => s === "" || s.length >= BODY_MIN, `Yorumun en az ${BODY_MIN} karakter olmalı (ya da boş bırak).`)
+        .max(BODY_MAX, `Yorumun en çok ${BODY_MAX} karakter olabilir.`)
+    ),
   visitedOn: z.string().refine((s) => parseVisitMonth(s) !== null, "Geçerli bir ziyaret ayı seç (gelecek bir ay olamaz)."),
   stayType: z.enum(STAY_TYPES, { error: "Nasıl kaldığını seç." }),
 })

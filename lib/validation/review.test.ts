@@ -19,7 +19,16 @@ describe("reviewSchema", () => {
     expect(reviewSchema.safeParse({ ...base, overall: "" }).success).toBe(false)
     expect(reviewSchema.safeParse({ ...base, stayType: "TANK" }).success).toBe(false)
   })
-  it("yorum uzunluğu 20-2000", () => {
+  it("boş metin (yalnızca puan) geçerlidir; puan, ay ve kalış türü yine zorunlu", () => {
+    for (const body of ["", "   ", "\r\n \n"]) {
+      const r = reviewSchema.safeParse({ ...base, body })
+      expect(r.success && r.data.body).toBe("")
+    }
+    expect(reviewSchema.safeParse({ ...base, body: "", overall: "" }).success).toBe(false)
+    expect(reviewSchema.safeParse({ ...base, body: "", visitedOn: "" }).success).toBe(false)
+    expect(reviewSchema.safeParse({ ...base, body: "", stayType: "" }).success).toBe(false)
+  })
+  it("yorum yazıldıysa uzunluğu 20-2000", () => {
     expect(reviewSchema.safeParse({ ...base, body: "çok kısa" }).success).toBe(false)
     expect(reviewSchema.safeParse({ ...base, body: "a".repeat(2001) }).success).toBe(false)
     expect(reviewSchema.safeParse({ ...base, body: "  " + "a".repeat(20) + "  " }).success).toBe(true)

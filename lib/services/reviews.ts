@@ -61,6 +61,13 @@ export async function getOwnReview(campsiteId: string, userId: string): Promise<
   }
 }
 
+/** Yazılı yorum boş metinle (yalnızca puanla) ezilemez: eski sekme, hızlı kutu ya da tam form fark etmez. */
+export class WrittenReviewError extends Error {
+  constructor() {
+    super("Bu kampa zaten yazılı bir yorumun var; boş gönderilemez.")
+  }
+}
+
 export type SaveResult = { created: boolean; reviewId: string }
 
 /** Kullanıcının kampa tek yorumu olur: varsa düzenler (eski hâl ReviewRevision'a), yoksa oluşturur. */
@@ -81,7 +88,10 @@ export async function saveReview(args: { campsiteId: string; userId: string; inp
   }
   const result = await prisma.$transaction(async (tx) => {
     await lockPublishedCampsite(tx, campsiteId)
+    // Satır kilidi: eşzamanlı iki düzenlemede aşağıdaki "yazılı yorum" denetimi güncel metni görsün.
+    await tx.$queryRaw`SELECT "id" FROM "Review" WHERE "campsiteId" = ${campsiteId} AND "authorId" = ${userId} FOR UPDATE`
     const existing = await tx.review.findUnique({ where: { campsiteId_authorId: { campsiteId, authorId: userId } } })
+    if (existing && existing.status !== "DELETED" && existing.body !== "" && data.body === "") throw new WrittenReviewError()
     let reviewId: string
     let created = false
     if (existing) {
@@ -113,11 +123,13 @@ export async function saveReview(args: { campsiteId: string; userId: string; inp
     }
     if (created) await tx.user.update({ where: { id: userId }, data: { approvedPostCount: { increment: 1 } } })
     await recomputeCampsiteStats(tx, campsiteId)
-    return { created, reviewId }
+    // Yalnızca puana sonradan metin eklemek de "ilk yorum"dur: rozetler yeniden değerlendirilmeli.
+    const firstText = data.body !== "" && existing?.body === ""
+    return { created, reviewId, firstText }
   })
-  // Yeni (ya da silinmişten dönen) yorum: rozetleri değerlendir (hata vermez). Çağıran updateTag("user:<id>") yapar.
-  if (result.created) await evaluateBadges(userId)
-  return result
+  // Yeni (ya da silinmişten dönen) yorum ya da ilk kez eklenen metin: rozetleri değerlendir (hata vermez). Çağıran updateTag("user:<id>") yapar.
+  if (result.created || result.firstText) await evaluateBadges(userId)
+  return { created: result.created, reviewId: result.reviewId }
 }
 
 /** Yumuşak silme (DELETED); puanlar yeniden hesaplanır. */

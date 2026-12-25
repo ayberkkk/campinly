@@ -192,7 +192,7 @@ export async function getUserDetail(viewer: AuthzUser, userId: string): Promise<
     bio: live ? u.bio : "",
     emailVerified: !!u.emailVerified,
     approvedPostCount: u.approvedPostCount,
-    recentReviews: reviews.map((r) => ({ id: r.id, campsiteName: campDisplayName(r.campsite), status: r.status, excerpt: brief(r.body), createdAt: r.createdAt.toISOString(), href: `/kamp/${r.campsite.slug}#y-${r.id}` })),
+    recentReviews: reviews.map((r) => ({ id: r.id, campsiteName: campDisplayName(r.campsite), status: r.status, excerpt: brief(r.body) || "Yalnızca puan verdi.", createdAt: r.createdAt.toISOString(), href: `/kamp/${r.campsite.slug}#y-${r.id}` })),
     recentPosts: posts.map((p) => ({
       id: p.id,
       topicTitle: p.topic.title,

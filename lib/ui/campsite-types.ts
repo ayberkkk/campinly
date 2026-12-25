@@ -97,6 +97,8 @@ export type CampsiteDetail = CampsiteListItem & {
   osmUrl: string | null
   subRatings: SubRatings
   ratingHistogram: [number, number, number, number, number]
+  /** Metni olan yorum sayısı; reviewCount yalnızca puanları da içerir. */
+  writtenReviewCount: number
   recentReviews: CampsiteReview[]
   photos: Array<{ id: string; url: string; width: number; height: number; caption: string | null }>
   relatedTopics: Array<{ id: string; slug: string; title: string; postCount: number; lastPostAt: Date | string | null; categorySlug: string }>

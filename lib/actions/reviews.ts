@@ -13,7 +13,8 @@ import { enforceRateLimit } from "@/lib/rate-limit"
 import { userTag } from "@/lib/services/profile"
 import { campsiteTag } from "@/lib/services/campsites"
 import { CampsiteGoneError } from "@/lib/services/campsite-lock"
-import { deleteReview, saveReview } from "@/lib/services/reviews"
+import { deleteReview, saveReview, WrittenReviewError } from "@/lib/services/reviews"
+import { trustedPostCount } from "@/lib/services/trust"
 import { containsLinkStrict as containsLink } from "@/lib/validation/links"
 import { reviewSchema } from "@/lib/validation/review"
 import type { ActionState } from "./types"
@@ -59,8 +60,7 @@ export async function saveReviewAction(_prev: ActionState, formData: FormData): 
   if (!parsed.success) return { message: "Formda düzeltmen gereken alanlar var.", fieldErrors: fieldErrorsOf(parsed.error), values }
 
   try {
-    const dbUser = await prisma.user.findUnique({ where: { id: user.id }, select: { approvedPostCount: true } })
-    if (dbUser && dbUser.approvedPostCount < getEnv().NEW_USER_LINK_THRESHOLD && containsLink(parsed.data.body)) {
+    if ((await trustedPostCount(user.id)) < getEnv().NEW_USER_LINK_THRESHOLD && containsLink(parsed.data.body)) {
       return {
         message: "Formda düzeltmen gereken alanlar var.",
         fieldErrors: { body: ["Yeni üyelerin yorumlarında bağlantı olamaz. Birkaç yorum sonra bu sınır kalkar."] },
@@ -80,11 +80,13 @@ export async function saveReviewAction(_prev: ActionState, formData: FormData): 
     updateTag(campsiteTag(camp.slug))
     updateTag(userTag(user.id))
   } catch (err) {
+    if (err instanceof WrittenReviewError) return { message: err.message, fieldErrors: { body: [err.message] }, values }
     if (err instanceof CampsiteGoneError) return { message: "Bu kamp alanı artık yayında değil; sayfayı yenile.", values }
     console.error("[saveReviewAction]", err)
     return { message: GENERIC_ERROR, values }
   }
-  redirect(`/kamp/${camp.slug}?yorum=1#yorum-baslik`)
+  // Yalnızca puan yorum listesinde görünmez: güncellenen ortalamaya götür.
+  redirect(`/kamp/${camp.slug}?yorum=1#${parsed.data.body ? "yorum-baslik" : "puan-baslik"}`)
 }
 
 export async function deleteReviewAction(_prev: ActionState, formData: FormData): Promise<ActionState> {

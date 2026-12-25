@@ -1,4 +1,5 @@
 import "server-only"
+import { trustedPostCount } from "@/lib/services/trust"
 import { prisma } from "@/lib/db"
 import { getEnv } from "@/lib/env"
 import { lookupAdmin } from "@/lib/geo/admin"
@@ -70,7 +71,7 @@ export async function createSuggestion(user: AuthzUser, input: SuggestInput): Pr
   if (!can(user, "campsite.suggest")) throw new SuggestForbiddenError()
   const db = await prisma.user.findUnique({ where: { id: user.id }, select: { approvedPostCount: true } })
   if (!db) throw new SuggestForbiddenError()
-  if (db.approvedPostCount < getEnv().NEW_USER_LINK_THRESHOLD) {
+  if ((await trustedPostCount(user.id)) < getEnv().NEW_USER_LINK_THRESHOLD) {
     const bad: string[] = (["name", "description", "feeNote", "note"] as const).filter((f) => {
       const v = input[f]
       return typeof v === "string" && containsLinkStrict(v)

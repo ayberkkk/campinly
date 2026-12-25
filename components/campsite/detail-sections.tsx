@@ -3,6 +3,7 @@ import { Suspense } from "react"
 import { ArrowRight, Camera, Check, CircleHelp, ExternalLink, Minus, Phone } from "lucide-react"
 
 import { PhotoGallery, type GalleryPhoto } from "@/components/campsite/photo-gallery"
+import { QuickRate } from "@/components/campsite/quick-rate"
 import { OwnerLine } from "@/components/campsite/owner-line"
 import { RatingStamp } from "@/components/campsite/rating-stamp"
 import { ReplyActions, ReviewActions } from "@/components/campsite/review-social"
@@ -117,16 +118,15 @@ function ElsewhereReviews({ c }: { c: CampsiteDetail }) {
   return (
     <p className="mt-3 flex flex-wrap items-center gap-x-1 text-[0.9375rem] text-muted-foreground">
       <span>Başka sitelerdeki yorumlar:</span>
-      {links.map((l, i) => (
-        <span key={l.id} className="inline-flex items-center gap-1">
-          {i > 0 ? <span aria-hidden="true">·</span> : null}
-          <a href={l.href} target="_blank" rel="noopener noreferrer" className="prose-link inline-flex min-h-11 items-center gap-1 px-1">
+      <span className="inline-flex flex-wrap items-center gap-x-3">
+        {links.map((l) => (
+          <a key={l.id} href={l.href} target="_blank" rel="noopener noreferrer" className="prose-link inline-flex min-h-11 items-center gap-1 px-1">
             {l.label}
             <ExternalLink aria-hidden="true" className="size-3.5" />
             <span className="sr-only"> (yeni sekmede açılır)</span>
           </a>
-        </span>
-      ))}
+        ))}
+      </span>
     </p>
   )
 }
@@ -151,7 +151,7 @@ export function RatingSection({ c }: { c: CampsiteDetail }) {
           <div className="flex items-center gap-4 sm:flex-col sm:justify-center">
             <RatingStamp avg={c.ratingAvg} count={c.ratingCount} size="lg" />
             <p className="text-sm text-muted-foreground sm:text-center">
-              {formatCount(c.reviewCount)} yorum
+              {formatCount(c.writtenReviewCount)} yorum
               <br />
               {formatCount(c.stayCount)} kişi kaldı
             </p>
@@ -196,6 +196,9 @@ export function RatingSection({ c }: { c: CampsiteDetail }) {
           </div>
         </div>
       )}
+      <Suspense fallback={null}>
+        <QuickRate id={c.id} slug={c.slug} />
+      </Suspense>
       <ElsewhereReviews c={c} />
     </section>
   )
@@ -350,7 +353,7 @@ function ReviewItem({ r, slug, pageReviewIds }: { r: CampsiteReview; slug: strin
         </div>
         <RatingStamp avg={r.overall} count={undefined} size="sm" />
       </div>
-      {r.body ? <p className="mt-3 max-w-[68ch] whitespace-pre-line break-words">{r.body}</p> : null}
+      <p className="mt-3 max-w-[68ch] whitespace-pre-line break-words">{r.body}</p>
       <div className="mt-2">
         <Suspense fallback={<HelpfulCount count={r.helpfulCount} />}>
           <ReviewActions review={{ id: r.id, authorId: r.authorId, helpfulCount: r.helpfulCount, authorName: name }} pageReviewIds={pageReviewIds} slug={slug} />
@@ -383,9 +386,10 @@ function WriteReviewLink({ slug, className }: { slug: string; className?: string
 
 export function ReviewsSection({ c }: { c: CampsiteDetail }) {
   const pageReviewIds = c.recentReviews.map((r) => r.id)
+  const ratingOnly = c.reviewCount - c.writtenReviewCount
   return (
     <section aria-labelledby="yorum-baslik">
-      <SectionHeading id="yorum-baslik" aside={c.reviewCount > 0 ? <span className="text-sm text-muted-foreground tabular-nums">{formatCount(c.reviewCount)} yorum</span> : null}>
+      <SectionHeading id="yorum-baslik" aside={c.writtenReviewCount > 0 ? <span className="text-sm text-muted-foreground tabular-nums">{formatCount(c.writtenReviewCount)} yorum</span> : null}>
         Son yorumlar
       </SectionHeading>
       {c.recentReviews.length === 0 ? (
@@ -401,6 +405,7 @@ export function ReviewsSection({ c }: { c: CampsiteDetail }) {
           ))}
         </ul>
       )}
+      {ratingOnly > 0 ? <p className="mt-3 text-sm text-muted-foreground">+{formatCount(ratingOnly)} kişi yalnızca puan verdi.</p> : null}
       {c.recentReviews.length > 0 ? <WriteReviewLink slug={c.slug} className="mt-4" /> : null}
     </section>
   )
