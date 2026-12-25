@@ -50,7 +50,9 @@ export function RouteShell({ announcement, children }: { announcement: string; c
     const el = document.getElementById("rota-sonuc") ?? document.getElementById("rota-hata")
     if (!el) return
     scrollIfAway(el)
-    if (document.activeElement === document.body) el.focus({ preventScroll: true })
+    const focused = document.activeElement
+    // Dar ekranda kapanan formdaki düğme de "gizlenen öğe"dir
+    if (focused === document.body || (focused && !focused.getClientRects().length)) el.focus({ preventScroll: true })
   }, [isPending])
 
   const nav = useMemo<Nav>(() => ({ pending: isPending ? kind : null, navigate }), [isPending, kind, navigate])

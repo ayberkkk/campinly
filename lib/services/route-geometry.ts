@@ -1,6 +1,7 @@
 /** Rota ekranının saf yardımcıları (istemcide de kullanılır; veritabanı yok). */
 import { foldTr } from "@/lib/services/campsite-filters"
 import { DEFAULT_ROUTE_WIDTH, type RouteForm } from "@/lib/services/route-params"
+import { SEGMENT_KM } from "@/lib/services/route-segments"
 
 type Point = [number, number]
 
@@ -53,6 +54,40 @@ export function kmTicks(line: Point[], everyKm = 100): { km: number; lng: number
     }
     done += d
   }
+  return out
+}
+
+/**
+ * Hattı `everyKm` uzunluğunda parçalara böler (liste dilimleriyle aynı: parça i, `i * everyKm` km'de başlar).
+ * Uzunluklar `totalKm`'ye ölçeklenir; küresel/elipsoit farkı dilim sayısını ve sınırlarını kaydırmaz.
+ */
+export function sliceRoute(line: Point[], totalKm: number, everyKm = SEGMENT_KM): { fromKm: number; line: Point[] }[] {
+  if (line.length < 2 || totalKm <= 0) return []
+  const lengths = line.slice(1).map((b, i) => haversineKm(line[i]!, b))
+  const sum = lengths.reduce((a, b) => a + b, 0)
+  if (sum <= 0) return []
+  const scale = totalKm / sum
+  const count = Math.max(1, Math.ceil(totalKm / everyKm))
+  const out: { fromKm: number; line: Point[] }[] = []
+  let part: Point[] = [line[0]!]
+  let done = 0
+  lengths.forEach((len, i) => {
+    const a = line[i]!
+    const b = line[i + 1]!
+    const d = len * scale
+    // Son parça hattın sonuna kadar gider (yuvarlama artığı yeni parça açmaz)
+    while (out.length < count - 1 && d > 0 && done + d >= (out.length + 1) * everyKm) {
+      const t = ((out.length + 1) * everyKm - done) / d
+      const cut: Point = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]
+      part.push(cut)
+      out.push({ fromKm: out.length * everyKm, line: part })
+      part = [cut]
+    }
+    const last = part[part.length - 1]!
+    if (last[0] !== b[0] || last[1] !== b[1]) part.push(b)
+    done += d
+  })
+  if (part.length > 1) out.push({ fromKm: out.length * everyKm, line: part })
   return out
 }
 

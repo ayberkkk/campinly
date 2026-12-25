@@ -3,6 +3,7 @@ import { cacheLife } from "next/cache"
 import { connection } from "next/server"
 import { Suspense } from "react"
 
+import { RouteMapDataProvider } from "@/components/route/map-context"
 import { RouteForm } from "@/components/route/route-form"
 import { RouteResults } from "@/components/route/route-results"
 import { RoutePending, RouteShell } from "@/components/route/route-shell"
@@ -12,6 +13,8 @@ import { degradeCache } from "@/lib/cache/read-fallback"
 import { breadcrumbJsonLd } from "@/lib/seo/jsonld"
 import { SHARE_IMAGE } from "@/lib/seo/share-image"
 import { listRouteProvinces, listRouteSuggestions, planRoute } from "@/lib/services/route"
+import { planRouteDays } from "@/lib/services/route-days"
+import { sliceRoute } from "@/lib/services/route-geometry"
 import { parseRouteParams } from "@/lib/services/route-params"
 import { formatCount } from "@/lib/ui/campsite-format"
 
@@ -85,6 +88,8 @@ async function RouteContent({ searchParams }: { searchParams: PageProps<"/rota">
   const f = parsed.form
   // Ekrandaki rota önerilerde tekrar edilmesin
   const others = plan ? suggestions.filter((s) => s.from !== f.from || s.to !== f.to || s.via !== f.via) : suggestions
+  // Gün planı tek kez hesaplanır: hem liste hem harita kullanır
+  const days = plan && f.gunluk ? planRouteDays(plan, f.gunluk) : []
   const announcement = plan ? `${plan.points.map((p) => p.name).join(" → ")}: ${formatCount(plan.camps.length)} kamp alanı bulundu.` : ""
   return (
     <RouteShell announcement={announcement}>
@@ -98,7 +103,9 @@ async function RouteContent({ searchParams }: { searchParams: PageProps<"/rota">
           </p>
         ) : null}
         {plan ? (
-          <RouteResults plan={plan} values={f} />
+          <RouteMapDataProvider data={{ segments: sliceRoute(plan.line, plan.totalKm), days, widthKm: f.widthKm }}>
+            <RouteResults plan={plan} values={f} days={days} />
+          </RouteMapDataProvider>
         ) : !error ? (
           <p className="mt-4 text-sm text-muted-foreground">Kuş uçuşu hat; gerçek yol farklı olabilir. Bağlantıyı paylaşırsan aynı rota açılır.</p>
         ) : null}

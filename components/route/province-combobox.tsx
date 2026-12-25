@@ -20,6 +20,7 @@ export function ProvinceCombobox({
   onChange,
   invalid,
   inputRef,
+  action,
   className,
 }: {
   label: string
@@ -28,6 +29,8 @@ export function ProvinceCombobox({
   onChange: (slug: string | undefined) => void
   invalid?: boolean
   inputRef?: React.Ref<HTMLInputElement>
+  /** Etiket satırının sağındaki küçük eylem */
+  action?: React.ReactNode
   className?: string
 }) {
   const id = useId()
@@ -38,9 +41,12 @@ export function ProvinceCombobox({
 
   return (
     <div className={cn("flex min-w-0 flex-col gap-1.5", className)}>
-      <label htmlFor={id} className="text-sm font-semibold">
-        {label}
-      </label>
+      <div className="flex items-center justify-between gap-2">
+        <label htmlFor={id} className="text-sm font-semibold">
+          {label}
+        </label>
+        {action}
+      </div>
       <Combobox.Root
         items={provinces}
         filteredItems={items}

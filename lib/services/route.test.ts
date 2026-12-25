@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 
 import { listRouteProvinces, listRouteSuggestions, planRoute } from "./route"
 import { kmTicks, matchProvinces, pickHighlights, routeHref } from "./route-geometry"
-import { parseRouteParams } from "./route-params"
+import { parseRouteParams, withGunluk } from "./route-params"
 import { groupBySegment } from "./route-segments"
 import { ROUTE_SUGGESTIONS } from "./route-suggestions"
 
@@ -25,6 +25,24 @@ describe("parseRouteParams", () => {
     [{ nereden: "istanbul", nereye: "antalya", ugrak: "??" }],
   ])("geçersiz: %o", (sp) => {
     expect(parseRouteParams(sp).status).toBe("invalid")
+  })
+})
+
+describe("gunluk parametresi", () => {
+  const base = { nereden: "istanbul", nereye: "antalya" }
+  it("geçerli değer sorguya geçer", () => {
+    const r = parseRouteParams({ ...base, gunluk: "250" })
+    expect(r.status === "ok" && r.query.gunluk).toBe(250)
+  })
+  it.each(["", "200", "abc", "-150"])("geçersiz %j yok sayılır", (gunluk) => {
+    const r = parseRouteParams({ ...base, gunluk })
+    expect(r.status).toBe("ok")
+    expect(r.form.gunluk).toBeUndefined()
+  })
+  it("adrese eklenir ve kaldırılır", () => {
+    expect(withGunluk("/rota?nereden=a&nereye=b", 350)).toBe("/rota?nereden=a&nereye=b&gunluk=350")
+    expect(withGunluk("/rota?nereden=a&gunluk=350", 150)).toBe("/rota?nereden=a&gunluk=150")
+    expect(withGunluk("/rota?nereden=a&gunluk=350")).toBe("/rota?nereden=a")
   })
 })
 

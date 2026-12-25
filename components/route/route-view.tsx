@@ -39,6 +39,46 @@ export function RouteView({ map, summary, children }: { map: RouteMapProps; summ
   const [active, setActive] = useActiveCamp()
   const { pending } = useRouteNav()
   const root = useRef<HTMLDivElement>(null)
+  const mapBox = useRef<HTMLDivElement>(null)
+  const [segment, setSegment] = useState<number | null>(null)
+
+  // Kaydırma takibi: yapışkan alanın hemen altındaki okuma çizgisinden geçen km dilimi haritada vurgulanır
+  useEffect(() => {
+    const el = root.current
+    if (!el) return
+    let observer: IntersectionObserver | undefined
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const seen = new Set<Element>()
+    const observe = () => {
+      observer?.disconnect()
+      seen.clear()
+      const box = mapBox.current
+      const stick = desktop || !box ? 72 : 132 + box.offsetHeight
+      const read = Math.round(Math.min(stick + 150, window.innerHeight - 40))
+      observer = new IntersectionObserver(
+        (entries) => {
+          for (const e of entries) {
+            if (e.isIntersecting) seen.add(e.target)
+            else seen.delete(e.target)
+          }
+          clearTimeout(timer)
+          timer = setTimeout(() => {
+            const first = [...seen][0]
+            setSegment(first ? Number(first.id.slice(3)) : null)
+          }, 120)
+        },
+        { rootMargin: `-${read}px 0px -${Math.max(0, window.innerHeight - read - 1)}px 0px` }
+      )
+      for (const li of el.querySelectorAll('li[id^="km-"]')) observer.observe(li)
+    }
+    observe()
+    window.addEventListener("resize", observe)
+    return () => {
+      clearTimeout(timer)
+      observer?.disconnect()
+      window.removeEventListener("resize", observe)
+    }
+  }, [map.camps, desktop, open])
 
   useEffect(() => {
     const el = root.current
@@ -51,7 +91,7 @@ export function RouteView({ map, summary, children }: { map: RouteMapProps; summ
     <div
       ref={root}
       data-map={open ? "open" : "closed"}
-      className="mt-5 scroll-mt-(--route-head) [--route-head:4.5rem] [--route-stick:calc(var(--route-head)+3.75rem)] data-[map=open]:[--route-stick:calc(var(--route-head)+3.75rem+38dvh)] lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,28rem)] lg:items-start lg:gap-6 lg:[--route-stick:var(--route-head)] lg:data-[map=open]:[--route-stick:var(--route-head)]"
+      className="mt-5 scroll-mt-(--route-head) [--route-head:4.5rem] [--route-stick:calc(var(--route-head)+3.75rem)] data-[map=open]:[--route-stick:calc(var(--route-head)+3.75rem+max(38dvh,18rem))] max-lg:[@media(max-height:32rem)]:data-[map=open]:[--route-stick:calc(var(--route-head)+3.75rem)] lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,28rem)] lg:items-start lg:gap-6 lg:[--route-stick:var(--route-head)] lg:data-[map=open]:[--route-stick:var(--route-head)]"
     >
       <div className="sticky top-(--route-head) z-30 flex h-15 items-center gap-3 rounded-2xl border bg-card px-3 shadow-[0_8px_24px_-16px_oklch(0.2_0.03_160/0.35)] lg:hidden">
         <p className="min-w-0 flex-1 leading-tight">
@@ -77,12 +117,14 @@ export function RouteView({ map, summary, children }: { map: RouteMapProps; summ
 
       <div
         id="rota-harita"
+        ref={mapBox}
         className={cn(
-          "z-20 bg-background max-lg:sticky max-lg:top-[calc(var(--route-head)+3.75rem)] max-lg:h-[38dvh] max-lg:pt-2 lg:sticky lg:top-(--route-head) lg:col-start-2 lg:row-start-1 lg:h-[min(44rem,calc(100dvh-6rem))] lg:min-h-96",
+          // Alçak ekranda (yatay telefon) harita yapışmaz: listeye yer kalsın
+          "z-20 bg-background max-lg:sticky max-lg:top-[calc(var(--route-head)+3.75rem)] max-lg:h-[38dvh] max-lg:min-h-72 max-lg:pt-2 max-lg:[@media(max-height:32rem)]:static lg:sticky lg:top-(--route-head) lg:col-start-2 lg:row-start-1 lg:h-[min(44rem,calc(100dvh-6rem))] lg:min-h-96",
           !open && "max-lg:hidden"
         )}
       >
-        {desktop || mounted ? <RouteMapLazy {...map} onPick={reveal} /> : <div className="size-full rounded-2xl border bg-secondary" />}
+        {desktop || mounted ? <RouteMapLazy {...map} onPick={reveal} activeSegment={segment} /> : <div className="size-full rounded-2xl border bg-secondary" />}
       </div>
 
       <div

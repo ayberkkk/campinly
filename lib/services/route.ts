@@ -94,6 +94,9 @@ export async function listRouteSuggestions(): Promise<RouteSuggestionStats[]> {
   return out
 }
 
+/** `planRouteDays` ve arayüzün kullandığı ad. */
+export type RouteResult = RoutePlan
+
 /** İllerden biri bilinmiyorsa (ya da sınırı yoksa) `null`. */
 export async function planRoute(q: RouteQuery): Promise<RoutePlan | null> {
   const slugs = q.via ? [q.from, q.via, q.to] : [q.from, q.to]

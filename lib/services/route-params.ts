@@ -5,6 +5,20 @@ export const ROUTE_WIDTHS = [10, 25, 50] as const
 export type RouteWidth = (typeof ROUTE_WIDTHS)[number]
 export const DEFAULT_ROUTE_WIDTH: RouteWidth = 25
 
+/** Gün planı: günde kaç km (kuş uçuşu hat üzerinde). */
+export const DAILY_KM = [150, 250, 350, 450] as const
+export type DailyKm = (typeof DAILY_KM)[number]
+
+/** `routeHref` çıktısına `gunluk` ekler ya da kaldırır (tekrar uygulanabilir). */
+export function withGunluk(href: string, gunluk?: DailyKm): string {
+  const [path, qs = ""] = href.split("?")
+  const p = new URLSearchParams(qs)
+  if (gunluk) p.set("gunluk", String(gunluk))
+  else p.delete("gunluk")
+  const out = p.toString()
+  return out ? `${path}?${out}` : path!
+}
+
 export type RouteQuery = {
   from: string
   to: string
@@ -13,6 +27,7 @@ export type RouteQuery = {
   tents?: boolean
   caravans?: boolean
   free?: boolean
+  gunluk?: DailyKm
 }
 
 export type RouteForm = Partial<Omit<RouteQuery, "widthKm">> & { widthKm: RouteWidth }
@@ -33,6 +48,7 @@ const schema = z.object({
   cadir: flag,
   karavan: flag,
   ucretsiz: flag,
+  gunluk: z.coerce.number().pipe(z.union([z.literal(150), z.literal(250), z.literal(350), z.literal(450)])).optional().catch(undefined),
 })
 
 export function parseRouteParams(sp: SP): ParsedRoute {
@@ -47,6 +63,7 @@ export function parseRouteParams(sp: SP): ParsedRoute {
     tents: p.cadir ? true : undefined,
     caravans: p.karavan ? true : undefined,
     free: p.ucretsiz ? true : undefined,
+    gunluk: p.gunluk,
   }
   if (!one.nereden && !one.nereye) return { status: "empty", form }
   if (!form.from || !form.to) return { status: "invalid", form, message: "Başlangıç ve varış illerini seç." }

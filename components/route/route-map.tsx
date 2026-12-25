@@ -3,11 +3,17 @@
 import "maplibre-gl/dist/maplibre-gl.css"
 
 import { useEffect, useRef, useState } from "react"
+import { createPortal } from "react-dom"
+import { useRouter } from "next/navigation"
 import type { FeatureCollection, Geometry } from "geojson"
 import type { GeoJSONSource, Map as MapLibreMap, Marker } from "maplibre-gl"
 
 import { MapAttribution } from "@/components/map/map-bits"
-import { useActiveCamp } from "@/components/route/route-shell"
+import { useRouteMapData } from "@/components/route/map-context"
+import { RouteMapLegend } from "@/components/route/map-legend"
+import { nightElement, nightPopup } from "@/components/route/map-night-marker"
+import { MapPickMenu } from "@/components/route/map-pick-menu"
+import { useActiveCamp, useRouteNav } from "@/components/route/route-shell"
 import { PALETTES } from "@/lib/map/colors"
 import { loadMapLibre, MAX_BOUNDS, TURKEY_CENTER } from "@/lib/map/maplibre-setup"
 import { drawCairn, drawPin, drawSelectedPin, PIN_TIP_FROM_BOTTOM } from "@/lib/map/map-images"
@@ -15,13 +21,23 @@ import { buildMapStyle, LYR_CLUSTERS, LYR_PINS, pinImageExpr, SRC_CAMPS } from "
 import type { Corridor } from "@/lib/services/route"
 import { kmTicks } from "@/lib/services/route-geometry"
 
-export type RouteMapCamp = { slug: string; name: string; kind: "CAMP_SITE" | "CARAVAN_SITE"; fee: "FREE" | "PAID" | "UNKNOWN"; rating: number | null; lng: number; lat: number }
+export type RouteMapCamp = { slug: string; name: string; kind: "CAMP_SITE" | "CARAVAN_SITE"; fee: "FREE" | "PAID" | "UNKNOWN"; rating: number | null; lng: number; lat: number; /** İçinde olduğu km diliminin başlangıcı */ seg: number }
 export type RouteMapProps = {
   line: [number, number][]
   corridor: Corridor
   stops: { name: string; lng: number; lat: number }[]
   camps: RouteMapCamp[]
 }
+
+export type RouteMapViewProps = RouteMapProps & {
+  onPick: (slug: string) => void
+  /** Listede okunan dilimin başlangıç km'si; yoksa hattın tamamı eşit çizilir */
+  activeSegment: number | null
+}
+
+const LONG_PRESS_MS = 500
+/** Bundan alçak haritada açılır kutu sığmaz; menü haritanın altına yanaşır. */
+const DOCK_BELOW_PX = 400
 
 const feature = (geometry: Geometry, properties: Record<string, unknown> = {}) => ({ type: "Feature" as const, geometry, properties })
 const collection = (features: ReturnType<typeof feature>[]): FeatureCollection => ({ type: "FeatureCollection", features })
@@ -47,7 +63,7 @@ function stopElement(mark: string, name: string, end: boolean) {
  * Rota haritası: büyük daire hattı (kenarlıklı), koridor bandı, 100 km işaretleri, A/uğrak/B durakları ve
  * /harita ile aynı kamp pinleri (kümeli). Vurgulanan kamp aynı "seçili pin" ile gösterilir.
  */
-export function RouteMap({ line, corridor, stops, camps, onPick }: RouteMapProps & { onPick: (slug: string) => void }) {
+export function RouteMap({ line, corridor, stops, camps, onPick, activeSegment }: RouteMapViewProps) {
   const ref = useRef<HTMLDivElement>(null)
   const mapRef = useRef<MapLibreMap | null>(null)
   const [ready, setReady] = useState(false)
@@ -61,12 +77,22 @@ export function RouteMap({ line, corridor, stops, camps, onPick }: RouteMapProps
   const markers = useRef<Marker[]>([])
   const libRef = useRef<typeof import("maplibre-gl") | null>(null)
   const fitted = useRef("")
+  const router = useRouter()
+  const { pending } = useRouteNav()
+  const { segments, days, widthKm } = useRouteMapData()
+  const [pick, setPick] = useState<{ lat: number; lng: number; el: HTMLDivElement; docked: boolean } | null>(null)
+  const pickPopup = useRef<{ remove: () => void } | null>(null)
+  // Rota değişirken açık menü eski rotaya ait kalmasın
+  useEffect(() => {
+    if (pending) pickPopup.current?.remove()
+  }, [pending])
 
   useEffect(() => {
     const el = ref.current
     if (!el) return
     let disposed = false
     let cleanup: (() => void) | undefined
+    let stopPress: (() => void) | undefined
     ;(async () => {
       try {
         const { maplibre, base } = await loadMapLibre()
@@ -115,13 +141,18 @@ export function RouteMap({ line, corridor, stops, camps, onPick }: RouteMapProps
         map.on("load", () => {
           if (disposed) return
           const empty = collection([])
-          for (const id of ["route-corridor", "route-line", "route-ticks", "route-active"]) map.addSource(id, { type: "geojson", data: empty })
+          for (const id of ["route-corridor", "route-line", "route-segment", "route-ticks", "route-active"]) map.addSource(id, { type: "geojson", data: empty })
           const round = { "line-cap": "round", "line-join": "round" } as const
           // Hat ve bant pinlerin altında
           map.addLayer({ id: "route-corridor", type: "fill", source: "route-corridor", paint: { "fill-color": c.primary, "fill-opacity": 0.11 } }, LYR_CLUSTERS)
           map.addLayer({ id: "route-corridor-edge", type: "line", source: "route-corridor", layout: round, paint: { "line-color": c.primary, "line-width": 1, "line-opacity": 0.45, "line-dasharray": [3, 3] } }, LYR_CLUSTERS)
           map.addLayer({ id: "route-casing", type: "line", source: "route-line", layout: round, paint: { "line-color": c.paper, "line-width": 8 } }, LYR_CLUSTERS)
           map.addLayer({ id: "route-line", type: "line", source: "route-line", layout: round, paint: { "line-color": c.primary, "line-width": 3.5 } }, LYR_CLUSTERS)
+          // Okunan dilim: hattın üstünde daha kalın; geçiş azaltılmış harekette anında
+          const fade = { duration: reducedMotion() ? 0 : 250 }
+          map.setPaintProperty("route-line", "line-opacity-transition", fade)
+          map.addLayer({ id: "route-segment-casing", type: "line", source: "route-segment", layout: round, paint: { "line-color": c.paper, "line-width": 12 } }, LYR_CLUSTERS)
+          map.addLayer({ id: "route-segment", type: "line", source: "route-segment", layout: round, paint: { "line-color": c.primary, "line-width": 7 } }, LYR_CLUSTERS)
           map.addLayer({ id: "route-tick-dot", type: "circle", source: "route-ticks", paint: { "circle-radius": 4, "circle-color": c.paper, "circle-stroke-width": 2, "circle-stroke-color": c.primary } }, LYR_CLUSTERS)
           map.addLayer({
             id: "route-tick-label",
@@ -137,6 +168,70 @@ export function RouteMap({ line, corridor, stops, camps, onPick }: RouteMapProps
             layout: { "icon-image": pinImageExpr("pinsel-l") as never, "icon-allow-overlap": true, "icon-ignore-placement": true, "icon-anchor": "center" },
           })
 
+          // İl seçme menüsü: sağ tık ya da dokunmatikte basılı tutma
+          let timer: ReturnType<typeof setTimeout> | undefined
+          let start = { x: 0, y: 0 }
+          let openedAt = 0
+          const cancel = () => clearTimeout(timer)
+          const openPick = (lngLat: { lat: number; lng: number }) => {
+            cancel()
+            // Android basılı tutmada ayrıca contextmenu yollar
+            if (Date.now() - openedAt < 700) return
+            openedAt = Date.now()
+            pickPopup.current?.remove()
+            const host = document.createElement("div")
+            const closed = () => setPick((p) => (p?.el === host ? null : p))
+            const docked = map.getContainer().clientHeight < DOCK_BELOW_PX
+            if (docked) {
+              // Harita kabına eklenir (tuval kabına değil): menüdeki dokunuşlar harita olayı sayılmaz
+              host.className = "absolute inset-x-2 bottom-2 z-20"
+              map.getContainer().appendChild(host)
+              const dot = document.createElement("span")
+              dot.className = "size-4 rounded-full border-2 border-background bg-foreground shadow-md"
+              const marker = new maplibre.Marker({ element: dot }).setLngLat(lngLat).addTo(map)
+              pickPopup.current = {
+                remove: () => {
+                  marker.remove()
+                  host.remove()
+                  closed()
+                },
+              }
+            } else {
+              const popup = new maplibre.Popup({ closeButton: false, closeOnClick: false, focusAfterOpen: false, maxWidth: "none", className: "rota-popup" })
+                .setLngLat(lngLat)
+                .setDOMContent(host)
+                .addTo(map)
+              popup.on("close", closed)
+              pickPopup.current = popup
+            }
+            setPick({ lat: lngLat.lat, lng: lngLat.lng, el: host, docked })
+          }
+          const dismiss = () => {
+            if (Date.now() - openedAt < 700) return
+            pickPopup.current?.remove()
+          }
+          map.on("contextmenu", (e) => {
+            e.originalEvent.preventDefault()
+            openPick(e.lngLat)
+          })
+          map.on("touchstart", (e) => {
+            cancel()
+            if (e.originalEvent.touches.length !== 1) return
+            start = e.point
+            const at = e.lngLat
+            timer = setTimeout(() => openPick(at), LONG_PRESS_MS)
+          })
+          map.on("touchmove", (e) => {
+            if (Math.hypot(e.point.x - start.x, e.point.y - start.y) > 8) cancel()
+          })
+          for (const type of ["touchend", "touchcancel", "movestart"] as const) map.on(type, cancel)
+          map.on("click", dismiss)
+          window.addEventListener("scroll", cancel, { passive: true })
+          stopPress = () => {
+            cancel()
+            window.removeEventListener("scroll", cancel)
+          }
+
           map.on("click", LYR_CLUSTERS, async (e) => {
             const f = e.features?.[0]
             if (!f || f.geometry.type !== "Point") return
@@ -145,6 +240,8 @@ export function RouteMap({ line, corridor, stops, camps, onPick }: RouteMapProps
             map.easeTo({ center, zoom: zoom + 0.3, duration: reducedMotion() ? 0 : 450 })
           })
           map.on("click", LYR_PINS, (e) => {
+            // Basılı tutmanın ardından gelen ya da pinin üstündeki bir işarete (Gece) yapılan tıklama kartı açmasın
+            if (Date.now() - openedAt < 700 || e.originalEvent.target !== map.getCanvas()) return
             const slug = e.features?.[0]?.properties.slug
             if (!slug) return
             handlers.current.setActive(String(slug))
@@ -170,7 +267,9 @@ export function RouteMap({ line, corridor, stops, camps, onPick }: RouteMapProps
         ro.observe(el)
         cleanup = () => {
           ro.disconnect()
+          stopPress?.()
           markers.current.forEach((m) => m.remove())
+          pickPopup.current?.remove()
           map.remove()
           mapRef.current = null
           // Yeniden kurulan harita (Activity: geri dönüş) tekrar sığdırılsın
@@ -190,8 +289,48 @@ export function RouteMap({ line, corridor, stops, camps, onPick }: RouteMapProps
   // Kamp pinleri (süzgeçle değişir; kamera oynamaz)
   useEffect(() => {
     if (!ready) return
-    ;(mapRef.current?.getSource(SRC_CAMPS) as GeoJSONSource | undefined)?.setData(collection(camps.map(campFeature)))
+    ;(mapRef.current?.getSource(SRC_CAMPS) as GeoJSONSource | undefined)?.setData(
+      collection(camps.map((c) => feature({ type: "Point", coordinates: [c.lng, c.lat] }, { ...c, id: c.slug })))
+    )
   }, [camps, ready])
+
+  // Okunan dilim: o parça kalın, hattın kalanı ve diğer dilimlerin pinleri soluk (kamera oynamaz)
+  useEffect(() => {
+    const map = mapRef.current
+    if (!ready || !map) return
+    const part = segments.length > 1 ? segments.find((s) => s.fromKm === activeSegment) : undefined
+    ;(map.getSource("route-segment") as GeoJSONSource | undefined)?.setData(collection(part ? [feature({ type: "LineString", coordinates: part.line })] : []))
+    map.setPaintProperty("route-line", "line-opacity", part ? 0.35 : 1)
+    map.setPaintProperty(LYR_PINS, "icon-opacity", part ? ["case", ["==", ["get", "seg"], part.fromKm], 1, 0.45] : 1)
+  }, [activeSegment, segments, ready])
+
+  // Gece işaretleri
+  useEffect(() => {
+    const map = mapRef.current
+    const lib = libRef.current
+    if (!ready || !map || !lib) return
+    const nights = days.flatMap((d) => {
+      const stop = d.stop
+      if (!stop) return []
+      const popup = new lib.Popup({ closeButton: false, offset: 68, maxWidth: "none", className: "rota-popup" }).setDOMContent(nightPopup(d.day, stop, (href) => router.push(href)))
+      // Etiket kamp pininin üstünde dursun
+      const element = nightElement(d.day, stop)
+      const marker = new lib.Marker({ element, anchor: "bottom", offset: [0, -30] }).setLngLat([stop.lng, stop.lat]).setPopup(popup).addTo(map)
+      element.addEventListener("keydown", (e) => {
+        const open = e.key === "Enter" || e.key === " "
+        if (!open && !(e.key === "Escape" && popup.isOpen())) return
+        // preventDefault: MapLibre'nin keypress açıcısı ikinci kez çalışmasın, Boşluk sayfayı kaydırmasın
+        e.preventDefault()
+        marker.togglePopup()
+      })
+      popup.on("open", () => {
+        const el = popup.getElement()
+        if (el) el.onkeydown = (e) => e.key === "Escape" && (popup.remove(), element.focus({ preventScroll: true }))
+      })
+      return [marker]
+    })
+    return () => nights.forEach((m) => m.remove())
+  }, [days, ready, router])
 
   // Rota (hat, bant, duraklar) ve kamera
   useEffect(() => {
@@ -242,16 +381,21 @@ export function RouteMap({ line, corridor, stops, camps, onPick }: RouteMapProps
 
   return (
     <div className="flex size-full flex-col overflow-hidden rounded-2xl border">
-      <div className="min-h-0 flex-1 bg-secondary">
+      {pick ? createPortal(<MapPickMenu key={`${pick.lat},${pick.lng}`} lat={pick.lat} lng={pick.lng} docked={pick.docked} onClose={() => {
+        pickPopup.current?.remove()
+        mapRef.current?.getCanvas().focus({ preventScroll: true })
+      }} />, pick.el) : null}
+      <div className="min-h-0 flex-1 bg-secondary select-none [-webkit-touch-callout:none]">
         {failed ? (
           <p role="alert" className="flex h-full items-center justify-center p-4 text-center text-muted-foreground">
             Harita şu an yüklenemedi. Kamplar listede.
           </p>
         ) : (
-          <div ref={ref} role="region" aria-label="Rota haritası: kuş uçuşu hat, koridor bandı ve çevresindeki kamp alanları" className="size-full" />
+          <div ref={ref} role="region" aria-label="Rota haritası: kuş uçuşu hat, koridor bandı ve çevresindeki kamp alanları. İl seçmek için sağ tıkla ya da basılı tut." className="size-full [&_.rota-popup]:z-10 [&_.rota-popup]:font-sans! [&_.rota-popup_.maplibregl-popup-content]:bg-transparent! [&_.rota-popup_.maplibregl-popup-content]:p-0! [&_.rota-popup_.maplibregl-popup-content]:shadow-none! [&_.rota-popup_.maplibregl-popup-tip]:hidden" />
         )}
       </div>
       <div className="border-t bg-card px-2 py-1">
+        <RouteMapLegend widthKm={widthKm} hasVia={stops.length > 2} hasNights={days.some((d) => d.stop)} />
         <MapAttribution className="w-full ring-0" />
       </div>
     </div>

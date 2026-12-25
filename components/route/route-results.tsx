@@ -1,10 +1,13 @@
-import { CampCard } from "@/components/campsite/camp-card"
+import { RouteCampCard } from "@/components/route/card-route-camp"
+import { DayPlanner } from "@/components/route/days-planner"
 import { RouteFilters } from "@/components/route/route-filters"
 import { RouteView } from "@/components/route/route-view"
+import { ShareActions } from "@/components/route/share-actions"
 import type { RouteCamp, RoutePlan } from "@/lib/services/route"
+import { googleRouteUrl, type RouteDay } from "@/lib/services/route-days"
 import { pickHighlights } from "@/lib/services/route-geometry"
 import type { RouteForm } from "@/lib/services/route-params"
-import { groupBySegment } from "@/lib/services/route-segments"
+import { groupBySegment, SEGMENT_KM } from "@/lib/services/route-segments"
 import { formatCount } from "@/lib/ui/campsite-format"
 import { campTitle } from "@/lib/ui/display-name"
 
@@ -14,19 +17,16 @@ const kmFmt = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 0 })
 
 function CampGrid({ camps }: { camps: RouteCamp[] }) {
   return (
-    <ol className="grid gap-x-4 gap-y-5 sm:grid-cols-2">
+    <ol className="grid gap-3 sm:grid-cols-2">
       {camps.map((c) => (
         <li
           key={c.item.id}
           id={`kamp-${c.item.slug}`}
           data-camp={c.item.slug}
           tabIndex={-1}
-          className="flex min-w-0 scroll-mt-[calc(var(--route-stick)+3.5rem)] flex-col gap-1.5 rounded-2xl outline-none focus-visible:ring-3 focus-visible:ring-ring/50 [&[data-active]>article]:ring-2 [&[data-active]>article]:ring-ember"
+          className="flex min-w-0 scroll-mt-[calc(var(--route-stick)+3.5rem)] rounded-2xl outline-none focus-visible:ring-3 focus-visible:ring-ring/50 [&[data-active]>article]:ring-2 [&[data-active]>article]:ring-ember"
         >
-          <p className="px-1 text-sm text-muted-foreground tabular-nums">
-            <span className="font-semibold text-foreground">{kmFmt.format(c.alongKm)}. km</span> · hattan {c.offKm < 1 ? "1 km'den yakın" : `${kmFmt.format(c.offKm)} km uzakta`}
-          </p>
-          <CampCard item={c.item} className="w-full flex-1" />
+          <RouteCampCard camp={c} />
         </li>
       ))}
     </ol>
@@ -69,12 +69,15 @@ function Highlights({ camps }: { camps: RouteCamp[] }) {
   )
 }
 
-export function RouteResults({ plan, values }: { plan: RoutePlan; values: RouteForm }) {
+export function RouteResults({ plan, values, days }: { plan: RoutePlan; values: RouteForm; days: RouteDay[] }) {
   const segments = groupBySegment(plan.camps, plan.totalKm)
   const filled = segments.filter((s) => s.camps.length > 0)
   const title = plan.points.map((p) => p.name).join(" → ")
   const count = formatCount(plan.camps.length)
   const filtered = Boolean(values.tents || values.caravans || values.free)
+  // Haritadaki dilim vurgusu: kampın dilim başlangıcı (boş dilimler birleşse de km aynı kalır)
+  const lastSeg = Math.max(0, Math.ceil(plan.totalKm / SEGMENT_KM) - 1)
+  const maps = googleRouteUrl(plan, days)
   return (
     <section aria-labelledby="rota-sonuc" className="mt-8">
       <h2 id="rota-sonuc" tabIndex={-1} className="scroll-mt-24 rounded-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50 font-display text-2xl font-bold text-balance text-primary md:text-3xl">
@@ -86,6 +89,7 @@ export function RouteResults({ plan, values }: { plan: RoutePlan; values: RouteF
       </p>
       <p className="mt-1 text-sm text-muted-foreground">Kuş uçuşu hat; gerçek yol farklı olabilir. Kilometreler illerin orta noktasından ölçülür.</p>
       {plan.truncated ? <p className="mt-1 text-sm font-semibold">Çok fazla sonuç var; hattın başından itibaren ilk {count} alan gösteriliyor. Genişliği azaltmayı dene.</p> : null}
+      <ShareActions title={`Campinly rota: ${title}`} mapsUrl={maps.url} waypoints={maps.waypoints} overnight={maps.stops} />
       <RouteFilters values={values} />
 
       <RouteView
@@ -94,7 +98,7 @@ export function RouteResults({ plan, values }: { plan: RoutePlan; values: RouteF
           line: plan.line,
           corridor: plan.corridor,
           stops: plan.points.map((p) => ({ name: p.name, lng: p.lng, lat: p.lat })),
-          camps: plan.camps.map(({ item }) => ({ slug: item.slug, name: campTitle(item).title, kind: item.kind, fee: item.fee, rating: item.ratingAvg, lng: item.lng, lat: item.lat })),
+          camps: plan.camps.map(({ item, alongKm }) => ({ seg: Math.min(lastSeg, Math.floor(alongKm / SEGMENT_KM)) * SEGMENT_KM, slug: item.slug, name: campTitle(item).title, kind: item.kind, fee: item.fee, rating: item.ratingAvg, lng: item.lng, lat: item.lat })),
         }}
       >
         <div className="max-lg:mt-5">
@@ -107,6 +111,7 @@ export function RouteResults({ plan, values }: { plan: RoutePlan; values: RouteF
             </div>
           ) : (
             <>
+              <DayPlanner values={values} days={days} coveredKm={plan.truncated ? plan.camps.at(-1)?.alongKm : undefined} />
               <Highlights camps={pickHighlights(plan.camps, plan.totalKm)} />
               {filled.length > 1 ? (
                 <nav aria-label="Kilometre dilimleri" className="mb-6">
