@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest"
 
-import { listRouteProvinces, planRoute } from "./route"
+import { listRouteProvinces, listRouteSuggestions, planRoute } from "./route"
+import { kmTicks, matchProvinces, pickHighlights, routeHref } from "./route-geometry"
 import { parseRouteParams } from "./route-params"
 import { groupBySegment } from "./route-segments"
+import { ROUTE_SUGGESTIONS } from "./route-suggestions"
 
 describe("parseRouteParams", () => {
   it("parametresiz: boş durum, genişlik 25", () => {
@@ -27,9 +29,13 @@ describe("parseRouteParams", () => {
 })
 
 describe("groupBySegment", () => {
-  it("100 km dilimleri; boş dilim atlanır, son dilim toplam uzunlukta biter", () => {
+  it("100 km dilimleri; son dilim toplam uzunlukta biter", () => {
     const g = groupBySegment([{ alongKm: 0 }, { alongKm: 99.9 }, { alongKm: 250 }, { alongKm: 300 }], 300)
-    expect(g.map((s) => [s.fromKm, s.toKm, s.camps.length])).toEqual([[0, 100, 2], [200, 300, 2]])
+    expect(g.map((s) => [s.fromKm, s.toKm, s.camps.length])).toEqual([[0, 100, 2], [100, 200, 0], [200, 300, 2]])
+  })
+  it("ardışık boş dilimler birleşir", () => {
+    const g = groupBySegment([{ alongKm: 10 }], 430)
+    expect(g.map((s) => [s.fromKm, s.toKm, s.camps.length])).toEqual([[0, 100, 1], [100, 430, 0]])
   })
 })
 
@@ -72,9 +78,71 @@ describe("planRoute", () => {
     expect(await planRoute({ from: "istanbul", to: "yokboyleil", widthKm: 25 })).toBeNull()
   })
 
-  it("il listesi 81 il, Türkçe sırayla", async () => {
+  it("il listesi 81 il, Türkçe sırayla, kamp sayılarıyla", async () => {
     const list = await listRouteProvinces()
     expect(list).toHaveLength(81)
     expect(list.map((p) => p.name)).toEqual([...list.map((p) => p.name)].sort((a, b) => a.localeCompare(b, "tr")))
+    expect(list.find((p) => p.slug === "antalya")!.count).toBeGreaterThan(0)
+  })
+
+  it("koridor bandı: kenarları hattan seçilen genişlik kadar uzakta", async () => {
+    const plan = (await planRoute({ from: "istanbul", to: "antalya", widthKm: 25 }))!
+    expect(["Polygon", "MultiPolygon"]).toContain(plan.corridor.type)
+    const rings = plan.corridor.type === "Polygon" ? plan.corridor.coordinates : plan.corridor.coordinates.flat()
+    const vertices = rings[0]!
+    // En yakın hat noktasına uzaklık (düzlemsel yaklaşık, hat 10 km'de bir)
+    const dist = ([x, y]: number[]) => {
+      let best = Infinity
+      for (let i = 1; i < plan.line.length; i++) {
+        const k = 111.32 * Math.cos((y! * Math.PI) / 180)
+        const [ax, ay] = [(plan.line[i - 1]![0] - x!) * k, (plan.line[i - 1]![1] - y!) * 111.1]
+        const [bx, by] = [(plan.line[i]![0] - x!) * k, (plan.line[i]![1] - y!) * 111.1]
+        const [dx, dy] = [bx - ax, by - ay]
+        const t = Math.max(0, Math.min(1, -(ax * dx + ay * dy) / (dx * dx + dy * dy || 1)))
+        best = Math.min(best, Math.hypot(ax + t * dx, ay + t * dy))
+      }
+      return best
+    }
+    for (const v of vertices) {
+      expect(dist(v)).toBeGreaterThan(23.5)
+      expect(dist(v)).toBeLessThan(26.5)
+    }
+  })
+
+  it("öneri sayıları planRoute ile aynı", async () => {
+    const list = await listRouteSuggestions()
+    expect(list).toHaveLength(ROUTE_SUGGESTIONS.length)
+    for (const s of list.slice(0, 3)) {
+      const plan = (await planRoute({ from: s.from, via: s.via, to: s.to, widthKm: 25 }))!
+      expect(s.count).toBe(plan.camps.length)
+      expect(s.totalKm).toBe(plan.totalKm)
+    }
+  }, 30_000)
+})
+
+describe("route-geometry", () => {
+  it("Türkçe duyarsız il araması", () => {
+    const list = [{ name: "Aydın" }, { name: "Çanakkale" }, { name: "İstanbul" }, { name: "İzmir" }]
+    const names = (q: string) => matchProvinces(list, q).map((p) => p.name)
+    expect(names("izmir")).toEqual(["İzmir"])
+    expect(names("canakkale")).toEqual(["Çanakkale"])
+    expect(names("ist")).toEqual(["İstanbul"])
+    expect(names("IZ")).toEqual(["İzmir"])
+    expect(names("")).toHaveLength(4)
+  })
+  it("km işaretleri her 100 km'de", () => {
+    // 3 derece boylam, ekvator: ~333 km
+    const t = kmTicks([[0, 0], [1.5, 0], [3, 0]])
+    expect(t.map((x) => x.km)).toEqual([100, 200, 300])
+    expect(t[0]!.lng).toBeCloseTo(0.899, 2)
+  })
+  it("adres: varsayılan genişlik yazılmaz", () => {
+    expect(routeHref({ from: "a", to: "b", widthKm: 25 })).toBe("/rota?nereden=a&nereye=b")
+    expect(routeHref({ from: "a", via: "c", to: "b", widthKm: 50, free: true })).toBe("/rota?nereden=a&ugrak=c&nereye=b&genislik=50&ucretsiz=1")
+  })
+  it("öne çıkanlar: notlu/puanlı, hatta yayılmış", () => {
+    const c = (alongKm: number, note: string | null, ratingCount = 0) => ({ alongKm, note, item: { ratingCount } })
+    const out = pickHighlights([c(5, "a"), c(6, "b", 3), c(50, null), c(90, null, 1)], 100, 2)
+    expect(out.map((x) => x.alongKm)).toEqual([6, 90])
   })
 })

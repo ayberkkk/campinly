@@ -5,12 +5,15 @@ import { Suspense } from "react"
 
 import { RouteForm } from "@/components/route/route-form"
 import { RouteResults } from "@/components/route/route-results"
+import { RoutePending, RouteShell } from "@/components/route/route-shell"
+import { RouteSuggestions } from "@/components/route/route-suggestions"
 import { JsonLd } from "@/components/seo/json-ld"
 import { degradeCache } from "@/lib/cache/read-fallback"
 import { breadcrumbJsonLd } from "@/lib/seo/jsonld"
 import { SHARE_IMAGE } from "@/lib/seo/share-image"
-import { listRouteProvinces, planRoute } from "@/lib/services/route"
+import { listRouteProvinces, listRouteSuggestions, planRoute } from "@/lib/services/route"
 import { parseRouteParams } from "@/lib/services/route-params"
+import { formatCount } from "@/lib/ui/campsite-format"
 
 const TITLE = "Rota üzerindeki kamp alanları"
 const DESCRIPTION = "Başlangıç ve varış ilini seç; kuş uçuşu hat boyunca yakındaki kamp ve karavan alanlarını kilometre sırasıyla gör."
@@ -35,6 +38,18 @@ async function getProvinceOptions() {
     return out
   } catch (err) {
     degradeCache("route-provinces", err)
+    return []
+  }
+}
+
+async function getSuggestions() {
+  "use cache"
+  try {
+    const out = await listRouteSuggestions()
+    cacheLife("hours")
+    return out
+  } catch (err) {
+    degradeCache("route-suggestions", err)
     return []
   }
 }
@@ -65,25 +80,30 @@ async function RouteContent({ searchParams }: { searchParams: PageProps<"/rota">
   // Her istekte canlı sorgu (kamp listesiyle aynı gerekçe)
   await connection()
   const parsed = parseRouteParams(await searchParams)
-  const [provinces, plan] = await Promise.all([getProvinceOptions(), parsed.status === "ok" ? planRoute(parsed.query) : null])
+  const [provinces, suggestions, plan] = await Promise.all([getProvinceOptions(), getSuggestions(), parsed.status === "ok" ? planRoute(parsed.query) : null])
   const error = parsed.status === "invalid" ? parsed.message : parsed.status === "ok" && !plan ? "Seçtiğin illerden birini tanıyamadık. Listeden yeniden seç." : null
   const f = parsed.form
+  // Ekrandaki rota önerilerde tekrar edilmesin
+  const others = plan ? suggestions.filter((s) => s.from !== f.from || s.to !== f.to || s.via !== f.via) : suggestions
+  const announcement = plan ? `${plan.points.map((p) => p.name).join(" → ")}: ${formatCount(plan.camps.length)} kamp alanı bulundu.` : ""
   return (
-    <>
+    <RouteShell announcement={announcement}>
       <div className="mt-5">
-        {/* key: adres değişince (geri/ileri) alanlar yeni değerlerle kurulur */}
-        <RouteForm key={JSON.stringify(f)} provinces={provinces} values={f} />
+        <RouteForm provinces={provinces} values={f} applied={Boolean(plan)} />
       </div>
-      {error ? (
-        <p role="alert" className="mt-4 rounded-xl border border-destructive/40 bg-destructive/5 px-4 py-3 font-medium">
-          {error}
-        </p>
-      ) : null}
-      {plan ? (
-        <RouteResults plan={plan} widthKm={f.widthKm} filtered={Boolean(f.tents || f.caravans || f.free)} />
-      ) : !error ? (
-        <p className="mt-6 text-sm text-muted-foreground">Kuş uçuşu hat boyunca; gerçek yol farklı olabilir. Bağlantıyı paylaşırsan aynı rota açılır.</p>
-      ) : null}
-    </>
+      <RoutePending>
+        {error ? (
+          <p id="rota-hata" tabIndex={-1} role="alert" className="mt-4 rounded-xl border border-destructive/40 bg-destructive/5 px-4 py-3 font-medium">
+            {error}
+          </p>
+        ) : null}
+        {plan ? (
+          <RouteResults plan={plan} values={f} />
+        ) : !error ? (
+          <p className="mt-4 text-sm text-muted-foreground">Kuş uçuşu hat; gerçek yol farklı olabilir. Bağlantıyı paylaşırsan aynı rota açılır.</p>
+        ) : null}
+        <RouteSuggestions items={plan ? others.slice(0, 6) : others} compact={Boolean(plan)} />
+      </RoutePending>
+    </RouteShell>
   )
 }
