@@ -45,6 +45,13 @@ const campFeature = (c: RouteMapCamp) => feature({ type: "Point", coordinates: [
 
 const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches
 
+/** Hat boyunca akan kesik çizgi: A'dan B'ye yön gösterir (MapLibre "animate a line" dizisi). */
+const FLOW_DASHES: number[][] = [
+  [0, 4, 3], [0.5, 4, 2.5], [1, 4, 2], [1.5, 4, 1.5], [2, 4, 1], [2.5, 4, 0.5], [3, 4, 0],
+  [0, 0.5, 3, 3.5], [0, 1, 3, 3], [0, 1.5, 3, 2.5], [0, 2, 3, 2], [0, 2.5, 3, 1.5], [0, 3, 3, 1], [0, 3.5, 3, 0.5],
+]
+const FLOW_STEP_MS = 50
+
 /** Başlangıç (A), uğrak ve varış (B) işareti: harf + il adı. */
 function stopElement(mark: string, name: string, end: boolean) {
   const el = document.createElement("div")
@@ -146,10 +153,12 @@ export function RouteMap({ line, corridor, stops, camps, onPick, activeSegment }
           // Hat ve bant pinlerin altında
           map.addLayer({ id: "route-corridor", type: "fill", source: "route-corridor", paint: { "fill-color": c.primary, "fill-opacity": 0.11 } }, LYR_CLUSTERS)
           map.addLayer({ id: "route-corridor-edge", type: "line", source: "route-corridor", layout: round, paint: { "line-color": c.primary, "line-width": 1, "line-opacity": 0.45, "line-dasharray": [3, 3] } }, LYR_CLUSTERS)
-          map.addLayer({ id: "route-casing", type: "line", source: "route-line", layout: round, paint: { "line-color": c.paper, "line-width": 8 } }, LYR_CLUSTERS)
-          map.addLayer({ id: "route-line", type: "line", source: "route-line", layout: round, paint: { "line-color": c.primary, "line-width": 3.5 } }, LYR_CLUSTERS)
           // Okunan dilim: hattın üstünde daha kalın; geçiş azaltılmış harekette anında
           const fade = { duration: reducedMotion() ? 0 : 250 }
+          map.addLayer({ id: "route-casing", type: "line", source: "route-line", layout: round, paint: { "line-color": c.paper, "line-width": 8 } }, LYR_CLUSTERS)
+          map.addLayer({ id: "route-line", type: "line", source: "route-line", layout: round, paint: { "line-color": c.primary, "line-width": 3.5 } }, LYR_CLUSTERS)
+          map.addLayer({ id: "route-flow", type: "line", source: "route-line", layout: { "line-join": "round" }, paint: { "line-color": c.paper, "line-width": 2, "line-opacity": 0.9, "line-dasharray": FLOW_DASHES[0] } }, LYR_CLUSTERS)
+          map.setPaintProperty("route-flow", "line-opacity-transition", fade)
           map.setPaintProperty("route-line", "line-opacity-transition", fade)
           map.addLayer({ id: "route-segment-casing", type: "line", source: "route-segment", layout: round, paint: { "line-color": c.paper, "line-width": 12 } }, LYR_CLUSTERS)
           map.addLayer({ id: "route-segment", type: "line", source: "route-segment", layout: round, paint: { "line-color": c.primary, "line-width": 7 } }, LYR_CLUSTERS)
@@ -301,8 +310,38 @@ export function RouteMap({ line, corridor, stops, camps, onPick, activeSegment }
     const part = segments.length > 1 ? segments.find((s) => s.fromKm === activeSegment) : undefined
     ;(map.getSource("route-segment") as GeoJSONSource | undefined)?.setData(collection(part ? [feature({ type: "LineString", coordinates: part.line })] : []))
     map.setPaintProperty("route-line", "line-opacity", part ? 0.35 : 1)
+    map.setPaintProperty("route-flow", "line-opacity", part ? 0.3 : 0.9)
     map.setPaintProperty(LYR_PINS, "icon-opacity", part ? ["case", ["==", ["get", "seg"], part.fromKm], 1, 0.45] : 1)
   }, [activeSegment, segments, ready])
+
+  // Akış: hat boyunca kesik çizgi kayar. Hareket azaltmada durağan; harita görünmezken ve sekme arkadayken durur.
+  useEffect(() => {
+    const map = mapRef.current
+    if (!ready || !map || reducedMotion()) return
+    let raf = 0
+    let last = -1
+    let visible = true
+    const tick = (t: number) => {
+      raf = 0
+      if (!visible) return
+      const step = Math.floor(t / FLOW_STEP_MS) % FLOW_DASHES.length
+      if (step !== last) {
+        last = step
+        map.setPaintProperty("route-flow", "line-dasharray", FLOW_DASHES[step])
+      }
+      raf = requestAnimationFrame(tick)
+    }
+    const io = new IntersectionObserver(([e]) => {
+      visible = !!e?.isIntersecting
+      if (visible && !raf) raf = requestAnimationFrame(tick)
+    })
+    io.observe(map.getContainer())
+    raf = requestAnimationFrame(tick)
+    return () => {
+      cancelAnimationFrame(raf)
+      io.disconnect()
+    }
+  }, [ready])
 
   // Gece işaretleri
   useEffect(() => {
